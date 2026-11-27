@@ -1,0 +1,31 @@
+# Secrets and credentials: never commit (any folder, so apps/<app>/.env too)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+*.secret
+
+# Claude Code personal settings (the shared .claude/settings.json is committed)
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Tool output
+/gitleaks
+gitleaks.tar.gz
+
+# Shared runtime data (ADR-0016): data/ is committed by default. Each data/<dataset>/ that must
+# stay out of git gets its own line below (tools/monorepo/new.sh adds it for `ignore` datasets,
+# tools/monorepo/system-map.sh checks it against "git" in docs/architecture/components.json).
+# Keep this section last, so new lines land here.

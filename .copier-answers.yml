@@ -1,0 +1,11 @@
+# Written by Copier; do not edit by hand. Used by `copier update`.
+_commit: bcf5851
+_src_path: gh:belaboros/sdd-template-for-monorepo-with-claude
+copyright_holder: belaboros
+description: Small utilities to work with ontologies.
+github_owner: belaboros
+initial_apps: ''
+license: Apache-2.0
+project_name: OntologyTools
+project_slug: OntologyTools
+visibility: public
