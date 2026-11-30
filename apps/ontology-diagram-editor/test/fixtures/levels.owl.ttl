@@ -1,0 +1,36 @@
+@prefix : <http://example.org/levels#> .
+@prefix ex: <http://example.org/other/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# AC-1 (spec 0002 FR-1): level values in every form the reader must handle.
+:level a owl:AnnotationProperty .
+ex:level a owl:AnnotationProperty .
+
+:One a owl:Class ;
+    rdfs:label "One" ;
+    :level 1 .
+
+:OtherNamespaceTwo a owl:Class ;
+    rdfs:label "Other namespace two" ;
+    ex:level "2"^^xsd:integer .
+
+:Seven a owl:Class ;
+    rdfs:label "Seven" ;
+    :level 7 .
+
+:Zero a owl:Class ;
+    rdfs:label "Zero" ;
+    :level 0 .
+
+:High a owl:Class ;
+    rdfs:label "High" ;
+    :level "high" .
+
+:NoLevel a owl:Class ;
+    rdfs:label "No level" .
+
+:ThreeAndTwo a owl:Class ;
+    rdfs:label "Three and two" ;
+    :level 3, 2 .

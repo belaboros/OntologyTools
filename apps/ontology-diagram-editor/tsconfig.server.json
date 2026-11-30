@@ -1,0 +1,18 @@
+{
+  "$comment": "Node code: the server, the API contract it shares with the browser and their tests. Node runs these .ts files directly (type stripping), so only erasable syntax is allowed.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/server/**/*.ts",
+    "src/api/**/*.ts",
+    "test/unit/server/**/*.ts",
+    "test/support/**/*.ts"
+  ]
+}

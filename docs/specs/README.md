@@ -8,4 +8,5 @@ This table indexes **every** spec, at both levels.
 
 | #  | Spec | Scope | Status |
 |----|------|-------|--------|
-| _none yet_ | | | |
+| [0001](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) | Ontology drawing application | ontology-diagram-editor | implemented (reviewed 2026-11-30); [plan](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/plan.md) done |
+| [0002](../../apps/ontology-diagram-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/spec.md) | Diagram editor: resizable panes, visibility levels and layout tools | ontology-diagram-editor | implemented (reviewed 2026-11-30); [plan](../../apps/ontology-diagram-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) done |

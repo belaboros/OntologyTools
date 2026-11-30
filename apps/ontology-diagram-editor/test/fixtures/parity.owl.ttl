@@ -1,0 +1,18 @@
+@prefix : <http://example.org/parity#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Spec 0002 AC-24/AC-25: the diagram of drawio-reference.md (shapes A, B, C in a row, D and E
+# overlapping below B, edges A->B and A->C), plus H, hidden at level 1. Positions come from the
+# level-1 layout file the e2e test writes (test/e2e/drawio-scenarios.ts).
+:level a owl:AnnotationProperty .
+
+:A a owl:Class ; rdfs:label "Shape A" ; :level 1 .
+:B a owl:Class ; rdfs:label "Shape B" ; :level 1 .
+:C a owl:Class ; rdfs:label "Shape C" ; :level 1 .
+:D a owl:Class ; rdfs:label "Shape D" ; :level 1 .
+:E a owl:Class ; rdfs:label "Shape E" ; :level 1 .
+:H a owl:Class ; rdfs:label "Shape H" ; :level 2 .
+
+:ab a owl:ObjectProperty ; rdfs:label "ab" ; :level 1 ; rdfs:domain :A ; rdfs:range :B .
+:ac a owl:ObjectProperty ; rdfs:label "ac" ; :level 1 ; rdfs:domain :A ; rdfs:range :C .

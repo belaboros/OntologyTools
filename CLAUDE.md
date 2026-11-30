@@ -68,4 +68,12 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
 - GitHub protection (once, after the first push): `tools/bootstrap-github.sh`.
 - This project was generated from [sdd-template-for-monorepo-with-claude](https://github.com/belaboros/sdd-template-for-monorepo-with-claude). Pull template improvements with `copier update --trust` on a clean branch, and review the diff. Never edit `.copier-answers.yml` by hand.
 - Names of apps, libraries and datasets are kebab-case. Dates are absolute (`YYYY-MM-DD`). Diagrams are Mermaid in Markdown (ADR-0004).
-- Tech stack, build, test, lint and metrics commands: _added here (repo-wide) or in `apps/<app>/CLAUDE.md` (per app) by `/add-language` and `/plan`._
+- Tech stack, build, test, lint and metrics commands: repo-wide ones below, per-app ones in `apps/<app>/CLAUDE.md`.
+- **js-ts** (TypeScript/JavaScript, ADR-0019): npm workspaces (`apps/*`, `libs/*`), one root `package-lock.json`. Run from the repo root:
+  - Install: `npm install`
+  - Lint + complexity (ESLint; CC warn > 10, fail > 15): `npm run lint:eslint`
+  - Boundaries + cycles (dependency-cruiser, rules built from both `components.json` levels): `npm run lint:deps`
+  - Both: `npm run lint` · Type check every workspace: `npm run typecheck` · Unit tests of every workspace: `npm test`
+  - Dependency audit: `npm run audit`
+  - Metrics for one level: `node tools/quality/js-ts/metrics.mjs <components.json>`; merge and render: `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...`
+  - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.

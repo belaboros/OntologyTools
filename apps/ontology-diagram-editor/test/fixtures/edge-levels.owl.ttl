@@ -1,0 +1,15 @@
+@prefix : <http://example.org/edge-levels#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# AC-4 (spec 0002 FR-4): edge visibility from end nodes and the defining property's level.
+:level a owl:AnnotationProperty .
+
+:A a owl:Class ; rdfs:label "A" ; :level 1 ; rdfs:subClassOf :B .
+:B a owl:Class ; rdfs:label "B" ; :level 1 .
+:C a owl:Class ; rdfs:label "C" ; :level 3 .
+
+:relatesAB a owl:ObjectProperty ; rdfs:label "relates A B" ; :level 2 ;
+    rdfs:domain :A ; rdfs:range :B .
+:relatesAC a owl:ObjectProperty ; rdfs:label "relates A C" ; :level 1 ;
+    rdfs:domain :A ; rdfs:range :C .

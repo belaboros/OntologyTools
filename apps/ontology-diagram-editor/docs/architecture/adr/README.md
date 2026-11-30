@@ -1,0 +1,13 @@
+# ontology-diagram-editor · Architecture Decision Records
+
+Decisions that concern only the ontology-diagram-editor app. They are numbered on their own and cited as `ontology-diagram-editor/ADR-NNNN`. Anything another app can see (shared datasets and contracts, shared code, base environment variables, repo tooling) is a [root ADR](../../../../../docs/architecture/adr/README.md) instead (ADR-0011).
+
+Create one with `/adr --app ontology-diagram-editor <decision>`, from [the template](../../../../../docs/templates/adr.md).
+
+| ADR | Decision | Status | Date |
+|-----|----------|--------|------|
+| [0001](0001-thin-local-server-browser-does-the-work.md) | Use a thin local Node server and do all ontology work in a TypeScript browser app | accepted | 2026-11-29 |
+| [0002](0002-own-svg-renderer-and-layout-model-with-elk.md) | Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts | accepted | 2026-11-29 |
+| [0003](0003-layout-file-format-v1.md) | Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI | superseded by [0004](0004-layout-file-per-visibility-level.md) | 2026-11-29 |
+| [0004](0004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | accepted | 2026-11-30 |
+| [0005](0005-drawio-interaction-parity-by-reimplementation.md) | Match draw.io v32.7.7 interaction by re-implementing it in diagram-view, checked by recorded scenarios | accepted | 2026-11-30 |

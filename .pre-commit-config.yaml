@@ -44,3 +44,39 @@ repos:
         language: script
         pass_filenames: false
         files: ^(docs/architecture/|apps/|libs/)
+
+  # js-ts quality gate (ADR-0019): ESLint (complexity 10/15, depth, params, security), boundaries
+  # and cycles from both components.json levels (dependency-cruiser), type checks, unit tests and
+  # the dependency audit. Needs `npm install` at the repo root.
+  - repo: local
+    hooks:
+      - id: js-ts-eslint
+        name: js-ts lint (ESLint)
+        entry: npm run --silent lint:eslint
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$|^eslint\.config\.mjs$
+      - id: js-ts-boundaries
+        name: js-ts boundaries and cycles (dependency-cruiser)
+        entry: npm run --silent lint:deps
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$|components\.json$
+      - id: js-ts-typecheck
+        name: js-ts type check (tsc, every workspace)
+        entry: npm run --silent typecheck
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx|mts|cts)$|tsconfig.*\.json$
+      - id: js-ts-test
+        name: js-ts unit tests (every workspace)
+        entry: npm run --silent test
+        language: system
+        pass_filenames: false
+        files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs|ttl)$|package(-lock)?\.json$
+      - id: js-ts-audit
+        name: js-ts dependency audit (npm audit, high and above)
+        entry: npm audit --audit-level=high
+        language: system
+        pass_filenames: false
+        files: package(-lock)?\.json$

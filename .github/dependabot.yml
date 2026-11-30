@@ -10,3 +10,16 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # js-ts dependencies of every npm workspace (one root lockfile, ADR-0019).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-dev:
+        dependency-type: development
+      npm-prod:
+        dependency-type: production

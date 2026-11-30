@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { edgeKey, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
+import { labelPosition, moveLabel, moveNode, moveNodes, moveSegment, routeBetween } from "../../../src/layout/index.ts";
+import { DiagramView } from "../../../src/ui/diagram/index.ts";
+import { invalidRoutes } from "../layout/helpers.ts";
+
+const A = "http://x#A";
+const B = "http://x#B";
+const key = edgeKey("property", A, "http://x#p", B);
+const nodes: DiagramNode[] = [
+  { key: A, kind: "class", label: "A", iri: A, level: 1 },
+  { key: B, kind: "class", label: "B", iri: B, level: 1 },
+];
+const edges: DiagramEdge[] = [{ key, kind: "property", source: A, target: B, predicate: "http://x#p", label: "p", definedBy: "http://x#p" }];
+const boxA = { x: 0, y: 0, w: 100, h: 40 };
+const boxB = { x: 300, y: 200, w: 100, h: 40 };
+const layout: Layout = { nodes: { [A]: boxA, [B]: boxB }, edges: { [key]: { points: routeBetween(boxA, boxB), label: { dx: 0, dy: -10 } } } };
+
+afterEach(cleanup);
+
+function setup(extra: Partial<Parameters<typeof DiagramView>[0]> = {}) {
+  const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
+  const onSelect = vi.fn();
+  const onViewport = vi.fn();
+  const utils = render(<DiagramView graph={{ nodes, edges }} layout={layout} onEdit={onEdit} onSelect={onSelect} onViewport={onViewport} {...extra} />);
+  return { ...utils, onEdit, onSelect, onViewport };
+}
+
+const drag = (target: Element, from: [number, number], to: [number, number]) => {
+  fireEvent.pointerDown(target, { button: 0, clientX: from[0], clientY: from[1], pointerId: 1 });
+  fireEvent.pointerMove(window, { clientX: (from[0] + to[0]) / 2, clientY: (from[1] + to[1]) / 2, pointerId: 1 });
+  fireEvent.pointerMove(window, { clientX: to[0], clientY: to[1], pointerId: 1 });
+  fireEvent.pointerUp(window, { clientX: to[0], clientY: to[1], pointerId: 1 });
+};
+
+const nodeEl = (c: Element, k: string) => c.querySelector(`g.node[data-key="${k}"]`)!;
+
+describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR-22)", () => {
+  it("node drag previews locally and commits one edit on pointer-up", () => {
+    const { container, onEdit } = setup();
+    fireEvent.pointerDown(nodeEl(container, A), { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 30, pointerId: 1 });
+    expect(nodeEl(container, A).getAttribute("transform")).toBe("translate(30 20)");
+    expect(onEdit).not.toHaveBeenCalled();
+    fireEvent.pointerUp(window, { clientX: 40, clientY: 30, pointerId: 1 });
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    const result = onEdit.mock.calls[0]![0](layout);
+    expect(result).toEqual(moveNode(layout, A, 30, 20));
+    expect(invalidRoutes(result)).toEqual([]);
+  });
+
+  it("drag distances are divided by the zoom", () => {
+    const { container, onEdit } = setup({ viewport: { tx: 0, ty: 0, scale: 2 } });
+    drag(nodeEl(container, A), [10, 10], [70, 50]);
+    expect(onEdit.mock.calls[0]![0](layout).nodes[A]).toEqual({ ...boxA, x: 30, y: 20 });
+  });
+
+  it("S15: a press on an unselected shape selects it alone; without movement nothing is edited", () => {
+    const { container, onEdit, onSelect } = setup({ selection: { kind: "nodes", keys: [B] } });
+    drag(nodeEl(container, A), [10, 10], [11, 10]);
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [A] });
+  });
+
+  it("S17: movement of up to 4 px is a click, not a move", () => {
+    const { container, onEdit } = setup();
+    drag(nodeEl(container, A), [10, 10], [14, 14]);
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("S14/AC-16: dragging a selected shape moves the whole selection in one edit", () => {
+    const { container, onEdit, onSelect } = setup({ selection: { kind: "nodes", keys: [A, B] } });
+    drag(nodeEl(container, A), [10, 10], [50, 30]);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, [A, B], 40, 20));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("S1/AC-13: dragging on empty canvas draws a rubberband, selects the contained shapes and does not pan", () => {
+    const { container, onSelect, onViewport } = setup();
+    const bg = container.querySelector("rect.background")!;
+    fireEvent.pointerDown(bg, { button: 0, clientX: -10, clientY: -10, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 150, clientY: 60, pointerId: 1 });
+    expect(container.querySelector("rect.rubberband")).not.toBeNull();
+    fireEvent.pointerUp(window, { clientX: 150, clientY: 60, pointerId: 1 });
+    expect(container.querySelector("rect.rubberband")).toBeNull();
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [A] });
+    expect(onViewport).not.toHaveBeenCalled();
+  });
+
+  it("S8: a click on empty canvas clears the selection", () => {
+    const { container, onSelect } = setup({ selection: { kind: "nodes", keys: [A] } });
+    drag(container.querySelector("rect.background")!, [500, 500], [500, 500]);
+    expect(onSelect).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it("S23/S32: Escape cancels a drag and a rubberband", () => {
+    const { container, onEdit, onSelect } = setup();
+    fireEvent.pointerDown(nodeEl(container, A), { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 60, clientY: 60, pointerId: 1 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, { clientX: 60, clientY: 60, pointerId: 1 });
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(nodeEl(container, A).getAttribute("transform")).toBe("translate(0 0)");
+    onSelect.mockClear();
+    fireEvent.pointerDown(container.querySelector("rect.background")!, { button: 0, clientX: -10, clientY: -10, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 150, clientY: 60, pointerId: 1 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, { clientX: 150, clientY: 60, pointerId: 1 });
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("S34: a right-button drag pans; the layout is not edited", () => {
+    const { container, onViewport, onEdit } = setup();
+    fireEvent.pointerDown(nodeEl(container, A), { button: 2, clientX: 0, clientY: 0, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 20, clientY: 10, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 20, clientY: 10, pointerId: 1 });
+    expect(onViewport).toHaveBeenLastCalledWith({ tx: 20, ty: 10, scale: 1 });
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("the selected edge shows one handle per segment; dragging a middle one moves it sideways", () => {
+    const { container, onEdit } = setup({ selection: { kind: "edge", key } });
+    const handles = container.querySelectorAll(`.segment-handle`);
+    expect(handles).toHaveLength(layout.edges[key]!.points.length - 1);
+    drag(handles[1]!, [200, 120], [205, 150]); // horizontal segment: only dy counts
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveSegment(layout, key, 1, 30));
+  });
+
+  it("label drag moves the label offset", () => {
+    const { container, onEdit } = setup();
+    drag(container.querySelector("text.edge-label")!, [0, 0], [15, -5]);
+    const result = onEdit.mock.calls[0]![0](layout);
+    expect(result).toEqual(moveLabel(layout, key, 15, -5));
+    expect(labelPosition(result.edges[key]!)).toEqual([215, 105]);
+  });
+
+  it("X-2: clicking an edge selects it; dragging it changes nothing", () => {
+    const { container, onEdit, onSelect } = setup();
+    const hit = container.querySelector("path.hit")!;
+    drag(hit, [150, 20], [150, 20]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "edge", key });
+    drag(hit, [150, 20], [190, 80]);
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("X-2: the selected edge's end handles keep the edge selected and never drag", () => {
+    const { container, onEdit, onSelect } = setup({ selection: { kind: "edge", key } });
+    const ends = container.querySelectorAll("circle.end-handle");
+    expect(ends).toHaveLength(2);
+    drag(ends[0]!, [0, 20], [300, 220]);
+    expect(onEdit).not.toHaveBeenCalled();
+    drag(ends[1]!, [300, 220], [300, 220]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "edge", key });
+  });
+
+  it("E6: Cmd+drag on a shape does not move it and acts as Cmd+click", () => {
+    const { container, onEdit, onSelect } = setup({ selection: { kind: "nodes", keys: [A] }, mac: true });
+    fireEvent.pointerDown(nodeEl(container, B), { button: 0, metaKey: true, clientX: 310, clientY: 210, pointerId: 1 });
+    fireEvent.pointerMove(window, { metaKey: true, clientX: 360, clientY: 250, pointerId: 1 });
+    fireEvent.pointerUp(window, { metaKey: true, clientX: 360, clientY: 250, pointerId: 1 });
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [A, B] });
+  });
+
+  it("S44: Alt+click selects the shape behind the topmost one", () => {
+    const overlapping: Layout = { ...layout, nodes: { [A]: boxA, [B]: { ...boxB, x: 50, y: 10 } } };
+    const { container, onSelect } = setup({ layout: overlapping });
+    drag(nodeEl(container, B), [60, 20], [60, 20]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [B] });
+    fireEvent.pointerDown(nodeEl(container, B), { button: 0, altKey: true, clientX: 60, clientY: 20, pointerId: 1 });
+    fireEvent.pointerUp(window, { button: 0, altKey: true, clientX: 60, clientY: 20, pointerId: 1 });
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [A] });
+  });
+});
+
+describe("text measurer", () => {
+  it("falls back to an estimate where there is no canvas", async () => {
+    const { canvasMeasurer } = await import("../../../src/ui/diagram/index.ts");
+    expect(canvasMeasurer()("abcd")).toBe(30);
+  });
+});

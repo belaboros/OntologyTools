@@ -1,0 +1,31 @@
+{
+  "name": "ontology-tools",
+  "private": true,
+  "description": "Monorepo root: workspaces and the repo-wide js-ts quality gate (ADR-0019).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "lint": "npm run lint:eslint && npm run lint:deps",
+    "lint:eslint": "eslint --max-warnings=-1 .",
+    "lint:deps": "depcruise --config .dependency-cruiser.cjs apps libs tools",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "audit": "npm audit --audit-level=high",
+    "metrics": "node tools/quality/js-ts/metrics.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-security": "4.2.1",
+    "globals": "17.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

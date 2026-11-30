@@ -1,0 +1,245 @@
+@prefix : <http://analytical.platform.acme.org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://analytical.platform.acme.org> a owl:Ontology ;
+    rdfs:label "Ontology of the analytical platform of the ACME corporation" .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "Level-1: conceptual understanding for newcomers; Level-2: minimum info needed for the first happy path usage; Level-3: detailed-level with edge cases for experts; Level-4+: hidden/technical ontology elements." .
+
+:status a owl:AnnotationProperty ;
+    rdfs:label "status"@en ;
+    rdfs:range :Status ;
+    skos:definition "Lifecycle status of an ontology element."@en .
+
+# The enum: a class with exactly these four members
+:Status a owl:Class ;
+    rdfs:label "Status"@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) ] ;
+    :level 4 ;
+    .
+
+:FROM_SOURCE_ONTOLOGY a owl:NamedIndividual, :Status ;
+    rdfs:label "ontology source"@en ;
+    skos:definition "Taken from an external ontology source and not reviewed yet."@en ;
+    :level 4 .
+
+:DRAFT a owl:NamedIndividual, :Status ;
+    rdfs:label "draft"@en ;
+    skos:definition "Proposed from text corpus or statement sources."@en ;
+    :level 4 .
+
+:CONFIRMED a owl:NamedIndividual, :Status ;
+    rdfs:label "confirmed"@en ;
+    skos:definition "Reviewed and accepted."@en ;
+    :level 4 .
+
+:EXCLUDED a owl:NamedIndividual, :Status ;
+    rdfs:label "excluded"@en ;
+    skos:definition "Reviewed and deliberately left out."@en ;
+    :level 4 .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) .
+
+# Generic part-whole relation (reusable for other compositions)
+:hasPart a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "has part"@en ;
+    owl:inverseOf :partOf .
+
+:partOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "part of"@en .
+
+
+# Generic ownership relation (reused by PlatformService and PlatformResource)
+:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    skos:definition "The team that is accountable for an element."@en ;
+    owl:inverseOf :owns ;
+    :level 1 ;
+    :status :DRAFT .
+
+:owns a owl:ObjectProperty ;
+    rdfs:label "owns"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposesPlatformService a owl:ObjectProperty ;
+    rdfs:label "exposes platform service"@en ;
+    skos:definition "A platform makes a PlatformService available to its users."@en ;
+    rdfs:range :PlatformService ;
+    owl:inverseOf :exposedBy ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposedBy a owl:ObjectProperty ;
+    rdfs:label "exposed by"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:allowsCreating a owl:ObjectProperty ;
+    rdfs:label "allows creating"@en ;
+    skos:definition "A PlatformService lets ProductTeams create PlatformResources of a kind."@en ;
+    rdfs:domain :PlatformService ;
+    rdfs:range :PlatformResource ;
+    owl:inverseOf :createdWith ;
+    :level 1 ;
+    :status :DRAFT .
+
+:createdWith a owl:ObjectProperty ;
+    rdfs:label "created with"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:createdBy a owl:ObjectProperty ;
+    rdfs:label "created by"@en ;
+    skos:definition "The ProductTeam that created a PlatformResource."@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range :ProductTeam ;
+    owl:inverseOf :creates ;
+    :level 1 ;
+    :status :DRAFT .
+
+:creates a owl:ObjectProperty ;
+    rdfs:label "creates"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+
+:AcmeAnalyticalPlatform a owl:Thing ,
+        # 1. The platform exposes PlatformServices
+        [ a owl:Restriction ;
+          owl:onProperty :exposesPlatformService ;
+          owl:someValuesFrom :PlatformService ] ;
+    rdfs:label "ACME analytical platform"@en ;
+    skos:definition "The analytical data platform at ACME corporation." ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformService a owl:Class ;
+    rdfs:label "PlatformService" ;
+    skos:definition "Service of the platform to be used by ProductTeams to create/use PlatformResources." ;
+    # 2. A PlatformService is owned by a PlatformTeam
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :ownedBy ;
+          owl:someValuesFrom :PlatformTeam ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformTeam a owl:Class ;
+    rdfs:label "PlatformTeam"@en ;
+    skos:definition "Team that builds, runs and owns PlatformServices."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ProductTeam a owl:Class ;
+    rdfs:label "ProductTeam"@en ;
+    skos:definition "Team that uses PlatformServices to create and own PlatformResources."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    skos:definition "A resource created on the platform through a PlatformService."@en ;
+    # 3. Every PlatformResource is created via one or more PlatformServices
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :createdWith ;
+          owl:someValuesFrom :PlatformService ] ,
+        # 5. Every PlatformResource is created by and owned by a ProductTeam
+        #    (exactly one: a PlatformResource cannot be owned by multiple ProductTeams)
+        [ a owl:Restriction ;
+          owl:onProperty :createdBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :ProductTeam ] ,
+        [ a owl:Restriction ;
+          owl:onProperty :ownedBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :ProductTeam ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# 4. Kinds of PlatformResource
+:TDS a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "TDS"@en ;
+    skos:definition "TDS: a PlatformResource of the TDS kind. TODO: expand the abbreviation."@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:Dashboard a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Dashboard"@en ;
+    skos:definition "A visual report of data, built on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:MLModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "ML model"@en ;
+    skos:definition "A machine learning model trained or served on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AnalyticalApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Analytical application"@en ;
+    skos:definition "An application that analyses data, built on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI model"@en ;
+    skos:definition "An AI model (for example a large language model) used on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI application"@en ;
+    skos:definition "An application built on top of one or more AI models."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+
+
+# Environments of the platform (specific individuals)
+:AcmeAnalyticalPlatform :hasPart :LAB , :DEV , :ACC , :PRD .
+
+:LAB a owl:Thing ;
+    rdfs:label "LAB environment"@en ;
+    skos:definition "The LAB environment of the AcmeAnalyticalPlatform."@en ;
+    :partOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:DEV a owl:Thing ;
+    rdfs:label "DEV environment"@en ;
+    skos:definition "The DEV environment of the AcmeAnalyticalPlatform."@en ;
+    :partOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ACC a owl:Thing ;
+    rdfs:label "ACC environment"@en ;
+    skos:definition "The ACC environment of the AcmeAnalyticalPlatform."@en ;
+    :partOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PRD a owl:Thing ;
+    rdfs:label "PRD environment"@en ;
+    skos:definition "The PRD environment of the AcmeAnalyticalPlatform."@en ;
+    :partOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :LAB :DEV :ACC :PRD ) .
+

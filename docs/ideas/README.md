@@ -7,4 +7,5 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 
 | #    | Idea | Scope | Status | Spec / decisions |
 |------|------|-------|--------|------------------|
-| _none yet_ | | | | |
+| [0001](0001-ontology-drawing-app.md) | Ontology drawing application | ontology-diagram-editor | done | [spec 0001](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md), [plan](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/plan.md) |
+| [0002](0002-diagram-editor-visibility-levels-and-layout.md) | Diagram editor: resizable panes, visibility levels and layout tools | ontology-diagram-editor | done | [spec 0002](../../apps/ontology-diagram-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/spec.md), [plan](../../apps/ontology-diagram-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) |

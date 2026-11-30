@@ -1,0 +1,98 @@
+// Spec 0001 AC-23: zoom, pan, fit; spec 0002 AC-18: draw.io's pan and zoom gestures.
+import type { Page } from "@playwright/test";
+import { box, expect, geometry, openWithCli, test } from "./support.ts";
+
+test("fit shows every node", async ({ page, app }) => {
+  await openWithCli(page, app);
+  const viewport = page.locator("g.viewport");
+  const initial = await viewport.getAttribute("transform");
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(viewport).not.toHaveAttribute("transform", initial!);
+  const svg = await box(page.locator("svg.diagram"));
+  await page.mouse.move(svg.x + 30, svg.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(svg.x + 230, svg.y + 130, { steps: 5 });
+  await page.mouse.up();
+  await page.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2);
+  await page.mouse.wheel(0, 300);
+  await page.getByRole("button", { name: "Fit" }).click();
+  const pane = await box(page.locator(".pane-diagram"));
+  for (const rect of await page.locator("g.node rect").all()) {
+    const b = await box(rect);
+    expect(b.x).toBeGreaterThanOrEqual(pane.x - 1);
+    expect(b.y).toBeGreaterThanOrEqual(pane.y - 1);
+    expect(b.x + b.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
+    expect(b.y + b.height).toBeLessThanOrEqual(pane.y + pane.height + 1);
+  }
+});
+
+const transformOf = (page: Page) => page.locator("g.viewport").getAttribute("transform");
+const scaleOf = async (page: Page) => Number(/scale\(([\d.]+)\)/.exec((await transformOf(page))!)![1]);
+
+/** A wheel event as a trackpad sends it in Chromium: legacy wheelDelta 3x the pixel delta on macOS, 1x on Windows. */
+async function trackpadScroll(page: Page, at: { x: number; y: number }, dx: number, dy: number) {
+  await page.evaluate(
+    ([x, y, deltaX, deltaY]) => {
+      const e = new WheelEvent("wheel", { deltaX, deltaY, deltaMode: 0, clientX: x, clientY: y, bubbles: true, cancelable: true });
+      const ratio = /Mac OS X|Macintosh/.test(navigator.userAgent) ? 3 : 1;
+      Object.defineProperty(e, "wheelDeltaY", { value: -ratio * deltaY });
+      document.querySelector("svg.diagram")!.dispatchEvent(e);
+    },
+    [at.x, at.y, dx, dy] as const,
+  );
+}
+
+test("zoom buttons change the scale", async ({ page, app }) => {
+  await openWithCli(page, app);
+  const start = await scaleOf(page);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  expect(await scaleOf(page)).toBeGreaterThan(start);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  expect(await scaleOf(page)).toBeLessThan(start);
+});
+
+// Spec 0002 AC-18, drawio-reference S33 - S41: draw.io's pan and zoom gestures; a left drag on empty canvas no longer pans.
+test("AC-18: trackpad scroll, right-drag and Space+drag pan; mouse wheel and Cmd/Ctrl+wheel zoom; nothing is edited", async ({ page, app }) => {
+  await openWithCli(page, app);
+  const before = await geometry(page);
+  const unsaved = await page.locator(".unsaved").count();
+  const svg = await box(page.locator("svg.diagram"));
+  const corner = { x: svg.x + 10, y: svg.y + svg.height - 10 };
+  const drag = async (button: "left" | "right") => {
+    await page.mouse.move(corner.x, corner.y);
+    await page.mouse.down({ button });
+    await page.mouse.move(corner.x + 50, corner.y - 30, { steps: 4 });
+    await page.mouse.up({ button });
+  };
+  let t = await transformOf(page);
+  await drag("left");
+  expect(await transformOf(page)).toBe(t);
+  await drag("right");
+  expect(await transformOf(page)).not.toBe(t);
+  t = await transformOf(page);
+  await page.locator("svg.diagram").focus();
+  await page.keyboard.down(" ");
+  await drag("left");
+  await page.keyboard.up(" ");
+  expect(await transformOf(page)).not.toBe(t);
+  t = await transformOf(page);
+  const scale = await scaleOf(page);
+  await trackpadScroll(page, { x: svg.x + svg.width / 2, y: svg.y + svg.height / 2 }, 0, 40);
+  expect(await transformOf(page)).not.toBe(t);
+  expect(await scaleOf(page)).toBe(scale);
+  await page.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2);
+  t = await transformOf(page);
+  await page.mouse.wheel(0, -100);
+  // A plain mouse wheel zooms where draw.io detects the device (Chrome), and scrolls on Safari (drawio-reference S39).
+  if (page.context().browser()?.browserType().name() === "webkit") await expect.poll(() => transformOf(page)).not.toBe(t);
+  else await expect.poll(() => scaleOf(page)).toBeGreaterThan(scale);
+  const zoomed = await scaleOf(page);
+  await page.keyboard.down("ControlOrMeta");
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up("ControlOrMeta");
+  await expect.poll(() => scaleOf(page)).toBeGreaterThan(zoomed);
+  const after = await geometry(page);
+  expect(after.nodes).toEqual(before.nodes);
+  await expect(page.locator(".unsaved")).toHaveCount(unsaved);
+});

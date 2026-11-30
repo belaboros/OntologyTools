@@ -1,0 +1,119 @@
+// Types of the drawable graph read from an ontology (plan 0001, "Graph model").
+
+/** Visibility level of an element: 1 core, 2 basic, 3 detailed, 4 technical (spec 0002 FR-1). */
+export type Level = 1 | 2 | 3 | 4;
+
+export type NodeKind = "class" | "individual" | "external";
+export type EdgeKind = "subclass" | "property" | "some" | "only" | "type" | "assertion";
+
+export const EDGE_KINDS: readonly EdgeKind[] = ["subclass", "property", "some", "only", "type", "assertion"];
+
+export interface DiagramNode {
+  /** The node's IRI; also its key in the layout. */
+  key: string;
+  kind: NodeKind;
+  label: string;
+  iri: string;
+  /** Effective visibility level (spec 0002 FR-1). */
+  level: Level;
+}
+
+export interface DiagramEdge {
+  /** `<kind> <subject IRI> <predicate IRI> <object IRI>` (see edgeKey). */
+  key: string;
+  kind: EdgeKind;
+  source: string;
+  target: string;
+  /** The IRI of the property behind the edge (rdfs:subClassOf, rdf:type or the object property). */
+  predicate: string;
+  label: string;
+  /** The IRI whose source lines are highlighted when the edge is selected. */
+  definedBy: string;
+  /**
+   * Level of the defining object property, for property / some / only / assertion edges whose
+   * property has a level value (spec 0002 FR-4). Absent for subclass and type edges.
+   */
+  level?: Level;
+}
+
+/** 1-based, inclusive line range in the Turtle source. */
+export interface SourceRange {
+  startLine: number;
+  endLine: number;
+}
+
+export interface Literal {
+  value: string;
+  language?: string;
+  datatype?: string;
+}
+
+/** One statement about an element that is not drawn: an annotation or a data value. */
+export interface Fact {
+  predicate: string;
+  predicateLabel: string;
+  /** Display text of the value: a literal's lexical form or the prefixed name / label of an IRI. */
+  value: string;
+  language?: string;
+  /** Set when the value is an IRI. */
+  valueIri?: string;
+}
+
+export interface ElementDetails {
+  iri: string;
+  labels: Literal[];
+  annotations: Fact[];
+  dataValues: Fact[];
+  /** Restrictions, blank-node class expressions and punned facts, as Turtle text. */
+  undrawn: string[];
+}
+
+export interface OntologyDetails {
+  iri?: string;
+  labels: Literal[];
+  annotations: Fact[];
+  /** IRIs of object properties that are not drawn as edges (no named-class domain or range). */
+  undrawnProperties: string[];
+}
+
+export type TokenClass = "keyword" | "name" | "iri" | "literal" | "punct" | "comment";
+
+/** A piece of one source line; a line's spans concatenate to exactly that line's text. */
+export interface HighlightSpan {
+  text: string;
+  cls?: TokenClass;
+}
+
+export interface DiagramGraph {
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+  ontology: OntologyDetails;
+  details: Map<string, ElementDetails>;
+  /** Line ranges where each IRI is the subject of a top-level statement. */
+  ranges: Map<string, SourceRange[]>;
+  /** The IRI defined on a source line, if any. */
+  lineIndex: (line: number) => string | undefined;
+  /** Syntax-highlight spans per source line. */
+  highlight: HighlightSpan[][];
+  /** Effective level of every IRI that has a valid level value; absent means level 4 (FR-1). */
+  levels: Map<string, Level>;
+}
+
+export interface EdgeKeyParts {
+  kind: EdgeKind;
+  subject: string;
+  predicate: string;
+  object: string;
+}
+
+export function edgeKey(kind: EdgeKind, subject: string, predicate: string, object: string): string {
+  return `${kind} ${subject} ${predicate} ${object}`;
+}
+
+export function parseEdgeKey(key: string): EdgeKeyParts | undefined {
+  const parts = key.split(" ");
+  if (parts.length !== 4) return undefined;
+  const [kind, subject, predicate, object] = parts as [string, string, string, string];
+  if (!(EDGE_KINDS as readonly string[]).includes(kind)) return undefined;
+  return { kind: kind as EdgeKind, subject, predicate, object };
+}

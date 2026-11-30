@@ -1,0 +1,16 @@
+@prefix : <http://example.org/labels#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Bilingual a owl:Class ;
+    rdfs:label "x"@de , "y"@en .
+
+:Plain a owl:Class ;
+    rdfs:label "plain"@fr , "no language" .
+
+:OnlyOther a owl:Class ;
+    rdfs:label "zzz"@nl , "aaa"@de .
+
+:NoLabel a owl:Class .
+
+<http://elsewhere.org/Unprefixed> a owl:Class .

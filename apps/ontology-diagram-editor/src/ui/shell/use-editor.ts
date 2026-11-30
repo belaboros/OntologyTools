@@ -1,0 +1,200 @@
+// The shell's controller hook: holds the session state and wires its commands to the server API,
+// confirmations (FR-17), the file watch (FR-19), the viewport (FR-23) and the visibility level
+// (spec 0002 FR-2, FR-10, FR-11: one layout file per level, every unsaved level saved).
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { WatchEvent } from "../../api/index.ts";
+import {
+  applyEdit,
+  autoLayoutSession,
+  rebaseAutoLayout,
+  rebaseShowLevel,
+  currentLayout,
+  dismissBanner,
+  fileDeleted,
+  isUnsaved,
+  layoutText,
+  markSaved,
+  openSession,
+  redo,
+  reloadSession,
+  saveFailed,
+  select,
+  selectFromSource,
+  showLevel,
+  undo,
+  unsavedLevels,
+  type BannerKind,
+  type Layout,
+  type Level,
+  type LevelFiles,
+  type LoadOptions,
+  type SessionState,
+  type Selection,
+} from "../../session/index.ts";
+import { centerOn, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
+import type { ApiClient } from "./api-client.ts";
+
+export interface EditorOptions {
+  client: ApiClient;
+  load: LoadOptions;
+  confirm: (message: string) => boolean;
+  paneSize: () => Size;
+}
+
+const UNSAVED_QUESTION = "You have unsaved layout changes. Discard them?";
+const ALL_LEVELS: readonly Level[] = [1, 2, 3, 4];
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+interface Ctx {
+  current: { current: SessionState | undefined };
+  opts: { current: EditorOptions };
+  unwatch: { current: (() => void) | undefined };
+  setSession: (next: SessionState | undefined) => void;
+  update: (change: (s: SessionState) => SessionState) => void;
+  setProblem: (problem: string | undefined) => void;
+  setViewport: (viewport: Viewport) => void;
+  fit: (layout?: Layout) => void;
+}
+
+/** Opening, watching and saving a file. */
+function fileCommands(ctx: Ctx) {
+  const { current, opts, unwatch, setSession, update, setProblem, setViewport, fit } = ctx;
+  const askIfUnsaved = () => !current.current || !isUnsaved(current.current) || opts.current.confirm(UNSAVED_QUESTION);
+
+  const onWatch = async (event: WatchEvent) => {
+      const s = current.current;
+      if (!s) return;
+      if (event === "deleted") return setSession(fileDeleted(s));
+      if (isUnsaved(s) && !opts.current.confirm("The ontology changed on disk. Reload it? Unsaved layout changes of removed elements are lost.")) return;
+      try {
+        const file = await opts.current.client.readFile(s.path);
+        if (current.current?.path === s.path) setSession(await reloadSession(current.current, file.text, opts.current.load));
+      } catch (error) {
+        setProblem(`Reload failed: ${errorText(error)}`);
+      }
+    };
+
+    const readFiles = async (path: string): Promise<LevelFiles> => {
+      const texts = await Promise.all(ALL_LEVELS.map((level) => opts.current.client.readLayout(path, level)));
+      const files: LevelFiles = {};
+      ALL_LEVELS.forEach((level, i) => {
+        if (texts[i] !== undefined) files[level] = texts[i];
+      });
+      return files;
+    };
+
+    const openFile = async (path: string): Promise<boolean> => {
+      if (!askIfUnsaved()) return false;
+      try {
+        const { client, load } = opts.current;
+        const [file, files] = await Promise.all([client.readFile(path), readFiles(path)]);
+        const opened = await openSession({ path, text: file.text, files }, load);
+        unwatch.current?.();
+        unwatch.current = client.watch(path, (e) => void onWatch(e));
+        setProblem(undefined);
+        setSession(opened);
+        setViewport(IDENTITY);
+        fit(currentLayout(opened));
+        history.replaceState(null, "", `#file=${encodeURIComponent(path)}`);
+        return true;
+      } catch (error) {
+        setProblem(`Could not open ${path}: ${errorText(error)}`);
+        return false;
+      }
+    };
+
+    /** Writes one level's file; a failure is reported for that level only (NFR reliability). */
+    const saveLevel = async (s: SessionState, level: Level) => {
+      const text = layoutText(s, level);
+      try {
+        await opts.current.client.saveLayout(s.path, level, text);
+        update((latest) => markSaved(latest, level, text));
+      } catch (error) {
+        update((latest) => saveFailed(latest, level, errorText(error)));
+      }
+    };
+
+    const save = async () => {
+      const s = current.current;
+      if (!s?.graph) return;
+      await Promise.all(unsavedLevels(s).map((level) => saveLevel(s, level)));
+    };
+
+  return { openFile, save };
+}
+
+export function useEditor(options: EditorOptions) {
+  const [session, setSessionState] = useState<SessionState | undefined>(undefined);
+  const [viewport, setViewport] = useState<Viewport>(IDENTITY);
+  const [problem, setProblem] = useState<string | undefined>(undefined);
+  const current = useRef<SessionState | undefined>(undefined);
+  const opts = useRef(options);
+  opts.current = options;
+  const unwatch = useRef<(() => void) | undefined>(undefined);
+
+  const setSession = (next: SessionState | undefined) => {
+    current.current = next;
+    setSessionState(next);
+  };
+  const update = (change: (s: SessionState) => SessionState) => {
+    if (current.current) setSession(change(current.current));
+  };
+  const fit = (layout: Layout | undefined = current.current && currentLayout(current.current)) => {
+    const pane = opts.current.paneSize();
+    if (layout && pane.w > 0 && pane.h > 0) setViewport(fitView(layout, pane));
+  };
+
+  const { openFile, save } = fileCommands({ current, opts, unwatch, setSession, update, setProblem, setViewport, fit });
+
+  const centerOnKey = (key: string) => {
+    const box = current.current && currentLayout(current.current).nodes[key];
+    const pane = opts.current.paneSize();
+    if (box && pane.w > 0) setViewport((vp) => centerOn(vp, box, pane));
+  };
+
+  useEffect(() => () => unwatch.current?.(), []);
+
+  return {
+    session,
+    viewport,
+    problem,
+    setViewport,
+    openFile,
+    save,
+    fit: () => fit(),
+    zoom: (factor: number) => {
+      const pane = opts.current.paneSize();
+      setViewport((vp) => zoomAt(vp, factor, [pane.w / 2, pane.h / 2]));
+    },
+    edit: (fn: (layout: Layout) => Layout) => update((s) => applyEdit(s, fn)),
+    undo: () => update(undo),
+    redo: () => update(redo),
+    // Async commands apply their result to the state at the time they finish, so edits made
+    // meanwhile are kept (review T25).
+    autoLayout: async () => {
+      const before = current.current;
+      if (!before) return;
+      const result = await autoLayoutSession(before, opts.current.load);
+      if (current.current) setSession(rebaseAutoLayout(current.current, before, result));
+    },
+    showLevel: async (level: Level) => {
+      const before = current.current;
+      if (!before) return;
+      const shown = await showLevel(before, level, opts.current.load);
+      if (current.current) setSession(rebaseShowLevel(current.current, shown));
+    },
+    select: (selection: Selection | undefined) => update((s) => select(s, selection)),
+    selectAndCenter: (key: string) => {
+      const s = current.current;
+      if (!s?.graph) return;
+      const next = selectFromSource(s, key);
+      setSession(next);
+      if (next.selection?.kind === "nodes") centerOnKey(key);
+    },
+    dismiss: (kind: BannerKind) => update((s) => dismissBanner(s, kind)),
+    dismissProblem: () => setProblem(undefined),
+    isUnsaved: () => (current.current ? isUnsaved(current.current) : false),
+  };
+}
+
+export type Editor = ReturnType<typeof useEditor>;

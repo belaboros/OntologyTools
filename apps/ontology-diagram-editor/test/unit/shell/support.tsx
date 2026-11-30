@@ -1,0 +1,75 @@
+// Shared harness of the shell tests: a fake server behind the ApiClient interface, fixtures and
+// small gesture helpers.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fireEvent, render, waitFor } from "@testing-library/preact";
+import { expect } from "vitest";
+import type { LayoutLevel, WatchEvent } from "../../../src/api/index.ts";
+import { levelLayout, readDocument, serializeLayout } from "../../../src/codec/index.ts";
+import type { Level } from "../../../src/model/index.ts";
+import { App, type ApiClient } from "../../../src/ui/shell/index.ts";
+
+export const NS = "http://analytical.platform.acme.org#";
+export const acme = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8");
+export const measure = (t: string) => t.length * 7;
+
+export class FakeServer implements ApiClient {
+  files = new Map<string, string>([["acme-v2.owl.ttl", acme], ["other.owl.ttl", acme.replace(":TDS a owl:Class", ":TDS2 a owl:Class")]]);
+  /** Layout files by `<path>.L<level>.json`. */
+  layouts = new Map<string, string>();
+  saveError: string | undefined;
+  /** Levels whose save fails with saveError (all levels when empty). */
+  failLevels = new Set<LayoutLevel>();
+  listeners = new Map<string, (e: WatchEvent) => void>();
+  initialFile: string | undefined = "acme-v2.owl.ttl";
+  saves: [string, string, LayoutLevel][] = [];
+  session = async () => ({ root: "data", ...(this.initialFile ? { initialFile: this.initialFile } : {}) });
+  list = async (dir: string) => ({ dir, entries: dir === "" ? [{ name: "sub", kind: "dir" as const }, ...[...this.files.keys()].map((name) => ({ name, kind: "ttl" as const }))] : [] });
+  readFile = async (path: string) => {
+    const text = this.files.get(path);
+    if (text === undefined) throw new Error("404");
+    return { path, text, mtimeMs: 1 };
+  };
+  readLayout = async (path: string, level: LayoutLevel) => this.layouts.get(`${path}.L${level}.json`);
+  saveLayout = async (path: string, level: LayoutLevel, text: string) => {
+    if (this.saveError && (!this.failLevels.size || this.failLevels.has(level))) throw new Error(this.saveError);
+    this.saves.push([path, text, level]);
+    this.layouts.set(`${path}.L${level}.json`, text);
+  };
+  watch = (path: string, onEvent: (e: WatchEvent) => void) => {
+    this.listeners.set(path, onEvent);
+    return () => this.listeners.delete(path);
+  };
+}
+
+/** Gives `path` a layout file for `level` equal to its auto-layout, so that level opens without unsaved changes. */
+export async function seedLevel(server: FakeServer, level: Level = 1, path = "acme-v2.owl.ttl") {
+  const doc = readDocument(server.files.get(path)!);
+  if ("parseError" in doc) throw new Error("fixture does not parse");
+  server.layouts.set(`${path}.L${level}.json`, serializeLayout((await levelLayout(doc.graph, level, {}, { measure })).layout));
+}
+
+export async function startApp(server: FakeServer, confirm: (message: string) => boolean) {
+  const utils = render(<App client={server} measure={measure} confirm={confirm} />);
+  await waitFor(() => expect(utils.container.querySelector("svg.diagram")).not.toBeNull(), { timeout: 5000 });
+  return utils;
+}
+
+export function dragNode(container: Element, key: string) {
+  const node = container.querySelector(`g.node[data-key="${key}"]`)!;
+  fireEvent.pointerDown(node, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(window, { clientX: 60, clientY: 40 });
+  fireEvent.pointerUp(window, { clientX: 60, clientY: 40 });
+}
+
+export const button = (container: Element, name: string) =>
+  [...container.querySelectorAll("button")].find((b) => b.textContent?.includes(name) || b.title === name)!;
+
+/** The level selector of the toolbar. */
+export const levelSelect = (container: Element) => container.querySelector<HTMLSelectElement>("select.level")!;
+
+export function chooseLevel(container: Element, level: Level) {
+  const select = levelSelect(container);
+  select.value = String(level);
+  fireEvent.change(select);
+}

@@ -1,0 +1,9 @@
+{
+  "$comment": "End-to-end tests: Node code (Playwright, the CLI) plus callbacks that run in the browser (page.evaluate), so both Node and DOM types.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["test/e2e/**/*.ts", "test/fixtures/**/*.ts", "playwright.config.ts"]
+}

@@ -1,0 +1,154 @@
+{
+  "$comment": "Logical components inside the ontology-diagram-editor app. Paths are relative to the repository root and must stay under apps/ontology-diagram-editor/. Dependencies on libraries are declared at system level (root docs/architecture/components.json) and may be listed here as external.",
+  "components": [
+    {
+      "name": "diagram-model",
+      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/model/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/ontology-diagram-editor/src/model/index.ts"
+      ]
+    },
+    {
+      "name": "ontology-reader",
+      "responsibility": "Reads Turtle text into the drawable graph with each element's level, its element details and source line ranges, or a parse error with its line.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/reader/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/reader/index.ts"
+      ]
+    },
+    {
+      "name": "layout-editing",
+      "responsibility": "Applies orthogonality-preserving edits to a layout: node, group, segment and label moves, and simple orthogonal routes.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/layout/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/layout/index.ts"
+      ]
+    },
+    {
+      "name": "auto-layout",
+      "responsibility": "Computes positions, orthogonal routes and label positions for a whole graph with ELK, or for new elements around a kept layout.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/autolayout/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/autolayout/index.ts"
+      ]
+    },
+    {
+      "name": "document-codec",
+      "responsibility": "Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/codec/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "ontology-reader",
+        "auto-layout"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/codec/index.ts"
+      ]
+    },
+    {
+      "name": "session",
+      "responsibility": "Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands to it.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/session/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "document-codec",
+        "layout-editing",
+        "auto-layout"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/session/index.ts"
+      ]
+    },
+    {
+      "name": "diagram-view",
+      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, zoom and pan) into selection changes, layout edits and viewport changes.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/ui/diagram/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/ui/diagram/index.ts"
+      ]
+    },
+    {
+      "name": "source-view",
+      "responsibility": "Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/ui/source/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/ui/source/index.ts"
+      ]
+    },
+    {
+      "name": "app-shell",
+      "responsibility": "Wires resizable panes, toolbar with level selector, file browser, details panel, banners and keyboard shortcuts to the session and the server API.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/ui/shell/**"
+      ],
+      "mayDependOn": [
+        "session",
+        "diagram-view",
+        "source-view",
+        "api-contract"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/ui/shell/index.ts"
+      ]
+    },
+    {
+      "name": "api-contract",
+      "responsibility": "Defines the HTTP routes and message types shared by the server and the browser.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/api/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/ontology-diagram-editor/src/api/index.ts"
+      ]
+    },
+    {
+      "name": "server",
+      "responsibility": "Serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/server/**"
+      ],
+      "mayDependOn": [
+        "api-contract"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/server/index.ts"
+      ]
+    }
+  ]
+}

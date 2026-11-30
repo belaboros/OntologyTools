@@ -1,0 +1,12 @@
+{
+  "$comment": "Browser code (everything but the server) and its tests.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "types": ["vite/client"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "test/**/*.tsx", "*.config.ts"],
+  "exclude": ["src/server/**", "test/unit/server/**", "test/e2e/**", "playwright.config.ts"]
+}
