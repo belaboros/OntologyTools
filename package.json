@@ -14,10 +14,12 @@
     "lint": "npm run lint:eslint && npm run lint:deps",
     "lint:eslint": "eslint --max-warnings=-1 .",
     "lint:deps": "depcruise --config .dependency-cruiser.cjs apps libs tools",
-    "test": "npm test --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && npm run test:tools",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "audit": "npm audit --audit-level=high",
-    "metrics": "node tools/quality/js-ts/metrics.mjs"
+    "metrics": "node tools/quality/js-ts/metrics.mjs",
+    "test:tools": "node --test \"tools/**/*.test.mjs\"",
+    "check:promotion-steps": "node tools/ontology/check-promotion-steps.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -25,6 +27,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-security": "4.2.1",
     "globals": "17.14.0",
+    "n3": "2.13.12",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   }
