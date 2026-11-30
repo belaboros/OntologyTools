@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
 - **Last updated:** 2026-11-30
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-0005](adr/0005-drawio-interaction-parity-by-reimplementation.md))
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-0005](adr/0005-drawio-interaction-parity-by-reimplementation.md)), and of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-0006](adr/0006-copy-for-drawio-as-generated-graph-model-xml.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -24,11 +24,16 @@ flowchart LR
     server["<b>ontology-diagram-editor</b> server<br/><i>Node, 127.0.0.1 only</i>"]
     files[("Files under the start folder<br/><i>*.ttl (read), *.ttl.L1.json … *.ttl.L4.json (read/write)</i>")]
     editor(["Text editor<br/><i>edits the .ttl</i>"])
+    clip[("System clipboard")]
+    drawio(["draw.io desktop app"])
     user -- "views, drags, saves" --> browser
     browser -- "HTTP + SSE on localhost" --> server
     server -- "read, atomic write, watch" --> files
     user -- "edits" --> editor
     editor -- "writes" --> files
+    browser -- "Copy for draw.io: graph-model XML" --> clip
+    user -- "pastes (Cmd+V)" --> drawio
+    drawio -- "reads" --> clip
     classDef system fill:#1f6feb,color:#fff,stroke:#1f6feb
     class server,browser system
 ```
@@ -45,6 +50,7 @@ flowchart TB
         shell["app-shell"]
         session["session"]
         dview["diagram-view"]
+        drawio["drawio-export"]
         sview["source-view"]
         codec["document-codec"]
         auto["auto-layout"]
@@ -56,11 +62,12 @@ flowchart TB
         server["server"]
     end
     api["api-contract"]
-    shell --> session & dview & sview & api
+    shell --> session & dview & drawio & sview & api
     session --> codec & edit & auto & model
     codec --> reader & auto & model
     auto --> edit & model
     dview --> edit & model
+    drawio --> edit & model
     sview --> model
     reader --> model
     edit --> model
@@ -74,10 +81,11 @@ flowchart TB
 | layout-editing | Applies orthogonality-preserving edits to a layout: node, group, segment and label moves, and simple orthogonal routes. | diagram-model | `src/layout/` |
 | auto-layout | Computes positions, orthogonal routes and label positions for a whole graph with ELK, or for new elements around a kept layout. | diagram-model, layout-editing | `src/autolayout/` |
 | document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text. | diagram-model, ontology-reader, auto-layout | `src/codec/` |
-| session | Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands to it. | diagram-model, document-codec, layout-editing, auto-layout | `src/session/` |
-| diagram-view | Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, zoom and pan) into selection changes, layout edits and viewport changes. | diagram-model, layout-editing | `src/ui/diagram/` |
+| session | Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout | `src/session/` |
+| diagram-view | Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing | `src/ui/diagram/` |
+| drawio-export | Turns a set of visible shapes and edges with their layout into draw.io graph-model XML. | diagram-model, layout-editing | `src/drawio/` |
 | source-view | Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements. | diagram-model | `src/ui/source/` |
-| app-shell | Wires resizable panes, toolbar with level selector, file browser, details panel, banners and keyboard shortcuts to the session and the server API. | session, diagram-view, source-view, api-contract | `src/ui/shell/` |
+| app-shell | Wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract | `src/ui/shell/` |
 | api-contract | Defines the HTTP routes and message types shared by the server and the browser. | — | `src/api/` |
 | server | Serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events. | api-contract | `src/server/` |
 
@@ -86,15 +94,16 @@ flowchart TB
 <!-- coupling:begin (generated, do not edit) -->
 ```mermaid
 flowchart LR
-    diagram_model["diagram-model<br/>7·0·0"]
+    diagram_model["diagram-model<br/>8·0·0"]
     ontology_reader["ontology-reader<br/>1·1·0.5"]
-    layout_editing["layout-editing<br/>2·1·0.33"]
+    layout_editing["layout-editing<br/>3·1·0.25"]
     auto_layout["auto-layout<br/>2·2·0.5"]
     document_codec["document-codec<br/>1·3·0.75"]
     session["session<br/>1·3·0.75"]
     diagram_view["diagram-view<br/>1·2·0.67"]
+    drawio_export["drawio-export<br/>1·2·0.67"]
     source_view["source-view<br/>1·1·0.5"]
-    app_shell["app-shell<br/>0·4·1"]
+    app_shell["app-shell<br/>0·5·1"]
     api_contract["api-contract<br/>2·0·0"]
     server["server<br/>0·1·1"]
     auto_layout -->|2| layout_editing
@@ -104,17 +113,20 @@ flowchart LR
     ontology_reader -->|7| diagram_model
     document_codec -->|4| diagram_model
     document_codec -->|3| auto_layout
+    drawio_export -->|1| layout_editing
+    drawio_export -->|2| diagram_model
     server -->|3| api_contract
-    session -->|2| document_codec
-    session -->|4| diagram_model
+    session -->|5| diagram_model
     session -->|1| auto_layout
+    session -->|2| document_codec
     diagram_view -->|10| diagram_model
     diagram_view -->|3| layout_editing
     app_shell -->|4| api_contract
-    app_shell -->|4| session
+    app_shell -->|5| session
     app_shell -->|3| diagram_view
     app_shell -->|1| source_view
     source_view -->|1| diagram_model
+    app_shell -->|1| drawio_export
 ```
 
 _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: boundary violation or cycle._
@@ -198,6 +210,34 @@ sequenceDiagram
     V->>Sh: onEdit(moveNodes …): one edit
     Sh->>Se: applyEdit on the shown level (one undo step)
 ```
+
+### Copy for draw.io
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant V as diagram-view
+    participant Sh as app-shell
+    participant Se as session
+    participant D as drawio-export
+    participant C as Clipboard API
+    U->>Sh: Copy for draw.io button
+    U->>V: or Cmd/Ctrl+C on the focused diagram (not while dragging)
+    V->>Sh: onCopy()
+    Sh->>Se: partToCopy(state): selected shapes and the edges between them, or the whole visible level
+    alt edge selected or nothing visible
+        Se-->>Sh: refusal
+        Sh->>Sh: notice; clipboard untouched
+    else
+        Se-->>Sh: shapes, edges, current (possibly unsaved) layout
+        Sh->>D: toDrawioXml(part)
+        D-->>Sh: <mxGraphModel> text
+        Sh->>C: writeText(xml)
+        C-->>Sh: ok → notice "Copied N shapes and M edges for draw.io" (4 s) / refused → error banner
+    end
+```
+
+The session is never changed by a copy (spec 0003 FR-8).
 
 ### File changed on disk
 

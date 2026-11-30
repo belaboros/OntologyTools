@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { serializeLayout } from "../../../src/codec/index.ts";
 import { openSession, type SessionState } from "../../../src/session/index.ts";
 
 export const measure = (text: string) => text.length * 7;
 export const NS = "http://analytical.platform.acme.org#";
-export const acme = readFileSync(new URL("../../fixtures/acme-v2.owl.ttl", import.meta.url), "utf8");
+export const acme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures/acme-v2.owl.ttl"), "utf8");
 
 /** Opens at level 1, with `layoutText` as the level-1 layout file if given. */
 export async function opened(text = acme, layoutText?: string): Promise<SessionState> {

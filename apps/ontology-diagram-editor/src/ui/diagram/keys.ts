@@ -1,6 +1,7 @@
 // The diagram's keyboard while its <svg> has focus (spec 0002 FR-15, FR-23, X-3, X-6, X-9;
 // drawio-reference S25 - S31, E3, E6). keyCommand is pure; the view applies the command. Keys the
-// app handles elsewhere (Cmd/Ctrl+S, Z) are left alone; draw.io editing keys are swallowed.
+// app handles elsewhere (Cmd/Ctrl+S, Z) are left alone; Cmd/Ctrl+C is Copy for draw.io (spec 0003
+// FR-7); the other draw.io editing keys are swallowed.
 import type { Box, Layout } from "../../model/index.ts";
 import { moveNodes } from "../../layout/index.ts";
 import { nextSelection, nodeKeys, type Direction } from "./selection.ts";
@@ -12,6 +13,8 @@ export type KeyCommand =
   | { type: "nearest"; direction: Direction }
   | { type: "selectAll" }
   | { type: "clear" }
+  /** Copy for draw.io (spec 0003 FR-7); the view hands it to its onCopy prop. */
+  | { type: "copy" }
   /** The key is consumed and does nothing (draw.io features the app does not have, X-3, X-6). */
   | { type: "swallow" };
 
@@ -27,7 +30,7 @@ const ARROWS: Record<string, [Direction, number, number]> = {
 /** Steps of the reference version: 1 px, Shift = the grid size (drawio-reference). */
 export const NUDGE_STEP = 1;
 
-const SWALLOWED_WITH_TOGGLE = new Set(["c", "v", "x", "d"]);
+const SWALLOWED_WITH_TOGGLE = new Set(["v", "x", "d"]);
 
 function arrow(e: KeyLike, toggle: boolean): KeyCommand | undefined {
   const found = ARROWS[e.key];
@@ -54,6 +57,7 @@ const PLAIN: Record<string, KeyCommand> = {
 function withToggle(e: KeyLike): KeyCommand | undefined {
   const key = e.key.toLowerCase();
   if (key === "a") return e.shiftKey ? { type: "clear" } : { type: "selectAll" };
+  if (key === "c") return { type: "copy" };
   return SWALLOWED_WITH_TOGGLE.has(key) ? { type: "swallow" } : undefined;
 }
 

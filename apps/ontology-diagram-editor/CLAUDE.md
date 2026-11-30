@@ -29,7 +29,7 @@ Tech stack (plan 0001, ADR-0001/0002): TypeScript; Node.js server with built-in 
 | Build | `npm run build -w apps/ontology-diagram-editor` |
 | Run | `tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- [<file.ttl>] [--root <dir>]` |
 | Unit tests | `npm test -w apps/ontology-diagram-editor` |
-| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too) |
+| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too). `test/e2e/drawio-cli.spec.ts` (spec 0003 AC-8) needs the draw.io desktop app at `/Applications/draw.io.app` (reference v32.7.4) and is skipped without it; the clipboard tests run in Chromium only |
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:

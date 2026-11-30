@@ -1,5 +1,5 @@
 // Toolbar (plan "UI behaviour"): Open…, the visibility level selector (spec 0002 FR-2), Auto-layout,
-// Undo, Redo, Save, Fit, Zoom −/+, Export SVG, and the file name with the unsaved marker for the
+// Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
 // current level and the other levels (FR-17; spec 0002 FR-10).
 import { LEVELS, type Level } from "../../session/index.ts";
 
@@ -20,6 +20,7 @@ export interface ToolbarProps {
   onFit: () => void;
   onZoom: (factor: number) => void;
   onExport: () => void;
+  onCopy: () => void;
 }
 
 /** "● unsaved (also L2)" when the shown level is unsaved, "L1, L2 unsaved" when only others are. */
@@ -81,6 +82,9 @@ export function Toolbar(p: ToolbarProps) {
       </button>
       <button type="button" onClick={p.onExport} disabled={noDiagram}>
         Export SVG
+      </button>
+      <button type="button" onClick={p.onCopy} disabled={noDiagram} title="Copy for draw.io (Cmd/Ctrl-C)">
+        Copy for draw.io
       </button>
       <span class="file-name">
         {p.fileName ?? "No file open"}

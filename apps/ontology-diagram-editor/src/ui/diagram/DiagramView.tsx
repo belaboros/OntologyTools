@@ -28,6 +28,8 @@ export interface DiagramViewProps {
   emptyMessage?: string | undefined;
   /** Receives the <svg> element, e.g. for export. */
   svgRef?: { current: SVGSVGElement | null } | undefined;
+  /** Copy for draw.io: Cmd/Ctrl+C on the focused diagram, not while a drag is in progress (spec 0003 FR-7). */
+  onCopy?: (() => void) | undefined;
   /** macOS key conventions (Cmd toggles, Ctrl+click pans); detected from the browser by default. */
   mac?: boolean | undefined;
 }
@@ -176,7 +178,9 @@ export function DiagramView(props: DiagramViewProps) {
     const cmd = keyCommand(e, mac);
     if (!cmd) return;
     e.preventDefault();
-    applyKey(cmd, { layout: props.layout, selection, drawn: drawOrder, onEdit: props.onEdit, onSelect });
+    if (cmd.type === "copy") {
+      if (!gestures.dragging()) props.onCopy?.();
+    } else applyKey(cmd, { layout: props.layout, selection, drawn: drawOrder, onEdit: props.onEdit, onSelect });
   };
   return (
     <svg class="diagram" ref={setSvg} onWheel={wheel.onWheel} xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" tabindex={0} onKeyDown={onKeyDown} onContextMenu={(e) => e.preventDefault()}>

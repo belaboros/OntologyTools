@@ -84,6 +84,6 @@ Diagram for every scenario unless stated: shapes A, B, C in a row with 100 px ga
 | E3 | Cmd+Arrow / Cmd+Shift+Arrow | resizes | nothing | X-3 |
 | E4 | hover a shape | blue arrows | nothing | X-4 |
 | E5 | double-click shape / canvas / edge | edit text / shape picker / add label | same as a single click | X-5 |
-| E6 | Delete, Cmd+C/V/X, Cmd+D, Cmd+drag, Alt+Shift+Arrow | delete / copy / duplicate / clone | nothing is created or deleted; Cmd+drag on a shape acts as Cmd+click (draw.io's original does not move either) | X-6 |
+| E6 | Delete, Cmd+C/V/X, Cmd+D, Cmd+drag, Alt+Shift+Arrow | delete / copy / duplicate / clone | nothing is created or deleted; Cmd+drag on a shape acts as Cmd+click (draw.io's original does not move either). Since [spec 0003](../0003-copy-paste-diagram-into-drawio/spec.md) FR-7, Cmd/Ctrl+C on the focused diagram is **Copy for draw.io**: it writes the clipboard and still changes nothing in the diagram | X-6 |
 | E7 | Cmd+Shift+Alt drag | insert space | nothing | X-9 |
 | E8 | page outline and scrollbars | shown | none | X-10 |

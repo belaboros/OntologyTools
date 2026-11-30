@@ -24,6 +24,7 @@ html, body, #app { height: 100%; margin: 0; }
 
 .banners .banner { padding: 6px 12px; border-bottom: 1px solid var(--line); background: #eff6ff; }
 .banners .banner-parse-error, .banners .banner-save-failed, .banners .banner-error { background: #fef2f2; color: #991b1b; }
+.banners .banner-info { background: #f0fdf4; color: #166534; }
 .banners .banner-deleted, .banners .banner-layout-ignored { background: #fffbeb; color: #92400e; }
 .banners button { border: none; background: none; cursor: pointer; float: right; }
 

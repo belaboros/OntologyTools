@@ -69,6 +69,11 @@ function Banners({ editor }: { editor: Editor }) {
           {editor.problem} <button type="button" onClick={editor.dismissProblem}>×</button>
         </div>
       ) : null}
+      {editor.notice ? (
+        <div class="banner banner-info" role="status">
+          {editor.notice}
+        </div>
+      ) : null}
       {banners.map((b) => (
         <div key={`${b.kind} ${b.level ?? ""}`} class={`banner banner-${b.kind}`}>
           {b.message} <button type="button" onClick={() => editor.dismiss(b.kind)} aria-label="Dismiss">×</button>
@@ -101,6 +106,7 @@ function DiagramPane({ editor, session, svg }: { editor: Editor; session: Sessio
       onSelect={(s: DiagramSelection) => editor.select(s)}
       onEdit={editor.edit}
       onViewport={editor.setViewport}
+      onCopy={() => void editor.copy()}
       svgRef={svg}
     />
   );
@@ -153,6 +159,7 @@ function toolbarProps(editor: Editor, onOpen: () => void, onExport: () => void):
     onFit: editor.fit,
     onZoom: editor.zoom,
     onExport,
+    onCopy: () => void editor.copy(),
   };
 }
 

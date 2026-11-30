@@ -145,3 +145,40 @@ export async function dragBy(page: Page, locator: Locator, dx: number, dy: numbe
   await page.mouse.up();
   if (options.exact) await page.keyboard.up("Alt");
 }
+
+/**
+ * Spec 0003: lets the page read and write the system clipboard. Playwright can grant clipboard
+ * access only in Chromium, so clipboard tests are skipped in other browsers (Safari: manual check).
+ */
+export async function useClipboard(page: Page, browserName: string): Promise<void> {
+  test.skip(browserName !== "chromium", "Playwright reads the clipboard only in Chromium");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+}
+
+export const readClipboard = (page: Page): Promise<string> => page.evaluate(() => navigator.clipboard.readText());
+
+export const writeClipboard = (page: Page, text: string): Promise<void> => page.evaluate((t) => navigator.clipboard.writeText(t), text);
+
+export interface CopiedModel {
+  vertices: { iri: string; x: number; y: number }[];
+  connectors: number;
+  labels: string[];
+}
+
+/** The vertices (data `iri`, position), connector count and labels of draw.io graph-model XML. */
+export function readCopied(page: Page, xml: string): Promise<CopiedModel> {
+  return page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length || doc.documentElement.tagName !== "mxGraphModel") throw new Error("not a graph model");
+    const objects = [...doc.querySelectorAll("root > object")];
+    const vertices = objects
+      .filter((o) => o.querySelector("mxCell")!.getAttribute("vertex") === "1")
+      .map((o) => {
+        const g = o.querySelector("mxGeometry")!;
+        return { iri: o.getAttribute("iri")!, x: Number(g.getAttribute("x")), y: Number(g.getAttribute("y")) };
+      });
+    const connectors = objects.filter((o) => o.querySelector("mxCell")!.getAttribute("edge") === "1").length;
+    const labels = [...objects.map((o) => o.getAttribute("label") ?? ""), ...[...doc.querySelectorAll("root > mxCell[value]")].map((c) => c.getAttribute("value")!)].filter(Boolean);
+    return { vertices, connectors, labels };
+  }, xml);
+}

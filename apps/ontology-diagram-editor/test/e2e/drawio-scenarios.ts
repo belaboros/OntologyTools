@@ -784,8 +784,10 @@ export const EXCEPTED: Scenario[] = [
     run: async (h) => {
       await h.select("A");
       const before = await h.snapshot();
-      for (const k of ["Delete", "Backspace", "ControlOrMeta+c", "ControlOrMeta+v", "ControlOrMeta+x", "ControlOrMeta+d", "Alt+Shift+ArrowRight"]) await h.page.keyboard.press(k);
       await h.dragBy("B", 60, 40, { mods: ["ControlOrMeta"] });
+      // Keys after the drag: Cmd/Ctrl+C is Copy for draw.io since spec 0003 FR-7, and its notice or
+      // error banner moves the diagram pane down, which would make a later drag miss its shape.
+      for (const k of ["Delete", "Backspace", "ControlOrMeta+c", "ControlOrMeta+v", "ControlOrMeta+x", "ControlOrMeta+d", "Alt+Shift+ArrowRight"]) await h.page.keyboard.press(k);
       expect(await h.snapshot()).toBe(before);
       await h.expectSelected("A", "B");
     },

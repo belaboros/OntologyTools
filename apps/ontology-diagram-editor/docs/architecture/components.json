@@ -69,7 +69,7 @@
     },
     {
       "name": "session",
-      "responsibility": "Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands to it.",
+      "responsibility": "Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes.",
       "paths": [
         "apps/ontology-diagram-editor/src/session/**"
       ],
@@ -85,7 +85,7 @@
     },
     {
       "name": "diagram-view",
-      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, zoom and pan) into selection changes, layout edits and viewport changes.",
+      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/diagram/**"
       ],
@@ -95,6 +95,20 @@
       ],
       "public": [
         "apps/ontology-diagram-editor/src/ui/diagram/index.ts"
+      ]
+    },
+    {
+      "name": "drawio-export",
+      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/drawio/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/drawio/index.ts"
       ]
     },
     {
@@ -112,13 +126,14 @@
     },
     {
       "name": "app-shell",
-      "responsibility": "Wires resizable panes, toolbar with level selector, file browser, details panel, banners and keyboard shortcuts to the session and the server API.",
+      "responsibility": "Wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/shell/**"
       ],
       "mayDependOn": [
         "session",
         "diagram-view",
+        "drawio-export",
         "source-view",
         "api-contract"
       ],

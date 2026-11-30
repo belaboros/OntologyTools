@@ -1,19 +1,19 @@
 {
   "date": "2026-11-30",
-  "commit": "682d56494bfd9df5bba510def8c03632aab0bed6",
+  "commit": "eb2e1ab85e8606d79ac0d309ccdb1c4b65634ade",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 641,
-    "ccAvg": 2.55,
+    "count": 689,
+    "ccAvg": 2.51,
     "ccMax": 10,
     "overWarn": []
   },
   "components": [
     {
       "name": "diagram-model",
-      "ca": 7,
+      "ca": 8,
       "ce": 0,
       "instability": 0,
       "relationalCohesion": 1.25,
@@ -37,12 +37,12 @@
     },
     {
       "name": "layout-editing",
-      "ca": 2,
+      "ca": 3,
       "ce": 1,
-      "instability": 0.33,
+      "instability": 0.25,
       "relationalCohesion": 1.71,
       "abstractness": 0.5,
-      "distance": 0.17,
+      "distance": 0.25,
       "externalDeps": [],
       "modules": 7
     },
@@ -75,11 +75,11 @@
       "ca": 1,
       "ce": 3,
       "instability": 0.75,
-      "relationalCohesion": 1.33,
-      "abstractness": 0.67,
-      "distance": 0.42,
+      "relationalCohesion": 1.75,
+      "abstractness": 0.63,
+      "distance": 0.38,
       "externalDeps": [],
-      "modules": 3
+      "modules": 4
     },
     {
       "name": "diagram-view",
@@ -94,6 +94,17 @@
         "preact"
       ],
       "modules": 16
+    },
+    {
+      "name": "drawio-export",
+      "ca": 1,
+      "ce": 2,
+      "instability": 0.67,
+      "relationalCohesion": 1.25,
+      "abstractness": 1,
+      "distance": 0.67,
+      "externalDeps": [],
+      "modules": 4
     },
     {
       "name": "source-view",
@@ -111,15 +122,15 @@
     {
       "name": "app-shell",
       "ca": 0,
-      "ce": 4,
+      "ce": 5,
       "instability": 1,
-      "relationalCohesion": 1.6,
-      "abstractness": 0.79,
-      "distance": 0.79,
+      "relationalCohesion": 1.55,
+      "abstractness": 0.73,
+      "distance": 0.73,
       "externalDeps": [
         "preact"
       ],
-      "modules": 10
+      "modules": 11
     },
     {
       "name": "api-contract",
@@ -181,24 +192,34 @@
       "count": 3
     },
     {
+      "from": "drawio-export",
+      "to": "layout-editing",
+      "count": 1
+    },
+    {
+      "from": "drawio-export",
+      "to": "diagram-model",
+      "count": 2
+    },
+    {
       "from": "server",
       "to": "api-contract",
       "count": 3
     },
     {
       "from": "session",
-      "to": "document-codec",
-      "count": 2
-    },
-    {
-      "from": "session",
       "to": "diagram-model",
-      "count": 4
+      "count": 5
     },
     {
       "from": "session",
       "to": "auto-layout",
       "count": 1
+    },
+    {
+      "from": "session",
+      "to": "document-codec",
+      "count": 2
     },
     {
       "from": "diagram-view",
@@ -218,7 +239,7 @@
     {
       "from": "app-shell",
       "to": "session",
-      "count": 4
+      "count": 5
     },
     {
       "from": "app-shell",
@@ -233,6 +254,11 @@
     {
       "from": "source-view",
       "to": "diagram-model",
+      "count": 1
+    },
+    {
+      "from": "app-shell",
+      "to": "drawio-export",
       "count": 1
     }
   ],

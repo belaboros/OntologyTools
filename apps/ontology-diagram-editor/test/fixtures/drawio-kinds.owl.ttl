@@ -1,0 +1,40 @@
+@prefix : <http://example.org/kinds#> .
+@prefix ext: <http://other.example.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Spec 0003 T1 / AC-11: one node of each kind, one edge of each kind, all at level 1; a label with
+# special characters and a line break; two parallel property edges between :Dataset and :Team.
+:level a owl:AnnotationProperty .
+
+:Dataset a owl:Class ;
+    rdfs:label "Dataset" ;
+    :level 1 ;
+    rdfs:subClassOf ext:Base ,
+        [ a owl:Restriction ; owl:onProperty :uses ; owl:someValuesFrom :Team ] ,
+        [ a owl:Restriction ; owl:onProperty :readBy ; owl:allValuesFrom :Team ] .
+
+:Team a owl:Class ;
+    rdfs:label """Team <A> & "B" é
+second line""" ;
+    :level 1 .
+
+# An external node (not declared here) placed at level 1.
+ext:Base :level 1 .
+
+:hasOwner a owl:ObjectProperty ; rdfs:label "has owner" ; :level 1 ;
+    rdfs:domain :Dataset ; rdfs:range :Team .
+:hasSteward a owl:ObjectProperty ; rdfs:label "has steward" ; :level 1 ;
+    rdfs:domain :Dataset ; rdfs:range :Team .
+:uses a owl:ObjectProperty ; rdfs:label "uses" ; :level 1 .
+:readBy a owl:ObjectProperty ; rdfs:label "read by" ; :level 1 .
+:partnerOf a owl:ObjectProperty ; rdfs:label "partner of" ; :level 1 .
+
+:teamA a owl:NamedIndividual , :Team ;
+    rdfs:label "Team A" ;
+    :level 1 ;
+    :partnerOf :teamB .
+
+:teamB a owl:NamedIndividual , :Team ;
+    rdfs:label "Team B" ;
+    :level 1 .

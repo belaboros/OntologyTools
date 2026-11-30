@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+// Spec 0003 T5: visible shapes and edges with their layout -> draw.io graph-model XML
+// (AC-3 conversion, AC-9, AC-10, AC-12, AC-15 determinism).
+import { describe, expect, it } from "vitest";
+import { toDrawioXml } from "../../../src/drawio/index.ts";
+import { labelPosition, routeLength } from "../../../src/layout/index.ts";
+import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
+import { currentLayout } from "../../../src/session/index.ts";
+import { NS, opened } from "../session/helpers.ts";
+import { readModel, type Connector, type Vertex } from "./helpers.ts";
+
+const RDFS_SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf";
+const EPS = 1e-9;
+
+/** The unrounded point at half the route's length. */
+function midpoint(points: readonly Point[]): Point {
+  let remaining = routeLength(points) / 2;
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1]!;
+    const [x1, y1] = points[i]!;
+    const length = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    if (remaining <= length && length > 0) return [x0 + ((x1 - x0) * remaining) / length, y0 + ((y1 - y0) * remaining) / length];
+    remaining -= length;
+  }
+  return points.at(-1)!;
+}
+
+async function acmeLevel1() {
+  const s = await opened();
+  const visible = visibleGraph(s.graph!, 1);
+  const layout = currentLayout(s);
+  return { ...visible, layout };
+}
+
+function checkConnector(c: Connector, edge: DiagramEdge, layout: Layout, byId: Map<string, Vertex>, shift: Point) {
+  const route = layout.edges[edge.key]!.points;
+  const src = byId.get(c.source)!;
+  const tgt = byId.get(c.target)!;
+  expect(src.data.iri).toBe(edge.source);
+  expect(tgt.data.iri).toBe(edge.target);
+  const [x0, y0] = route[0]!;
+  const [xn, yn] = route.at(-1)!;
+  expect(Math.abs(src.x + Number(c.style.exitX) * src.w - (x0 - shift[0]))).toBeLessThan(EPS);
+  expect(Math.abs(src.y + Number(c.style.exitY) * src.h - (y0 - shift[1]))).toBeLessThan(EPS);
+  expect(Math.abs(tgt.x + Number(c.style.entryX) * tgt.w - (xn - shift[0]))).toBeLessThan(EPS);
+  expect(Math.abs(tgt.y + Number(c.style.entryY) * tgt.h - (yn - shift[1]))).toBeLessThan(EPS);
+  expect(c.style).toMatchObject({ exitPerimeter: "0", entryPerimeter: "0", edgeStyle: "orthogonalEdgeStyle" });
+  expect(c.points).toEqual(route.slice(1, -1).map(([x, y]) => [x - shift[0], y - shift[1]]));
+  if (!edge.label) return expect(c.label).toBeUndefined();
+  const shifted = route.map(([x, y]) => [x - shift[0], y - shift[1]] as Point);
+  const [mx, my] = midpoint(shifted);
+  const [lx, ly] = labelPosition(layout.edges[edge.key]!);
+  expect(c.label?.value).toBe(edge.label);
+  expect(Math.abs(mx + c.label!.dx - (lx - shift[0]))).toBeLessThan(EPS);
+  expect(Math.abs(my + c.label!.dy - (ly - shift[1]))).toBeLessThan(EPS);
+}
+
+describe("toDrawioXml: acme-v2 at level 1", async () => {
+  const part = await acmeLevel1();
+  const xml = toDrawioXml(part);
+  const model = readModel(xml);
+  const vertexOf = new Map(model.vertices.map((v) => [v.data.iri!, v]));
+  const byId = new Map(model.vertices.map((v) => [v.id, v]));
+
+  it("one vertex per shape and one connector per edge, edges before vertices, ids in drawing order", () => {
+    expect(model.vertices).toHaveLength(part.nodes.length);
+    expect(model.connectors).toHaveLength(part.edges.length);
+    expect(model.order).toEqual([...part.edges.map((_, i) => `e${i + 1}`), ...part.nodes.map((_, i) => `n${i + 1}`)]);
+    expect(xml.startsWith('<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>')).toBe(true);
+  });
+
+  it("AC-9: vertex positions keep pairwise differences; size and label equal the editor's", () => {
+    const [first, ...rest] = part.nodes;
+    const a = part.layout.nodes[first!.key]!;
+    const va = vertexOf.get(first!.key)!;
+    for (const node of rest) {
+      const b = part.layout.nodes[node.key]!;
+      const vb = vertexOf.get(node.key)!;
+      expect([vb.x - va.x, vb.y - va.y]).toEqual([b.x - a.x, b.y - a.y]);
+      expect([vb.w, vb.h]).toEqual([b.w, b.h]);
+      expect(vb.data.label).toBe(node.label.replace(/\n/g, " "));
+    }
+  });
+
+  it("shifts coordinates so the smallest x and y over shapes and route points is 0", () => {
+    const xs = [...model.vertices.map((v) => v.x), ...model.connectors.flatMap((c) => c.points.map((p) => p[0]))];
+    const ys = [...model.vertices.map((v) => v.y), ...model.connectors.flatMap((c) => c.points.map((p) => p[1]))];
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+  });
+
+  it("AC-10: connector source/target, exit/entry × box = route ends, waypoints = inner route points, label at the editor's label centre", () => {
+    const first = part.nodes[0]!;
+    const shift: Point = [part.layout.nodes[first.key]!.x - vertexOf.get(first.key)!.x, part.layout.nodes[first.key]!.y - vertexOf.get(first.key)!.y];
+    part.edges.forEach((edge, i) => checkConnector(model.connectors[i]!, edge, part.layout, byId, shift));
+  });
+
+  it("AC-12: :PlatformService has iri, kind=class, level=1; every connector has iri, kind, level, source-iri, target-iri", () => {
+    expect(vertexOf.get(`${NS}PlatformService`)?.data).toMatchObject({ iri: `${NS}PlatformService`, kind: "class", level: "1" });
+    for (const [i, c] of model.connectors.entries()) {
+      const edge = part.edges[i]!;
+      expect(c.data).toMatchObject({ iri: edge.predicate, kind: edge.kind, level: "1", "source-iri": edge.source, "target-iri": edge.target, label: "" });
+    }
+  });
+
+  it("AC-15: the same input twice gives identical text", () => {
+    expect(toDrawioXml(part)).toBe(xml);
+  });
+});
+
+describe("toDrawioXml: hand-built routes", () => {
+  const node = (key: string, level: DiagramNode["level"] = 1): DiagramNode => ({ key, kind: "class", label: key, iri: key, level });
+  const edge = ([kind, s, p, t]: [DiagramEdge["kind"], string, string, string], label: string, level?: DiagramEdge["level"]): DiagramEdge =>
+    ({ key: edgeKey(kind, s, p, t), kind, source: s, target: t, predicate: p, label, definedBy: s, ...(level ? { level } : {}) });
+  const A = "http://x/A";
+  const B = "http://x/B";
+  const C = "http://x/C";
+  const straight = edge(["subclass", A, RDFS_SUBCLASS, B], "");
+  const p1 = edge(["property", A, "http://x/p", B], "p", 2);
+  const p2 = edge(["property", A, "http://x/q", B], "q");
+  const loop = edge(["property", A, "http://x/self", A], "self");
+  const layout: Layout = {
+    nodes: { [A]: { x: 100, y: 50, w: 60, h: 30 }, [B]: { x: 100, y: 200, w: 60, h: 30 }, [C]: { x: 300, y: 50, w: 60, h: 30 } },
+    edges: {
+      [straight.key]: { points: [[130, 80], [130, 200]] },
+      [p1.key]: { points: [[110, 80], [110, 140], [90, 140], [90, 215], [100, 215]], label: { dx: 5, dy: -8 } },
+      [p2.key]: { points: [[150, 80], [150, 200]], label: { dx: 0, dy: 0 } },
+      [loop.key]: { points: [[160, 60], [180, 60], [180, 30], [140, 30], [140, 50]] },
+    },
+  };
+  const nodes = [node(A), node(B, 3), node(C)];
+  const edges = [straight, p1, p2, loop];
+  const model = readModel(toDrawioXml({ nodes, edges, layout }));
+  const byId = new Map(model.vertices.map((v) => [v.id, v]));
+  const shift: Point = [90, 30];
+
+  it("a straight route has no waypoints; parallel edges and a self-loop keep their own routes and labels", () => {
+    edges.forEach((e, i) => checkConnector(model.connectors[i]!, e, layout, byId, shift));
+    expect(model.connectors[0]!.points).toEqual([]);
+    expect(model.connectors[3]!.source).toBe(model.connectors[3]!.target);
+  });
+
+  it("an edge's level is the lowest level at which it is drawn: max of its ends and its own", () => {
+    expect(model.connectors.map((c) => c.data.level)).toEqual(["3", "3", "3", "1"]);
+  });
+
+  it("AC-3: only the given shapes and edges are converted", () => {
+    const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }));
+    expect([m.vertices.length, m.connectors.length]).toEqual([2, 1]);
+  });
+});

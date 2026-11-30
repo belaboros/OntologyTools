@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // T17: the diagram's keyboard while it has focus (spec 0002 FR-15, FR-23, X-3, X-6; AC-15, AC-25, AC-26;
-// drawio-reference S25 - S31, E3, E6).
+// drawio-reference S25 - S31, E3, E6). Spec 0003 FR-7 (T7): Cmd/Ctrl+C is Copy for draw.io.
 import { cleanup, fireEvent, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type DiagramNode, type Layout } from "../../../src/model/index.ts";
@@ -18,11 +18,12 @@ const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({ key: k, shiftK
 
 afterEach(cleanup);
 
-function setup(selection: Parameters<typeof DiagramView>[0]["selection"]) {
+function setup(selection: Parameters<typeof DiagramView>[0]["selection"], mac = true) {
   const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
   const onSelect = vi.fn();
-  const utils = render(<DiagramView graph={{ nodes, edges: [] }} layout={layout} selection={selection} onEdit={onEdit} onSelect={onSelect} mac />);
-  return { ...utils, svg: utils.container.querySelector("svg")!, onEdit, onSelect };
+  const onCopy = vi.fn();
+  const utils = render(<DiagramView graph={{ nodes, edges: [] }} layout={layout} selection={selection} onEdit={onEdit} onSelect={onSelect} onCopy={onCopy} mac={mac} />);
+  return { ...utils, svg: utils.container.querySelector("svg")!, onEdit, onSelect, onCopy };
 }
 
 describe("keyCommand (pure)", () => {
@@ -41,12 +42,19 @@ describe("keyCommand (pure)", () => {
     expect(keyCommand(key("a", { ctrlKey: true }), false)).toEqual({ type: "selectAll" });
     expect(keyCommand(key("Escape"), true)).toEqual({ type: "clear" });
   });
-  it("E6: Delete, Backspace, Cmd+C/V/X/D are swallowed; Cmd+S and Cmd+Z are left to the app", () => {
-    for (const k of [key("Delete"), key("Backspace"), key("c", { metaKey: true }), key("v", { metaKey: true }), key("x", { metaKey: true }), key("d", { metaKey: true })]) {
+  it("E6: Delete, Backspace, Cmd+V/X/D are swallowed; Cmd+S and Cmd+Z are left to the app", () => {
+    for (const k of [key("Delete"), key("Backspace"), key("v", { metaKey: true }), key("x", { metaKey: true }), key("d", { metaKey: true })]) {
       expect(keyCommand(k, true)).toEqual({ type: "swallow" });
     }
     expect(keyCommand(key("s", { metaKey: true }), true)).toBeUndefined();
     expect(keyCommand(key("z", { metaKey: true }), true)).toBeUndefined();
+  });
+  it("spec 0003 FR-7: Cmd+C (macOS) / Ctrl+C (others) gives copy", () => {
+    expect(keyCommand(key("c", { metaKey: true }), true)).toEqual({ type: "copy" });
+    expect(keyCommand(key("C", { metaKey: true, shiftKey: true }), true)).toEqual({ type: "copy" });
+    expect(keyCommand(key("c", { ctrlKey: true }), false)).toEqual({ type: "copy" });
+    expect(keyCommand(key("c", { ctrlKey: true }), true)).toBeUndefined();
+    expect(keyCommand(key("c"), true)).toBeUndefined();
   });
 });
 
@@ -76,17 +84,38 @@ describe("diagram keyboard (AC-15, AC-25, AC-26)", () => {
     expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: ["B"] });
   });
 
-  it("AC-25: Delete, copy, paste and duplicate change nothing", () => {
-    const { svg, onEdit, onSelect } = setup({ kind: "nodes", keys: ["A"] });
+  it("AC-25: Delete, cut, paste and duplicate change nothing; Cmd+C only asks for a copy (spec 0003 FR-7, FR-8)", () => {
+    const { svg, onEdit, onSelect, onCopy } = setup({ kind: "nodes", keys: ["A"] });
     for (const k of ["Delete", "Backspace"]) fireEvent.keyDown(svg, { key: k });
-    for (const k of ["c", "v", "d"]) fireEvent.keyDown(svg, { key: k, metaKey: true });
+    for (const k of ["c", "v", "x", "d"]) fireEvent.keyDown(svg, { key: k, metaKey: true });
     expect(onEdit).not.toHaveBeenCalled();
     expect(onSelect).not.toHaveBeenCalled();
+    expect(onCopy).toHaveBeenCalledTimes(1);
+  });
+
+  it("spec 0003 AC-6: Ctrl+C off macOS calls onCopy and its default is prevented", () => {
+    const { svg, onCopy } = setup(undefined, false);
+    const notCancelled = fireEvent.keyDown(svg, { key: "c", ctrlKey: true });
+    expect(onCopy).toHaveBeenCalledTimes(1);
+    expect(notCancelled).toBe(false);
+  });
+
+  it("spec 0003 edge case: Cmd+C while a drag is in progress does nothing", () => {
+    const { svg, container, onCopy } = setup(undefined);
+    fireEvent.pointerDown(container.querySelector('g.node[data-key="A"]')!, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 30, pointerId: 1 });
+    fireEvent.keyDown(svg, { key: "c", metaKey: true });
+    expect(onCopy).not.toHaveBeenCalled();
+    fireEvent.pointerUp(window, { clientX: 40, clientY: 30, pointerId: 1 });
+    fireEvent.keyDown(svg, { key: "c", metaKey: true });
+    expect(onCopy).toHaveBeenCalledTimes(1);
   });
 
   it("keys pressed outside the diagram (e.g. in the source pane) are ignored", () => {
-    const { onSelect } = setup({ kind: "nodes", keys: ["A"] });
+    const { onSelect, onCopy } = setup({ kind: "nodes", keys: ["A"] });
     fireEvent.keyDown(document.body, { key: "a", metaKey: true });
+    fireEvent.keyDown(document.body, { key: "c", metaKey: true });
     expect(onSelect).not.toHaveBeenCalled();
+    expect(onCopy).not.toHaveBeenCalled();
   });
 });

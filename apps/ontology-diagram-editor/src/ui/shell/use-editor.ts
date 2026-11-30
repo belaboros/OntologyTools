@@ -1,6 +1,7 @@
 // The shell's controller hook: holds the session state and wires its commands to the server API,
 // confirmations (FR-17), the file watch (FR-19), the viewport (FR-23) and the visibility level
-// (spec 0002 FR-2, FR-10, FR-11: one layout file per level, every unsaved level saved).
+// (spec 0002 FR-2, FR-10, FR-11: one layout file per level, every unsaved level saved) and Copy for
+// draw.io with its self-dismissing notice (spec 0003 FR-15, FR-16).
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { WatchEvent } from "../../api/index.ts";
 import {
@@ -33,6 +34,7 @@ import {
 } from "../../session/index.ts";
 import { centerOn, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
 import type { ApiClient } from "./api-client.ts";
+import { copyForDrawio } from "./copy.ts";
 
 export interface EditorOptions {
   client: ApiClient;
@@ -43,6 +45,8 @@ export interface EditorOptions {
 
 const UNSAVED_QUESTION = "You have unsaved layout changes. Discard them?";
 const ALL_LEVELS: readonly Level[] = [1, 2, 3, 4];
+/** How long a notice stays (spec 0003 FR-15). */
+export const NOTICE_MS = 4000;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 interface Ctx {
@@ -123,10 +127,24 @@ function fileCommands(ctx: Ctx) {
   return { openFile, save };
 }
 
+/** A short message that disappears by itself after NOTICE_MS. */
+function useNotice() {
+  const [notice, setNotice] = useState<string | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const show = (text: string) => {
+    clearTimeout(timer.current);
+    setNotice(text);
+    timer.current = setTimeout(() => setNotice(undefined), NOTICE_MS);
+  };
+  return { notice, show };
+}
+
 export function useEditor(options: EditorOptions) {
   const [session, setSessionState] = useState<SessionState | undefined>(undefined);
   const [viewport, setViewport] = useState<Viewport>(IDENTITY);
   const [problem, setProblem] = useState<string | undefined>(undefined);
+  const notice = useNotice();
   const current = useRef<SessionState | undefined>(undefined);
   const opts = useRef(options);
   opts.current = options;
@@ -146,6 +164,15 @@ export function useEditor(options: EditorOptions) {
 
   const { openFile, save } = fileCommands({ current, opts, unwatch, setSession, update, setProblem, setViewport, fit });
 
+  /** Copy for draw.io (spec 0003): the session is only read; writeText runs before any await. */
+  const copy = async () => {
+    const s = current.current;
+    if (!s?.graph) return;
+    const result = await copyForDrawio(s, typeof navigator === "undefined" ? undefined : navigator.clipboard);
+    if ("error" in result) setProblem(result.error);
+    else notice.show(result.notice);
+  };
+
   const centerOnKey = (key: string) => {
     const box = current.current && currentLayout(current.current).nodes[key];
     const pane = opts.current.paneSize();
@@ -158,6 +185,8 @@ export function useEditor(options: EditorOptions) {
     session,
     viewport,
     problem,
+    notice: notice.notice,
+    copy,
     setViewport,
     openFile,
     save,
