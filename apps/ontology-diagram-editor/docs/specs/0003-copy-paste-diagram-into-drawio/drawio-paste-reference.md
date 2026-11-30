@@ -50,7 +50,7 @@ Pasting with Cmd+V into an open diagram runs DUI `pasteCells` → `importXml`, w
 - `source` / `target` are the ids of the two end vertices, so the connector stays attached when a shape moves in draw.io.
 - **Route.** The editor's first and last route points lie on the borders of the end shapes (route invariant). They become fixed connection points: `exitX = (x₀ − box.x) / box.w`, `exitY = (y₀ − box.y) / box.h` on the source, `entryX/entryY` likewise on the target, with `exitPerimeter=0;entryPerimeter=0`. The inner route points become the `<Array as="points">` waypoints, in order; a straight route has none. With `edgeStyle=orthogonalEdgeStyle`, draw.io draws exactly these segments (checked with the CLI), and keeps the connector orthogonal when a shape is moved later.
 - **Label.** Only when the edge has a label: one child cell with style `edgeLabel`, `relative="1"`, `x=0`, `y=0` (the point at half the route's length, as in the editor) and `offset` = the editor's label centre minus that unrounded midpoint, so the label centre lands where the editor draws it.
-- **Data:** `iri` = the predicate IRI (`rdfs:subClassOf` for `subclass`, `rdf:type` for `type`, else the object property), `kind` = the edge kind (`subclass` | `property` | `some` | `only` | `type` | `assertion`), `level` = the lowest level at which the editor draws the edge: max(level of source, level of target, the edge's own level if it has one), `source-iri`, `target-iri`.
+- **Data:** `iri` = the predicate IRI (`rdfs:subClassOf` for `subclass`, `rdf:type` for `type`, else the object property), `kind` = the edge kind (`subclass` | `property` | `some` | `only` | `type` | `assertion` | `value`; `value` added by spec 0004 for a drawn hasValue restriction, its `iri` is the restriction's property), `level` = the lowest level at which the editor draws the edge: max(level of source, level of target, the edge's own level if it has one), `source-iri`, `target-iri`.
 
 ## Style mapping (FR-12)
 
@@ -65,7 +65,7 @@ Values are taken from the editor's [`src/ui/diagram/style.ts`](../../../src/ui/d
 | every connector | `edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeWidth=1.4;strokeColor=#475569;endArrow=open;endFill=0;endSize=8;startArrow=none;` + the exit/entry values above |
 | subclass | `strokeColor=#1e293b;endArrow=block;endFill=0;endSize=10;` (hollow triangle) |
 | type | `dashed=1;dashPattern=4 3;fixDash=1;` |
-| property, some, only, assertion | the common connector style only |
+| property, some, only, assertion, value (spec 0004) | the common connector style only |
 | edge label | `edgeLabel;html=0;fontSize=11;fontColor=#1e3a8a;labelBackgroundColor=#ffffff;align=center;verticalAlign=middle;` |
 
 Notes:

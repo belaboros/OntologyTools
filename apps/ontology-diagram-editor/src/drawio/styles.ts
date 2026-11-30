@@ -29,6 +29,7 @@ export const DRAWIO_STYLES = {
     some: "",
     only: "",
     assertion: "",
+    value: "",
   } satisfies Record<EdgeKind, string>,
   edgeLabel: "edgeLabel;html=0;fontSize=11;fontColor=#1e3a8a;labelBackgroundColor=#ffffff;align=center;verticalAlign=middle;",
 } as const;

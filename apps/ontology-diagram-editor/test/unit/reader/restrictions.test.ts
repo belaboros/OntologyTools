@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACME, edgesBetween, readFixture } from "./helpers.ts";
+import { ACME, edgesBetween, readFixture, readText } from "./helpers.ts";
 
 const R = "http://example.org/r#";
 
@@ -24,6 +24,18 @@ describe("restrictions (FR-6)", () => {
     expect(undrawn).toHaveLength(2);
     expect(undrawn[0]).toBe('[ a owl:Restriction ; owl:onProperty :p ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :B ]');
     expect(undrawn[1]).toBe("[ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom [ owl:unionOf ( :B :C ) ] ]");
+  });
+
+  it("spec 0004 non-goal: a some restriction carrying a :level stays undrawn, as before", () => {
+    const marked = readText(`@prefix : <${R}> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:p a owl:ObjectProperty .
+:A a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom :B ; :level 1 ] .
+:B a owl:Class .
+`);
+    expect(edgesBetween(marked, `${R}A`, `${R}B`)).toEqual([]);
+    expect(marked.details.get(`${R}A`)?.undrawn).toHaveLength(1);
   });
 
   it("acme v2: someValuesFrom restrictions on classes become edges", () => {

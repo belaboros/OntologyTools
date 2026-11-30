@@ -1,5 +1,5 @@
 // Shared state of one extraction run: the index, what each IRI is, and the nodes and edges so far.
-import { DEFAULT_LEVEL, edgeKey, type DiagramEdge, type DiagramNode, type EdgeKind, type NodeKind } from "../model/index.ts";
+import { DEFAULT_LEVEL, edgeKey, type DiagramEdge, type DiagramNode, type EdgeKind, type NodeKind, type ValueRestriction } from "../model/index.ts";
 import { Namer } from "./names.ts";
 import { isIri, type TripleIndex } from "./triples.ts";
 import { PROPERTY_TYPES, V } from "./vocab.ts";
@@ -15,6 +15,8 @@ export interface Build {
   edges: Map<string, DiagramEdge>;
   /** Undrawn restrictions and blank-node class expressions per element, as Turtle text. */
   undrawn: Map<string, string[]>;
+  /** hasValue edge candidates per element, marked or not (spec 0004 FR-10). */
+  valueRestrictions: Map<string, ValueRestriction[]>;
 }
 
 function typedWith(index: TripleIndex, types: readonly string[]): Set<string> {
@@ -37,6 +39,7 @@ export function startBuild(index: TripleIndex, prefixes: Record<string, string>)
     nodes: new Map(),
     edges: new Map(),
     undrawn: new Map(),
+    valueRestrictions: new Map(),
   };
 }
 

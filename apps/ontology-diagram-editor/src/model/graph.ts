@@ -4,9 +4,9 @@
 export type Level = 1 | 2 | 3 | 4;
 
 export type NodeKind = "class" | "individual" | "external";
-export type EdgeKind = "subclass" | "property" | "some" | "only" | "type" | "assertion";
+export type EdgeKind = "subclass" | "property" | "some" | "only" | "type" | "assertion" | "value";
 
-export const EDGE_KINDS: readonly EdgeKind[] = ["subclass", "property", "some", "only", "type", "assertion"];
+export const EDGE_KINDS: readonly EdgeKind[] = ["subclass", "property", "some", "only", "type", "assertion", "value"];
 
 export interface DiagramNode {
   /** The node's IRI; also its key in the layout. */
@@ -30,10 +30,14 @@ export interface DiagramEdge {
   /** The IRI whose source lines are highlighted when the edge is selected. */
   definedBy: string;
   /**
-   * Level of the defining object property, for property / some / only / assertion edges whose
-   * property has a level value (spec 0002 FR-4). Absent for subclass and type edges.
+   * Lowest level at which the edge may be drawn apart from its ends (spec 0002 FR-4): the defining
+   * object property's level for property / some / only / assertion edges whose property has a
+   * level value; for value edges max(property level or 1, restrictionLevel) (spec 0004 FR-6).
+   * Absent for subclass and type edges.
    */
   level?: Level;
+  /** value edges only: the hasValue restriction's own level (spec 0004 FR-2). */
+  restrictionLevel?: Level;
 }
 
 /** 1-based, inclusive line range in the Turtle source. */
@@ -59,6 +63,16 @@ export interface Fact {
   valueIri?: string;
 }
 
+/** A hasValue restriction with a named object property and a named value (spec 0004 FR-1). */
+export interface ValueRestriction {
+  property: string;
+  propertyLabel: string;
+  value: string;
+  valueLabel: string;
+  /** Absent: unmarked, not drawn (spec 0004 FR-3). */
+  level?: Level;
+}
+
 export interface ElementDetails {
   iri: string;
   labels: Literal[];
@@ -66,6 +80,8 @@ export interface ElementDetails {
   dataValues: Fact[];
   /** Restrictions, blank-node class expressions and punned facts, as Turtle text. */
   undrawn: string[];
+  /** hasValue restrictions that are edge candidates, sorted by property and value (spec 0004 FR-10). */
+  valueRestrictions: ValueRestriction[];
 }
 
 export interface OntologyDetails {

@@ -2,8 +2,9 @@
 // `level`, in any namespace, clamped to 1-4; with several values the lowest counts; elements
 // without a valid value have level 4. Nodes get their level, and edges defined by an object
 // property (property, some, only, assertion) get that property's level if it has one (FR-4).
+// A value edge (spec 0004 FR-6) gets max(property level or 1, the restriction's own level).
 import type { Literal as N3Literal } from "n3";
-import { clampLevel, DEFAULT_LEVEL, type EdgeKind, type Level } from "../model/index.ts";
+import { clampLevel, DEFAULT_LEVEL, type DiagramEdge, type EdgeKind, type Level } from "../model/index.ts";
 import type { Build } from "./build.ts";
 import { isIri, termId } from "./triples.ts";
 
@@ -28,7 +29,7 @@ export function localName(iri: string): string {
 }
 
 /** An integer level value, or undefined when the literal is not an integer (FR-1). */
-function integerValue(literal: N3Literal): number | undefined {
+export function integerValue(literal: N3Literal): number | undefined {
   const datatype = literal.datatype.value;
   if (!INTEGER_TYPES.has(datatype)) return undefined;
   const text = literal.value.trim();
@@ -55,7 +56,12 @@ export function collectLevels(build: Build): Map<string, Level> {
 export function applyLevels(build: Build, levels: ReadonlyMap<string, Level>): void {
   for (const [key, node] of build.nodes) build.nodes.set(key, { ...node, level: levels.get(key) ?? DEFAULT_LEVEL });
   for (const [key, edge] of build.edges) {
-    const level = PROPERTY_EDGE_KINDS.has(edge.kind) ? levels.get(edge.predicate) : undefined;
+    const level = edgeLevel(edge, levels);
     if (level !== undefined) build.edges.set(key, { ...edge, level });
   }
+}
+
+function edgeLevel(edge: DiagramEdge, levels: ReadonlyMap<string, Level>): Level | undefined {
+  if (edge.kind === "value") return Math.max(levels.get(edge.predicate) ?? 1, edge.restrictionLevel ?? DEFAULT_LEVEL) as Level;
+  return PROPERTY_EDGE_KINDS.has(edge.kind) ? levels.get(edge.predicate) : undefined;
 }

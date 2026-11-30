@@ -1,7 +1,7 @@
 // IRIs of the RDF, RDFS and OWL terms the reader interprets.
 const RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 const RDFS = "http://www.w3.org/2000/01/rdf-schema#";
-const OWL = "http://www.w3.org/2002/07/owl#";
+export const OWL = "http://www.w3.org/2002/07/owl#";
 
 export const V = {
   type: `${RDF}type`,
@@ -23,6 +23,7 @@ export const V = {
   onProperty: `${OWL}onProperty`,
   someValuesFrom: `${OWL}someValuesFrom`,
   allValuesFrom: `${OWL}allValuesFrom`,
+  hasValue: `${OWL}hasValue`,
 } as const;
 
 /** Types that make an IRI a property (never an individual). */

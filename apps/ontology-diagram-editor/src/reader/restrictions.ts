@@ -1,8 +1,10 @@
 // owl:someValuesFrom / owl:allValuesFrom restrictions with a named property and a named filler
 // become `<property label> some|only` edges (FR-6). Every other restriction or blank-node class
-// expression stays undrawn and is shown in the details of the element it belongs to.
+// expression stays undrawn and is shown in the details of the element it belongs to, except
+// hasValue edge candidates (spec 0004), which has-value.ts records and may draw.
 import type { Term } from "n3";
 import { addEdge, type Build } from "./build.ts";
+import { handleHasValue } from "./has-value.ts";
 import { isBlank, isIri, termId } from "./triples.ts";
 import { termText } from "./turtle.ts";
 import { V } from "./vocab.ts";
@@ -45,7 +47,7 @@ function drawRestriction(build: Build, subject: string, restriction: Term): bool
 export function handleClassExpression(build: Build, subject: string, expression: Term): void {
   if (!isBlank(expression)) return;
   const isRestriction = build.index.namedTypes(termId(expression), V.type).includes(V.Restriction);
-  if (isRestriction && drawRestriction(build, subject, expression)) return;
+  if (isRestriction && (drawRestriction(build, subject, expression) || handleHasValue(build, subject, expression))) return;
   noteUndrawn(build, subject, termText(build, expression));
 }
 

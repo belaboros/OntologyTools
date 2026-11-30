@@ -4,7 +4,7 @@ import type { Box, DiagramGraph } from "../../../src/model/index.ts";
 import { autoLayout, nodeSize } from "../../../src/autolayout/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
-import { largeOntology } from "../../fixtures/generate-large.ts";
+import { largeOntology, type LargeOptions } from "../../fixtures/generate-large.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
 
 const measure = (text: string) => text.length * 7;
@@ -36,8 +36,11 @@ describe("autoLayout (FR-10)", () => {
     expect(nodeSize("a long class label", measure)).toEqual({ w: 150, h: 32 });
   });
 
-  it("200-element fixture: < 3 s, no overlapping boxes, all routes orthogonal and valid", async () => {
-    const { text, elements } = largeOntology();
+  it.each<[string, LargeOptions]>([
+    ["200-element fixture", {}],
+    ["AC-14: 200-element fixture + 20 marked hasValue", { hasValue: 20 }],
+  ])("%s: < 3 s, no overlapping boxes, all routes orthogonal and valid", async (_name, options) => {
+    const { text, elements } = largeOntology(options);
     const started = performance.now();
     const graph = read(text);
     expect(graph.nodes.length + graph.edges.length).toBe(elements);
@@ -47,6 +50,17 @@ describe("autoLayout (FR-10)", () => {
     expect(elapsed).toBeLessThan(3000);
     expect(Object.keys(layout.nodes).sort()).toEqual(graph.nodes.map((n) => n.key).sort());
     expect(Object.keys(layout.edges).sort()).toEqual(graph.edges.map((e) => e.key).sort());
+    expect(overlappingPairs(layout.nodes)).toEqual([]);
+    expect(invalidRoutes(layout)).toEqual([]);
+    expect(graph.edges.filter((e) => e.kind === "value")).toHaveLength(options.hasValue ?? 0);
+  });
+
+  it("AC-9: value edge gets a valid orthogonal route, no overlaps", async () => {
+    const graph = read(readFileSync(new URL("../../fixtures/has-value.owl.ttl", import.meta.url), "utf8"));
+    const layout = await autoLayout(graph, { measure });
+    const key = "value http://example.org/hv#PlatformResource http://example.org/hv#createdIn http://example.org/hv#LAB";
+    expect(layout.edges[key]?.points.length).toBeGreaterThanOrEqual(2);
+    expect(layout.edges[key]?.label).toBeDefined();
     expect(overlappingPairs(layout.nodes)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
   });

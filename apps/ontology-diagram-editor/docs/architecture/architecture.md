@@ -110,7 +110,7 @@ flowchart LR
     auto_layout -->|2| diagram_model
     layout_editing -->|6| diagram_model
     document_codec -->|3| ontology_reader
-    ontology_reader -->|7| diagram_model
+    ontology_reader -->|8| diagram_model
     document_codec -->|4| diagram_model
     document_codec -->|3| auto_layout
     drawio_export -->|1| layout_editing

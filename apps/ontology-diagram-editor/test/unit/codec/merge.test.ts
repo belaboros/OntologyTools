@@ -52,6 +52,22 @@ describe("merge (FR-18)", () => {
     expect(invalidRoutes(merged.layout)).toEqual([]);
   });
 
+  it("spec 0004: removed value edge is dropped on save; an added one is routed without moving nodes", async () => {
+    const marked = readFileSync(new URL("../../fixtures/has-value.owl.ttl", import.meta.url), "utf8");
+    const key = "value http://example.org/hv#PlatformResource http://example.org/hv#createdIn http://example.org/hv#LAB";
+    const unmarked = marked.replace("owl:hasValue :LAB ; :level 1 ]", "owl:hasValue :LAB ]");
+    expect(unmarked).not.toBe(marked);
+    const before = await doc(marked);
+    expect(before.layout.edges[key]).toBeDefined();
+    const removed = await doc(unmarked, serializeLayout(before.layout));
+    expect(removed.report).toEqual({ added: 0, removed: 1 });
+    expect(serializeLayout(removed.layout)).not.toContain(key);
+    const added = await doc(marked, serializeLayout(removed.layout));
+    expect(added.report).toEqual({ added: 1, removed: 0 });
+    expect(added.layout.nodes).toEqual(removed.layout.nodes);
+    expect(invalidRoutes(added.layout)).toEqual([]);
+  });
+
   it("keeps a stored size when the measured width differs only a little (other browser)", async () => {
     const before = await doc(acme);
     const read = readOntology(acme);

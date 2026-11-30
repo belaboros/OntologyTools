@@ -16,6 +16,13 @@ describe("edgeKey", () => {
     expect(edgeKey("property", `${EX}A`, `${EX}p`, `${EX}B`)).not.toBe(edgeKey("property", `${EX}B`, `${EX}pInv`, `${EX}A`));
   });
 
+  it("value keys parse and differ from assertion keys", () => {
+    const value = edgeKey("value", `${EX}A`, `${EX}p`, `${EX}B`);
+    expect(value).toBe(`value ${EX}A ${EX}p ${EX}B`);
+    expect(value).not.toBe(edgeKey("assertion", `${EX}A`, `${EX}p`, `${EX}B`));
+    expect(parseEdgeKey(value)).toEqual({ kind: "value", subject: `${EX}A`, predicate: `${EX}p`, object: `${EX}B` });
+  });
+
   it("parses back into its parts", () => {
     const key = edgeKey("subclass", `${EX}A`, "http://www.w3.org/2000/01/rdf-schema#subClassOf", `${EX}B`);
     expect(parseEdgeKey(key)).toEqual({

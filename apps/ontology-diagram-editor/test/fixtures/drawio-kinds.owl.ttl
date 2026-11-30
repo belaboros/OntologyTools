@@ -38,3 +38,6 @@ ext:Base :level 1 .
 :teamB a owl:NamedIndividual , :Team ;
     rdfs:label "Team B" ;
     :level 1 .
+
+# Spec 0004: a marked hasValue restriction gives the `value` edge kind.
+:Team rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :partnerOf ; owl:hasValue :teamA ; :level 1 ] .

@@ -1,12 +1,12 @@
 {
   "date": "2026-11-30",
-  "commit": "eb2e1ab85e8606d79ac0d309ccdb1c4b65634ade",
+  "commit": "4a2fe22518cdf44c7970e1027eb666a25af70700",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 689,
-    "ccAvg": 2.51,
+    "count": 711,
+    "ccAvg": 2.52,
     "ccMax": 10,
     "overWarn": []
   },
@@ -17,8 +17,8 @@
       "ce": 0,
       "instability": 0,
       "relationalCohesion": 1.25,
-      "abstractness": 0.75,
-      "distance": 0.25,
+      "abstractness": 0.76,
+      "distance": 0.24,
       "externalDeps": [],
       "modules": 4
     },
@@ -27,13 +27,13 @@
       "ca": 1,
       "ce": 1,
       "instability": 0.5,
-      "relationalCohesion": 2.65,
-      "abstractness": 0.73,
-      "distance": 0.23,
+      "relationalCohesion": 2.94,
+      "abstractness": 0.75,
+      "distance": 0.25,
       "externalDeps": [
         "n3"
       ],
-      "modules": 17
+      "modules": 18
     },
     {
       "name": "layout-editing",
@@ -179,7 +179,7 @@
     {
       "from": "ontology-reader",
       "to": "diagram-model",
-      "count": 7
+      "count": 8
     },
     {
       "from": "document-codec",

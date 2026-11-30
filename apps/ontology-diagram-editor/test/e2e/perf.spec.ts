@@ -19,6 +19,30 @@ test("opening the 200-element fixture renders within 3 s", async ({ page, app })
   expect(await page.locator("g.edge").count()).toBeGreaterThanOrEqual(120);
 });
 
+// Spec 0004 AC-14: the 200-element fixture with 20 marked hasValue restrictions and no layout file
+// opens within 3 s at level 1, and level 4 (every node and edge, the 20 value edges included) is
+// placed and routed within 3 s.
+test("AC-14: 200-element fixture + 20 marked hasValue opens and lays out within 3 s", async ({ page, app }) => {
+  const running = await app(["large-has-value.owl.ttl"]);
+  const { text } = largeOntology({ hasValue: 20 });
+  const nodes = (text.match(/ a owl:(Class|NamedIndividual)/g) ?? []).length;
+  const started = Date.now();
+  await page.goto(running.url);
+  await expect(page.locator("g.node").first()).toBeVisible({ timeout: 3000 });
+  expect(Date.now() - started).toBeLessThan(3000);
+  const switched = Date.now();
+  await page.locator("select.level").selectOption("4");
+  await expect(page.locator("g.node")).toHaveCount(nodes, { timeout: 3000 });
+  await expect(page.locator("g.edge.edge-value")).toHaveCount(20, { timeout: 3000 });
+  expect(Date.now() - switched).toBeLessThan(3000);
+  // Every value edge has a route of at least two points (path data "M x y L x y …").
+  const routes = await page.locator("g.edge.edge-value path.route").evaluateAll((paths) => paths.map((p) => p.getAttribute("d") ?? ""));
+  for (const d of routes) {
+    expect(d.startsWith("M")).toBe(true);
+    expect(d.split(" L").length).toBeGreaterThanOrEqual(2);
+  }
+});
+
 // Spec 0002 AC-23: with a saved layout for every level, each level switch shows within 1 s.
 test("switching levels on the 200-element fixture < 1 s each", async ({ page, app }) => {
   const first = await app(["large.owl.ttl"]);

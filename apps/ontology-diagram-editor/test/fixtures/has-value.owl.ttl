@@ -1,0 +1,67 @@
+@prefix : <http://example.org/hv#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Spec 0004 (plan T1). Every element is at level 1 unless a case says otherwise.
+:level a owl:AnnotationProperty .
+
+:createdIn a owl:ObjectProperty ; rdfs:label "created in"@en ; :level 1 .
+:p a owl:ObjectProperty ; rdfs:label "p"@en ; :level 1 .
+:q a owl:ObjectProperty ; rdfs:label "q"@en ; :level 1 .
+:dp a owl:DatatypeProperty ; rdfs:label "dp"@en ; :level 1 .
+
+# AC-1: a marked hasValue restriction on a class.
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :createdIn ; owl:hasValue :LAB ; :level 1 ] .
+
+:LAB a owl:NamedIndividual ; rdfs:label "LAB"@en ; :level 1 .
+:X a owl:NamedIndividual ; rdfs:label "X"@en ; :level 1 .
+
+# AC-6: an individual typed with a marked hasValue restriction.
+:Inst a owl:NamedIndividual , [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :X ; :level 1 ] ;
+    :level 1 .
+
+# FR-3: an unmarked candidate is never drawn.
+:Unmarked a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :X ] .
+
+# AC-8: the value is not declared in this file.
+:Holder a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :Undeclared ; :level 1 ] .
+:Undeclared :level 1 .
+
+# AC-5 and malformed cases: marked, but not candidates.
+:NonCand a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue "LAB" ; :level 1 ] ,
+        [ a owl:Restriction ; owl:onProperty :dp ; owl:hasValue :X ; :level 1 ] ,
+        [ a owl:Restriction ; owl:onProperty :p ;
+          owl:allValuesFrom [ a owl:Restriction ; owl:onProperty :q ; owl:hasValue :X ; :level 1 ] ] ,
+        [ a owl:Restriction ; owl:onProperty :q ; owl:hasValue :X , :LAB ; :level 1 ] ,
+        [ a owl:Restriction ; owl:onProperty [ owl:inverseOf :p ] ; owl:hasValue :X ; :level 1 ] .
+
+# Edge case: the same restriction twice, levels 3 and 1; the lower one counts.
+:Dup a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :q ; owl:hasValue :X ; :level 3 ] ,
+        [ a owl:Restriction ; owl:onProperty :q ; owl:hasValue :X ; :level 1 ] .
+
+# Edge case: the value is the restricted class itself (self-loop).
+:Self a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :Self ; :level 1 ] .
+
+# Edge case: a named restriction, used by a class and by an individual.
+:NamedRestriction a owl:Restriction ; owl:onProperty :q ; owl:hasValue :LAB ; :level 2 .
+:Named a owl:Class ; :level 1 ; rdfs:subClassOf :NamedRestriction .
+:Inst3 a owl:NamedIndividual , :NamedRestriction ; :level 1 .
+
+# Edge case: an assertion and a marked hasValue with the same subject, property and value.
+:Both a owl:NamedIndividual , [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :X ; :level 1 ] ;
+    :p :X ;
+    :level 1 .
+
+# AC-7: one some and one only edge next to the hasValue edges.
+:Quantified a owl:Class ; :level 1 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom :Target ] ,
+        [ a owl:Restriction ; owl:onProperty :q ; owl:allValuesFrom :Target ] .
+:Target a owl:Class ; :level 1 .

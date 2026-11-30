@@ -6,6 +6,9 @@ import { toDrawioXml } from "../../../src/drawio/index.ts";
 import { labelPosition, routeLength } from "../../../src/layout/index.ts";
 import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
 import { currentLayout } from "../../../src/session/index.ts";
+import { levelLayout, readDocument } from "../../../src/codec/index.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { NS, opened } from "../session/helpers.ts";
 import { readModel, type Connector, type Vertex } from "./helpers.ts";
 
@@ -147,5 +150,37 @@ describe("toDrawioXml: hand-built routes", () => {
   it("AC-3: only the given shapes and edges are converted", () => {
     const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }));
     expect([m.vertices.length, m.connectors.length]).toEqual([2, 1]);
+  });
+});
+
+describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
+  const HV = "http://example.org/hv#";
+  const doc = readDocument(readFileSync(join(import.meta.dirname, "../../fixtures/has-value.owl.ttl"), "utf8"));
+  if ("parseError" in doc) throw new Error("fixture does not parse");
+  const visible = visibleGraph(doc.graph, 1);
+  const { layout } = await levelLayout(doc.graph, 1, {}, { measure: (t: string) => t.length * 7 });
+  const model = readModel(toDrawioXml({ ...visible, layout }));
+  const byId = new Map(model.vertices.map((v) => [v.id, v]));
+
+  it("AC-11: value connector PlatformResource → LAB with kind=value, iri, level=1, source-iri, target-iri", () => {
+    const value = model.connectors.filter((c) => c.data.kind === "value" && c.data["source-iri"] === `${HV}PlatformResource`);
+    expect(value).toHaveLength(1);
+    const c = value[0]!;
+    expect(byId.get(c.source)!.data.iri).toBe(`${HV}PlatformResource`);
+    expect(byId.get(c.target)!.data.iri).toBe(`${HV}LAB`);
+    expect(c.label?.value).toBe("created in value");
+    expect(c.data).toEqual({ label: "", iri: `${HV}createdIn`, kind: "value", level: "1", "source-iri": `${HV}PlatformResource`, "target-iri": `${HV}LAB` });
+  });
+
+  it("AC-7: value, some and only connectors differ only in their data", () => {
+    const strip = (c: Connector) => {
+      const { exitX, exitY, entryX, entryY, ...rest } = c.style;
+      void [exitX, exitY, entryX, entryY];
+      return rest;
+    };
+    const byKind = (kind: string) => model.connectors.find((c) => c.data.kind === kind)!;
+    expect(strip(byKind("value"))).toEqual(strip(byKind("some")));
+    expect(strip(byKind("value"))).toEqual(strip(byKind("only")));
+    expect(byKind("value").label?.style).toBe(byKind("some").label?.style);
   });
 });

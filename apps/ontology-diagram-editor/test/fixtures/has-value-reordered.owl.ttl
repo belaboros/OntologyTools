@@ -1,0 +1,55 @@
+@prefix : <http://example.org/hv#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Spec 0004 AC-13: the triples of has-value.owl.ttl in another order, restrictions as _:b labels.
+:Target a owl:Class ; :level 1 .
+_:q1 owl:allValuesFrom :Target ; owl:onProperty :q ; a owl:Restriction .
+_:q0 owl:someValuesFrom :Target ; owl:onProperty :p ; a owl:Restriction .
+:Quantified rdfs:subClassOf _:q1 , _:q0 ; :level 1 ; a owl:Class .
+
+:Both :level 1 ; :p :X ; a _:both , owl:NamedIndividual .
+_:both :level 1 ; owl:hasValue :X ; owl:onProperty :p ; a owl:Restriction .
+
+:Inst3 :level 1 ; a :NamedRestriction , owl:NamedIndividual .
+:Named rdfs:subClassOf :NamedRestriction ; :level 1 ; a owl:Class .
+:NamedRestriction :level 2 ; owl:hasValue :LAB ; owl:onProperty :q ; a owl:Restriction .
+
+_:self :level 1 ; owl:hasValue :Self ; owl:onProperty :p ; a owl:Restriction .
+:Self rdfs:subClassOf _:self ; :level 1 ; a owl:Class .
+
+_:dup1 :level 1 ; owl:hasValue :X ; owl:onProperty :q ; a owl:Restriction .
+:Dup rdfs:subClassOf _:dup1 , _:dup3 ; :level 1 ; a owl:Class .
+_:dup3 :level 3 ; owl:hasValue :X ; owl:onProperty :q ; a owl:Restriction .
+
+_:inv :level 1 ; owl:hasValue :X ; owl:onProperty _:invp ; a owl:Restriction .
+_:invp owl:inverseOf :p .
+_:two :level 1 ; owl:hasValue :LAB , :X ; owl:onProperty :q ; a owl:Restriction .
+_:nested owl:allValuesFrom _:inner ; owl:onProperty :p ; a owl:Restriction .
+_:inner :level 1 ; owl:hasValue :X ; owl:onProperty :q ; a owl:Restriction .
+_:dpr :level 1 ; owl:hasValue :X ; owl:onProperty :dp ; a owl:Restriction .
+_:lit :level 1 ; owl:hasValue "LAB" ; owl:onProperty :p ; a owl:Restriction .
+:NonCand rdfs:subClassOf _:inv , _:two , _:nested , _:dpr , _:lit ; :level 1 ; a owl:Class .
+
+:Undeclared :level 1 .
+:Holder rdfs:subClassOf _:holder ; :level 1 ; a owl:Class .
+_:holder :level 1 ; owl:hasValue :Undeclared ; owl:onProperty :p ; a owl:Restriction .
+
+:Unmarked rdfs:subClassOf _:unmarked ; :level 1 ; a owl:Class .
+_:unmarked owl:hasValue :X ; owl:onProperty :p ; a owl:Restriction .
+
+_:inst :level 1 ; owl:hasValue :X ; owl:onProperty :p ; a owl:Restriction .
+:Inst :level 1 ; a _:inst , owl:NamedIndividual .
+
+:X :level 1 ; rdfs:label "X"@en ; a owl:NamedIndividual .
+:LAB :level 1 ; rdfs:label "LAB"@en ; a owl:NamedIndividual .
+
+_:pr :level 1 ; owl:hasValue :LAB ; owl:onProperty :createdIn ; a owl:Restriction .
+:PlatformResource rdfs:subClassOf _:pr ; :level 1 ; rdfs:label "PlatformResource"@en ; a owl:Class .
+
+:dp :level 1 ; rdfs:label "dp"@en ; a owl:DatatypeProperty .
+:q :level 1 ; rdfs:label "q"@en ; a owl:ObjectProperty .
+:p :level 1 ; rdfs:label "p"@en ; a owl:ObjectProperty .
+:createdIn :level 1 ; rdfs:label "created in"@en ; a owl:ObjectProperty .
+
+:level a owl:AnnotationProperty .

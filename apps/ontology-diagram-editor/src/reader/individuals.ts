@@ -1,9 +1,10 @@
 // Individuals (FR-7): IRIs typed owl:NamedIndividual, or typed with a class or owl:Thing, that are
 // not themselves a class, property or ontology. A punned IRI (class and individual) stays a class.
 // Edges: `a` to each named class other than owl:Thing, one per object-property assertion, and
-// restriction types drawn like FR-6.
+// restriction types drawn like FR-6, or as hasValue edges (spec 0004), also for a named restriction.
 import type { Term } from "n3";
 import { addEdge, addNode, type Build } from "./build.ts";
+import { handleHasValue } from "./has-value.ts";
 import { handleClassExpression } from "./restrictions.ts";
 import { isBlank, isIri } from "./triples.ts";
 import { BUILTIN_TYPES, V } from "./vocab.ts";
@@ -21,7 +22,7 @@ function isIndividual(build: Build, subject: string): boolean {
 function addTypeEdges(build: Build, subject: string): void {
   for (const type of build.index.objects(subject, V.type)) {
     if (isBlank(type)) handleClassExpression(build, subject, type);
-    else if (isIri(type) && !BUILTIN_TYPES.includes(type.value)) {
+    else if (isIri(type) && !BUILTIN_TYPES.includes(type.value) && !handleHasValue(build, subject, type)) {
       addEdge(build, { kind: "type", source: subject, predicate: V.type, target: type.value, label: "a", definedBy: subject });
     }
   }

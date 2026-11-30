@@ -22,6 +22,7 @@ export function makeRoot(): string {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "ode-e2e-")));
   for (const name of readdirSync(FIXTURES).filter((n) => n.endsWith(".ttl"))) copyFileSync(join(FIXTURES, name), join(root, name));
   writeFileSync(join(root, "large.owl.ttl"), largeOntology().text);
+  writeFileSync(join(root, "large-has-value.owl.ttl"), largeOntology({ hasValue: 20 }).text);
   return root;
 }
 

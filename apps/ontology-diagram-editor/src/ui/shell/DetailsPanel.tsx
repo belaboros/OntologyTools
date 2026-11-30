@@ -1,8 +1,10 @@
 // The details panel (FR-21): the selected shape or edge (its defining element) with its effective
 // level (spec 0002 FR-5), a list of several selected shapes whose entries show their details
 // (spec 0002 FR-17), or the ontology with its undrawn properties, each of which can be selected.
+// An element lists its hasValue restrictions with their level or a hint (spec 0004 FR-10); a
+// selected value edge also shows its property, value, restricted element and level (FR-8).
 import { useState } from "preact/hooks";
-import { levelLabel, selectedNodeKeys, type DiagramGraph, type ElementDetails, type Fact, type Literal, type Selection, type SourceRange } from "../../session/index.ts";
+import { levelLabel, selectedNodeKeys, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
 
 export interface DetailsPanelProps {
   graph: DiagramGraph;
@@ -29,11 +31,59 @@ function Facts({ title, facts }: { title: string; facts: Fact[] }) {
   );
 }
 
-/** Effective level (FR-1): the element's level value, else 4. */
-const levelText = (graph: DiagramGraph, iri: string) => {
-  const [n, name] = levelLabel(graph.levels.get(iri) ?? 4).split(": ");
+/** `Level N (name)` of a level. */
+const levelName = (level: Level) => {
+  const [n, name] = levelLabel(level).split(": ");
   return `Level ${n} (${name})`;
 };
+
+/** Effective level (FR-1): the element's level value, else 4. */
+const levelText = (graph: DiagramGraph, iri: string) => levelName(graph.levels.get(iri) ?? 4);
+
+const DRAW_HINT = "Not drawn. Add a level value to this restriction (e.g. :level 1) to draw it.";
+
+/** hasValue edge candidates of an element (spec 0004 FR-10): drawn ones with their level, others with a hint. */
+function ValueRestrictions({ restrictions }: { restrictions: ValueRestriction[] }) {
+  if (!restrictions.length) return null;
+  return (
+    <section class="value-restrictions">
+      <h3>hasValue restrictions</h3>
+      <ul>
+        {restrictions.map((r) => (
+          <li key={`${r.property} ${r.value}`} title={`${r.property} value ${r.value}`}>
+            <span class="value-restriction-text">{`${r.propertyLabel} value ${r.valueLabel}`}</span>{" "}
+            {r.level ? <span class="value-restriction-level">{levelName(r.level)}</span> : <span class="value-restriction-hint">{DRAW_HINT}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The facts of a selected value edge (spec 0004 FR-8). */
+function ValueEdgeFacts({ graph, edge }: { graph: DiagramGraph; edge: DiagramEdge }) {
+  const label = (iri: string) => graph.nodes.find((n) => n.key === iri)?.label ?? iri;
+  const restriction = graph.details.get(edge.source)?.valueRestrictions.find((r) => r.property === edge.predicate && r.value === edge.target);
+  const property = restriction?.propertyLabel ?? edge.predicate;
+  const rows: [string, string, string | undefined][] = [
+    ["Property", property, edge.predicate],
+    ["Value", label(edge.target), edge.target],
+    ["Restricted element", label(edge.source), edge.source],
+    ["Restriction level", edge.restrictionLevel ? levelName(edge.restrictionLevel) : "", undefined],
+  ];
+  return (
+    <section class="value-edge">
+      <dl>
+        {rows.map(([term, value, iri]) => (
+          <div key={term} class="fact">
+            <dt>{term}</dt>
+            <dd title={iri}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
 function Element({ graph, details, heading }: { graph: DiagramGraph; details: ElementDetails; heading?: string | undefined }) {
   return (
@@ -44,6 +94,7 @@ function Element({ graph, details, heading }: { graph: DiagramGraph; details: El
       {details.labels.length ? <p class="labels">{details.labels.map(literalText).join(", ")}</p> : null}
       <Facts title="Annotations" facts={details.annotations} />
       <Facts title="Data values" facts={details.dataValues} />
+      <ValueRestrictions restrictions={details.valueRestrictions} />
       {details.undrawn.length ? (
         <section>
           <h3>Not drawn</h3>
@@ -105,6 +156,19 @@ function KeyDetails({ graph, iri, heading }: { graph: DiagramGraph; iri: string;
   return <Element graph={graph} details={details} heading={heading} />;
 }
 
+/** A selected edge: its heading, value-edge facts when it is one, then its defining element. */
+function EdgeDetails({ graph, edge }: { graph: DiagramGraph; edge: DiagramEdge }) {
+  const heading = `Edge: ${edge.label || edge.kind}`;
+  if (edge.kind !== "value") return <KeyDetails graph={graph} iri={edge.definedBy} heading={heading} />;
+  return (
+    <div>
+      <h2>{heading}</h2>
+      <ValueEdgeFacts graph={graph} edge={edge} />
+      <KeyDetails graph={graph} iri={edge.definedBy} />
+    </div>
+  );
+}
+
 /** Several selected shapes: their labels; clicking one shows its details below, the selection stays. */
 function SelectionList({ graph, keys }: { graph: DiagramGraph; keys: string[] }) {
   const [shown, setShown] = useState<string | undefined>(undefined);
@@ -130,7 +194,8 @@ export function DetailsPanel({ graph, selection, onSelect }: DetailsPanelProps) 
   const edge = selection?.kind === "edge" ? graph.edges.find((e) => e.key === selection.key) : undefined;
   let body;
   if (nodes.length > 1) body = <SelectionList graph={graph} keys={nodes} />;
-  else if (key) body = <KeyDetails graph={graph} iri={key} heading={edge ? `Edge: ${edge.label || edge.kind}` : undefined} />;
+  else if (edge) body = <EdgeDetails graph={graph} edge={edge} />;
+  else if (key) body = <KeyDetails graph={graph} iri={key} />;
   else body = <OntologyPanel graph={graph} onSelect={onSelect} />;
   return (
     <aside class="details" aria-label="Details">

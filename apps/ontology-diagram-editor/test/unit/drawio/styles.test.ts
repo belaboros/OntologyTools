@@ -39,6 +39,7 @@ const EDGE: Record<EdgeKind, Record<string, string>> = {
   some: COMMON_EDGE,
   only: COMMON_EDGE,
   assertion: COMMON_EDGE,
+  value: COMMON_EDGE,
 };
 const ENDS = { exitX: 1, exitY: 0.25, entryX: 0.2, entryY: 0 };
 const ENDS_STYLE = { exitX: "1", exitY: "0.25", exitPerimeter: "0", entryX: "0.2", entryY: "0", entryPerimeter: "0" };
@@ -50,6 +51,12 @@ describe("draw.io styles (AC-11)", () => {
 
   it("every edge kind gets the reference style plus its exit and entry points", () => {
     for (const kind of EDGE_KINDS) expect(parse(edgeStyle(kind, ENDS))).toEqual({ ...EDGE[kind], ...ENDS_STYLE });
+  });
+
+  it("AC-7: value, some, only connectors have the same style", () => {
+    const value = edgeStyle("value", ENDS);
+    expect(value).toBe(edgeStyle("some", ENDS));
+    expect(value).toBe(edgeStyle("only", ENDS));
   });
 
   it("edge labels get the reference style", () => {

@@ -1,8 +1,9 @@
 // Details of every named element (FR-21): labels, annotations, datatype values and everything that
 // is not drawn (restrictions, blank-node class expressions, punned facts) as Turtle text. Facts that
-// are drawn as edges are not repeated here.
+// are drawn as edges are not repeated here. hasValue edge candidates (spec 0004 FR-10) are listed
+// as structured entries, sorted by property and value.
 import type { Literal as N3Literal, Quad, Term } from "n3";
-import type { ElementDetails, Fact, OntologyDetails } from "../model/index.ts";
+import type { ElementDetails, Fact, OntologyDetails, ValueRestriction } from "../model/index.ts";
 import type { Build } from "./build.ts";
 import { literalsOf, toLiteral } from "./names.ts";
 import { isIri } from "./triples.ts";
@@ -71,6 +72,13 @@ function sortFacts(build: Build, subject: string, annotations: Set<string>): Sor
   return out;
 }
 
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const byPropertyValue = (a: ValueRestriction, b: ValueRestriction) => compare(a.property, b.property) || compare(a.value, b.value);
+
+function valueRestrictionsOf(build: Build, subject: string): ValueRestriction[] {
+  return (build.valueRestrictions.get(subject) ?? []).map((r) => ({ ...r })).sort(byPropertyValue);
+}
+
 export interface AllDetails {
   details: Map<string, ElementDetails>;
   ontology: Omit<OntologyDetails, "undrawnProperties">;
@@ -88,7 +96,7 @@ export function collectDetails(build: Build): AllDetails {
       continue;
     }
     const undrawn = [...(build.undrawn.get(subject) ?? []), ...sorted.rest];
-    details.set(subject, { iri: subject, labels: sorted.labels, annotations: sorted.annotations, dataValues: sorted.dataValues, undrawn });
+    details.set(subject, { iri: subject, labels: sorted.labels, annotations: sorted.annotations, dataValues: sorted.dataValues, undrawn, valueRestrictions: valueRestrictionsOf(build, subject) });
   }
   return { details, ontology };
 }
