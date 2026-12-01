@@ -1,9 +1,11 @@
 // moveSegment (FR-12): drags one segment of a route perpendicular to itself. A middle segment just
 // moves (its neighbours stretch); an end segment slides its end point along the box side, and gets
-// a stub segment when the new position would leave that side.
+// a stub segment when the new position would leave that side. Orthogonal routes only: with straight
+// lines a drag on a line selects it and changes no route (spec 0007, idea Q12).
 import { isValidRoute, type Box, type Layout, type Point } from "../model/index.ts";
 import { endsOf } from "./geometry.ts";
 import { normaliseRoute } from "./route.ts";
+import type { RouteRules } from "./rules.ts";
 
 /** Length of the stub that leaves a box before the dragged end segment. */
 export const STUB = 16;
@@ -41,7 +43,12 @@ function draggedPoints(original: readonly Point[], index: number, delta: number,
   return points;
 }
 
-export function moveSegment(layout: Layout, key: string, index: number, delta: number): Layout {
+/** Drags segment `index` of edge `key` by `delta`; a no-op with straight lines. */
+export function moveSegment(layout: Layout, key: string, index: number, delta: number, rules: Pick<RouteRules, "lineShape">): Layout {
+  return rules.lineShape === "orthogonal" ? dragSegment(layout, key, index, delta) : layout;
+}
+
+function dragSegment(layout: Layout, key: string, index: number, delta: number): Layout {
   const route = layout.edges[key];
   const ends = endsOf(key);
   const source = ends && layout.nodes[ends.source];
@@ -49,6 +56,6 @@ export function moveSegment(layout: Layout, key: string, index: number, delta: n
   if (!route || !source || !target) return layout;
   if (!Number.isInteger(index) || index < 0 || index > route.points.length - 2) return layout;
   const points = normaliseRoute(draggedPoints(route.points, index, Math.round(delta), [source, target]));
-  if (!isValidRoute(points, source, target)) return layout;
+  if (!isValidRoute(points, source, target, "orthogonal")) return layout;
   return { ...layout, edges: { ...layout.edges, [key]: { ...route, points } } };
 }

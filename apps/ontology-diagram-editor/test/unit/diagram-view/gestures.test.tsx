@@ -5,6 +5,7 @@ import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout 
 import { labelPosition, moveLabel, moveNode, moveNodes, moveSegment, routeBetween } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { ORTHOGONAL, RULES, STRAIGHT, VARIANT_B, withGuide } from "../../support/guide.ts";
 
 const A = "http://x#A";
 const B = "http://x#B";
@@ -16,7 +17,7 @@ const nodes: DiagramNode[] = [
 const edges: DiagramEdge[] = [{ key, kind: "property", source: A, target: B, predicate: "http://x#p", label: "p", definedBy: "http://x#p" }];
 const boxA = { x: 0, y: 0, w: 100, h: 40 };
 const boxB = { x: 300, y: 200, w: 100, h: 40 };
-const layout: Layout = { nodes: { [A]: boxA, [B]: boxB }, edges: { [key]: { points: routeBetween(boxA, boxB), label: { dx: 0, dy: -10 } } } };
+const layout: Layout = { nodes: { [A]: boxA, [B]: boxB }, edges: { [key]: { points: routeBetween(boxA, boxB, 0, RULES), label: { dx: 0, dy: -10 } } } };
 
 afterEach(cleanup);
 
@@ -24,7 +25,7 @@ function setup(extra: Partial<Parameters<typeof DiagramView>[0]> = {}) {
   const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
   const onSelect = vi.fn();
   const onViewport = vi.fn();
-  const utils = render(<DiagramView graph={{ nodes, edges }} layout={layout} onEdit={onEdit} onSelect={onSelect} onViewport={onViewport} {...extra} />);
+  const utils = render(<DiagramView guide={ORTHOGONAL} graph={{ nodes, edges }} layout={layout} onEdit={onEdit} onSelect={onSelect} onViewport={onViewport} {...extra} />);
   return { ...utils, onEdit, onSelect, onViewport };
 }
 
@@ -47,7 +48,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     fireEvent.pointerUp(window, { clientX: 40, clientY: 30, pointerId: 1 });
     expect(onEdit).toHaveBeenCalledTimes(1);
     const result = onEdit.mock.calls[0]![0](layout);
-    expect(result).toEqual(moveNode(layout, A, 30, 20));
+    expect(result).toEqual(moveNode(layout, A, 30, 20, RULES));
     expect(invalidRoutes(result)).toEqual([]);
   });
 
@@ -74,7 +75,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     const { container, onEdit, onSelect } = setup({ selection: { kind: "nodes", keys: [A, B] } });
     drag(nodeEl(container, A), [10, 10], [50, 30]);
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, [A, B], 40, 20));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, [A, B], 40, 20, { rules: RULES }));
     expect(onSelect).not.toHaveBeenCalled();
   });
 
@@ -127,7 +128,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     expect(handles).toHaveLength(layout.edges[key]!.points.length - 1);
     drag(handles[1]!, [200, 120], [205, 150]); // horizontal segment: only dy counts
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveSegment(layout, key, 1, 30));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveSegment(layout, key, 1, 30, RULES));
   });
 
   it("label drag moves the label offset", () => {
@@ -194,7 +195,7 @@ describe("frame gestures (spec 0006 FR-9, FR-11)", () => {
   function frameSetup(extra: Partial<Parameters<typeof DiagramView>[0]> = {}) {
     const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
     const onSelect = vi.fn();
-    const utils = render(<DiagramView graph={graph} layout={flayout} onEdit={onEdit} onSelect={onSelect} {...extra} />);
+    const utils = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={flayout} onEdit={onEdit} onSelect={onSelect} {...extra} />);
     return { ...utils, onEdit, onSelect };
   }
 
@@ -269,7 +270,7 @@ describe("resizing frames (spec 0006 FR-10)", () => {
   function frameSetup(selection: Parameters<typeof DiagramView>[0]["selection"]) {
     const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
     const onSelect = vi.fn();
-    const utils = render(<DiagramView graph={graph} layout={flayout} selection={selection} onEdit={onEdit} onSelect={onSelect} />);
+    const utils = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={flayout} selection={selection} onEdit={onEdit} onSelect={onSelect} />);
     return { ...utils, onEdit, onSelect };
   }
   const handle = (c: Element, h: string) => c.querySelector(`g.resize-handles[data-key="${F}"] rect[data-handle="${h}"]`)!;
@@ -315,6 +316,39 @@ describe("resizing frames (spec 0006 FR-10)", () => {
 describe("text measurer", () => {
   it("falls back to an estimate where there is no canvas", async () => {
     const { canvasMeasurer } = await import("../../../src/ui/diagram/index.ts");
-    expect(canvasMeasurer()("abcd")).toBe(30);
+    expect(canvasMeasurer()("abcd", { family: "x", size: 12.5, weight: 400 })).toBe(30);
+  });
+});
+
+describe("straight lines (spec 0007 FR-6, idea Q12)", () => {
+  const straight = { nodes: { [A]: boxA, [B]: boxB }, edges: { [key]: { points: routeBetween(boxA, boxB, 0, STRAIGHT), label: { dx: 0, dy: -10 } } } };
+
+  it("straight: a drag on a line selects it and changes no route", () => {
+    const { container, onEdit, onSelect } = setup({ guide: VARIANT_B, layout: straight });
+    drag(container.querySelector(`g.edge path.hit`)!, [200, 120], [230, 160]);
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "edge", key });
+  });
+
+  it("straight: the selected edge has end handles but no segment handles", () => {
+    const { container } = setup({ guide: VARIANT_B, layout: straight, selection: { kind: "edge", key } });
+    expect(container.querySelectorAll(".segment-handle")).toHaveLength(0);
+    expect(container.querySelectorAll(".end-handle")).toHaveLength(2);
+  });
+
+  it("the selection highlight and the canvas chrome come from the guide (FR-11)", () => {
+    const { container } = setup({ guide: VARIANT_B, layout: straight, selection: { kind: "nodes", keys: [A] } });
+    const outline = container.querySelector(`g.node[data-key="${A}"] .selection-outline`)!;
+    expect([outline.getAttribute("stroke"), outline.getAttribute("stroke-width")]).toEqual([VARIANT_B.canvas.selection.color, String(VARIANT_B.canvas.selection.width)]);
+    const grid = container.querySelector("pattern#ode-grid")!;
+    expect(grid.getAttribute("width")).toBe(String(VARIANT_B.spacing.grid * 4));
+    expect([...grid.querySelectorAll("path")].map((p) => p.getAttribute("stroke"))).toEqual([VARIANT_B.canvas.grid.minor, VARIANT_B.canvas.grid.major]);
+  });
+
+  it("node drags snap to the guide's grid", () => {
+    const { container, onEdit } = setup({ guide: withGuide({ spacing: { grid: 25 } }, ORTHOGONAL) });
+    drag(nodeEl(container, A), [10, 10], [41, 22]);
+    const box = onEdit.mock.calls[0]![0](layout).nodes[A]!;
+    expect([box.x % 25, box.y % 25]).toEqual([0, 0]);
   });
 });

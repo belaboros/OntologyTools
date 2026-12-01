@@ -10,19 +10,20 @@ import { App } from "../../../src/ui/shell/index.ts";
 import { copyForDrawio } from "../../../src/ui/shell/copy.ts";
 import { readModel } from "../drawio/helpers.ts";
 import { FakeServer, NS, acme, button, chooseLevel, dragNode, levelSelect, measure, seedLevel, startApp } from "./support.tsx";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 function AppUnderTest({ server }: { server: FakeServer }) {
   return <App client={server} measure={measure} confirm={() => true} />;
 }
 
-const open = (text = acme): Promise<SessionState> => openSession({ path: "x.owl.ttl", text, files: {} }, { measure });
+const open = (text = acme): Promise<SessionState> => openSession({ path: "x.owl.ttl", text, files: {} }, { guide: ORTHOGONAL, measure });
 const fakeClipboard = (result: Promise<void> = Promise.resolve()) => ({ writeText: vi.fn((_text: string) => result) });
 
 describe("copyForDrawio (T8)", () => {
   it("AC-13: writes the XML once and reports the counts that are in it", async () => {
     const s = await open();
     const clipboard = fakeClipboard();
-    const result = await copyForDrawio(s, clipboard);
+    const result = await copyForDrawio(s, ORTHOGONAL, clipboard);
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
     const model = readModel(clipboard.writeText.mock.calls[0]![0]);
     const visible = visibleGraph(s.graph!, 1);
@@ -33,15 +34,15 @@ describe("copyForDrawio (T8)", () => {
   it("singular counts: one shape and no edges / one edge", async () => {
     const s = await open();
     const edge = visibleGraph(s.graph!, 1).edges.find((e) => e.source !== e.target)!;
-    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source] }), fakeClipboard())).toMatchObject({ notice: "Copied 1 shape and 0 edges for draw.io" });
-    const pair = await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source, edge.target] }), fakeClipboard());
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source] }), ORTHOGONAL, fakeClipboard())).toMatchObject({ notice: "Copied 1 shape and 0 edges for draw.io" });
+    const pair = await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source, edge.target] }), ORTHOGONAL, fakeClipboard());
     expect("notice" in pair && pair.notice).toMatch(/^Copied 2 shapes and \d+ edges? for draw\.io$/);
   });
 
   it("writeText is called before any await, so Safari keeps the user activation", async () => {
     const s = await open();
     const clipboard = fakeClipboard();
-    void copyForDrawio(s, clipboard);
+    void copyForDrawio(s, ORTHOGONAL, clipboard);
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
   });
 
@@ -49,28 +50,28 @@ describe("copyForDrawio (T8)", () => {
     const s = await open();
     const clipboard = fakeClipboard();
     const edge = visibleGraph(s.graph!, 1).edges[0]!;
-    expect(await copyForDrawio(select(s, { kind: "edge", key: edge.key }), clipboard)).toEqual({ ok: false, notice: "An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
+    expect(await copyForDrawio(select(s, { kind: "edge", key: edge.key }), ORTHOGONAL, clipboard)).toEqual({ ok: false, notice: "An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
   it("AC-5: empty level: no write, notice names the level", async () => {
     const s = await open(readFileSync(join(import.meta.dirname, "../../fixtures/external.owl.ttl"), "utf8"));
     const clipboard = fakeClipboard();
-    expect(await copyForDrawio(s, clipboard)).toEqual({ ok: false, notice: "Nothing to copy at level 1: core." });
+    expect(await copyForDrawio(s, ORTHOGONAL, clipboard)).toEqual({ ok: false, notice: "Nothing to copy at level 1: core." });
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
   it("AC-14: a refused write gives the browser's message; a missing clipboard says so", async () => {
     const s = await open();
     const refused = fakeClipboard(Promise.reject(new DOMException("Write permission denied.", "NotAllowedError")));
-    expect(await copyForDrawio(s, refused)).toEqual({ ok: false, error: "Copy for draw.io failed: Write permission denied." });
-    expect(await copyForDrawio(s, undefined)).toEqual({ ok: false, error: "Copy for draw.io failed: the browser gives no clipboard access." });
+    expect(await copyForDrawio(s, ORTHOGONAL, refused)).toEqual({ ok: false, error: "Copy for draw.io failed: Write permission denied." });
+    expect(await copyForDrawio(s, ORTHOGONAL, undefined)).toEqual({ ok: false, error: "Copy for draw.io failed: the browser gives no clipboard access." });
   });
 
   it("FR-8: the state is not changed", async () => {
     const s = select(await open(), { kind: "nodes", keys: [`${NS}PlatformService`] });
     const snapshot = structuredClone({ levels: s.levels, selection: s.selection, banners: s.banners, level: s.level });
-    await copyForDrawio(s, fakeClipboard());
+    await copyForDrawio(s, ORTHOGONAL, fakeClipboard());
     expect({ levels: s.levels, selection: s.selection, banners: s.banners, level: s.level }).toEqual(snapshot);
   });
 });

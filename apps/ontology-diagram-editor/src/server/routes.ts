@@ -4,11 +4,14 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { FileResponse, ListEntry, ListResponse, SessionInfo } from "../api/index.ts";
+import type { DesignGuide } from "../guide/index.ts";
 import { HttpError, type Sandbox } from "./sandbox.ts";
 
 export interface Context {
   sandbox: Sandbox;
   initialFile: string | undefined;
+  /** The checked design guide (spec 0007 FR-1). */
+  guide: DesignGuide;
 }
 
 export interface RouteRequest {
@@ -35,7 +38,7 @@ export function relativeTo(ctx: Context, absolute: string): string {
 }
 
 async function session({ res, ctx }: RouteRequest): Promise<void> {
-  const info: SessionInfo = { root: path.basename(ctx.sandbox.root) };
+  const info: SessionInfo = { root: path.basename(ctx.sandbox.root), guide: ctx.guide };
   if (ctx.initialFile) info.initialFile = ctx.initialFile;
   sendJson(res, 200, info);
 }

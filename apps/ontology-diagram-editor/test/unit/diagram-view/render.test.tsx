@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DiagramGraph, Layout } from "../../../src/model/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
 import { load } from "../../../src/codec/index.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const measure = (t: string) => t.length * 7;
@@ -14,14 +15,14 @@ let layout: Layout;
 
 beforeAll(async () => {
   const text = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8") + "\n:Ext a owl:Class ; rdfs:subClassOf <http://other.org/Base> .\n";
-  const doc = await load(text, undefined, { measure });
+  const doc = await load(text, undefined, { guide: ORTHOGONAL, measure });
   if ("parseError" in doc) throw new Error("parse");
   ({ graph, layout } = doc);
 });
 afterEach(cleanup);
 
 const view = (props: Partial<Parameters<typeof DiagramView>[0]> = {}) =>
-  render(<DiagramView graph={graph} layout={layout} onSelect={() => undefined} onEdit={() => undefined} {...props} />);
+  render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} onSelect={() => undefined} onEdit={() => undefined} {...props} />);
 
 describe("DiagramView rendering (FR-4 – FR-9, FR-23)", () => {
   it("draws a node per graph node and an edge per graph edge", () => {
@@ -37,7 +38,8 @@ describe("DiagramView rendering (FR-4 – FR-9, FR-23)", () => {
     expect(Number(node.querySelector("rect")!.getAttribute("rx"))).toBeGreaterThan(0);
     const cls = container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!;
     expect(cls.classList.contains("node-class")).toBe(true);
-    expect(Number(cls.querySelector("rect")!.getAttribute("rx") ?? 0)).toBe(0);
+    const outline = ORTHOGONAL.shapes.class.outline;
+    expect(Number(cls.querySelector("rect")!.getAttribute("rx") ?? 0)).toBe(outline.kind === "rect" ? outline.cornerRadius : NaN);
   });
 
   it("external nodes are dashed", () => {
@@ -53,14 +55,17 @@ describe("DiagramView rendering (FR-4 – FR-9, FR-23)", () => {
     expect(node.querySelector("text")!.textContent).toBe("ML model");
   });
 
-  it("subclass edges end in a hollow triangle, others in an open arrow; labels are drawn", () => {
+  it("subclass edges end in the guide's subclass arrowhead, property edges in theirs; labels are drawn", () => {
     const { container } = view();
+    const arrowheadOf = (path: Element) => {
+      const id = /^url\(#(.+)\)$/.exec(path.getAttribute("marker-end") ?? "")![1]!;
+      return container.querySelector(`marker#${CSS.escape(id)}`)!.getAttribute("data-arrowhead");
+    };
     const sub = container.querySelector("g.edge.edge-subclass path.route")!;
-    expect(sub.getAttribute("marker-end")).toBe("url(#ode-triangle)");
+    expect(arrowheadOf(sub)).toBe(ORTHOGONAL.lines.kinds.subclass.arrowhead);
     const prop = container.querySelector("g.edge.edge-property")!;
-    expect(prop.querySelector("path.route")!.getAttribute("marker-end")).toBe("url(#ode-arrow)");
+    expect(arrowheadOf(prop.querySelector("path.route")!)).toBe(ORTHOGONAL.lines.kinds.property.arrowhead);
     expect(prop.querySelector("text.edge-label")!.textContent).toBe(graph.edges.find((e) => e.kind === "property")!.label);
-    expect(container.querySelector("marker#ode-triangle path")!.getAttribute("fill")).toBe("white");
   });
 
   it("routes are drawn as orthogonal paths through the layout points", () => {
@@ -97,7 +102,7 @@ describe("DiagramView rendering (FR-4 – FR-9, FR-23)", () => {
 
   it("shows a message for an empty diagram", () => {
     const { container } = render(
-      <DiagramView graph={{ ...graph, nodes: [], edges: [] }} layout={{ nodes: {}, edges: {} }} onSelect={() => undefined} onEdit={() => undefined} />,
+      <DiagramView guide={ORTHOGONAL} graph={{ ...graph, nodes: [], edges: [] }} layout={{ nodes: {}, edges: {} }} onSelect={() => undefined} onEdit={() => undefined} />,
     );
     expect(container.textContent).toMatch(/nothing to draw/i);
   });

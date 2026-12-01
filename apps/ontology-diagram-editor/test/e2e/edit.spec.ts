@@ -1,6 +1,9 @@
 // AC-11 – AC-14: node, segment and label drags; undo and redo.
 import type { Page } from "@playwright/test";
-import { NS, dragBy, expect, geometry, nodeLocator, openWithCli, orthogonal, test, type Geometry } from "./support.ts";
+import { NS, ORTHOGONAL_GUIDE, dragBy, expect, geometry, nodeLocator, openWithCli, orthogonal, test, type Geometry } from "./support.ts";
+
+// Segment drags and orthogonal routes need orthogonal lines (spec 0007 FR-6, idea Q12).
+test.use({ guideFile: ORTHOGONAL_GUIDE });
 
 const onBorder = ([x, y]: [number, number], b: { x: number; y: number; w: number; h: number }) =>
   ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
@@ -28,7 +31,7 @@ test("drag node", async ({ page, app }) => {
   await openWithCli(page, app);
   const before = await geometry(page);
   const key = `${NS}Dashboard`;
-  await dragBy(page, nodeLocator(page, key).locator("rect"), 80, 40, { exact: true });
+  await dragBy(page, nodeLocator(page, key).locator("rect.node-box"), 80, 40, { exact: true });
   const after = await geometry(page);
   const moved = after.nodes[key]!;
   expect(moved.x - before.nodes[key]!.x).toBeCloseTo(80 / before.scale, -0.5);
@@ -64,7 +67,7 @@ test("drag label, then node", async ({ page, app }) => {
   const dragged = (await geometry(page)).edges[key]!.label!;
   expect(dragged).not.toEqual(start);
   const target = key.split(" ")[3]!;
-  await dragBy(page, nodeLocator(page, target).locator("rect"), 120, 60);
+  await dragBy(page, nodeLocator(page, target).locator("rect.node-box"), 120, 60);
   const followed = (await geometry(page)).edges[key]!;
   expect(followed.label).not.toEqual(dragged);
   expect(orthogonal(followed.points)).toBe(true);
@@ -73,7 +76,7 @@ test("drag label, then node", async ({ page, app }) => {
 test("undo/redo with buttons and shortcuts", async ({ page, app }) => {
   await openWithCli(page, app);
   const initial = await geometry(page);
-  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect"), 60, 30);
+  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), 60, 30);
   const key = await bentLabelledEdge(page);
   await edgeLocator(page, key).locator("text.edge-label").click();
   const handle = page.locator(".segment-handle[data-index='1']");
@@ -81,7 +84,7 @@ test("undo/redo with buttons and shortcuts", async ({ page, app }) => {
   const horizontal = pts[1]![1] === pts[2]![1];
   await dragBy(page, handle, horizontal ? 0 : 25, horizontal ? 25 : 0);
   await dragBy(page, edgeLocator(page, key).locator("text.edge-label"), 30, 20);
-  await nodeLocator(page, `${NS}TDS`).locator("rect").click();
+  await nodeLocator(page, `${NS}TDS`).locator("rect.node-box").click();
   await page.getByRole("button", { name: "Auto-layout" }).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
   await page.waitForTimeout(300);

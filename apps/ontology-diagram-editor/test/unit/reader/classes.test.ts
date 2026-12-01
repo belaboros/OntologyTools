@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { edgeKey } from "../../../src/model/index.ts";
-import { ACME, RDFS_SUBCLASS, edgesBetween, readFixture, readText } from "./helpers.ts";
+import { ACME, RDFS_SUBCLASS, edgesBetween, node, readFixture, readText } from "./helpers.ts";
 
 const CLASSES = [
   "Status", "PlatformService", "PlatformTeam", "ProductTeam", "PlatformResource",
@@ -41,5 +41,21 @@ describe("classes (FR-4)", () => {
     const empty = readText("@prefix owl: <http://www.w3.org/2002/07/owl#> .\n");
     expect(empty.nodes).toEqual([]);
     expect(empty.edges).toEqual([]);
+  });
+});
+
+describe("superclasses (spec 0007 FR-4)", () => {
+  it("a class carries the sorted labels of its named superclasses", () => {
+    const graph = readFixture("acme-v2.owl.ttl");
+    expect(node(graph, `${ACME}TDS`)?.superclasses).toEqual([node(graph, `${ACME}PlatformResource`)!.label]);
+  });
+
+  it("a class without a named superclass has none; owl:Thing does not count", () => {
+    const graph = readText(`@prefix : <http://e.org#> . @prefix owl: <http://www.w3.org/2002/07/owl#> .
+      @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+      :A a owl:Class . :B a owl:Class ; rdfs:subClassOf owl:Thing . :C a owl:Class ; rdfs:subClassOf :B , :A .`);
+    expect(node(graph, "http://e.org#A")?.superclasses).toBeUndefined();
+    expect(node(graph, "http://e.org#B")?.superclasses).toBeUndefined();
+    expect(node(graph, "http://e.org#C")?.superclasses).toEqual([":A", ":B"]);
   });
 });

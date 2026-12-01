@@ -3,9 +3,8 @@
 // app handles elsewhere (Cmd/Ctrl+S, Z) are left alone; Cmd/Ctrl+C is Copy for draw.io (spec 0003
 // FR-7); the other draw.io editing keys are swallowed.
 import type { Box, Layout } from "../../model/index.ts";
-import { moveNodes, type FrameContext } from "../../layout/index.ts";
+import { moveNodes, type FrameContext, type RouteRules } from "../../layout/index.ts";
 import { nextSelection, nodeKeys, type Direction } from "./selection.ts";
-import { GRID_SIZE } from "./snap.ts";
 import type { DiagramSelection } from "./types.ts";
 
 export type KeyCommand =
@@ -32,19 +31,20 @@ export const NUDGE_STEP = 1;
 
 const SWALLOWED_WITH_TOGGLE = new Set(["v", "x", "d"]);
 
-function arrow(e: KeyLike, toggle: boolean): KeyCommand | undefined {
+function arrow(e: KeyLike, toggle: boolean, grid: number): KeyCommand | undefined {
   const found = ARROWS[e.key];
   if (!found) return undefined;
   const [direction, x, y] = found;
   if (toggle || (e.altKey && e.shiftKey)) return { type: "swallow" };
   if (e.altKey) return { type: "nearest", direction };
-  const step = e.shiftKey ? GRID_SIZE : NUDGE_STEP;
+  const step = e.shiftKey ? grid : NUDGE_STEP;
   return { type: "nudge", dx: x * step, dy: y * step };
 }
 
-export function keyCommand(e: KeyLike, mac: boolean): KeyCommand | undefined {
+/** The command of a key press; `grid` is the design guide's grid step (Shift+arrow, spec 0007 FR-7). */
+export function keyCommand(e: KeyLike, mac: boolean, grid: number): KeyCommand | undefined {
   const toggle = mac ? e.metaKey : e.ctrlKey;
-  return (toggle ? withToggle(e) : PLAIN[e.key]) ?? arrow(e, toggle);
+  return (toggle ? withToggle(e) : PLAIN[e.key]) ?? arrow(e, toggle, grid);
 }
 
 const PLAIN: Record<string, KeyCommand> = {
@@ -68,6 +68,8 @@ export interface KeyContext {
   drawn: readonly string[];
   /** Frames of the shown graph: a nudged frame takes its members along (spec 0006 FR-9). */
   frames?: FrameContext | undefined;
+  /** The guide's route rules: routes at a nudged shape are fitted again. */
+  rules: RouteRules;
   onEdit: (edit: (layout: Layout) => Layout) => void;
   onSelect: (selection: DiagramSelection) => void;
 }
@@ -82,7 +84,7 @@ function drawnBoxes(c: KeyContext): Record<string, Box> {
 export function applyKey(cmd: KeyCommand, c: KeyContext): void {
   const keys = nodeKeys(c.selection);
   if (cmd.type === "nudge") {
-    if (keys.length) c.onEdit((l) => moveNodes(l, keys, cmd.dx, cmd.dy, c.frames));
+    if (keys.length) c.onEdit((l) => moveNodes(l, keys, cmd.dx, cmd.dy, c.frames ? { rules: c.rules, frames: c.frames } : { rules: c.rules }));
   } else if (cmd.type === "selectAll") c.onSelect(nextSelection(c.selection, { type: "selectAll", keys: c.drawn }));
   else if (cmd.type === "clear") c.onSelect(undefined);
   else if (cmd.type === "nearest" && keys.length) c.onSelect(nextSelection(c.selection, { type: "nearest", direction: cmd.direction, boxes: drawnBoxes(c) }));

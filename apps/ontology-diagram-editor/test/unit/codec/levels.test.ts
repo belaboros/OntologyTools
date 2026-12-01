@@ -8,9 +8,10 @@ import { autoLayout } from "../../../src/autolayout/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { visibleGraph, type Box, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
-const options = { measure };
+const options = { guide: ORTHOGONAL, measure };
 const acme = readFileSync(new URL("../../fixtures/acme-v2.owl.ttl", import.meta.url), "utf8");
 const NS = "http://analytical.platform.acme.org#";
 
@@ -31,7 +32,7 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y <
 /** An auto-layout of a level, with one node moved so it differs from a fresh auto-layout. */
 async function savedLevel(level: Level, shift = 300): Promise<Layout> {
   const layout = await autoLayout(visibleGraph(graph, level), options);
-  return moveNode(layout, `${NS}PlatformService`, shift, 0);
+  return moveNode(layout, `${NS}PlatformService`, shift, 0, RULES);
 }
 
 describe("readDocument", () => {

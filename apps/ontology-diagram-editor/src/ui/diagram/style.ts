@@ -1,25 +1,74 @@
-// Diagram styling, inlined in the <svg> so an exported SVG looks exactly like the screen (FR-24).
+// Diagram styling from the design guide (spec 0007 FR-2 - FR-5, FR-11; plan 0007 step 5). Every
+// visual value is an SVG presentation attribute computed from the guide, so the component tests can
+// read the drawn colours and an exported SVG looks exactly like the screen (spec 0001 FR-24). The
+// inline <style> keeps only rules without visual values.
+import { edgeLook, strokeOf, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
+import type { Box, EdgeKind } from "../../model/index.ts";
+
 export const SVG_STYLE = `
-.node rect { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
-.node-individual rect { fill: #fef3c7; stroke: #92400e; }
-.node-external rect { fill: #f8fafc; stroke: #64748b; }
-.node text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0f172a; dominant-baseline: central; text-anchor: middle; pointer-events: none; }
-.node-external text { fill: #475569; font-style: italic; }
-.edge path.route { fill: none; stroke: #475569; stroke-width: 1.4; }
-.edge-subclass path.route { stroke: #1e293b; }
-.edge-type path.route { stroke-dasharray: 4 3; }
-.edge text.edge-label { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1e3a8a; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
-.node.selected rect, .selected path.route { stroke: #2563eb; stroke-width: 2.5; }
-.frame rect.frame-box { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; }
-.frame.selected rect.frame-box { stroke: #2563eb; stroke-width: 2.5; }
-.frame text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: none; }
-.frame text.frame-name { font-weight: 600; fill: #0f172a; }
-.frame text.frame-type { font-size: 11px; fill: #475569; }
+.node text, .frame text { pointer-events: none; }
+.node text { dominant-baseline: central; text-anchor: middle; }
+.edge text.edge-label { text-anchor: middle; dominant-baseline: central; paint-order: stroke; }
 `;
 
-export const NODE_RADIUS = { class: 0, individual: 12, external: 4 } as const;
-export const EXTERNAL_DASH = "6 4";
-
-/** Frames (spec 0006, plan 0006): corner radius and the border hit band in screen pixels. */
-export const FRAME_RADIUS = 8;
+/** Interaction sizes, not part of the look: the transparent bands that take pointer presses. */
 export const FRAME_HIT_BAND = 10;
+export const EDGE_HIT_BAND = 10;
+export const SEGMENT_HIT_BAND = 8;
+/** Lines of the canvas chrome (grid, guides, handle outlines) are this many screen pixels wide at any zoom. */
+export const SCREEN_HAIRLINE = 1;
+
+type Attrs = Record<string, string | number | undefined>;
+
+const dashOf = (dash: string) => (dash === "none" ? undefined : dash);
+
+/** Corner radius of an outline on a box: half the height for a pill. */
+export function cornerRadius(outline: OutlineSpec, box: Pick<Box, "h">): number | undefined {
+  if (outline.kind === "pill") return box.h / 2;
+  return outline.cornerRadius || undefined;
+}
+
+/** Outline, fill and stroke of a node or frame box. */
+export function shapeAttrs(spec: { outline: OutlineSpec; fill: string; stroke: StrokeSpec }, box: Box): Attrs {
+  return {
+    rx: cornerRadius(spec.outline, box),
+    fill: spec.fill,
+    stroke: spec.stroke.color,
+    "stroke-width": spec.stroke.width,
+    "stroke-dasharray": dashOf(spec.stroke.dash),
+  };
+}
+
+/** The selection outline drawn over a selected box (FR-11). */
+export function selectionAttrs(guide: DesignGuide, outline: OutlineSpec, box: Box): Attrs {
+  return { rx: cornerRadius(outline, box), fill: "none", stroke: guide.canvas.selection.color, "stroke-width": guide.canvas.selection.width };
+}
+
+export function fontAttrs(font: Pick<FontSpec, "family" | "size" | "weight">): Attrs {
+  return { "font-family": font.family, "font-size": font.size, "font-weight": font.weight };
+}
+
+export function textAttrs(font: FontSpec): Attrs {
+  return { ...fontAttrs(font), fill: font.color };
+}
+
+/** The look of an edge from a source shape of `sourceKind` (FR-3, FR-5). */
+export function lookOf(guide: DesignGuide, kind: EdgeKind, sourceKind: ShapeKind): EdgeLook {
+  return edgeLook(guide, kind, sourceKind);
+}
+
+export function edgeAttrs(look: EdgeLook): Attrs {
+  return { fill: "none", stroke: look.color, "stroke-width": look.width, "stroke-dasharray": dashOf(look.dash) };
+}
+
+/** An edge label: the guide's label font in the edge colour, on a halo (FR-5). */
+export function labelAttrs(label: LabelFontSpec, color: string): Attrs {
+  return { ...fontAttrs(label), fill: color, stroke: label.halo.color, "stroke-width": label.halo.width };
+}
+
+/** Id of the marker of an edge look: one marker per arrowhead shape, size and colour (plan 0007). */
+export function markerId(look: Pick<EdgeLook, "arrowhead" | "arrowSize" | "color">): string {
+  return `ode-${look.arrowhead}-${String(look.arrowSize).replace(".", "_")}-${look.color.replace("#", "").toLowerCase()}`;
+}
+
+export { strokeOf };

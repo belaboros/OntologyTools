@@ -30,7 +30,7 @@ test("AC-2: an unsaved move is copied", async ({ page, app }) => {
   await openWithCli(page, app);
   const before = await readCopied(page, await copyWithButton(page));
   const g0 = await geometry(page);
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect"), 40, 30, { exact: true });
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 40, 30, { exact: true });
   await expect(page.locator(".unsaved.current")).toBeVisible();
   const g1 = await geometry(page);
   const moved: [number, number] = [g1.nodes[`${NS}TDS`]!.x - g0.nodes[`${NS}TDS`]!.x, g1.nodes[`${NS}TDS`]!.y - g0.nodes[`${NS}TDS`]!.y];
@@ -49,7 +49,17 @@ test("AC-2: an unsaved move is copied", async ({ page, app }) => {
 test("AC-4: edge selected keeps 'before' on the clipboard", async ({ page, app }) => {
   await openWithCli(page, app);
   await writeClipboard(page, "before");
-  await page.locator("g.edge text.edge-label").first().click();
+  // Labels may overlap until the layout rules of the follow-up spec; click one that is on top.
+  const point = await page.evaluate(() => {
+    for (const label of document.querySelectorAll("g.edge text.edge-label")) {
+      const r = label.getBoundingClientRect();
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      if (document.elementFromPoint(x, y) === label) return [x, y] as const;
+    }
+    return undefined;
+  });
+  if (!point) throw new Error("every edge label is covered");
+  await page.mouse.click(point[0], point[1]);
   await expect(page.locator("g.edge.selected")).toHaveCount(1);
   await copyButton(page).click();
   await expect(notice(page)).toHaveText("An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level.");

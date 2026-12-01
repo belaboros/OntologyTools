@@ -1,5 +1,6 @@
 // Public entry point of api-contract: the HTTP routes and message types shared by the server and
 // the browser (plan 0001, "HTTP API"). All paths in requests are relative to the start folder.
+import type { DesignGuide } from "../guide/index.ts";
 
 export const API = {
   session: "/api/session",
@@ -15,6 +16,8 @@ export interface SessionInfo {
   root: string;
   /** File given on the command line, relative to the start folder. */
   initialFile?: string;
+  /** The design guide the server checked at start-up (spec 0007 FR-1, ADR-0010). */
+  guide: DesignGuide;
 }
 
 export interface ListEntry {

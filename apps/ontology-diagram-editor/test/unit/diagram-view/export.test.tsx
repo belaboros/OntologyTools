@@ -5,12 +5,13 @@ import { cleanup, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiagramView, downloadSvg, exportSvg } from "../../../src/ui/diagram/index.ts";
 import { load } from "../../../src/codec/index.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 afterEach(cleanup);
 
 async function acme() {
   const text = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8");
-  const doc = await load(text, undefined, { measure: (t) => t.length * 7 });
+  const doc = await load(text, undefined, { guide: ORTHOGONAL, measure: (t) => t.length * 7 });
   if ("parseError" in doc) throw new Error("parse");
   return doc;
 }
@@ -20,7 +21,7 @@ describe("Export SVG (FR-24)", () => {
     const { graph, layout } = await acme();
     const selected = graph.edges[0]!.key;
     const { container } = render(
-      <DiagramView graph={graph} layout={layout} selection={{ kind: "edge", key: selected }} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />,
+      <DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} selection={{ kind: "edge", key: selected }} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />,
     );
     const svgText = exportSvg(container.querySelector("svg")!, layout);
     const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
@@ -30,12 +31,15 @@ describe("Export SVG (FR-24)", () => {
     for (const edge of graph.edges) if (edge.label) expect(texts, edge.key).toContain(edge.label);
     expect(doc.querySelector(".overlay, .segment-handle, .hit")).toBeNull();
     expect(doc.querySelector(".selected")).toBeNull();
-    expect(doc.querySelector("style")!.textContent).toContain(".node rect");
+    // The look travels as presentation attributes (spec 0007), the inline style only with rules without visual values.
+    expect(doc.querySelector("style")!.textContent).toContain(".node text");
+    expect(doc.querySelector("g.node rect.node-box")!.getAttribute("fill")).toMatch(/^#/);
+    expect(doc.querySelector(".selection-outline")).toBeNull();
   });
 
   it("sets the viewBox to the content bounds plus a margin and drops the screen transform", async () => {
     const { graph, layout } = await acme();
-    const { container } = render(<DiagramView graph={graph} layout={layout} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />);
+    const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />);
     const doc = new DOMParser().parseFromString(exportSvg(container.querySelector("svg")!, layout), "image/svg+xml");
     const root = doc.documentElement;
     const [x, y, w, h] = root.getAttribute("viewBox")!.split(" ").map(Number);

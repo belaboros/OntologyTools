@@ -5,7 +5,7 @@
 // Escape cancels, and dragging shapes near the pane's edge auto-scrolls.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Box, Layout, Point } from "../../model/index.ts";
-import { moveLabel, moveNodes, moveSegment, resizeFrame, withDescendants, type FrameContext } from "../../layout/index.ts";
+import { moveLabel, moveNodes, moveSegment, resizeFrame, withDescendants, type FrameContext, type RouteRules } from "../../layout/index.ts";
 import { autoScrollStep, DRAG_TOLERANCE, startGesture, type Gesture, type PaneRect, type PressTarget } from "./gesture-start.ts";
 import { caught, normRect, shapesAt, worldRect } from "./hit.ts";
 import { nextSelection, nodeKeys, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
@@ -26,6 +26,10 @@ export interface GestureOptions {
   mac: boolean;
   /** Frames of the shown graph (spec 0006): moves take members along and grow enclosing frames. */
   frames?: FrameContext | undefined;
+  /** The guide's line shape and router values (spec 0007, ADR-0011). */
+  rules: RouteRules;
+  /** The guide's grid step for snapping (spec 0007 FR-7). */
+  grid: number;
   onEdit: (edit: (layout: Layout) => Layout) => void;
   onSelect: (selection: DiagramSelection) => void;
   onViewport?: ((viewport: Viewport) => void) | undefined;
@@ -76,7 +80,7 @@ function drawnBoxes(layout: Layout, keys: readonly string[]): Record<string, Box
 /** The layout edit and guides of the current drag, or undefined for gestures that do not edit. */
 /** The edit of a segment, label or resize drag (no snapping, no guides), or undefined for others. */
 function handleEdit(g: Gesture, o: GestureOptions, dx: number, dy: number): ((l: Layout) => Layout) | undefined {
-  if (g.kind === "segment") return (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx));
+  if (g.kind === "segment") return (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx), o.rules);
   if (g.kind === "label") return (l) => moveLabel(l, g.key, Math.round(dx), Math.round(dy));
   const frames = o.frames;
   // Resizing does not snap to the grid (plan 0006).
@@ -93,8 +97,9 @@ function dragEdit(a: Active, o: GestureOptions, live: Mods): { edit: (l: Layout)
   const boxes = drawnBoxes(o.layout, o.drawOrder);
   // A moved frame's members move with it, so they are not snapping targets (spec 0006 FR-9).
   const moving = o.frames ? withDescendants(o.frames, g.keys) : g.keys;
-  const snapped = snapMove({ boxes, moving, dx, dy, mods: live, scale: a.vp.scale });
-  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy, o.frames), guides: snapped.guides };
+  const snapped = snapMove({ boxes, moving, dx, dy, mods: live, scale: a.vp.scale, grid: o.grid });
+  const context = o.frames ? { rules: o.rules, frames: o.frames } : { rules: o.rules };
+  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy, context), guides: snapped.guides };
 }
 
 function rubberbandRect(a: Active): Box {
@@ -202,7 +207,8 @@ export function useGestures(options: GestureOptions) {
   const start = (target: PressTarget, event: PointerEvent) => {
     const o = latest.current;
     const mods = modsOf(event, o.mac);
-    const gesture = startGesture({ target, button: event.button, mods, ctrl: event.ctrlKey, space: space.current, mac: o.mac, selected: nodeKeys(o.selection) });
+    const straight = o.rules.lineShape === "straight";
+    const gesture = startGesture({ target, button: event.button, mods, ctrl: event.ctrlKey, space: space.current, mac: o.mac, selected: nodeKeys(o.selection), straight });
     if (gesture.kind === "none") return;
     event.stopPropagation();
     event.preventDefault();

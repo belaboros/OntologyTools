@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01",
+  "commit": "0a5bd9d66563f4ac41004ce0ae8ab3442fe3f502",
+  "languages": [
+    "js-ts"
+  ],
+  "functions": {
+    "count": 2639,
+    "ccAvg": 1.77,
+    "ccMax": 10,
+    "overWarn": []
+  },
+  "components": [
+    {
+      "name": "ontology-diagram-editor",
+      "ca": 0,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 2.77,
+      "abstractness": 0.63,
+      "distance": 0.37,
+      "externalDeps": [
+        "@playwright/test",
+        "@testing-library/preact",
+        "elkjs",
+        "n3",
+        "preact",
+        "vitest",
+        "yaml",
+        "zod"
+      ],
+      "modules": 212
+    }
+  ],
+  "dependencies": [],
+  "cycles": [],
+  "violations": [],
+  "result": "pass"
+}

@@ -11,6 +11,8 @@ import { largeOntology } from "../fixtures/generate-large.ts";
 const FIXTURES = fileURLToPath(new URL("../fixtures", import.meta.url));
 const MAIN = fileURLToPath(new URL("../../src/server/main.ts", import.meta.url));
 export const NS = "http://analytical.platform.acme.org#";
+/** Variant-b with orthogonal lines (spec 0007), for tests that drag route segments. */
+export const ORTHOGONAL_GUIDE = fileURLToPath(new URL("../fixtures/guides/orthogonal.yaml", import.meta.url));
 
 export interface RunningApp {
   url: string;
@@ -26,10 +28,12 @@ export function makeRoot(): string {
   return root;
 }
 
-export function startApp(root: string, args: string[] = []): Promise<RunningApp> {
+/** Starts the command-line app in `root`; `guideFile` sets DIAGRAM_EDITOR_GUIDE_FILE (default: the shipped guide). */
+export function startApp(root: string, args: string[] = [], guideFile?: string): Promise<RunningApp> {
+  const guide = guideFile ? { DIAGRAM_EDITOR_GUIDE_FILE: guideFile } : {};
   const child: ChildProcess = spawn(process.execPath, [MAIN, ...args], {
     cwd: root,
-    env: { ...process.env, INIT_CWD: root, DIAGRAM_EDITOR_PORT: "0", DIAGRAM_EDITOR_OPEN_BROWSER: "false" },
+    env: { ...process.env, INIT_CWD: root, DIAGRAM_EDITOR_PORT: "0", DIAGRAM_EDITOR_OPEN_BROWSER: "false", ...guide },
     stdio: ["ignore", "pipe", "pipe"],
   });
   return new Promise((resolve, reject) => {
@@ -59,18 +63,24 @@ interface Fixtures {
   app: (args?: string[]) => Promise<RunningApp>;
 }
 
+interface Options {
+  /** The design guide file the app starts with; `test.use({ guideFile: ORTHOGONAL_GUIDE })` in a spec file. */
+  guideFile: string | undefined;
+}
+
 /** `root`: a fresh start folder per test; `app(args)`: starts the CLI there (stopped after the test). */
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures & Options>({
+  guideFile: [undefined, { option: true }],
   // eslint-disable-next-line no-empty-pattern -- Playwright fixtures must destructure their dependencies; this one has none
   root: async ({}, use) => {
     const root = makeRoot();
     await use(root);
     rmSync(root, { recursive: true, force: true });
   },
-  app: async ({ root }, use) => {
+  app: async ({ root, guideFile }, use) => {
     const running: RunningApp[] = [];
     await use(async (args = []) => {
-      const app = await startApp(root, args);
+      const app = await startApp(root, args, guideFile);
       running.push(app);
       return app;
     });
@@ -109,7 +119,7 @@ export function geometry(page: Page): Promise<Geometry> {
     const nodes: Geometry["nodes"] = {};
     for (const g of document.querySelectorAll("g.node")) {
       const [x, y] = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g.getAttribute("transform")!)!.slice(1).map(Number) as [number, number];
-      const rect = g.querySelector("rect")!;
+      const rect = g.querySelector("rect.node-box")!;
       nodes[g.getAttribute("data-key")!] = { x, y, w: Number(rect.getAttribute("width")), h: Number(rect.getAttribute("height")) };
     }
     const edges: Geometry["edges"] = {};
@@ -179,7 +189,10 @@ export function readCopied(page: Page, xml: string): Promise<CopiedModel> {
         return { iri: o.getAttribute("iri")!, x: Number(g.getAttribute("x")), y: Number(g.getAttribute("y")) };
       });
     const connectors = objects.filter((o) => o.querySelector("mxCell")!.getAttribute("edge") === "1").length;
-    const labels = [...objects.map((o) => o.getAttribute("label") ?? ""), ...[...doc.querySelectorAll("root > mxCell[value]")].map((c) => c.getAttribute("value")!)].filter(Boolean);
+    // A two-line value is HTML (spec 0007 FR-9): each of its spans is one text line.
+    const lines = (value: string) => (value.includes("<span") ? [...new DOMParser().parseFromString(value, "text/html").querySelectorAll("span")].map((s) => s.textContent ?? "") : [value]);
+    const values = [...objects.map((o) => o.getAttribute("label") ?? ""), ...[...doc.querySelectorAll("root > mxCell[value]")].map((c) => c.getAttribute("value")!)];
+    const labels = values.flatMap(lines).filter(Boolean);
     return { vertices, connectors, labels };
   }, xml);
 }

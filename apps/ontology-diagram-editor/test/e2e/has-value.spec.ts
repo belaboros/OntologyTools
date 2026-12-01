@@ -24,12 +24,16 @@ interface EdgeLook {
   label: string;
 }
 
-/** Computed look of the first some, only and value edge inside `rootSelector`. */
+/**
+ * Computed look of the first some and only edge and of the value edge VALUE_KEY inside
+ * `rootSelector`. All three start at a class: an edge takes its source shape's colour (spec 0007
+ * FR-3), so only edges whose sources are of the same kind look the same.
+ */
 function edgeLooks(page: Page, rootSelector: string): Promise<Record<string, EdgeLook>> {
-  return page.evaluate((selector) => {
+  return page.evaluate(([selector, valueKey]) => {
     const root = document.querySelector(selector)!;
     const look = (kind: string) => {
-      const g = root.querySelector(`g.edge.edge-${kind}`)!;
+      const g = kind === "value" ? root.querySelector(`g.edge[data-key="${valueKey}"]`)! : root.querySelector(`g.edge.edge-${kind}`)!;
       const route = getComputedStyle(g.querySelector("path.route")!);
       return {
         stroke: route.stroke,
@@ -40,7 +44,7 @@ function edgeLooks(page: Page, rootSelector: string): Promise<Record<string, Edg
       };
     };
     return { some: look("some"), only: look("only"), value: look("value") };
-  }, rootSelector);
+  }, [rootSelector, VALUE_KEY] as const);
 }
 
 test("AC-7: some, only and value edges have equal stroke, dash, marker and label colour on screen and in the exported SVG", async ({ page, app }) => {
@@ -111,7 +115,11 @@ test("AC-10: adding :level 1 on disk draws and routes the edge, nodes unmoved, '
   expect(reloaded.nodes).toEqual(saved.nodes);
   const route = reloaded.edges[VALUE_KEY]!.points;
   expect(route.length).toBeGreaterThanOrEqual(2);
-  expect(route.every((p, i) => i === 0 || p[0] === route[i - 1]![0] || p[1] === route[i - 1]![1])).toBe(true);
+  // The shipped guide draws straight lines (spec 0007 FR-6): the route runs from border to border.
+  const onBorder = ([x, y]: [number, number], b: { x: number; y: number; w: number; h: number }) =>
+    ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
+  expect(onBorder(route[0]!, reloaded.nodes[`${H}PlatformResource`]!)).toBe(true);
+  expect(onBorder(route.at(-1)!, reloaded.nodes[`${H}LAB`]!)).toBe(true);
   await expect(nodeLocator(page, `${H}LAB`)).toBeVisible();
 });
 

@@ -21,6 +21,18 @@ export interface DiagramNode {
    * sorted (spec 0006 FR-6, the frame's second label line).
    */
   types?: string[];
+  /** Classes only: sorted labels of their named superclasses other than owl:Thing (spec 0007 FR-4). */
+  superclasses?: string[];
+}
+
+/**
+ * The text lines of a node (spec 0007 FR-4): an individual's name and `a <types>` (or `individual`),
+ * a class's name and `⊑ <superclasses>` (or `class`), an external term's name only.
+ */
+export function nodeLines(node: Pick<DiagramNode, "kind" | "label" | "types" | "superclasses">): string[] {
+  if (node.kind === "external") return [node.label];
+  if (node.kind === "individual") return [node.label, node.types?.length ? `a ${node.types.join(", ")}` : "individual"];
+  return [node.label, node.superclasses?.length ? `⊑ ${node.superclasses.join(", ")}` : "class"];
 }
 
 export interface DiagramEdge {

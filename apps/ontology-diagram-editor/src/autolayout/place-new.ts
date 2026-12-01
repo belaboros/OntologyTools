@@ -1,11 +1,14 @@
 // placeNew (FR-18): keeps every known element where it is and places new nodes in the first free
 // spot on a spiral around the centroid of their already placed neighbours (or right of the diagram
-// when they have none). New edges get a routeBetween route. Elements not in the graph are dropped.
+// when they have none). New edges get a routeBetween route; kept routes go through fitRoute, so a box
+// that changed size keeps the bend points of its routes (spec 0007 FR-10). Elements not in the graph
+// are dropped.
 // With frames (spec 0006 FR-8) a new member goes inside its kept frame, new frames are fitted around
 // their members, and frames grow to keep their members inside (place-frames.ts).
+import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
 import type { Box, DiagramEdge, DiagramNode, EdgeRoute, FrameTree, Layout } from "../model/index.ts";
-import { frameContext, isCleanRoute, laneOf, routeBetween, type FrameContext } from "../layout/index.ts";
-import { nodeSize, type TextMeasurer } from "./elk.ts";
+import { fitRoute, frameContext, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
+import { DEFAULT_LABEL_OFFSET, nodeSize } from "./elk.ts";
 import { frameKeys, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
 
 const MARGIN = 20;
@@ -49,9 +52,8 @@ function spiralSpot(cx: number, cy: number, size: { w: number; h: number }, plac
 }
 
 export interface PlaceOptions {
+  guide: DesignGuide;
   measure: TextMeasurer;
-  /** Kept nodes whose box size changed: their kept edges are re-routed. */
-  resized?: ReadonlySet<string>;
 }
 
 type Graph = { nodes: DiagramNode[]; edges: DiagramEdge[]; frames?: FrameTree };
@@ -66,15 +68,15 @@ function freeSpot(graph: Graph, key: string, size: { w: number; h: number }, nod
 }
 
 function placeNode(graph: Graph, n: DiagramNode, nodes: Layout["nodes"], options: PlaceOptions, ctx: FrameContext | undefined): Box {
-  const size = nodeSize(n.label, options.measure);
+  const size = nodeSize(n, options.guide, options.measure);
   const inFrame = spotInFrame(ctx, n.key, nodes);
   if (inFrame?.centre) return spiralSpot(inFrame.centre[0], inFrame.centre[1], size, inFrame.obstacles);
   return freeSpot(graph, n.key, size, nodes);
 }
 
-function contextOf(graph: Graph, measure: TextMeasurer): FrameContext | undefined {
+function contextOf(graph: Graph, measure: TextMeasurer, rules: LayoutRules): FrameContext | undefined {
   const frames = graph.frames;
-  return frames?.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure) : undefined;
+  return frames?.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure, rules) : undefined;
 }
 
 function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout["nodes"] {
@@ -89,30 +91,28 @@ function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: Fram
   return grownBoxes(ctx, nodes);
 }
 
-/** A kept route stays unless an end box was resized or the route no longer fits its boxes. */
-function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, resized: ReadonlySet<string>): EdgeRoute {
+/** A kept route, fitted to its (possibly moved or resized) boxes; its bend points stay. */
+function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, rules: LayoutRules): EdgeRoute {
   const source = layout.nodes[edge.source]!;
   const target = layout.nodes[edge.target]!;
-  const touched = resized.has(edge.source) || resized.has(edge.target);
-  if (!touched && isCleanRoute(kept.points, source, target)) return kept;
-  return { ...kept, points: routeBetween(source, target, laneOf(layout, edge.key)) };
+  return { ...kept, points: fitRoute(kept.points, source, target, laneOf(layout, edge.key), rules) };
 }
 
 export function placeNew(graph: Graph, kept: Layout, options: PlaceOptions): Layout {
-  const ctx = contextOf(graph, options.measure);
+  const rules = layoutRules(options.guide);
+  const ctx = contextOf(graph, options.measure, rules);
   const nodes = placeNodes(graph, kept, options, ctx);
   const frames = frameKeys(ctx, nodes);
   const layout: Layout = frames ? { nodes, edges: {}, frames } : { nodes, edges: {} };
   for (const e of graph.edges) layout.edges[e.key] = kept.edges[e.key] ?? { points: [] };
-  const resized = options.resized ?? new Set<string>();
   for (const e of graph.edges) {
     const route = kept.edges[e.key];
     if (route) {
-      layout.edges[e.key] = keptRoute(layout, e, route, resized);
+      layout.edges[e.key] = keptRoute(layout, e, route, rules);
       continue;
     }
-    const points = routeBetween(nodes[e.source]!, nodes[e.target]!, laneOf(layout, e.key));
-    layout.edges[e.key] = e.label ? { points, label: { dx: 0, dy: -10 } } : { points };
+    const points = routeBetween(nodes[e.source]!, nodes[e.target]!, laneOf(layout, e.key), rules);
+    layout.edges[e.key] = e.label ? { points, label: { ...DEFAULT_LABEL_OFFSET } } : { points };
   }
   return layout;
 }

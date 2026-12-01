@@ -9,7 +9,7 @@ test("every request goes to 127.0.0.1 during open, layout, save, export and Copy
   await page.goto(running.url);
   await expect(page.locator("g.node").first()).toBeVisible();
   await page.getByRole("button", { name: "Auto-layout" }).click();
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect"), 30, 30);
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 30, 30);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const download = page.waitForEvent("download");

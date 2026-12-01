@@ -9,6 +9,7 @@ import { visibleGraph, type Layout, type VisibleGraph } from "../../../src/model
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -21,12 +22,12 @@ beforeAll(async () => {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures/acme-v5.owl.ttl"), "utf8"));
   if (!read.ok) throw new Error("parse");
   graph = visibleGraph(read.graph, 2);
-  layout = await autoLayout(graph, { measure });
+  layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
 });
 afterEach(cleanup);
 
 const view = (props: Partial<Parameters<typeof DiagramView>[0]> = {}) =>
-  render(<DiagramView graph={graph} layout={layout} onSelect={() => undefined} onEdit={() => undefined} {...props} />);
+  render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} onSelect={() => undefined} onEdit={() => undefined} {...props} />);
 
 describe("frames in the diagram view (FR-6)", () => {
   it("renders frames behind edges and nodes", () => {
@@ -51,13 +52,18 @@ describe("frames in the diagram view (FR-6)", () => {
     const box = layout.nodes[P]!;
     expect(frame.getAttribute("transform")).toBe(`translate(${box.x} ${box.y})`);
     const rect = frame.querySelector("rect.frame-box")!;
-    expect([rect.getAttribute("width"), rect.getAttribute("height"), rect.getAttribute("rx")]).toEqual([String(box.w), String(box.h), "8"]);
+    const outline = ORTHOGONAL.shapes.frame.outline;
+    const radius = outline.kind === "rect" ? outline.cornerRadius : box.h / 2;
+    expect([rect.getAttribute("width"), rect.getAttribute("height"), rect.getAttribute("rx")]).toEqual([String(box.w), String(box.h), String(radius)]);
     const name = frame.querySelector("text.frame-name")!;
     const type = frame.querySelector("text.frame-type")!;
     expect(name.textContent).toBe("productionization");
     expect(type.textContent).toBe("Process");
-    expect([name.getAttribute("x"), name.getAttribute("y")]).toEqual(["12", String(box.h - 26)]);
-    expect([type.getAttribute("x"), type.getAttribute("y")]).toEqual(["12", String(box.h - 10)]);
+    // The label band is at the bottom (label position bottom-left, band 40): name 26 and type 10 above the bottom.
+    const inset = String(ORTHOGONAL.shapes.frame.label.inset);
+    expect(ORTHOGONAL.shapes.frame.label).toMatchObject({ position: "bottom-left", band: 40 });
+    expect([name.getAttribute("x"), name.getAttribute("y")]).toEqual([inset, String(box.h - 26)]);
+    expect([type.getAttribute("x"), type.getAttribute("y")]).toEqual([inset, String(box.h - 10)]);
     expect(container.querySelector(`g.frame[data-key="${E}"] text.frame-type`)!.textContent).toBe("class");
   });
 

@@ -1,12 +1,15 @@
 // moveNodes (spec 0002 FR-16, FR-23; spec 0001 FR-11): moves a set of boxes by one offset. Edges
 // with both ends in the set are translated unchanged (label offsets are relative to the route, so
-// labels move with them). Edges with one end in the set keep that end attached and orthogonal: the
-// end point moves with the box and the bend next to it slides along; if that no longer gives a
-// clean route, the edge is re-routed with routeBetween. Every other edge and box stays as it is.
+// labels move with them). Edges with one end in the set keep that end attached: orthogonal, the end
+// point moves with the box and the bend next to it slides along; straight, the bends stay and the
+// ends are refitted (spec 0007, ADR-0011). If that gives no clean route, fitRoute re-routes the
+// edge. Every other edge and box stays as it is.
 import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
 import { growFrames, withDescendants, type FrameContext } from "./frames.ts";
-import { endsOf, isCleanRoute, laneOf } from "./geometry.ts";
-import { normaliseRoute, routeBetween } from "./route.ts";
+import { fitRoute } from "./fit.ts";
+import { endsOf, laneOf } from "./geometry.ts";
+import { normaliseRoute } from "./route.ts";
+import type { RouteRules } from "./rules.ts";
 
 const shift = ([x, y]: Point, dx: number, dy: number): Point => [x + dx, y + dy];
 
@@ -39,6 +42,7 @@ interface Move {
   dy: number;
   /** The node boxes after the move. */
   nodes: Layout["nodes"];
+  rules: RouteRules;
 }
 
 /** The route of an edge with exactly one end in the moved set. */
@@ -48,9 +52,8 @@ function rerouted(layout: Layout, key: string, end: "source" | "target", move: M
   const source = move.nodes[ends.source];
   const target = move.nodes[ends.target];
   if (!source || !target) return route;
-  let points = adjustRoute(route, end, move.dx, move.dy);
-  if (!isCleanRoute(points, source, target)) points = routeBetween(source, target, laneOf(layout, key));
-  return { ...route, points };
+  const points = move.rules.lineShape === "orthogonal" ? adjustRoute(route, end, move.dx, move.dy) : route.points;
+  return { ...route, points: fitRoute(points, source, target, laneOf(layout, key), move.rules) };
 }
 
 function movedEdge(layout: Layout, key: string, move: Move): EdgeRoute {
@@ -65,18 +68,24 @@ function movedEdge(layout: Layout, key: string, move: Move): EdgeRoute {
   return route;
 }
 
+/** What a move needs besides the layout: the guide's route rules, and the frames if there are any. */
+export interface MoveContext {
+  rules: RouteRules;
+  frames?: FrameContext;
+}
+
 /**
  * Moves boxes by (dx, dy). With a frame context (spec 0006 FR-9) a moved frame takes its members and
  * nested frames along, and the frames around a moved box grow so it stays inside.
  */
-export function moveNodes(layout: Layout, keys: readonly string[], dx: number, dy: number, frames?: FrameContext): Layout {
-  if (!frames) return moveBoxes(layout, keys, dx, dy);
+export function moveNodes(layout: Layout, keys: readonly string[], dx: number, dy: number, { rules, frames }: MoveContext): Layout {
+  if (!frames) return moveBoxes(layout, keys, dx, dy, rules);
   const all = withDescendants(frames, keys);
-  const moved = moveBoxes(layout, all, dx, dy);
+  const moved = moveBoxes(layout, all, dx, dy, rules);
   return moved === layout ? layout : growFrames(moved, frames, all);
 }
 
-function moveBoxes(layout: Layout, keys: readonly string[], dx: number, dy: number): Layout {
+function moveBoxes(layout: Layout, keys: readonly string[], dx: number, dy: number, rules: RouteRules): Layout {
   const moved = new Set(keys.filter((k) => layout.nodes[k]));
   const [rx, ry] = [Math.round(dx), Math.round(dy)];
   if (!moved.size || (rx === 0 && ry === 0)) return layout;
@@ -85,7 +94,7 @@ function moveBoxes(layout: Layout, keys: readonly string[], dx: number, dy: numb
     const box: Box = nodes[key]!;
     nodes[key] = { ...box, x: box.x + rx, y: box.y + ry };
   }
-  const move: Move = { moved, dx: rx, dy: ry, nodes };
+  const move: Move = { moved, dx: rx, dy: ry, nodes, rules };
   const edges: Layout["edges"] = {};
   for (const key of Object.keys(layout.edges)) edges[key] = movedEdge(layout, key, move);
   return { ...layout, nodes, edges };

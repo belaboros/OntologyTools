@@ -69,6 +69,15 @@ export function parseCli(argv: readonly string[], env: Env, cwd: string): CliRes
   return { ok: true, root, file: relative.split(path.sep).join("/"), port: p, openBrowser: open };
 }
 
+/**
+ * The design guide file (plan 0007): DIAGRAM_EDITOR_GUIDE_FILE, relative to the folder the command
+ * was started in, or the shipped guide when it is not set.
+ */
+export function guidePath(env: Env, cwd: string, shipped: string): string {
+  const raw = env.DIAGRAM_EDITOR_GUIDE_FILE?.trim();
+  return raw ? path.resolve(env.INIT_CWD || cwd, raw) : shipped;
+}
+
 export function startUrl(base: string, file: string | undefined): string {
   return file ? `${base}#file=${encodeURIComponent(file)}` : base;
 }

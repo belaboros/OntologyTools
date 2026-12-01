@@ -68,3 +68,10 @@ export function readModel(xml: string): Model {
   }
   return model;
 }
+
+/** The text lines of a cell value: the spans of a two-line HTML value (spec 0007 FR-9), or the plain text. */
+export function valueLines(value: string): string[] {
+  if (!value.includes("<span")) return [value];
+  const doc = new DOMParser().parseFromString(`<div>${value}</div>`, "text/html");
+  return [...doc.querySelectorAll("span")].map((s) => s.textContent ?? "");
+}

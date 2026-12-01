@@ -44,7 +44,8 @@ function onlyKeys(layout: Layout, nodeKeys: Set<string>, edgeKeys: Set<string>):
 }
 
 function layoutOptions(options: LoadOptions) {
-  return options.elk ? { measure: options.measure, elk: options.elk } : { measure: options.measure };
+  const base = { guide: options.guide, measure: options.measure };
+  return options.elk ? { ...base, elk: options.elk } : base;
 }
 
 function derived(visible: ReturnType<typeof visibleGraph>, level: Level, files: LevelFiles, options: LoadOptions): LevelLayout | undefined {

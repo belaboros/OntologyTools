@@ -1,0 +1,52 @@
+// A complete, valid guide as plain data, for schema and loader tests.
+export const font = (size: number) => ({ family: "Menlo, monospace", size, weight: 600, color: "#1b2330" });
+const node = (outline: object, lines: number) => ({
+  outline,
+  fill: "#eef0f3",
+  stroke: { color: "#8a94a3", width: 1.5, dash: "none" },
+  size: { minWidth: 150, height: 50, paddingX: 12 },
+  text: Array.from({ length: lines }, (_, i) => font(13 - i * 2)),
+});
+const kind = (arrowhead: string, dash = "none") => ({ arrowhead, arrowSize: 9, dash });
+
+export function minimalGuide(): Record<string, unknown> {
+  return {
+    version: 1,
+    name: "test",
+    shapes: {
+      class: node({ kind: "rect", cornerRadius: 2 }, 2),
+      individual: { ...node({ kind: "pill" }, 2), fill: "#ddf1f6", stroke: { color: "#0e7490", width: 1.5, dash: "none" } },
+      external: { ...node({ kind: "rect", cornerRadius: 4 }, 1), stroke: { color: "#8a94a3", width: 1.5, dash: "5 4" } },
+      frame: {
+        outline: { kind: "rect", cornerRadius: 6 },
+        fill: "#f2fafc",
+        stroke: { color: "#0e7490", width: 1.6, dash: "none" },
+        padding: 16,
+        label: { position: "bottom-left", inset: 14, band: 40, margin: 24 },
+        emptySize: { width: 160, height: 96 },
+        text: [font(13), font(11)],
+      },
+    },
+    lines: {
+      lineShape: "straight",
+      width: 1.6,
+      label: { family: "Menlo, monospace", size: 11.5, weight: 400, halo: { color: "#fff", width: 4 } },
+      kinds: {
+        subclass: kind("hollow-triangle"),
+        property: kind("triangle"),
+        some: kind("triangle"),
+        only: kind("triangle"),
+        type: kind("triangle", "4 3"),
+        assertion: kind("open"),
+        value: kind("none"),
+      },
+    },
+    spacing: { nodeNode: 40, betweenLayers: 60, edgeNode: 20, edgeEdge: 12, laneStep: 12, loopGap: 24, grid: 10 },
+    canvas: {
+      grid: { minor: "#ececec", major: "#dcdcdc" },
+      selection: { color: "#2563eb", width: 2.5, handleFill: "#ffffff" },
+      rubberband: "#3399ff",
+      alignmentGuide: "#0d6efd",
+    },
+  };
+}

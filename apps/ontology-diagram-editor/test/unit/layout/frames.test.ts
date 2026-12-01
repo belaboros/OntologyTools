@@ -11,9 +11,6 @@ import {
   type Layout,
 } from "../../../src/model/index.ts";
 import {
-  FRAME_EMPTY,
-  FRAME_LABEL_BAND,
-  FRAME_PADDING,
   frameContext,
   growFrames,
   minFrameBox,
@@ -21,8 +18,9 @@ import {
   resizeFrame,
   type FrameHandle,
 } from "../../../src/layout/index.ts";
+import { RULES } from "../../support/guide.ts";
 
-const P = FRAME_PADDING;
+const P = RULES.frame.padding;
 const node = (key: string): DiagramNode => ({ key, kind: "individual", label: key, iri: key, level: 1 });
 const link = (source: string, target: string): DiagramEdge => ({
   key: edgeKey("assertion", source, "has", target),
@@ -44,7 +42,7 @@ const graph = visibleGraph(
   },
   4,
 );
-const ctx = frameContext(graph, (text) => text.length * 8);
+const ctx = frameContext(graph, (text) => text.length * 8, RULES);
 const yEdge = edgeKey("assertion", "inner", "p", "y");
 
 const layout: Layout = {
@@ -72,7 +70,7 @@ describe("frame context", () => {
 
 describe("minFrameBox", () => {
   it("is the members' box plus padding and the label band", () => {
-    expect(minFrameBox(layout, ctx, "inner")).toEqual({ x: 40 - P, y: 40 - P, w: 80 + 2 * P, h: 32 + 2 * P + FRAME_LABEL_BAND });
+    expect(minFrameBox(layout, ctx, "inner")).toEqual({ x: 40 - P, y: 40 - P, w: 80 + 2 * P, h: 32 + 2 * P + RULES.frame.labelBand });
   });
 
   it("is at least the label width + 24 wide", () => {
@@ -81,30 +79,30 @@ describe("minFrameBox", () => {
   });
 
   it("an empty frame has the default size at its position", () => {
-    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8);
+    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8, RULES);
     const l: Layout = { nodes: { e: { x: 5, y: 6, w: 10, h: 10 } }, edges: {}, frames: ["e"] };
-    expect(minFrameBox(l, empty, "e")).toEqual({ x: 5, y: 6, w: Math.max(FRAME_EMPTY.w, empty.labelWidth("e") + 24), h: FRAME_EMPTY.h });
+    expect(minFrameBox(l, empty, "e")).toEqual({ x: 5, y: 6, w: Math.max(RULES.frame.empty.w, empty.labelWidth("e") + 24), h: RULES.frame.empty.h });
   });
 });
 
 describe("moving frames (FR-9, AC-9)", () => {
   it("moving a frame moves its descendants only", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10, ctx);
+    const after = moveNodes(layout, ["outer"], 30, 10, { rules: RULES, frames: ctx });
     for (const k of ["outer", "inner", "m", "n"]) expect(after.nodes[k]).toEqual({ ...layout.nodes[k]!, x: layout.nodes[k]!.x + 30, y: layout.nodes[k]!.y + 10 });
     expect(after.nodes.x).toEqual(layout.nodes.x);
     expect(after.nodes.y).toEqual(layout.nodes.y);
     expect(after.frames).toEqual(["inner", "outer"]);
     const route = after.edges[yEdge]!.points;
-    expect(isValidRoute(route, after.nodes.inner!, after.nodes.y!)).toBe(true);
+    expect(isValidRoute(route, after.nodes.inner!, after.nodes.y!, "orthogonal")).toBe(true);
   });
 
   it("without a context only the given keys move (as before)", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10);
+    const after = moveNodes(layout, ["outer"], 30, 10, { rules: RULES });
     expect(after.nodes.m).toEqual(layout.nodes.m);
   });
 
   it("moving a member past the right border grows frame and parent, left/top fixed", () => {
-    const after = moveNodes(layout, ["m"], 400, 0, ctx);
+    const after = moveNodes(layout, ["m"], 400, 0, { rules: RULES, frames: ctx });
     const m = after.nodes.m!;
     const inner = after.nodes.inner!;
     const outer = after.nodes.outer!;
@@ -113,11 +111,11 @@ describe("moving frames (FR-9, AC-9)", () => {
     expect(contains(outer, inner)).toBe(true);
     expect([inner.x, inner.y, outer.x, outer.y]).toEqual([20, 20, 0, 0]);
     expect(after.nodes.n).toEqual(layout.nodes.n);
-    expect(isValidRoute(after.edges[yEdge]!.points, inner, after.nodes.y!)).toBe(true);
+    expect(isValidRoute(after.edges[yEdge]!.points, inner, after.nodes.y!, "orthogonal")).toBe(true);
   });
 
   it("frames never shrink by themselves", () => {
-    const after = moveNodes(layout, ["m"], -2, -5, ctx);
+    const after = moveNodes(layout, ["m"], -2, -5, { rules: RULES, frames: ctx });
     expect(after.nodes.inner).toEqual({ x: 20, y: 19, w: 200, h: 151 });
     expect(after.nodes.outer).toEqual(layout.nodes.outer);
   });
@@ -147,17 +145,41 @@ describe("resizeFrame (FR-10, AC-10)", () => {
   });
 
   it("an empty frame keeps its default minimum size", () => {
-    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8);
+    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8, RULES);
     const l: Layout = { nodes: { e: { x: 0, y: 0, w: 300, h: 200 } }, edges: {}, frames: ["e"] };
     const shrunk = resizeFrame(l, empty, { key: "e", handle: "nw", dx: 1000, dy: 1000 }).nodes.e!;
-    expect(shrunk).toEqual({ x: 300 - FRAME_EMPTY.w, y: 200 - FRAME_EMPTY.h, w: FRAME_EMPTY.w, h: FRAME_EMPTY.h });
+    expect(shrunk).toEqual({ x: 300 - RULES.frame.empty.w, y: 200 - RULES.frame.empty.h, w: RULES.frame.empty.w, h: RULES.frame.empty.h });
   });
 
   it("growing a nested frame grows its parent and keeps routes valid", () => {
     const after = resizeFrame(layout, ctx, { key: "inner", handle: "e", dx: 300, dy: 0 });
     expect(after.nodes.inner!.w).toBe(500);
     expect(contains(after.nodes.outer!, after.nodes.inner!)).toBe(true);
-    expect(isValidRoute(after.edges[yEdge]!.points, after.nodes.inner!, after.nodes.y!)).toBe(true);
+    expect(isValidRoute(after.edges[yEdge]!.points, after.nodes.inner!, after.nodes.y!, "orthogonal")).toBe(true);
     expect(after.frames).toEqual(["inner", "outer"]);
+  });
+});
+
+describe("frame values from the design guide (spec 0007 FR-2)", () => {
+  it("top-left label band: the band is above the members", () => {
+    const top = { ...RULES, frame: { ...RULES.frame, labelPosition: "top-left" as const } };
+    const topCtx = frameContext(graph, (text) => text.length * 8, top);
+    const band = RULES.frame.labelBand;
+    expect(minFrameBox(layout, topCtx, "inner")).toEqual({ x: 40 - P, y: 40 - P - band, w: 80 + 2 * P, h: 32 + 2 * P + band });
+  });
+
+  it("padding, label margin and empty size come from the rules", () => {
+    const custom = { ...RULES, frame: { ...RULES.frame, padding: 5, labelMargin: 100, empty: { w: 300, h: 50 } } };
+    const c = frameContext(graph, () => 10, custom);
+    expect(minFrameBox(layout, c, "inner")).toMatchObject({ x: 35, y: 35, w: 110 });
+    const emptyCtx = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), () => 10, custom);
+    const l: Layout = { nodes: { e: { x: 5, y: 6, w: 10, h: 10 } }, edges: {}, frames: ["e"] };
+    expect(minFrameBox(l, emptyCtx, "e")).toEqual({ x: 5, y: 6, w: 300, h: 50 });
+  });
+
+  it("the label width is measured in each label line's font", () => {
+    const fonts: number[] = [];
+    frameContext(graph, (_text, font) => (fonts.push(font.size), 10), RULES);
+    expect(new Set(fonts)).toEqual(new Set(RULES.frame.fonts.map((f) => f.size)));
   });
 });

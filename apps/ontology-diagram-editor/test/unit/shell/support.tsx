@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { fireEvent, render, waitFor } from "@testing-library/preact";
 import { expect } from "vitest";
 import type { LayoutLevel, WatchEvent } from "../../../src/api/index.ts";
+import type { DesignGuide } from "../../../src/guide/index.ts";
 import { levelLayout, readDocument, serializeLayout } from "../../../src/codec/index.ts";
 import type { Level } from "../../../src/model/index.ts";
 import { App, type ApiClient } from "../../../src/ui/shell/index.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 export const NS = "http://analytical.platform.acme.org#";
 export const acme = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8");
@@ -23,7 +25,9 @@ export class FakeServer implements ApiClient {
   listeners = new Map<string, (e: WatchEvent) => void>();
   initialFile: string | undefined = "acme-v2.owl.ttl";
   saves: [string, string, LayoutLevel][] = [];
-  session = async () => ({ root: "data", ...(this.initialFile ? { initialFile: this.initialFile } : {}) });
+  /** The design guide the fake server hands out with the session (spec 0007 FR-1). */
+  guide: DesignGuide = ORTHOGONAL;
+  session = async () => ({ root: "data", guide: this.guide, ...(this.initialFile ? { initialFile: this.initialFile } : {}) });
   list = async (dir: string) => ({ dir, entries: dir === "" ? [{ name: "sub", kind: "dir" as const }, ...[...this.files.keys()].map((name) => ({ name, kind: "ttl" as const }))] : [] });
   readFile = async (path: string) => {
     const text = this.files.get(path);
@@ -46,7 +50,7 @@ export class FakeServer implements ApiClient {
 export async function seedLevel(server: FakeServer, level: Level = 1, path = "acme-v2.owl.ttl") {
   const doc = readDocument(server.files.get(path)!);
   if ("parseError" in doc) throw new Error("fixture does not parse");
-  server.layouts.set(`${path}.L${level}.json`, serializeLayout((await levelLayout(doc.graph, level, {}, { measure })).layout));
+  server.layouts.set(`${path}.L${level}.json`, serializeLayout((await levelLayout(doc.graph, level, {}, { guide: ORTHOGONAL, measure })).layout));
 }
 
 export async function startApp(server: FakeServer, confirm: (message: string) => boolean) {

@@ -6,13 +6,14 @@ import { describe, expect, it } from "vitest";
 import { frameContext, moveNodes, resizeFrame } from "../../../src/layout/index.ts";
 import { applyEdit, currentLayout, partToCopy, redo, select, showLevel, undo, visibleGraph, type CopyPart } from "../../../src/session/index.ts";
 import { NS, measure, opened } from "./helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const v5 = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures/acme-v5.owl.ttl"), "utf8");
 const P = `${NS}Productionization`;
 
 async function atLevel2() {
-  const s = await showLevel(await opened(v5), 2, { measure });
-  const ctx = frameContext(visibleGraph(s.graph!, 2), measure);
+  const s = await showLevel(await opened(v5), 2, { guide: ORTHOGONAL, measure });
+  const ctx = frameContext(visibleGraph(s.graph!, 2), measure, RULES);
   return { s, ctx };
 }
 
@@ -26,7 +27,7 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
     const { s, ctx } = await atLevel2();
     const before = currentLayout(s);
     expect(before.frames).toContain(P);
-    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, ctx));
+    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, { rules: RULES, frames: ctx }));
     expect(currentLayout(moved).nodes[`${NS}LAB_to_DEV`]!.x).toBe(before.nodes[`${NS}LAB_to_DEV`]!.x + 40);
     const undone = undo(moved);
     expect(currentLayout(undone)).toBe(before);

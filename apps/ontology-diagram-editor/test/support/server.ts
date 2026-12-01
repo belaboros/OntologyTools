@@ -3,7 +3,9 @@ import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "nod
 import { request, type ClientRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import type { DesignGuide } from "../../src/guide/index.ts";
 import { startServer, type RunningServer } from "../../src/server/index.ts";
+import { VARIANT_B } from "./guide.ts";
 
 export function tempRoot(files: Record<string, string> = {}): string {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "ode-test-")));
@@ -18,8 +20,9 @@ export function removeRoot(root: string): void {
   rmSync(root, { recursive: true, force: true });
 }
 
-export async function serve(root: string, options: { initialFile?: string; uiDir?: string } = {}): Promise<RunningServer> {
-  return startServer({ root, port: 0, uiDir: options.uiDir ?? join(root, ".no-ui"), ...(options.initialFile ? { initialFile: options.initialFile } : {}) });
+export async function serve(root: string, options: { initialFile?: string; uiDir?: string; guide?: DesignGuide } = {}): Promise<RunningServer> {
+  const guide = options.guide ?? VARIANT_B;
+  return startServer({ root, port: 0, uiDir: options.uiDir ?? join(root, ".no-ui"), guide, ...(options.initialFile ? { initialFile: options.initialFile } : {}) });
 }
 
 export interface Reply {

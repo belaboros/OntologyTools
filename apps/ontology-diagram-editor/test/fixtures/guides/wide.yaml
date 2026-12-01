@@ -1,0 +1,108 @@
+# Test guide (spec 0007 AC-6, AC-8): other arrowhead size, line width and spacing.
+# Design guide "variant-b" (spec 0007, plan 0007, ADR-0010).
+#
+# Variant B of docs/research/02_ProductionizationProcessAlternatives: pill-shaped individuals with
+# their name and type on two lines, square classes, light fills, and straight lines in the colour of
+# the shape they start from.
+#
+# The editor reads this file once at start-up and checks it; a missing key, an unknown key or a bad
+# value stops the start with a message naming the file, the key and the reason. Every key is required.
+#   colours:  "#rgb" or "#rrggbb"
+#   dash:     none, or SVG dash lengths in px separated by spaces, e.g. "4 3"
+#   sizes:    px
+# Restart the editor after changing a value.
+version: 1
+name: wide
+
+# ---------------------------------------------------------------------------------------------------
+# Shapes. Each kind has one fill and one line colour (FR-3). Text lines (FR-4):
+#   class:      name / "⊑ <superclass>" (or "class")
+#   individual: name / "a <type>" (or "individual")
+#   external:   name only
+#   frame:      name / type line (spec 0006)
+# A box is as wide as its longest text line plus 2 × paddingX, never narrower than minWidth.
+# ---------------------------------------------------------------------------------------------------
+shapes:
+  class:
+    outline: { kind: rect, cornerRadius: 2 }      # rect (with cornerRadius) | pill
+    fill: "#eef0f3"
+    stroke: { color: "#8a94a3", width: 1.5, dash: none }
+    size: { minWidth: 150, height: 50, paddingX: 12 }
+    text:
+      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#1b2330" }
+      - { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 400, color: "#5a6574" }
+
+  individual:
+    outline: { kind: pill }                       # corner radius = half the height
+    fill: "#ddf1f6"
+    stroke: { color: "#0e7490", width: 1.5, dash: none }
+    size: { minWidth: 150, height: 50, paddingX: 12 }
+    text:
+      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#1b2330" }
+      - { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 400, color: "#5a6574" }
+
+  # Terms from other ontologies: one text line, dashed outline.
+  external:
+    outline: { kind: rect, cornerRadius: 4 }
+    fill: "#ffffff"
+    stroke: { color: "#8a94a3", width: 1.5, dash: "5 4" }
+    size: { minWidth: 150, height: 50, paddingX: 12 }
+    text:
+      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#1b2330" }
+
+  # Containers drawn from drawAs-annotated links (spec 0006).
+  frame:
+    outline: { kind: rect, cornerRadius: 6 }
+    fill: "#f2fafc"
+    stroke: { color: "#0e7490", width: 1.6, dash: none }
+    padding: 16                                   # space between the frame border and its members
+    label:
+      position: bottom-left                       # bottom-left | top-left
+      inset: 14                                   # distance of the label text from the left border
+      band: 40                                    # height of the strip that holds the two label lines
+      margin: 24                                  # extra width to the right of the label text
+    emptySize: { width: 160, height: 96 }         # size of a frame without members
+    text:
+      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#0e7490" }
+      - { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 400, color: "#5a6574" }
+
+# ---------------------------------------------------------------------------------------------------
+# Lines. An edge's line, arrowhead and label take the line colour of its source shape (FR-3).
+# ---------------------------------------------------------------------------------------------------
+lines:
+  lineShape: straight                             # straight | orthogonal
+  width: 3
+  label:
+    family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace'
+    size: 11.5
+    weight: 400
+    halo: { color: "#ffffff", width: 4 }          # outline behind the label text, for legibility
+  kinds:                                          # arrowhead: triangle | hollow-triangle | open | none
+    subclass:  { arrowhead: hollow-triangle, arrowSize: 14, dash: none }
+    type:      { arrowhead: triangle,        arrowSize: 14, dash: "4 3" }
+    property:  { arrowhead: triangle,        arrowSize: 14, dash: none }
+    some:      { arrowhead: triangle,        arrowSize: 14, dash: none }
+    only:      { arrowhead: triangle,        arrowSize: 14, dash: none }
+    assertion: { arrowhead: triangle,        arrowSize: 14, dash: none }
+    value:     { arrowhead: triangle,        arrowSize: 14, dash: none }
+
+# ---------------------------------------------------------------------------------------------------
+# Spacing used by auto-layout and the edge router (FR-7).
+# ---------------------------------------------------------------------------------------------------
+spacing:
+  nodeNode: 90          # between two nodes in the same layer
+  betweenLayers: 130     # between layers
+  edgeNode: 20          # between an edge and a node
+  edgeEdge: 12          # between two edges
+  laneStep: 30          # sideways offset between parallel edges
+  loopGap: 24           # how far a self-loop reaches out of its box
+  grid: 10              # snap grid and minor grid lines
+
+# ---------------------------------------------------------------------------------------------------
+# Canvas chrome: grid lines, selection, rubberband, alignment guides.
+# ---------------------------------------------------------------------------------------------------
+canvas:
+  grid: { minor: "#ececec", major: "#dcdcdc" }
+  selection: { color: "#2563eb", width: 2.5, handleFill: "#ffffff" }
+  rubberband: "#3399ff"
+  alignmentGuide: "#0d6efd"

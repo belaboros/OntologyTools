@@ -1,13 +1,16 @@
 // Merge a saved (or in-memory) layout with a possibly changed graph (FR-18, ADR-0003): keep what
-// still exists, resize boxes whose label width changed, re-route only edges that no longer fit,
+// still exists, resize boxes to the design guide's size for their text (spec 0007 FR-10), fit the
+// kept routes to their boxes keeping their bend points,
 // place new elements without moving others, and count what is new and what was removed. An entry is
 // kept only if its kind still matches (a frame box for a frame, a plain box for a shape; spec 0006
 // FR-12, ADR-0007); otherwise it counts as removed and the element is placed as new. Frames are
 // never resized to their label.
 import { EMPTY_FRAME_TREE, type DiagramGraph, type FrameTree, type Layout } from "../model/index.ts";
+import type { DesignGuide } from "../guide/index.ts";
 import { nodeSize, placeNew, type TextMeasurer } from "../autolayout/index.ts";
 
 export interface MergeOptions {
+  guide: DesignGuide;
   measure: TextMeasurer;
 }
 
@@ -27,20 +30,16 @@ function changedWidth(stored: number, measured: number): boolean {
 
 type MergeGraph = Pick<DiagramGraph, "nodes" | "edges"> & { frames?: FrameTree };
 
-function resizedNodes(graph: MergeGraph, nodes: Layout["nodes"], measure: TextMeasurer): { nodes: Layout["nodes"]; resized: Set<string> } {
+function resizedNodes(graph: MergeGraph, nodes: Layout["nodes"], options: MergeOptions): Layout["nodes"] {
   nodes = { ...nodes };
-  const resized = new Set<string>();
   const frames = new Set((graph.frames ?? EMPTY_FRAME_TREE).frames.map((f) => f.key));
   for (const n of graph.nodes) {
     const box = nodes[n.key];
     if (!box || frames.has(n.key)) continue;
-    const size = nodeSize(n.label, measure);
-    if (changedWidth(box.w, size.w) || box.h !== size.h) {
-      nodes[n.key] = { ...box, ...size };
-      resized.add(n.key);
-    }
+    const size = nodeSize(n, options.guide, options.measure);
+    if (changedWidth(box.w, size.w) || box.h !== size.h) nodes[n.key] = { ...box, ...size };
   }
-  return { nodes, resized };
+  return nodes;
 }
 
 function countMissing(keys: string[], present: Set<string>): number {
@@ -62,8 +61,8 @@ function sameKind(graph: MergeGraph, layout: Layout): { nodes: Layout["nodes"]; 
 
 export function mergeLayout(graph: MergeGraph, layout: Layout, options: MergeOptions): Merged {
   const kind = sameKind(graph, layout);
-  const { nodes, resized } = resizedNodes(graph, kind.nodes, options.measure);
-  const placed = placeNew(graph, { nodes, edges: layout.edges }, { ...options, resized });
+  const nodes = resizedNodes(graph, kind.nodes, options);
+  const placed = placeNew(graph, { nodes, edges: layout.edges }, { guide: options.guide, measure: options.measure });
   const graphKeys = new Set([...graph.nodes.map((n) => n.key), ...graph.edges.map((e) => e.key)]);
   const layoutKeys = new Set([...Object.keys(kind.nodes), ...Object.keys(layout.edges)]);
   return {

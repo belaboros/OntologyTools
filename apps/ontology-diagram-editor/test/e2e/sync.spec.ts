@@ -3,7 +3,7 @@ import { NS, box, expect, nodeLocator, openWithCli, test } from "./support.ts";
 
 test("click :PlatformService highlights and scrolls its lines", async ({ page, app }) => {
   await openWithCli(page, app);
-  await nodeLocator(page, `${NS}PlatformService`).locator("rect").click();
+  await nodeLocator(page, `${NS}PlatformService`).locator("rect.node-box").click();
   const first = page.locator(".source .line.hl").first();
   await expect(first).toContainText(":PlatformService a owl:Class");
   await expect(first).toBeInViewport();
@@ -18,7 +18,7 @@ test("click line `:Dashboard a owl:Class ;` selects and centres :Dashboard", asy
   const node = nodeLocator(page, `${NS}Dashboard`);
   await expect(node).toHaveClass(/selected/);
   const pane = await box(page.locator(".pane-diagram"));
-  const b = await box(node.locator("rect"));
+  const b = await box(node.locator("rect.node-box"));
   expect(Math.abs(b.x + b.width / 2 - (pane.x + pane.width / 2))).toBeLessThan(4);
   expect(Math.abs(b.y + b.height / 2 - (pane.y + pane.height / 2))).toBeLessThan(4);
 });

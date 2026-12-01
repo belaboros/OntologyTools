@@ -26,6 +26,8 @@ export interface Press {
   mac: boolean;
   /** Keys of the selected shapes when the press starts. */
   selected: readonly string[];
+  /** Straight lines (spec 0007 FR-6, idea Q12): a press on a line selects it and drags no segment. */
+  straight?: boolean;
 }
 
 export type Gesture =
@@ -57,8 +59,8 @@ function onBackground(p: Press): Gesture {
 }
 
 /** The gesture of a left-button press on an edge, a handle or a label. */
-function onEdgePart(t: Exclude<PressTarget, { kind: "node" } | { kind: "background" } | { kind: "resize" }>): Gesture {
-  if (t.kind === "segment") return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
+function onEdgePart(t: Exclude<PressTarget, { kind: "node" } | { kind: "background" } | { kind: "resize" }>, straight: boolean): Gesture {
+  if (t.kind === "segment" && !straight) return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
   if (t.kind === "label") return { kind: "label", key: t.key, click: { type: "clickEdge", key: t.key } };
   return { kind: "click", click: { type: "clickEdge", key: t.key } };
 }
@@ -75,7 +77,7 @@ export function startGesture(p: Press): Gesture {
     case "background":
       return onBackground(p);
     default:
-      return onEdgePart(t);
+      return onEdgePart(t, p.straight ?? false);
   }
 }
 

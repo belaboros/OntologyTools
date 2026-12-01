@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
-- **Last updated:** 2026-11-30
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-0005](adr/0005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-0006](adr/0006-copy-for-drawio-as-generated-graph-model-xml.md)), and of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames from `drawAs`, layout file v2 per [ADR-0007](adr/0007-layout-file-format-v2-with-frames.md) and [ADR-0008](adr/0008-frames-in-the-visible-graph-and-the-layout.md))
+- **Last updated:** 2026-12-01
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-0005](adr/0005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-0006](adr/0006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames from `drawAs`, layout file v2 per [ADR-0007](adr/0007-layout-file-format-v2-with-frames.md) and [ADR-0008](adr/0008-frames-in-the-visible-graph-and-the-layout.md)), and of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-0011](adr/0011-line-shape-in-the-route-invariant.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -42,7 +42,7 @@ No shared datasets and no libraries ([root components.json](../../../../docs/arc
 
 ## 3. Components
 
-An arrow `A --> B` means "A depends on B". No cycles. Each component's public entry point is `src/<folder>/index.ts`.
+An arrow `A --> B` means "A depends on B". No cycles. Each component's public entry point is `src/<folder>/index.ts`; design-guide has a second one, `src/guide/load.ts`, for Node only ([ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md)).
 
 ```mermaid
 flowchart TB
@@ -62,66 +62,80 @@ flowchart TB
         server["server"]
     end
     api["api-contract"]
-    shell --> session & dview & drawio & sview & api
-    session --> codec & edit & auto & model
-    codec --> reader & auto & model
-    auto --> edit & model
-    dview --> edit & model
-    drawio --> edit & model
+    guide["design-guide"]
+    shell --> session & dview & drawio & sview & api & guide
+    session --> codec & edit & auto & model & guide
+    codec --> reader & auto & model & guide
+    auto --> edit & model & guide
+    dview --> edit & model & guide
+    drawio --> edit & model & guide
     sview --> model
     reader --> model
-    edit --> model
-    server --> api
+    edit --> model & guide
+    server --> api & guide
+    api --> guide
+    guide --> model
 ```
 
 | Component | Responsibility (one sentence) | May depend on | Code location |
 |-----------|-------------------------------|---------------|---------------|
 | diagram-model | Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with its frames. | — | `src/model/` |
-| ontology-reader | Reads Turtle text into the drawable graph with each element's level and display hints, its element details and source line ranges, or a parse error with its line. | diagram-model | `src/reader/` |
-| layout-editing | Applies orthogonality-preserving edits to a layout: node, group, frame, segment and label moves, frame resizes, and simple orthogonal routes. | diagram-model | `src/layout/` |
-| auto-layout | Computes positions, orthogonal routes and label positions for a whole graph with nested frames with ELK, or for new elements around a kept layout. | diagram-model, layout-editing | `src/autolayout/` |
-| document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text. | diagram-model, ontology-reader, auto-layout | `src/codec/` |
-| session | Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout | `src/session/` |
-| diagram-view | Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing | `src/ui/diagram/` |
-| drawio-export | Turns a set of visible shapes and edges with their layout into draw.io graph-model XML, frames as containers. | diagram-model, layout-editing | `src/drawio/` |
+| design-guide | Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason. | diagram-model | `src/guide/` |
+| ontology-reader | Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses of classes), its element details and source line ranges, or a parse error with its line. | diagram-model | `src/reader/` |
+| layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame resizes, route fitting that keeps bend points, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
+| auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
+| document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text. | diagram-model, ontology-reader, auto-layout, design-guide | `src/codec/` |
+| session | Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
+| diagram-view | Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing, design-guide | `src/ui/diagram/` |
+| drawio-export | Turns a set of visible shapes and edges with their layout into draw.io graph-model XML in the design guide's look, frames as containers. | diagram-model, layout-editing, design-guide | `src/drawio/` |
 | source-view | Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements. | diagram-model | `src/ui/source/` |
-| app-shell | Wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract | `src/ui/shell/` |
-| api-contract | Defines the HTTP routes and message types shared by the server and the browser. | — | `src/api/` |
-| server | Serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events. | api-contract | `src/server/` |
+| app-shell | Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract, design-guide | `src/ui/shell/` |
+| api-contract | Defines the HTTP routes and message types shared by the server and the browser. | design-guide | `src/api/` |
+| server | Loads and checks the design guide at start-up and serves it with the session; serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events. | api-contract, design-guide | `src/server/` |
 
 ## 4. Coupling and modularity
 
 <!-- coupling:begin (generated, do not edit) -->
 ```mermaid
 flowchart LR
-    diagram_model["diagram-model<br/>8·0·0"]
+    diagram_model["diagram-model<br/>9·0·0"]
+    design_guide["design-guide<br/>8·1·0.11"]
     ontology_reader["ontology-reader<br/>1·1·0.5"]
-    layout_editing["layout-editing<br/>3·1·0.25"]
-    auto_layout["auto-layout<br/>2·2·0.5"]
-    document_codec["document-codec<br/>1·3·0.75"]
+    layout_editing["layout-editing<br/>3·2·0.4"]
+    auto_layout["auto-layout<br/>2·3·0.6"]
+    document_codec["document-codec<br/>1·4·0.8"]
     session["session<br/>1·3·0.75"]
-    diagram_view["diagram-view<br/>1·2·0.67"]
-    drawio_export["drawio-export<br/>1·2·0.67"]
+    diagram_view["diagram-view<br/>1·3·0.75"]
+    drawio_export["drawio-export<br/>1·3·0.75"]
     source_view["source-view<br/>1·1·0.5"]
-    app_shell["app-shell<br/>0·5·1"]
-    api_contract["api-contract<br/>2·0·0"]
-    server["server<br/>0·1·1"]
+    app_shell["app-shell<br/>0·6·1"]
+    api_contract["api-contract<br/>2·1·0.33"]
+    server["server<br/>0·2·1"]
+    api_contract -->|1| design_guide
+    design_guide -->|2| diagram_model
+    auto_layout -->|2| design_guide
     auto_layout -->|3| layout_editing
     auto_layout -->|3| diagram_model
-    layout_editing -->|7| diagram_model
+    layout_editing -->|10| diagram_model
+    layout_editing -->|2| design_guide
     document_codec -->|3| ontology_reader
     ontology_reader -->|10| diagram_model
     document_codec -->|4| diagram_model
     document_codec -->|3| auto_layout
+    document_codec -->|2| design_guide
+    drawio_export -->|2| design_guide
     drawio_export -->|1| layout_editing
     drawio_export -->|2| diagram_model
+    server -->|3| design_guide
     server -->|3| api_contract
     session -->|5| diagram_model
     session -->|1| auto_layout
     session -->|2| document_codec
+    diagram_view -->|4| design_guide
     diagram_view -->|5| layout_editing
-    diagram_view -->|10| diagram_model
+    diagram_view -->|11| diagram_model
     app_shell -->|4| api_contract
+    app_shell -->|2| design_guide
     app_shell -->|5| session
     app_shell -->|3| diagram_view
     app_shell -->|1| source_view
@@ -133,6 +147,31 @@ _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: bounda
 <!-- coupling:end -->
 
 ## 5. Key runtime flows
+
+### Design guide
+
+Every visual value (shapes, text, colours, lines, spacing, canvas chrome) comes from one YAML design guide ([spec 0007](../specs/0007-diagram-design-guides/spec.md), [ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md)). The server loads and checks it once, before it listens; the browser gets the checked guide with the session and passes it, or the part a component needs, as a parameter. No module keeps it in a global. `src/guide/index.ts` holds only types and pure helpers, so `yaml` and `zod` never reach the browser bundle.
+
+```mermaid
+sequenceDiagram
+    participant M as server main.ts
+    participant G as design-guide (load.ts)
+    participant Sv as server
+    participant Sh as app-shell
+    M->>G: loadGuide(DIAGRAM_EDITOR_GUIDE_FILE or design-guides/variant-b.yaml)
+    alt missing file, YAML error or schema error
+        G-->>M: errors {file, key, reason}
+        M->>M: print "file: key: reason" per error, exit 78
+    else checked
+        G-->>M: guide
+        M->>Sv: startServer({ …, guide })
+    end
+    Sh->>Sv: GET /api/session
+    Sv-->>Sh: { root, initialFile, guide }
+    Sh->>Sh: load options { guide, measure } for session, codec and auto-layout; DiagramView guide={guide}; toDrawio(part, guide)
+```
+
+Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, frame values). With `straight` lines a route's ends follow the box centres and its bend points stay; with `orthogonal` every segment is horizontal or vertical, as before ([ADR-0011](adr/0011-line-shape-in-the-route-invariant.md)).
 
 ### Frames
 
@@ -218,14 +257,14 @@ sequenceDiagram
     V->>V: startGesture: move the selection, or select the shape alone first; a selected frame's handle starts a resize
     loop every pointer move beyond 4 px
         V->>V: snapMove: grid, alignment and equal-spacing guides against the other drawn shapes, a moved frame's members excluded (Alt: off, Shift: one axis)
-        V->>L: moveNodes(layout, selected keys, dx, dy, frame context): members move with their frame, enclosing frames grow; or resizeFrame(…) clamped to members + padding; a local preview; auto-scroll near the edge
+        V->>L: moveNodes(layout, selected keys, dx, dy, { rules, frames }): attached routes refitted (fitRoute), members move with their frame, enclosing frames grow; or resizeFrame(…) clamped to members + padding; a local preview; auto-scroll near the edge
     end
     U->>V: release (Escape cancels instead)
     V->>Sh: onEdit(moveNodes … / resizeFrame …): one edit
     Sh->>Se: applyEdit on the shown level (one undo step)
 ```
 
-The frame context (frame tree plus each frame's label width, measured by diagram-view with the node font) is the only frame knowledge layout-editing gets; it never measures text itself.
+The frame context (frame tree, each frame's label width measured by diagram-view in the guide's frame label fonts, and the guide's layout rules) is the only frame knowledge layout-editing gets; it never measures text itself.
 
 ### Copy for draw.io
 
@@ -246,7 +285,7 @@ sequenceDiagram
         Sh->>Sh: notice; clipboard untouched
     else
         Se-->>Sh: shapes, edges, the level's frame tree, current (possibly unsaved) layout
-        Sh->>D: toDrawioXml(part)
+        Sh->>D: toDrawio(part, guide)
         D-->>Sh: <mxGraphModel> text (copied frames as containers with their copied members as children)
         Sh->>C: writeText(xml)
         C-->>Sh: ok → notice "Copied N shapes and M edges for draw.io" (4 s) / refused → error banner
@@ -277,3 +316,4 @@ sequenceDiagram
 |----------|------------|---------|
 | `DIAGRAM_EDITOR_PORT` | `apps/ontology-diagram-editor/.env.example` | Port of the local server (`0` = any free port); default 5178 |
 | `DIAGRAM_EDITOR_OPEN_BROWSER` | `apps/ontology-diagram-editor/.env.example` | Open the UI in the default browser at start-up; default `true` |
+| `DIAGRAM_EDITOR_GUIDE_FILE` | `apps/ontology-diagram-editor/.env.example` | Design guide file, relative to the folder the command starts in; default the shipped `design-guides/variant-b.yaml`. For developers and tests, not a guide picker (plan 0007, idea Q13). A bad guide stops the start with exit code 78 |

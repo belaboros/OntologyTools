@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { RunningServer } from "../../../src/server/index.ts";
 import { http, removeRoot, serve, tempRoot } from "../../support/server.ts";
+import { VARIANT_B } from "../../support/guide.ts";
 
 describe("server binding (FR-1, NFR security)", () => {
   let root: string;
@@ -46,9 +47,9 @@ describe("server binding (FR-1, NFR security)", () => {
     expect(reply.headers["access-control-allow-origin"]).toBeUndefined();
   });
 
-  it("GET /api/session gives the root's display name and the initial file", async () => {
+  it("GET /api/session gives the root's display name, the initial file and the design guide", async () => {
     const reply = await http(server.port, "/api/session");
-    expect(JSON.parse(reply.body)).toEqual({ root: root.split("/").pop(), initialFile: "a.owl.ttl" });
+    expect(JSON.parse(reply.body)).toEqual({ root: root.split("/").pop(), initialFile: "a.owl.ttl", guide: VARIANT_B });
   });
 
   it("unknown API routes are 404", async () => {

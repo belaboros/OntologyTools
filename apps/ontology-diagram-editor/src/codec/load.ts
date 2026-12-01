@@ -2,6 +2,7 @@
 // (FR-16, FR-18, FR-22). Reload uses the in-memory layout instead of the file (FR-19).
 import type { DiagramGraph, Layout } from "../model/index.ts";
 import { readOntology, type ParseError } from "../reader/index.ts";
+import type { DesignGuide } from "../guide/index.ts";
 import { autoLayout, type ElkLike, type TextMeasurer } from "../autolayout/index.ts";
 import { parseLayout } from "./layout-file.ts";
 import { mergeLayout } from "./merge.ts";
@@ -24,12 +25,15 @@ export interface DiagramDocument {
 export type LoadResult = DiagramDocument | { parseError: ParseError };
 
 export interface LoadOptions {
+  /** The design guide: box sizes, spacing and line shape (spec 0007). */
+  guide: DesignGuide;
   measure: TextMeasurer;
   elk?: ElkLike;
 }
 
 function layoutOptions(options: LoadOptions) {
-  return options.elk ? { measure: options.measure, elk: options.elk } : { measure: options.measure };
+  const base = { guide: options.guide, measure: options.measure };
+  return options.elk ? { ...base, elk: options.elk } : base;
 }
 
 export async function load(ttlText: string, layoutText: string | undefined, options: LoadOptions): Promise<LoadResult> {

@@ -3,6 +3,7 @@ import { edgeKey, type Box, type DiagramEdge, type DiagramNode, type Layout } fr
 import { placeNew } from "../../../src/autolayout/index.ts";
 import { routeBetween } from "../../../src/layout/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 const node = (key: string): DiagramNode => ({ key, kind: "class", label: key.slice(-1), iri: key, level: 1 });
@@ -31,19 +32,19 @@ describe("placeNew (FR-18)", () => {
   const boxC = { x: 100, y: 200, w: 64, h: 32 };
   const kept: Layout = {
     nodes: { [A]: boxA, [B]: boxB, [C]: boxC },
-    edges: { [edge(A, B).key]: { points: routeBetween(boxA, boxB) } },
+    edges: { [edge(A, B).key]: { points: routeBetween(boxA, boxB, 0, RULES) } },
   };
 
   it("nothing else moves and kept routes stay as they are", () => {
     const graph = { nodes: [node(A), node(B), node(C), node(N)], edges: [edge(A, B), edge(N, A)] };
-    const placed = placeNew(graph, kept, { measure });
+    const placed = placeNew(graph, kept, { guide: ORTHOGONAL, measure });
     for (const key of [A, B, C]) expect(placed.nodes[key]).toEqual(kept.nodes[key]);
     expect(placed.edges[edge(A, B).key]).toEqual(kept.edges[edge(A, B).key]);
   });
 
   it("a new node lands near its placed neighbours without overlapping any box", () => {
     const graph = { nodes: [node(A), node(B), node(C), node(N)], edges: [edge(N, A), edge(N, B)] };
-    const placed = placeNew(graph, kept, { measure });
+    const placed = placeNew(graph, kept, { guide: ORTHOGONAL, measure });
     const box = placed.nodes[N]!;
     for (const key of [A, B, C]) expect(overlaps(box, placed.nodes[key]!), key).toBe(false);
     const [nx, ny] = center(box);
@@ -52,13 +53,13 @@ describe("placeNew (FR-18)", () => {
 
   it("a node without placed neighbours goes right of the diagram", () => {
     const graph = { nodes: [node(A), node(B), node(C), node(L)], edges: [] };
-    const box = placeNew(graph, kept, { measure }).nodes[L]!;
+    const box = placeNew(graph, kept, { guide: ORTHOGONAL, measure }).nodes[L]!;
     expect(box.x).toBeGreaterThanOrEqual(264);
   });
 
   it("new edges get valid routes, labelled ones a default offset", () => {
     const graph = { nodes: [node(A), node(B), node(C), node(N)], edges: [edge(A, B), edge(N, C, "rel"), edge(C, A)] };
-    const placed = placeNew(graph, kept, { measure });
+    const placed = placeNew(graph, kept, { guide: ORTHOGONAL, measure });
     expect(invalidRoutes(placed)).toEqual([]);
     expect(placed.edges[edge(N, C, "rel").key]!.label).toEqual({ dx: 0, dy: -10 });
     expect(placed.edges[edge(C, A).key]!.label).toBeUndefined();
@@ -67,13 +68,13 @@ describe("placeNew (FR-18)", () => {
   it("several new nodes do not overlap each other", () => {
     const extra = Array.from({ length: 12 }, (_, i) => node(`http://x#New${i}`));
     const graph = { nodes: [node(A), node(B), node(C), ...extra], edges: extra.map((n) => edge(n.key, A)) };
-    const placed = placeNew(graph, kept, { measure });
+    const placed = placeNew(graph, kept, { guide: ORTHOGONAL, measure });
     const boxes = Object.values(placed.nodes);
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) expect(overlaps(boxes[i]!, boxes[j]!)).toBe(false);
   });
 
   it("drops layout entries for elements no longer in the graph", () => {
-    const placed = placeNew({ nodes: [node(A), node(B)], edges: [] }, kept, { measure });
+    const placed = placeNew({ nodes: [node(A), node(B)], edges: [] }, kept, { guide: ORTHOGONAL, measure });
     expect(Object.keys(placed.nodes).sort()).toEqual([A, B]);
     expect(placed.edges).toEqual({});
   });

@@ -1,7 +1,13 @@
-// The layout model (plan 0001, "Layout model"): node boxes, orthogonal edge routes and label
-// offsets, keyed by IRI / edge key. Plain immutable data; every edit is a Layout -> Layout function.
+// The layout model (plan 0001, "Layout model"): node boxes, edge routes (straight or orthogonal,
+// spec 0007 FR-6) and label offsets, keyed by IRI / edge key. Plain immutable data; every edit is
+// a Layout -> Layout function.
 
 export type Point = [number, number];
+
+/** How edges are drawn (spec 0007 FR-6, ADR-0011): one straight segment per pair of points, or orthogonal. */
+export type LineShape = "straight" | "orthogonal";
+
+export const LINE_SHAPES: readonly LineShape[] = ["straight", "orthogonal"];
 
 /** Top-left corner and size, integers. */
 export interface Box {
@@ -56,12 +62,21 @@ export function isOrthogonal(points: readonly Point[]): boolean {
   return true;
 }
 
+/** No two consecutive points are the same (every segment has a length). */
+export function hasNoZeroSegment(points: readonly Point[]): boolean {
+  for (let i = 1; i < points.length; i++) {
+    if (points[i]![0] === points[i - 1]![0] && points[i]![1] === points[i - 1]![1]) return false;
+  }
+  return true;
+}
+
 /**
- * The route invariant: at least two integer points, orthogonal, no zero-length segment, the first
- * point on the source box border and the last on the target box border.
+ * The route invariant (ADR-0011): at least two integer points, no zero-length segment, the first
+ * point on the source box border and the last on the target box border; with `orthogonal` every
+ * segment is also horizontal or vertical, with `straight` segments may be diagonal.
  */
-export function isValidRoute(points: readonly Point[], source: Box, target: Box): boolean {
+export function isValidRoute(points: readonly Point[], source: Box, target: Box, shape: LineShape): boolean {
   if (points.length < 2 || !points.every(isIntegerPoint)) return false;
-  if (!isOrthogonal(points)) return false;
+  if (!(shape === "orthogonal" ? isOrthogonal(points) : hasNoZeroSegment(points))) return false;
   return isOnBorder(points[0]!, source) && isOnBorder(points[points.length - 1]!, target);
 }

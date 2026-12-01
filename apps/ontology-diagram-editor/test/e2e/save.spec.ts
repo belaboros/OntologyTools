@@ -12,7 +12,7 @@ test("Save writes `<name>.owl.ttl.L1.json`; `.ttl` sha256 unchanged", async ({ p
   const ttl = join(root, "acme-v2.owl.ttl");
   const before = sha(ttl);
   await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect"), 50, 20);
+  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), 50, 20);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const layoutFile = join(root, "acme-v2.owl.ttl.L1.json");
@@ -27,7 +27,7 @@ test("Save writes `<name>.owl.ttl.L1.json`; `.ttl` sha256 unchanged", async ({ p
 
 test("restart server, reopen: every node box, route and label equals the saved file", async ({ page, app, root }) => {
   const first = await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator("rect"), -70, 45);
+  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator("rect.node-box"), -70, 45);
   await page.keyboard.press(`${mod}+s`);
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const saved = await geometry(page);
@@ -46,7 +46,7 @@ test("restart server, reopen: every node box, route and label equals the saved f
 
 test("marker visible; opening another file asks; marker gone after Save", async ({ page, app }) => {
   await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect"), 40, 40);
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 40, 40);
   await expect(page.locator(".unsaved")).toBeVisible();
   let asked = 0;
   page.on("dialog", (dialog) => {

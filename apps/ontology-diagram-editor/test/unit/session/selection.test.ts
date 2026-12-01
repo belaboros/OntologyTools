@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { pruneSelection, reloadSession, select, selectedNodeKeys, showLevel, type Selection } from "../../../src/session/index.ts";
 import { EMPTY_FRAME_TREE, type VisibleGraph } from "../../../src/model/index.ts";
 import { NS, acme, measure, opened } from "./helpers.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const visible: VisibleGraph = {
   nodes: ["a", "b"].map((key) => ({ key, kind: "class", label: key, iri: key, level: 1 })),
@@ -30,15 +31,15 @@ describe("selection (FR-14, FR-17)", () => {
   });
 
   it("a level switch drops only the shapes that become hidden", async () => {
-    let s = await showLevel(await opened(), 4, { measure });
+    let s = await showLevel(await opened(), 4, { guide: ORTHOGONAL, measure });
     s = select(s, { kind: "nodes", keys: [`${NS}PlatformService`, `${NS}Status`, `${NS}Dashboard`] });
-    s = await showLevel(s, 1, { measure });
+    s = await showLevel(s, 1, { guide: ORTHOGONAL, measure });
     expect(s.selection).toEqual({ kind: "nodes", keys: [`${NS}PlatformService`, `${NS}Dashboard`] });
   });
 
   it("a reload drops shapes that no longer exist", async () => {
     let s = select(await opened(), { kind: "nodes", keys: [`${NS}PlatformService`, `${NS}Dashboard`] });
-    s = await reloadSession(s, acme.replace(/:Dashboard a owl:Class ;[\s\S]*?:status :CONFIRMED \.\n/, ""), { measure });
+    s = await reloadSession(s, acme.replace(/:Dashboard a owl:Class ;[\s\S]*?:status :CONFIRMED \.\n/, ""), { guide: ORTHOGONAL, measure });
     expect(s.selection).toEqual({ kind: "nodes", keys: [`${NS}PlatformService`] });
   });
 });

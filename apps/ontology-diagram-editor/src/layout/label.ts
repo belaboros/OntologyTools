@@ -2,11 +2,12 @@
 // so it moves with its edge.
 import type { EdgeRoute, Layout, Point } from "../model/index.ts";
 
+const segmentLength = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** Euclidean length of a route (spec 0007: straight segments may be diagonal). */
 export function routeLength(points: readonly Point[]): number {
   let length = 0;
-  for (let i = 1; i < points.length; i++) {
-    length += Math.abs(points[i]![0] - points[i - 1]![0]) + Math.abs(points[i]![1] - points[i - 1]![1]);
-  }
+  for (let i = 1; i < points.length; i++) length += segmentLength(points[i - 1]!, points[i]!);
   return length;
 }
 
@@ -16,7 +17,7 @@ export function labelAnchor(points: readonly Point[]): Point {
   for (let i = 1; i < points.length; i++) {
     const [x0, y0] = points[i - 1]!;
     const [x1, y1] = points[i]!;
-    const length = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    const length = segmentLength([x0, y0], [x1, y1]);
     if (remaining <= length && length > 0) {
       const t = remaining / length;
       return [Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t)];

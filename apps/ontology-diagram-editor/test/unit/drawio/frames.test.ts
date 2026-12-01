@@ -5,11 +5,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { FRAME_STYLE, toDrawio } from "../../../src/drawio/index.ts";
+import { frameStyle, toDrawio } from "../../../src/drawio/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { visibleGraph, type Box, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
-import { styleMap } from "./helpers.ts";
+import { styleMap, valueLines } from "./helpers.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -23,7 +24,7 @@ beforeAll(async () => {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures/acme-v5.owl.ttl"), "utf8"));
   if (!read.ok) throw new Error("parse");
   graph = visibleGraph(read.graph, 2);
-  layout = await autoLayout(graph, { measure: (t) => t.length * 7 });
+  layout = await autoLayout(graph, { guide: ORTHOGONAL, measure: (t) => t.length * 7 });
 });
 
 interface Cell {
@@ -51,12 +52,13 @@ const byIri = (cells: Cell[], iri: string) => cells.find((c) => c.iri === iri)!;
 
 describe("copy for draw.io with frames (FR-13, AC-13)", () => {
   it("v5 level 2", () => {
-    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout });
+    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, ORTHOGONAL);
     const cells = vertices(xml);
     for (const [frame, members] of [[P, STEPS], [E, ENVS]] as const) {
       const f = byIri(cells, frame);
-      expect(styleMap(f.style)).toMatchObject({ container: "1", collapsible: "0", rounded: "1", fillColor: "#eff6ff", strokeColor: "#3b82f6", align: "left", verticalAlign: "bottom" });
-      expect(f.style).toBe(FRAME_STYLE);
+      const look = ORTHOGONAL.shapes.frame;
+      expect(styleMap(f.style)).toMatchObject({ container: "1", collapsible: "0", rounded: "1", fillColor: look.fill, strokeColor: look.stroke.color, align: "left", verticalAlign: "bottom" });
+      expect(f.style).toBe(frameStyle(ORTHOGONAL, f.geometry.h));
       expect(f.parent).toBe("1");
       for (const m of members) {
         const c = byIri(cells, m);
@@ -66,13 +68,13 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
         expect(c.geometry, m).toEqual({ x: box.x - fb.x, y: box.y - fb.y, w: box.w, h: box.h });
       }
     }
-    expect(byIri(cells, P).label).toBe("productionization\nProcess");
-    expect(byIri(cells, E).label).toBe("Environment\nclass");
-    expect(xml).toContain('label="productionization&#10;Process"');
+    expect(valueLines(byIri(cells, P).label!)).toEqual(["productionization", "Process"]);
+    expect(valueLines(byIri(cells, E).label!)).toEqual(["Environment", "class"]);
+    expect(xml).toContain("productionization&lt;/span&gt;&lt;br&gt;");
   });
 
   it("frames come first (outer first), then connectors, then plain vertices; a parent precedes its children", () => {
-    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout });
+    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, ORTHOGONAL);
     const doc = new DOMParser().parseFromString(xml, "application/xml");
     const order = [...doc.querySelector("root")!.children].map((el) => {
       const cell = el.tagName === "object" ? el.querySelector("mxCell")! : el;
@@ -89,7 +91,7 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
 
   it("copy of :LAB_to_DEV alone", () => {
     const node = graph.nodes.find((n) => n.key === `${NS}LAB_to_DEV`)!;
-    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }).xml);
+    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, ORTHOGONAL).xml);
     expect(cells).toHaveLength(1);
     expect(cells[0]!.parent).toBe("1");
     expect(cells[0]!.style).not.toContain("container=1");
@@ -98,9 +100,9 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
 
   it("a frame copied alone is still a container, drawn empty", () => {
     const node = graph.nodes.find((n) => n.key === P)!;
-    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }).xml);
+    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, ORTHOGONAL).xml);
     expect(cells).toHaveLength(1);
-    expect(cells[0]!.style).toBe(FRAME_STYLE);
+    expect(cells[0]!.style).toBe(frameStyle(ORTHOGONAL, layout.nodes[P]!.h));
     expect(cells[0]!.geometry).toEqual({ x: 0, y: 0, w: layout.nodes[P]!.w, h: layout.nodes[P]!.h });
   });
 });

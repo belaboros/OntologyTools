@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { edgeKey, isValidRoute, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
 import { moveNode, moveNodes } from "../../../src/layout/index.ts";
 import { gridLayout, invalidRoutes, randomInt, rng } from "./helpers.ts";
+import { RULES } from "../../support/guide.ts";
 
 const node = (key: string): DiagramNode => ({ key, kind: "class", label: key, iri: key, level: 1 });
 const edge = (source: string, target: string, label = "p"): DiagramEdge => ({
@@ -22,7 +23,7 @@ const shifted = (points: Point[], dx: number, dy: number) => points.map(([x, y])
 
 describe("moveNodes (FR-16)", () => {
   it("inner edges translated exactly, boundary edges valid, outside node fixed", () => {
-    const moved = moveNodes(start, [A, B], 40, 30);
+    const moved = moveNodes(start, [A, B], 40, 30, { rules: RULES });
     expect(moved.nodes[A]).toEqual({ ...start.nodes[A], x: start.nodes[A]!.x + 40, y: start.nodes[A]!.y + 30 });
     expect(moved.nodes[B]).toEqual({ ...start.nodes[B], x: start.nodes[B]!.x + 40, y: start.nodes[B]!.y + 30 });
     expect(moved.nodes[C]).toEqual(start.nodes[C]);
@@ -31,7 +32,7 @@ describe("moveNodes (FR-16)", () => {
     expect(moved.edges[ab]!.points).toEqual(shifted(start.edges[ab]!.points, 40, 30));
     expect(moved.edges[ab]!.label).toEqual(start.edges[ab]!.label);
     const ac = edge(A, C).key;
-    expect(isValidRoute(moved.edges[ac]!.points, moved.nodes[A]!, moved.nodes[C]!)).toBe(true);
+    expect(isValidRoute(moved.edges[ac]!.points, moved.nodes[A]!, moved.nodes[C]!, "orthogonal")).toBe(true);
     expect(moved.edges[ac]!.label).toEqual(start.edges[ac]!.label);
     expect(moved.edges[edge(C, D).key]).toBe(start.edges[edge(C, D).key]);
     expect(moved.edges[edge(A, A).key]!.points).toEqual(shifted(start.edges[edge(A, A).key]!.points, 40, 30));
@@ -39,19 +40,19 @@ describe("moveNodes (FR-16)", () => {
   });
 
   it("all shapes: every shape and edge moved by the same offset", () => {
-    const moved = moveNodes(start, [A, B, C, D], -25, 60);
+    const moved = moveNodes(start, [A, B, C, D], -25, 60, { rules: RULES });
     for (const key of [A, B, C, D]) expect(moved.nodes[key]).toEqual({ ...start.nodes[key], x: start.nodes[key]!.x - 25, y: start.nodes[key]!.y + 60 });
     for (const [key, route] of Object.entries(start.edges)) expect(moved.edges[key]).toEqual({ ...route, points: shifted(route.points, -25, 60) });
   });
 
   it("no keys, unknown keys or a zero offset change nothing", () => {
-    expect(moveNodes(start, [], 10, 10)).toBe(start);
-    expect(moveNodes(start, ["http://x#nope"], 10, 10)).toBe(start);
-    expect(moveNodes(start, [A, B], 0, 0)).toBe(start);
+    expect(moveNodes(start, [], 10, 10, { rules: RULES })).toBe(start);
+    expect(moveNodes(start, ["http://x#nope"], 10, 10, { rules: RULES })).toBe(start);
+    expect(moveNodes(start, [A, B], 0, 0, { rules: RULES })).toBe(start);
   });
 
   it("one key is the same as moveNode", () => {
-    expect(moveNode(start, A, 33, -17)).toEqual(moveNodes(start, [A], 33, -17));
+    expect(moveNode(start, A, 33, -17, RULES)).toEqual(moveNodes(start, [A], 33, -17, { rules: RULES }));
   });
 
   it("property: random group moves keep every route valid and leave unselected boxes alone", () => {
@@ -61,7 +62,7 @@ describe("moveNodes (FR-16)", () => {
     for (let i = 0; i < 300; i++) {
       const group = keys.filter(() => next() < 0.5);
       const before = layout;
-      layout = moveNodes(layout, group, randomInt(next, -200, 200), randomInt(next, -200, 200));
+      layout = moveNodes(layout, group, randomInt(next, -200, 200), randomInt(next, -200, 200), { rules: RULES });
       expect(invalidRoutes(layout), `step ${i}`).toEqual([]);
       for (const key of keys.filter((k) => !group.includes(k))) expect(layout.nodes[key]).toEqual(before.nodes[key]);
     }

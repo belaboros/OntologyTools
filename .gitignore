@@ -35,4 +35,5 @@ gitleaks.tar.gz
 # tools/monorepo/system-map.sh checks it against "git" in docs/architecture/components.json).
 # Keep this section last, so new lines land here.
 # Not a registered dataset: kept out of git until its owner adds details and commits it (idea 0005, Q13 and Q16).
-/data/ontology-acme-analytical-platform/
+/data/ontology-example
+

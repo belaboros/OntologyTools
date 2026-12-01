@@ -2,6 +2,7 @@
 // T18 / AC-18: wheel, pinch and drag-pan (spec 0002 FR-18; drawio-reference S38 - S43, X-10).
 import { cleanup, fireEvent, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ORTHOGONAL } from "../../support/guide.ts";
 import type { DiagramNode, Layout } from "../../../src/model/index.ts";
 import { DiagramView, MAX_SCALE, MIN_SCALE } from "../../../src/ui/diagram/index.ts";
 import { isTrackpad, pinchStep, wheelCommand, ZOOM_FACTOR, type WheelEnv, type WheelLike } from "../../../src/ui/diagram/wheel.ts";
@@ -65,7 +66,7 @@ describe("wheel in the view (AC-18)", () => {
   function setup() {
     const onEdit = vi.fn();
     const onViewport = vi.fn();
-    const utils = render(<DiagramView graph={{ nodes, edges: [] }} layout={layout} onEdit={onEdit} onSelect={() => undefined} onViewport={onViewport} mac />);
+    const utils = render(<DiagramView guide={ORTHOGONAL} graph={{ nodes, edges: [] }} layout={layout} onEdit={onEdit} onSelect={() => undefined} onViewport={onViewport} mac />);
     return { svg: utils.container.querySelector("svg")!, onEdit, onViewport };
   }
 

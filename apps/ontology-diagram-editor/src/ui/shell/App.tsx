@@ -2,7 +2,8 @@
 // resizable handles (spec 0002 FR-19 - FR-21), toolbar, file browser, banners and keyboard
 // shortcuts, wired to the session and the server API.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { svgNameFor } from "../../api/index.ts";
+import { svgNameFor, type SessionInfo } from "../../api/index.ts";
+import type { DesignGuide } from "../../guide/index.ts";
 import { canRedo, canUndo, currentLayout, levelLabel, unsavedLevels, visibleGraph, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
 import { DiagramView, downloadSvg, exportSvg, type DiagramSelection } from "../diagram/index.ts";
 import { SourceView } from "../source/index.ts";
@@ -83,7 +84,13 @@ function Banners({ editor }: { editor: Editor }) {
   );
 }
 
-function DiagramPane({ editor, session, svg }: { editor: Editor; session: SessionState; svg: { current: SVGSVGElement | null } }) {
+/** What the diagram draws with: the design guide and the text measurer. */
+interface Look {
+  guide: DesignGuide;
+  measure: LoadOptions["measure"];
+}
+
+function DiagramPane({ editor, session, svg, look }: { editor: Editor; session: SessionState; svg: { current: SVGSVGElement | null }; look: Look }) {
   if (!session.graph) {
     return (
       <div class="parse-error">
@@ -101,6 +108,8 @@ function DiagramPane({ editor, session, svg }: { editor: Editor; session: Sessio
       graph={visibleGraph(session.graph, session.level)}
       emptyMessage={`Nothing to draw at level ${levelLabel(session.level)}. Choose a higher level to see more.`}
       layout={currentLayout(session)}
+      guide={look.guide}
+      measure={look.measure}
       selection={selection}
       viewport={editor.viewport}
       onSelect={(s: DiagramSelection) => editor.select(s)}
@@ -117,9 +126,10 @@ interface WorkspaceProps {
   session: SessionState;
   pane: { current: HTMLDivElement | null };
   svg: { current: SVGSVGElement | null };
+  look: Look;
 }
 
-function Workspace({ editor, session, pane, svg }: WorkspaceProps) {
+function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {
   const main = useRef<HTMLElement>(null);
   const panes = usePaneWidths(main);
   const { source, details } = panes.widths;
@@ -131,7 +141,7 @@ function Workspace({ editor, session, pane, svg }: WorkspaceProps) {
       </div>
       <Splitter side="source" width={source} onResize={(w) => panes.resize("source", w)} onToggle={() => panes.toggle("source")} />
       <div class="pane pane-diagram" ref={pane}>
-        <DiagramPane editor={editor} session={session} svg={svg} />
+        <DiagramPane editor={editor} session={session} svg={svg} look={look} />
       </div>
       <Splitter side="details" width={details} onResize={(w) => panes.resize("details", w)} onToggle={() => panes.toggle("details")} />
       <div class="pane pane-details">
@@ -163,21 +173,46 @@ function toolbarProps(editor: Editor, onOpen: () => void, onExport: () => void):
   };
 }
 
-export function App({ client, measure, elk, confirm = (m) => window.confirm(m) }: AppProps) {
+/**
+ * The app: first gets the session info, which carries the design guide the server checked
+ * (spec 0007 FR-1), then shows the editor. Without a guide it shows only an error banner.
+ */
+export function App(props: AppProps) {
+  const [info, setInfo] = useState<SessionInfo | undefined>(undefined);
+  const [failure, setFailure] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    props.client.session().then(
+      (answer) => (answer.guide ? setInfo(answer) : setFailure("the server sent no design guide")),
+      (error: unknown) => setFailure(error instanceof Error ? error.message : String(error)),
+    );
+  }, [props.client]);
+  if (failure) {
+    return (
+      <div class="app">
+        <div class="banners">
+          <div class="banner banner-error" role="alert">
+            Cannot start the editor: {failure}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return info ? <EditorApp {...props} info={info} /> : <div class="app" />;
+}
+
+function EditorApp({ client, measure, elk, confirm = (m) => window.confirm(m), info }: AppProps & { info: SessionInfo }) {
   const pane = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const [root, setRoot] = useState("");
   const [browsing, setBrowsing] = useState(false);
-  const load: LoadOptions = elk ? { measure, elk } : { measure };
+  const look: Look = { guide: info.guide, measure };
+  const load: LoadOptions = elk ? { ...look, elk } : look;
   const paneSize = () => ({ w: pane.current?.clientWidth ?? 0, h: pane.current?.clientHeight ?? 0 });
   const editor = useEditor({ client, load, confirm, paneSize });
   useShortcuts(editor);
   useEffect(() => {
-    void client.session().then(async (info) => {
-      setRoot(info.root);
-      const path = initialPath(info.initialFile);
-      if (!path || !(await editor.openFile(path))) setBrowsing(true);
-    });
+    const path = initialPath(info.initialFile);
+    if (!path) setBrowsing(true);
+    else void editor.openFile(path).then((opened) => opened || setBrowsing(true));
   }, [client]);
   const session = editor.session;
   // Fit once the panes of a newly opened file exist (the pane has no size before that).
@@ -194,8 +229,8 @@ export function App({ client, measure, elk, confirm = (m) => window.confirm(m) }
     <div class="app">
       <Toolbar {...toolbarProps(editor, () => setBrowsing(true), exportDiagram)} />
       <Banners editor={editor} />
-      {browsing ? <FileBrowser client={client} root={root} onPick={(p) => void pick(p)} onClose={session ? () => setBrowsing(false) : undefined} /> : null}
-      {session ? <Workspace editor={editor} session={session} pane={pane} svg={svg} /> : null}
+      {browsing ? <FileBrowser client={client} root={info.root} onPick={(p) => void pick(p)} onClose={session ? () => setBrowsing(false) : undefined} /> : null}
+      {session ? <Workspace editor={editor} session={session} pane={pane} svg={svg} look={look} /> : null}
     </div>
   );
 }

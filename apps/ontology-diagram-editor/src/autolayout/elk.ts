@@ -1,13 +1,14 @@
 // Full auto-layout with ELK (FR-10): layered algorithm, orthogonal routing, edge-label placement.
-// The result is converted to the app's own integer Layout; any route that does not survive the
-// conversion is replaced by routeBetween, so every route satisfies the invariant. Frames (spec 0006
+// The result is converted to the app's own integer Layout. Box sizes and spacing come from the design
+// guide (spec 0007 FR-4, FR-7). With orthogonal lines any route that does not survive the conversion
+// is replaced by routeBetween; with straight lines ELK's node positions are kept and every edge gets
+// a straight route with the default label offset (FR-6), so every route satisfies the invariant. Frames (spec 0006
 // FR-8, ADR-0008) are ELK compound nodes with their members as children, in root coordinates; if
 // ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import { EMPTY_FRAME_TREE, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
+import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
+import { EMPTY_FRAME_TREE, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
 import {
-  FRAME_LABEL_BAND,
-  FRAME_PADDING,
   frameContext,
   growFrames,
   isCleanRoute,
@@ -15,46 +16,65 @@ import {
   laneOf,
   minFrameBox,
   normaliseRoute,
+  layoutRules,
   routeBetween,
   type FrameContext,
+  type LayoutRules,
 } from "../layout/index.ts";
 
-/** Width of a text in pixels (canvas measureText in the browser, an estimate in tests). */
-export type TextMeasurer = (text: string) => number;
+export type { TextMeasurer } from "../guide/index.ts";
 
 export interface ElkLike {
   layout(graph: ElkNode): Promise<ElkNode>;
 }
 
 export interface AutoLayoutOptions {
+  guide: DesignGuide;
   measure: TextMeasurer;
   /** ELK instance; the browser passes one backed by a Web Worker. Default: the bundled build. */
   elk?: ElkLike;
 }
 
-export const NODE_HEIGHT = 32;
-const NODE_MIN_WIDTH = 64;
-const NODE_PADDING = 24;
-const LABEL_HEIGHT = 16;
+/** Room around an edge label: its height is its font size plus this, its width the text plus this. */
 const LABEL_PADDING = 8;
+/** Offset of a label from its route's middle when ELK gives no position (above the line). */
+export const DEFAULT_LABEL_OFFSET = { dx: 0, dy: -10 } as const;
 
-export const ELK_OPTIONS: Record<string, string> = {
-  "elk.algorithm": "layered",
-  "elk.direction": "UP",
-  "elk.edgeRouting": "ORTHOGONAL",
-  "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
-  "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
-  "elk.spacing.nodeNode": "40",
-  "elk.layered.spacing.nodeNodeBetweenLayers": "60",
-  "elk.spacing.edgeNode": "20",
-  "elk.spacing.edgeEdge": "12",
-  "elk.spacing.edgeLabel": "4",
-  "elk.edgeLabels.placement": "CENTER",
-  "elk.padding": "[top=20,left=20,bottom=20,right=20]",
-};
+/** ELK layout options; spacing from the guide (spec 0007 FR-7). */
+export function elkOptions(guide: DesignGuide): Record<string, string> {
+  const s = guide.spacing;
+  return {
+    "elk.algorithm": "layered",
+    "elk.direction": "UP",
+    "elk.edgeRouting": "ORTHOGONAL",
+    "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+    "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+    "elk.spacing.nodeNode": String(s.nodeNode),
+    "elk.layered.spacing.nodeNodeBetweenLayers": String(s.betweenLayers),
+    "elk.spacing.edgeNode": String(s.edgeNode),
+    "elk.spacing.edgeEdge": String(s.edgeEdge),
+    "elk.spacing.edgeLabel": "4",
+    "elk.edgeLabels.placement": "CENTER",
+    "elk.padding": "[top=20,left=20,bottom=20,right=20]",
+  };
+}
 
-export function nodeSize(label: string, measure: TextMeasurer): { w: number; h: number } {
-  return { w: Math.max(NODE_MIN_WIDTH, Math.ceil(measure(label)) + NODE_PADDING), h: NODE_HEIGHT };
+/**
+ * Box size of a node (spec 0007 FR-4): as wide as its widest text line, each measured in its own
+ * font, plus the padding on both sides, never narrower than the minimum width; the guide's height.
+ */
+export function nodeSize(node: Pick<DiagramNode, "kind" | "label" | "types" | "superclasses">, guide: DesignGuide, measure: TextMeasurer): { w: number; h: number } {
+  const shape = guide.shapes[node.kind];
+  const fonts = shape.text;
+  const widest = Math.max(...nodeLines(node).map((line, i) => measure(line, fonts[Math.min(i, fonts.length - 1)]!)));
+  return { w: Math.max(shape.size.minWidth, Math.ceil(widest + 2 * shape.size.paddingX)), h: shape.size.height };
+}
+
+/** What building the ELK graph and converting its result needs. */
+interface Run {
+  guide: DesignGuide;
+  measure: TextMeasurer;
+  rules: LayoutRules;
 }
 
 /** The graph auto-layout takes: a visible graph, frames optional. */
@@ -71,25 +91,29 @@ const COMPOUND_OPTIONS: Record<string, string> = {
   "elk.json.edgeCoords": "ROOT",
 };
 
-const FRAME_ELK_PADDING = `[top=${FRAME_PADDING},left=${FRAME_PADDING},bottom=${FRAME_PADDING + FRAME_LABEL_BAND},right=${FRAME_PADDING}]`;
+/** ELK padding of a frame: the guide's padding, plus the label band on the label's side. */
+function frameElkPadding({ padding, labelBand, labelPosition }: LayoutRules["frame"]): string {
+  const [top, bottom] = labelPosition === "top-left" ? [padding + labelBand, padding] : [padding, padding + labelBand];
+  return `[top=${top},left=${padding},bottom=${bottom},right=${padding}]`;
+}
 
 function frameOptions(ctx: FrameContext, key: string): Record<string, string> {
   const min = minFrameBox({ nodes: {}, edges: {} }, ctx, key);
-  return { "elk.padding": FRAME_ELK_PADDING, "elk.nodeSize.constraints": "MINIMUM_SIZE", "elk.nodeSize.minimum": `(${min.w}, ${min.h})` };
+  return { "elk.padding": frameElkPadding(ctx.rules.frame), "elk.nodeSize.constraints": "MINIMUM_SIZE", "elk.nodeSize.minimum": `(${min.w}, ${min.h})` };
 }
 
 /** The ELK node of `n`: a plain box, or (with `nested`) a compound node holding its members. */
-function elkNode(n: DiagramNode, measure: TextMeasurer, ctx: FrameContext | undefined, children: Map<string, ElkNode[]>): ElkNode {
+function elkNode(n: DiagramNode, run: Run, ctx: FrameContext | undefined, children: Map<string, ElkNode[]>): ElkNode {
   const kids = children.get(n.key);
   if (!ctx || !kids) {
-    const size = nodeSize(n.label, measure);
+    const size = nodeSize(n, run.guide, run.measure);
     return { id: n.key, width: size.w, height: size.h };
   }
   return { id: n.key, layoutOptions: frameOptions(ctx, n.key), children: kids };
 }
 
 /** Root children of the ELK graph; with frames, every member nested in its frame. */
-function elkChildren(graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): ElkNode[] {
+function elkChildren(graph: LayoutGraph, run: Run, ctx: FrameContext | undefined): ElkNode[] {
   const parent = ctx?.tree.parent ?? new Map<string, string>();
   const children = new Map<string, ElkNode[]>((ctx?.tree.frames ?? []).map((f) => [f.key, []]));
   const byKey = new Map(graph.nodes.map((n) => [n.key, n]));
@@ -97,7 +121,7 @@ function elkChildren(graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContex
   const order = [...graph.nodes].sort((a, b) => depth(parent, b.key) - depth(parent, a.key));
   const roots: ElkNode[] = [];
   for (const n of order) {
-    const elk = elkNode(byKey.get(n.key)!, measure, ctx, children);
+    const elk = elkNode(byKey.get(n.key)!, run, ctx, children);
     const owner = parent.get(n.key);
     (owner !== undefined && children.has(owner) ? children.get(owner)! : roots).push(elk);
   }
@@ -113,16 +137,18 @@ function depth(parent: ReadonlyMap<string, string>, key: string): number {
   return d;
 }
 
-function elkGraph(graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): ElkNode {
+function elkGraph(graph: LayoutGraph, run: Run, ctx: FrameContext | undefined): ElkNode {
+  const options = elkOptions(run.guide);
+  const font = run.guide.lines.label;
   return {
     id: "root",
-    layoutOptions: ctx ? { ...ELK_OPTIONS, ...COMPOUND_OPTIONS } : ELK_OPTIONS,
-    children: elkChildren(graph, measure, ctx),
+    layoutOptions: ctx ? { ...options, ...COMPOUND_OPTIONS } : options,
+    children: elkChildren(graph, run, ctx),
     edges: graph.edges.map((e) => ({
       id: e.key,
       sources: [e.source],
       targets: [e.target],
-      labels: e.label ? [{ text: e.label, width: Math.ceil(measure(e.label)) + LABEL_PADDING, height: LABEL_HEIGHT }] : [],
+      labels: e.label ? [{ text: e.label, width: Math.ceil(run.measure(e.label, font)) + LABEL_PADDING, height: Math.ceil(font.size) + LABEL_PADDING }] : [],
     })),
   };
 }
@@ -134,19 +160,24 @@ function sectionPoints(edge: ElkExtendedEdge): Point[] {
   return normaliseRoute(raw.map((p) => [Math.round(p.x), Math.round(p.y)] as Point));
 }
 
-function convertEdge(elkEdge: ElkExtendedEdge, layout: Layout, edge: DiagramEdge): EdgeRoute {
+function convertEdge(elkEdge: ElkExtendedEdge, layout: Layout, edge: DiagramEdge, rules: LayoutRules): EdgeRoute {
   const source = layout.nodes[edge.source]!;
   const target = layout.nodes[edge.target]!;
   let points = sectionPoints(elkEdge);
-  const fromElk = isCleanRoute(points, source, target);
-  if (!fromElk) points = routeBetween(source, target, laneOf(layout, edge.key));
+  const fromElk = rules.lineShape === "orthogonal" && isCleanRoute(points, source, target, "orthogonal");
+  if (!fromElk) points = routeBetween(source, target, laneOf(layout, edge.key), rules);
   if (!edge.label) return { points };
+  return { points, label: (fromElk && elkLabelOffset(elkEdge, points)) || { ...DEFAULT_LABEL_OFFSET } };
+}
+
+/** The offset of ELK's label centre from the route's middle, or undefined if ELK placed no label. */
+function elkLabelOffset(elkEdge: ElkExtendedEdge, points: Point[]): EdgeRoute["label"] {
   const label = elkEdge.labels?.[0];
-  if (!fromElk || !label || label.x === undefined || label.y === undefined) return { points, label: { dx: 0, dy: -10 } };
+  if (!label || label.x === undefined || label.y === undefined) return undefined;
   const [ax, ay] = labelAnchor(points);
   const cx = label.x + (label.width ?? 0) / 2;
   const cy = label.y + (label.height ?? 0) / 2;
-  return { points, label: { dx: Math.round(cx - ax), dy: Math.round(cy - ay) } };
+  return { dx: Math.round(cx - ax), dy: Math.round(cy - ay) };
 }
 
 /** The synchronous bundled ELK, loaded only when no instance (e.g. a Web Worker) is given. */
@@ -174,21 +205,21 @@ function collectEdges(node: ElkNode, into: Map<string, ElkExtendedEdge>): void {
 }
 
 /** Frame context of a graph with frames, or undefined without. */
-function contextOf(graph: LayoutGraph, measure: TextMeasurer): FrameContext | undefined {
+function contextOf(graph: LayoutGraph, run: Run): FrameContext | undefined {
   const frames = graph.frames ?? EMPTY_FRAME_TREE;
-  return frames.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure) : undefined;
+  return frames.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, run.measure, run.rules) : undefined;
 }
 
-async function runElk(elk: ElkLike, graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): Promise<ElkNode> {
-  if (!ctx) return elk.layout(elkGraph(graph, measure, undefined));
+async function runElk(elk: ElkLike, graph: LayoutGraph, run: Run, ctx: FrameContext | undefined): Promise<ElkNode> {
+  if (!ctx) return elk.layout(elkGraph(graph, run, undefined));
   try {
-    return await elk.layout(elkGraph(graph, measure, ctx));
+    return await elk.layout(elkGraph(graph, run, ctx));
   } catch {
-    return elk.layout(elkGraph(graph, measure, undefined)); // flat fallback; frames are grown below
+    return elk.layout(elkGraph(graph, run, undefined)); // flat fallback; frames are grown below
   }
 }
 
-function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undefined): Layout {
+function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undefined, rules: LayoutRules): Layout {
   const layout: Layout = { nodes: {}, edges: {} };
   collectBoxes(result, layout.nodes);
   if (ctx) layout.frames = ctx.tree.frames.map((f) => f.key).sort();
@@ -196,14 +227,15 @@ function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undef
   for (const edge of graph.edges) layout.edges[edge.key] = { points: [] };
   const byId = new Map<string, ElkExtendedEdge>();
   collectEdges(result, byId);
-  for (const edge of graph.edges) layout.edges[edge.key] = convertEdge(byId.get(edge.key) ?? { id: edge.key, sources: [], targets: [] }, layout, edge);
+  for (const edge of graph.edges) layout.edges[edge.key] = convertEdge(byId.get(edge.key) ?? { id: edge.key, sources: [], targets: [] }, layout, edge, rules);
   return layout;
 }
 
 export async function autoLayout(graph: LayoutGraph, options: AutoLayoutOptions): Promise<Layout> {
   if (!graph.nodes.length) return { nodes: {}, edges: {} };
   const elk = options.elk ?? (await bundledElk());
-  const ctx = contextOf(graph, options.measure);
-  const layout = toLayout(await runElk(elk, graph, options.measure, ctx), graph, ctx);
+  const run: Run = { guide: options.guide, measure: options.measure, rules: layoutRules(options.guide) };
+  const ctx = contextOf(graph, run);
+  const layout = toLayout(await runElk(elk, graph, run, ctx), graph, ctx, run.rules);
   return ctx ? growFrames(layout, ctx) : layout;
 }

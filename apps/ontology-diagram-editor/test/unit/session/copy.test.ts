@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { moveNode } from "../../../src/layout/index.ts";
 import { applyEdit, currentLayout, partToCopy, select, showLevel, visibleGraph, type CopyPart, type SessionState } from "../../../src/session/index.ts";
 import { NS, measure, opened } from "./helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const fixture = (name: string) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures", name), "utf8");
 const keys = (items: readonly { key: string }[]) => items.map((i) => i.key);
@@ -43,7 +44,7 @@ describe("partToCopy (spec 0003 FR-1 - FR-5)", () => {
   it("FR-1: takes the current, unsaved layout of the shown level", async () => {
     const s = await opened();
     const key = s.graph!.nodes.find((n) => n.level === 1)!.key;
-    const moved = applyEdit(s, (l) => moveNode(l, key, 40, 30));
+    const moved = applyEdit(s, (l) => moveNode(l, key, 40, 30, RULES));
     expect(asPart(partToCopy(moved)).layout).toBe(currentLayout(moved));
     expect(asPart(partToCopy(moved)).layout.nodes[key]).not.toEqual(currentLayout(s).nodes[key]);
   });
@@ -85,7 +86,7 @@ describe("partToCopy (spec 0003 FR-1 - FR-5)", () => {
   });
 
   it("a level shown later is copied from its own layout", async () => {
-    const s = await showLevel(await opened(), 4, { measure });
+    const s = await showLevel(await opened(), 4, { guide: ORTHOGONAL, measure });
     const part = asPart(partToCopy(s));
     expect(part.level).toBe(4);
     expect(keys(part.nodes)).toEqual(keys(visibleGraph(s.graph!, 4).nodes));

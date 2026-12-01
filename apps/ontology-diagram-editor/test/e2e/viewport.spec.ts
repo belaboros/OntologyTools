@@ -17,7 +17,7 @@ test("fit shows every node", async ({ page, app }) => {
   await page.mouse.wheel(0, 300);
   await page.getByRole("button", { name: "Fit" }).click();
   const pane = await box(page.locator(".pane-diagram"));
-  for (const rect of await page.locator("g.node rect").all()) {
+  for (const rect of await page.locator("g.node rect.node-box").all()) {
     const b = await box(rect);
     expect(b.x).toBeGreaterThanOrEqual(pane.x - 1);
     expect(b.y).toBeGreaterThanOrEqual(pane.y - 1);

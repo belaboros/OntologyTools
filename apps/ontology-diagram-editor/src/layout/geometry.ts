@@ -1,5 +1,5 @@
 // Small geometric helpers shared by the layout edits.
-import { isValidRoute, parseEdgeKey, type Box, type Layout, type Point } from "../model/index.ts";
+import { isValidRoute, parseEdgeKey, type Box, type Layout, type LineShape, type Point } from "../model/index.ts";
 
 export interface Ends {
   source: string;
@@ -31,9 +31,9 @@ export function leavesBox(end: Point, next: Point, box: Box): boolean {
   );
 }
 
-/** The route invariant plus: both end segments leave their box outward. */
-export function isCleanRoute(points: readonly Point[], source: Box, target: Box): boolean {
-  if (!isValidRoute(points, source, target)) return false;
+/** The route invariant for the line shape plus: both end segments leave their box outward. */
+export function isCleanRoute(points: readonly Point[], source: Box, target: Box, shape: LineShape): boolean {
+  if (!isValidRoute(points, source, target, shape)) return false;
   const n = points.length;
   return leavesBox(points[0]!, points[1]!, source) && leavesBox(points[n - 1]!, points[n - 2]!, target);
 }

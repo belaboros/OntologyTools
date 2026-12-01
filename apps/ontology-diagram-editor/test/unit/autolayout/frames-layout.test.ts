@@ -4,19 +4,19 @@ import { describe, expect, it } from "vitest";
 import { visibleGraph, type Box, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
 import { autoLayout, type ElkLike } from "../../../src/autolayout/index.ts";
 import { reloadLevel } from "../../../src/codec/index.ts";
-import { FRAME_LABEL_BAND, FRAME_PADDING } from "../../../src/layout/index.ts";
 import { fixtureText, readFixture, readText } from "../reader/helpers.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 
 /** Members inside with padding on every side (and the label band at the bottom). */
 function insideWithPadding(frame: Box, member: Box): boolean {
   return (
-    member.x - frame.x >= FRAME_PADDING &&
-    member.y - frame.y >= FRAME_PADDING &&
-    frame.x + frame.w - (member.x + member.w) >= FRAME_PADDING &&
-    frame.y + frame.h - (member.y + member.h) >= FRAME_PADDING + FRAME_LABEL_BAND
+    member.x - frame.x >= RULES.frame.padding &&
+    member.y - frame.y >= RULES.frame.padding &&
+    frame.x + frame.w - (member.x + member.w) >= RULES.frame.padding &&
+    frame.y + frame.h - (member.y + member.h) >= RULES.frame.padding + RULES.frame.labelBand
   );
 }
 
@@ -47,7 +47,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
   const graph = visibleGraph(readFixture("acme-v5.owl.ttl"), 2);
 
   it("v5 level 2", async () => {
-    const layout = await autoLayout(graph, { measure });
+    const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     expect(graph.frames.frames).toHaveLength(2);
     expect(frameProblems(graph, layout)).toEqual([]);
     expect(layout.frames).toEqual(graph.frames.frames.map((f) => f.key).sort());
@@ -59,7 +59,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
     const node = (key: string) => ({ key, kind: "individual" as const, label: key, iri: key, level: 1 as const });
     const link = (s: string, t: string) => ({ key: `assertion ${s} p ${t}`, kind: "assertion" as const, source: s, target: t, predicate: "p", label: "p", definedBy: s, frameLink: true as const });
     const nested = visibleGraph({ nodes: ["a", "b", "c", "d", "e"].map(node), edges: [link("a", "b"), link("b", "c"), link("b", "d"), { ...link("c", "e"), frameLink: undefined as never, key: "assertion c q e" }] }, 4);
-    const layout = await autoLayout(nested, { measure });
+    const layout = await autoLayout(nested, { guide: ORTHOGONAL, measure });
     expect(frameProblems(nested, layout)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
   });
@@ -68,7 +68,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
     const failing: ElkLike = {
       layout: (g) => (g.children?.some((c) => c.children?.length) ? Promise.reject(new Error("compound not supported")) : import("elkjs/lib/elk.bundled.js").then(({ default: ELK }) => new ELK().layout(g))),
     };
-    const layout = await autoLayout(graph, { measure, elk: failing });
+    const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure, elk: failing });
     expect(frameProblems(graph, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
     expect(layout.frames).toEqual(graph.frames.frames.map((f) => f.key).sort());
@@ -81,12 +81,12 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
   const before = readText(text);
 
   it("new hasStep fact", async () => {
-    const kept = await autoLayout(visibleGraph(before, 2), { measure });
+    const kept = await autoLayout(visibleGraph(before, 2), { guide: ORTHOGONAL, measure });
     const after = readText(`${text}
 :X a owl:NamedIndividual , :PromotionStep ; rdfs:label "promotion X"@en ; :level 2 .
 :Productionization :hasStep :X .
 `);
-    const { layout } = reloadLevel(after, 2, kept, { measure });
+    const { layout } = reloadLevel(after, 2, kept, { guide: ORTHOGONAL, measure });
     const visible = visibleGraph(after, 2);
     expect(visible.frames.frames.find((f) => f.key === `${ACME}Productionization`)?.members).toContain(`${ACME}X`);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
@@ -98,8 +98,8 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
 
   it("new frames are fitted around kept members", async () => {
     const flat = visibleGraph({ nodes: before.nodes, edges: before.edges.map(({ frameLink: _f, ...e }) => e) }, 2);
-    const kept = await autoLayout(flat, { measure });
-    const { layout } = reloadLevel(before, 2, kept, { measure });
+    const kept = await autoLayout(flat, { guide: ORTHOGONAL, measure });
+    const { layout } = reloadLevel(before, 2, kept, { guide: ORTHOGONAL, measure });
     const visible = visibleGraph(before, 2);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     expect(layout.frames).toEqual([`${ACME}Environment`, `${ACME}Productionization`]);

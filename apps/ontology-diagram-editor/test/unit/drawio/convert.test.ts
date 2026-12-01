@@ -4,13 +4,14 @@
 import { describe, expect, it } from "vitest";
 import { toDrawioXml } from "../../../src/drawio/index.ts";
 import { labelPosition, routeLength } from "../../../src/layout/index.ts";
-import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
+import { edgeKey, nodeLines, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
 import { currentLayout } from "../../../src/session/index.ts";
 import { levelLayout, readDocument } from "../../../src/codec/index.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NS, opened } from "../session/helpers.ts";
-import { readModel, type Connector, type Vertex } from "./helpers.ts";
+import { readModel, styleMap, valueLines, type Connector, type Vertex } from "./helpers.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const RDFS_SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf";
 const EPS = 1e-9;
@@ -60,7 +61,7 @@ function checkConnector(c: Connector, edge: DiagramEdge, layout: Layout, byId: M
 
 describe("toDrawioXml: acme-v2 at level 1", async () => {
   const part = await acmeLevel1();
-  const xml = toDrawioXml(part);
+  const xml = toDrawioXml(part, ORTHOGONAL);
   const model = readModel(xml);
   const vertexOf = new Map(model.vertices.map((v) => [v.data.iri!, v]));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
@@ -81,7 +82,8 @@ describe("toDrawioXml: acme-v2 at level 1", async () => {
       const vb = vertexOf.get(node.key)!;
       expect([vb.x - va.x, vb.y - va.y]).toEqual([b.x - a.x, b.y - a.y]);
       expect([vb.w, vb.h]).toEqual([b.w, b.h]);
-      expect(vb.data.label).toBe(node.label.replace(/\n/g, " "));
+      expect(valueLines(vb.data.label!)[0]).toBe(node.label.replace(/\n/g, " "));
+      expect(valueLines(vb.data.label!)).toEqual(nodeLines(node).map((l) => l.replace(/\n/g, " ")));
     }
   });
 
@@ -107,7 +109,7 @@ describe("toDrawioXml: acme-v2 at level 1", async () => {
   });
 
   it("AC-15: the same input twice gives identical text", () => {
-    expect(toDrawioXml(part)).toBe(xml);
+    expect(toDrawioXml(part, ORTHOGONAL)).toBe(xml);
   });
 });
 
@@ -133,7 +135,7 @@ describe("toDrawioXml: hand-built routes", () => {
   };
   const nodes = [node(A), node(B, 3), node(C)];
   const edges = [straight, p1, p2, loop];
-  const model = readModel(toDrawioXml({ nodes, edges, layout }));
+  const model = readModel(toDrawioXml({ nodes, edges, layout }, ORTHOGONAL));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
   const shift: Point = [90, 30];
 
@@ -148,7 +150,7 @@ describe("toDrawioXml: hand-built routes", () => {
   });
 
   it("AC-3: only the given shapes and edges are converted", () => {
-    const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }));
+    const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }, ORTHOGONAL));
     expect([m.vertices.length, m.connectors.length]).toEqual([2, 1]);
   });
 });
@@ -158,8 +160,8 @@ describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
   const doc = readDocument(readFileSync(join(import.meta.dirname, "../../fixtures/has-value.owl.ttl"), "utf8"));
   if ("parseError" in doc) throw new Error("fixture does not parse");
   const visible = visibleGraph(doc.graph, 1);
-  const { layout } = await levelLayout(doc.graph, 1, {}, { measure: (t: string) => t.length * 7 });
-  const model = readModel(toDrawioXml({ ...visible, layout }));
+  const { layout } = await levelLayout(doc.graph, 1, {}, { guide: ORTHOGONAL, measure: (t: string) => t.length * 7 });
+  const model = readModel(toDrawioXml({ ...visible, layout }, ORTHOGONAL));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
 
   it("AC-11: value connector PlatformResource → LAB with kind=value, iri, level=1, source-iri, target-iri", () => {
@@ -172,15 +174,21 @@ describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
     expect(c.data).toEqual({ label: "", iri: `${HV}createdIn`, kind: "value", level: "1", "source-iri": `${HV}PlatformResource`, "target-iri": `${HV}LAB` });
   });
 
-  it("AC-7: value, some and only connectors differ only in their data", () => {
+  it("AC-7: value, some and only connectors differ only in their data and their source's colour", () => {
+    // Spec 0007 FR-3: an edge is drawn in its source shape's line colour, so only the colour may differ.
     const strip = (c: Connector) => {
-      const { exitX, exitY, entryX, entryY, ...rest } = c.style;
-      void [exitX, exitY, entryX, entryY];
+      const { exitX, exitY, entryX, entryY, strokeColor, ...rest } = c.style;
+      void [exitX, exitY, entryX, entryY, strokeColor];
+      return rest;
+    };
+    const labelStyle = (c: Connector) => {
+      const { fontColor, ...rest } = styleMap(c.label?.style ?? "");
+      void fontColor;
       return rest;
     };
     const byKind = (kind: string) => model.connectors.find((c) => c.data.kind === kind)!;
     expect(strip(byKind("value"))).toEqual(strip(byKind("some")));
     expect(strip(byKind("value"))).toEqual(strip(byKind("only")));
-    expect(byKind("value").label?.style).toBe(byKind("some").label?.style);
+    expect(labelStyle(byKind("value"))).toEqual(labelStyle(byKind("some")));
   });
 });

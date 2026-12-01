@@ -168,7 +168,7 @@ export function useEditor(options: EditorOptions) {
   const copy = async () => {
     const s = current.current;
     if (!s?.graph) return;
-    const result = await copyForDrawio(s, typeof navigator === "undefined" ? undefined : navigator.clipboard);
+    const result = await copyForDrawio(s, opts.current.load.guide, typeof navigator === "undefined" ? undefined : navigator.clipboard);
     if ("error" in result) setProblem(result.error);
     else notice.show(result.notice);
   };

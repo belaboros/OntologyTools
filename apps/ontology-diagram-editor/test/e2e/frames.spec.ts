@@ -17,6 +17,10 @@ type Point = [number, number];
 
 const frameLocator = (page: Page, key: string) => page.locator(`g.frame[data-key="${key}"]`);
 
+// The design guide's boxes (spec 0007) make level 2 about 3000 px wide; a large window keeps the
+// frames big enough on screen to find band and interior points after Fit.
+test.use({ viewport: { width: 2400, height: 1400 } });
+
 async function openV5Level2(page: Page, app: (args?: string[]) => Promise<RunningApp>): Promise<void> {
   await openWithCli(page, app, "acme-v5.owl.ttl");
   await page.locator("select.level").selectOption("2");

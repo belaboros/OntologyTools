@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { Box } from "../../../src/model/index.ts";
-import { load, mergeLayout, reload, serializeLayout } from "../../../src/codec/index.ts";
+import { isValidRoute, type Box } from "../../../src/model/index.ts";
+import { levelLayout, load, mergeLayout, reload, serializeLayout } from "../../../src/codec/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { measureText, ORTHOGONAL, RULES, VARIANT_B } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 const NS = "http://analytical.platform.acme.org#";
@@ -15,7 +16,7 @@ const changed = acme + "\n:Brand a owl:Class .\n";
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 async function doc(text: string, layoutText?: string) {
-  const result = await load(text, layoutText, { measure });
+  const result = await load(text, layoutText, { guide: ORTHOGONAL, measure });
   if ("parseError" in result) throw new Error(result.parseError.message);
   return result;
 }
@@ -43,7 +44,7 @@ describe("merge (FR-18)", () => {
     const renamed = acme.replace('rdfs:label "Dashboard"@en', 'rdfs:label "Dashboard with a much longer label"@en');
     const read = readOntology(renamed);
     if (!read.ok) throw new Error("parse");
-    const merged = mergeLayout(read.graph, before.layout, { measure });
+    const merged = mergeLayout(read.graph, before.layout, { guide: ORTHOGONAL, measure });
     expect(merged.added).toBe(0);
     expect(merged.removed).toBe(0);
     const box = merged.layout.nodes[`${NS}Dashboard`]!;
@@ -72,14 +73,14 @@ describe("merge (FR-18)", () => {
     const before = await doc(acme);
     const read = readOntology(acme);
     if (!read.ok) throw new Error("parse");
-    const merged = mergeLayout(read.graph, before.layout, { measure: (t) => t.length * 7.3 });
+    const merged = mergeLayout(read.graph, before.layout, { guide: ORTHOGONAL, measure: (t) => t.length * 7.3 });
     expect(merged.layout).toEqual(before.layout);
   });
 
   it("reload merges the in-memory layout, so unsaved moves survive", async () => {
     const first = await doc(acme);
-    const moved = moveNode(first.layout, `${NS}Dashboard`, 50, 50);
-    const result = await reload(changed, moved, { measure });
+    const moved = moveNode(first.layout, `${NS}Dashboard`, 50, 50, RULES);
+    const result = await reload(changed, moved, { guide: ORTHOGONAL, measure });
     if ("parseError" in result) throw new Error("parse");
     expect(result.layout.nodes[`${NS}Dashboard`]).toEqual(moved.nodes[`${NS}Dashboard`]);
     expect(result.report).toEqual({ added: 1, removed: 0 });
@@ -100,19 +101,19 @@ describe("merge with frames (spec 0006 FR-12)", () => {
     const before = readOntology(base);
     const after = readOntology(base.replace(":C a owl:Class ; :level 1 .", ':C a owl:Class ; :level 1 ; :drawAs "container" .'));
     if (!before.ok || !after.ok) throw new Error("parse");
-    const kept = (await load(base, undefined, { measure })) as { layout: import("../../../src/model/index.ts").Layout };
+    const kept = (await load(base, undefined, { guide: ORTHOGONAL, measure })) as { layout: import("../../../src/model/index.ts").Layout };
     const { visibleGraph } = await import("../../../src/model/index.ts");
     const level1 = { ...kept.layout, nodes: { [`${NS}C`]: kept.layout.nodes[`${NS}C`]!, [`${NS}D`]: kept.layout.nodes[`${NS}D`]! }, edges: {} };
-    const merged = mergeLayout(visibleGraph(after.graph, 1), level1, { measure });
+    const merged = mergeLayout(visibleGraph(after.graph, 1), level1, { guide: ORTHOGONAL, measure });
     expect(merged).toMatchObject({ added: 1, removed: 1 });
     expect(merged.layout.frames).toEqual([`${NS}C`]);
     expect(merged.layout.nodes[`${NS}D`]).toEqual(level1.nodes[`${NS}D`]);
-    expect(merged.layout.nodes[`${NS}C`]).toMatchObject({ w: 160, h: 96 });
+    expect(merged.layout.nodes[`${NS}C`]).toMatchObject({ w: RULES.frame.empty.w, h: RULES.frame.empty.h });
     // And back: the frame entry is dropped and C is placed as a plain shape again.
-    const back = mergeLayout(visibleGraph(before.graph, 1), merged.layout, { measure });
+    const back = mergeLayout(visibleGraph(before.graph, 1), merged.layout, { guide: ORTHOGONAL, measure });
     expect(back).toMatchObject({ added: 1, removed: 1 });
     expect(back.layout.frames).toBeUndefined();
-    expect(back.layout.nodes[`${NS}C`]!.h).toBe(32);
+    expect(back.layout.nodes[`${NS}C`]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
   });
 
   it("frames are never resized to their label like plain shapes", async () => {
@@ -120,9 +121,46 @@ describe("merge with frames (spec 0006 FR-12)", () => {
     if (!after.ok) throw new Error("parse");
     const { visibleGraph } = await import("../../../src/model/index.ts");
     const layout = { nodes: { [`${NS}C`]: { x: 0, y: 0, w: 400, h: 300 }, [`${NS}D`]: { x: 500, y: 0, w: 64, h: 32 } }, edges: {}, frames: [`${NS}C`] };
-    const merged = mergeLayout(visibleGraph(after.graph, 1), layout, { measure });
+    const merged = mergeLayout(visibleGraph(after.graph, 1), layout, { guide: ORTHOGONAL, measure });
     expect(merged.layout.nodes[`${NS}C`]).toEqual(layout.nodes[`${NS}C`]);
     expect(merged).toMatchObject({ added: 0, removed: 0 });
   });
 });
 
+
+describe("layouts saved before spec 0007 (FR-10, AC-11)", () => {
+  const ttl = `@prefix : <http://x#> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:A a owl:Class . :B a owl:Class ; rdfs:subClassOf :A .`;
+  const A = "http://x#A";
+  const B = "http://x#B";
+  const sub = `subclass ${B} http://www.w3.org/2000/01/rdf-schema#subClassOf ${A}`;
+  // As saved by the editor before spec 0007: 32-px boxes, an orthogonal route with two bends.
+  const old: import("../../../src/model/index.ts").Layout = {
+    nodes: { [B]: { x: 0, y: 0, w: 100, h: 32 }, [A]: { x: 300, y: 200, w: 100, h: 32 } },
+    edges: { [sub]: { points: [[50, 32], [50, 100], [350, 100], [350, 200]] } },
+  };
+  const graph = () => {
+    const r = readOntology(ttl);
+    if (!r.ok) throw new Error(r.error.message);
+    return r.graph;
+  };
+
+  it.each([
+    ["VARIANT_B", VARIANT_B],
+    ["ORTHOGONAL", ORTHOGONAL],
+  ] as const)("a layout saved before spec 0007 keeps positions and bend points (%s)", async (_name, guide) => {
+    const text = serializeLayout(old);
+    const { layout } = await levelLayout(graph(), 4, { 4: text }, { guide, measure: measureText });
+    for (const key of [A, B]) {
+      const box = layout.nodes[key]!;
+      expect([box.x, box.y]).toEqual([old.nodes[key]!.x, old.nodes[key]!.y]);
+      expect(box.h).toBe(guide.shapes.class.size.height);
+      expect(box.w).toBeGreaterThanOrEqual(guide.shapes.class.size.minWidth);
+    }
+    const points = layout.edges[sub]!.points;
+    expect(points.slice(1, -1)).toEqual([[50, 100], [350, 100]]);
+    expect(isValidRoute(points, layout.nodes[B]!, layout.nodes[A]!, guide.lines.lineShape)).toBe(true);
+    expect(JSON.parse(serializeLayout(layout)).version).toBe(JSON.parse(text).version);
+    expect(JSON.parse(text).version).toBe(2);
+  });
+});

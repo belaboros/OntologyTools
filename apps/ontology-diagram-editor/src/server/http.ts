@@ -8,6 +8,7 @@ import { serveStatic } from "./static.ts";
 import { READ_ROUTES, sendJson, type Context, type Route } from "./routes.ts";
 import { LAYOUT_ROUTES } from "./layout-routes.ts";
 import { WATCH_ROUTES } from "./watch.ts";
+import type { DesignGuide } from "../guide/index.ts";
 
 export const HOST = "127.0.0.1";
 
@@ -20,6 +21,8 @@ export interface ServerOptions {
   initialFile?: string;
   /** 0 = any free port. */
   port: number;
+  /** The checked design guide, served with the session (spec 0007 FR-1). */
+  guide: DesignGuide;
   /** Extra routes, keyed "METHOD /path". */
   routes?: Record<string, Route>;
 }
@@ -47,7 +50,7 @@ function sendError(res: ServerResponse, error: unknown): void {
 }
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {
-  const ctx: Context = { sandbox: new Sandbox(options.root), initialFile: options.initialFile };
+  const ctx: Context = { sandbox: new Sandbox(options.root), initialFile: options.initialFile, guide: options.guide };
   const ui = existsSync(options.uiDir) ? new Sandbox(options.uiDir) : undefined;
   const routes: Record<string, Route> = { ...READ_ROUTES, ...LAYOUT_ROUTES, ...WATCH_ROUTES, ...options.routes };
   let port = options.port;

@@ -13,8 +13,22 @@
       ]
     },
     {
+      "name": "design-guide",
+      "responsibility": "Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason.",
+      "paths": [
+        "apps/ontology-diagram-editor/src/guide/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-diagram-editor/src/guide/index.ts",
+        "apps/ontology-diagram-editor/src/guide/load.ts"
+      ]
+    },
+    {
       "name": "ontology-reader",
-      "responsibility": "Reads Turtle text into the drawable graph with each element's level and display hints, its element details and source line ranges, or a parse error with its line.",
+      "responsibility": "Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses of classes), its element details and source line ranges, or a parse error with its line.",
       "paths": [
         "apps/ontology-diagram-editor/src/reader/**"
       ],
@@ -27,12 +41,13 @@
     },
     {
       "name": "layout-editing",
-      "responsibility": "Applies orthogonality-preserving edits to a layout: node, group, frame, segment and label moves, frame resizes, and simple orthogonal routes.",
+      "responsibility": "Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame resizes, route fitting that keeps bend points, and simple straight or orthogonal routes.",
       "paths": [
         "apps/ontology-diagram-editor/src/layout/**"
       ],
       "mayDependOn": [
-        "diagram-model"
+        "diagram-model",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/layout/index.ts"
@@ -40,13 +55,14 @@
     },
     {
       "name": "auto-layout",
-      "responsibility": "Computes positions, orthogonal routes and label positions for a whole graph with nested frames with ELK, or for new elements around a kept layout.",
+      "responsibility": "Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements around a kept layout.",
       "paths": [
         "apps/ontology-diagram-editor/src/autolayout/**"
       ],
       "mayDependOn": [
         "diagram-model",
-        "layout-editing"
+        "layout-editing",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/autolayout/index.ts"
@@ -61,7 +77,8 @@
       "mayDependOn": [
         "diagram-model",
         "ontology-reader",
-        "auto-layout"
+        "auto-layout",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/codec/index.ts"
@@ -77,7 +94,8 @@
         "diagram-model",
         "document-codec",
         "layout-editing",
-        "auto-layout"
+        "auto-layout",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/session/index.ts"
@@ -85,13 +103,14 @@
     },
     {
       "name": "diagram-view",
-      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
+      "responsibility": "Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/diagram/**"
       ],
       "mayDependOn": [
         "diagram-model",
-        "layout-editing"
+        "layout-editing",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/ui/diagram/index.ts"
@@ -99,13 +118,14 @@
     },
     {
       "name": "drawio-export",
-      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML, frames as containers.",
+      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML in the design guide's look, frames as containers.",
       "paths": [
         "apps/ontology-diagram-editor/src/drawio/**"
       ],
       "mayDependOn": [
         "diagram-model",
-        "layout-editing"
+        "layout-editing",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/drawio/index.ts"
@@ -126,7 +146,7 @@
     },
     {
       "name": "app-shell",
-      "responsibility": "Wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
+      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/shell/**"
       ],
@@ -135,7 +155,8 @@
         "diagram-view",
         "drawio-export",
         "source-view",
-        "api-contract"
+        "api-contract",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/ui/shell/index.ts"
@@ -147,19 +168,22 @@
       "paths": [
         "apps/ontology-diagram-editor/src/api/**"
       ],
-      "mayDependOn": [],
+      "mayDependOn": [
+        "design-guide"
+      ],
       "public": [
         "apps/ontology-diagram-editor/src/api/index.ts"
       ]
     },
     {
       "name": "server",
-      "responsibility": "Serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events.",
+      "responsibility": "Loads and checks the design guide at start-up and serves it with the session; serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events.",
       "paths": [
         "apps/ontology-diagram-editor/src/server/**"
       ],
       "mayDependOn": [
-        "api-contract"
+        "api-contract",
+        "design-guide"
       ],
       "public": [
         "apps/ontology-diagram-editor/src/server/index.ts"

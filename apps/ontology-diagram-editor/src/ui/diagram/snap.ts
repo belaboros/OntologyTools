@@ -2,15 +2,14 @@
 // "Values copied", S18 - S22). Pure: given the drawn boxes, the moving keys and the raw offset, it
 // returns the snapped offset and the guide lines to show. Only boxes passed in count, and the
 // caller passes only drawn (visible) shapes, so a hidden shape never gives a guide.
-//   - The bounds of the moving shapes snap their top-left to a 10 px grid.
+//   - The bounds of the moving shapes snap their top-left to the grid (the design guide's
+//     spacing.grid, spec 0007 FR-7).
 //   - A guide (edge to edge, centre to centre, or equal spacing between two shapes, which is
 //     preferred) within the tolerance overrides the grid on its axis.
 //   - Shift locks the move to its main axis, without guides; Alt turns snapping and guides off.
 import type { Box } from "../../model/index.ts";
 import type { Mods } from "./selection.ts";
 
-export const GRID_SIZE = 10;
-const GUIDE_TOLERANCE = GRID_SIZE / 2;
 const MIN_TOLERANCE_PX = 2;
 
 /** A guide line in world coordinates. */
@@ -29,6 +28,8 @@ export interface SnapInput {
   mods: Mods;
   /** Zoom; the tolerance is never below 2 screen pixels. */
   scale: number;
+  /** Grid step in world units; the guide tolerance is half of it. */
+  grid: number;
 }
 
 export interface Snapped {
@@ -73,6 +74,7 @@ interface AxisCase {
   moved: Span;
   others: Span[];
   tolerance: number;
+  grid: number;
 }
 
 /** The position between two shapes with equal gaps on both sides (preferred guide, S22). */
@@ -119,7 +121,7 @@ function edgeGuide(c: AxisCase): { pos: number; guides: Guide[] } | undefined {
 function snapAxis(c: AxisCase, start: number, guides: boolean): { d: number; guides: Guide[] } {
   const found = guides ? (equalSpacing(c) ?? edgeGuide(c)) : undefined;
   if (found) return { d: Math.round(found.pos - start), guides: found.guides };
-  return { d: Math.round(c.moved.s / GRID_SIZE) * GRID_SIZE - start, guides: [] };
+  return { d: Math.round(c.moved.s / c.grid) * c.grid - start, guides: [] };
 }
 
 function lockAxis(dx: number, dy: number): [number, number] {
@@ -136,9 +138,9 @@ export function snapMove(input: SnapInput): Snapped {
   const otherBoxes = Object.keys(boxes)
     .filter((k) => !skip.has(k))
     .map((k) => boxes[k]!);
-  const tolerance = Math.max(GUIDE_TOLERANCE, MIN_TOLERANCE_PX / scale);
+  const tolerance = Math.max(input.grid / 2, MIN_TOLERANCE_PX / scale);
   const guides = !mods.shift;
-  const caseFor = (axis: Axis): AxisCase => ({ axis, moved: span(moved, axis), others: otherBoxes.map((b) => span(b, axis)), tolerance });
+  const caseFor = (axis: Axis): AxisCase => ({ axis, moved: span(moved, axis), others: otherBoxes.map((b) => span(b, axis)), tolerance, grid: input.grid });
   const x = dx === 0 && mods.shift ? { d: 0, guides: [] } : snapAxis(caseFor("x"), bounds.x, guides);
   const y = dy === 0 && mods.shift ? { d: 0, guides: [] } : snapAxis(caseFor("y"), bounds.y, guides);
   return { dx: x.d, dy: y.d, guides: [...x.guides, ...y.guides] };

@@ -24,7 +24,8 @@ test("the clipboard content of AC-1 loads and exports in draw.io desktop", async
   const svg = readFileSync(output, "utf8");
   const texts = await page.evaluate((text) => {
     const doc = new DOMParser().parseFromString(text, "image/svg+xml");
-    return [...doc.querySelectorAll("text")].map((t) => t.textContent ?? "");
+    // HTML labels are exported as foreignObject content, plain ones as text elements.
+    return [...doc.querySelectorAll("text, foreignObject div")].map((t) => t.textContent ?? "").join("\n");
   }, svg);
   expect(copied.labels.length).toBeGreaterThan(copied.vertices.length);
   for (const label of copied.labels) expect(texts, label).toContain(label);

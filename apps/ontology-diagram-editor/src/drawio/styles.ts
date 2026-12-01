@@ -1,6 +1,10 @@
-// The draw.io style of every node and edge kind (spec 0003 FR-12), as in the style table of
-// drawio-paste-reference.md. Later keys win in draw.io, so per-kind keys follow the common ones.
-import type { EdgeKind, NodeKind } from "../model/index.ts";
+// draw.io styles built from the design guide (spec 0007 FR-9, plan 0007 "draw.io mapping"), so a
+// copied diagram looks as it does in the editor. This changes spec 0003's styling, not its
+// structure. Later keys win in draw.io, so per-kind keys follow the common ones. Where draw.io has
+// no equivalent of a guide value, the closest one is used: the label halo becomes the label's
+// background colour (draw.io has no halo width).
+import type { DesignGuide, EdgeLook, FontSpec, LabelFontSpec, OutlineSpec, StrokeSpec } from "../guide/index.ts";
+import type { NodeKind } from "../model/index.ts";
 
 /** Fixed connection points of a connector, as fractions of its end shapes' boxes. */
 export interface ExitEntry {
@@ -10,42 +14,78 @@ export interface ExitEntry {
   entryY: number;
 }
 
-const COMMON_VERTEX = "html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#0f172a;strokeWidth=1.5;";
-const COMMON_EDGE = "edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;strokeWidth=1.4;strokeColor=#475569;endArrow=open;endFill=0;endSize=8;startArrow=none;";
+/** draw.io reads a style as `key=value;` pairs, so the family goes in without CSS quotes. */
+const family = (f: string) => f.replace(/["']/g, "");
 
-/** The style table: common part plus the keys of each kind. */
-export const DRAWIO_STYLES = {
-  vertex: COMMON_VERTEX,
-  nodes: {
-    class: "rounded=0;fillColor=#ffffff;strokeColor=#334155;",
-    individual: "rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#fef3c7;strokeColor=#92400e;",
-    external: "rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#f8fafc;strokeColor=#64748b;dashed=1;dashPattern=6 4;fixDash=1;fontStyle=2;fontColor=#475569;",
-  } satisfies Record<NodeKind, string>,
-  edge: COMMON_EDGE,
-  edges: {
-    subclass: "strokeColor=#1e293b;endArrow=block;endFill=0;endSize=10;",
-    type: "dashed=1;dashPattern=4 3;fixDash=1;",
-    property: "",
-    some: "",
-    only: "",
-    assertion: "",
-    value: "",
-  } satisfies Record<EdgeKind, string>,
-  edgeLabel: "edgeLabel;html=0;fontSize=11;fontColor=#1e3a8a;labelBackgroundColor=#ffffff;align=center;verticalAlign=middle;",
-} as const;
+/** Corner rounding: `rect` with radius r -> arcSize 2r (rounded=0 for r = 0); `pill` -> arcSize = height. */
+export function outlineKeys(outline: OutlineSpec, height: number): string {
+  if (outline.kind === "pill") return `rounded=1;absoluteArcSize=1;arcSize=${height};`;
+  return outline.cornerRadius > 0 ? `rounded=1;absoluteArcSize=1;arcSize=${outline.cornerRadius * 2};` : "rounded=0;";
+}
 
-export const EDGE_LABEL_STYLE = DRAWIO_STYLES.edgeLabel;
+/** `none` -> dashed=0; a pattern -> dashed=1 with draw.io's dash pattern, fixed to the line width. */
+export function dashKeys(dash: string): string {
+  return dash === "none" ? "dashed=0;" : `dashed=1;dashPattern=${dash};fixDash=1;`;
+}
 
-export const vertexStyle = (kind: NodeKind): string => DRAWIO_STYLES.vertex + DRAWIO_STYLES.nodes[kind];
+function strokeKeys(fill: string, stroke: StrokeSpec): string {
+  return `fillColor=${fill};strokeColor=${stroke.color};strokeWidth=${stroke.width};${dashKeys(stroke.dash)}`;
+}
 
-export function edgeStyle(kind: EdgeKind, ends: ExitEntry): string {
-  const points = `exitX=${ends.exitX};exitY=${ends.exitY};exitPerimeter=0;entryX=${ends.entryX};entryY=${ends.entryY};entryPerimeter=0;`;
-  return DRAWIO_STYLES.edge + DRAWIO_STYLES.edges[kind] + points;
+/** Font keys of a one-line, plain-text label; bold from weight 600 up. */
+export function fontKeys(font: Pick<FontSpec, "family" | "size" | "weight">, color: string): string {
+  return `fontFamily=${family(font.family)};fontSize=${font.size};fontColor=${color};fontStyle=${font.weight >= 600 ? 1 : 0};`;
+}
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** One HTML label line in its font, the label text HTML-escaped (the XML writer escapes again). */
+function span(text: string, font: FontSpec): string {
+  const css = `font-family:${font.family};font-size:${font.size}px;font-weight:${font.weight};color:${font.color}`;
+  return `<span style="${escapeHtml(css)}">${escapeHtml(text)}</span>`;
 }
 
 /**
- * A frame (spec 0006 FR-13, plan 0006): a draw.io container in the editor's frame style, with the
- * label (name and type line) at the bottom-left.
+ * The value of a cell with its text lines: two lines become an HTML value (`html=1`) with each line
+ * in its own font; one line stays plain text.
  */
-export const FRAME_STYLE =
-  "rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;recursiveResize=0;html=0;whiteSpace=wrap;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;align=left;verticalAlign=bottom;spacingLeft=12;spacingBottom=6;fontSize=13;fontColor=#0f172a;";
+export function cellValue(lines: readonly string[], fonts: readonly FontSpec[]): string {
+  if (lines.length < 2) return lines[0] ?? "";
+  return lines.map((line, i) => span(line, fonts[Math.min(i, fonts.length - 1)]!)).join("<br>");
+}
+
+/** The style of a node of `kind` with `lines` text lines and a box `height` high. */
+export function vertexStyle(guide: DesignGuide, kind: NodeKind, lines: number, height: number): string {
+  const shape = guide.shapes[kind];
+  const text = lines < 2 ? `html=0;${fontKeys(shape.text[0], shape.text[0].color)}` : "html=1;";
+  return `whiteSpace=nowrap;align=center;verticalAlign=middle;${text}${outlineKeys(shape.outline, height)}${strokeKeys(shape.fill, shape.stroke)}`;
+}
+
+/** A frame (spec 0006 FR-13): a draw.io container in the guide's frame look, its two label lines at the guide's label position. */
+export function frameStyle(guide: DesignGuide, height: number): string {
+  const frame = guide.shapes.frame;
+  const vertical = frame.label.position === "top-left" ? "top" : "bottom";
+  return (
+    `container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;${outlineKeys(frame.outline, height)}${strokeKeys(frame.fill, frame.stroke)}` +
+    `align=left;verticalAlign=${vertical};spacingLeft=${frame.label.inset};spacingBottom=6;spacingTop=6;`
+  );
+}
+
+const ARROW_KEYS: Record<EdgeLook["arrowhead"], string> = {
+  triangle: "endArrow=block;endFill=1;",
+  "hollow-triangle": "endArrow=block;endFill=0;",
+  open: "endArrow=open;endFill=0;",
+  none: "endArrow=none;",
+};
+
+/** A connector: line shape, the look of its kind and source (FR-3, FR-5), fixed exit and entry points. */
+export function edgeStyle(guide: DesignGuide, look: EdgeLook, ends: ExitEntry): string {
+  const shape = guide.lines.lineShape === "straight" ? "edgeStyle=none;" : "edgeStyle=orthogonalEdgeStyle;";
+  const points = `exitX=${ends.exitX};exitY=${ends.exitY};exitPerimeter=0;entryX=${ends.entryX};entryY=${ends.entryY};entryPerimeter=0;`;
+  return `${shape}rounded=0;html=0;strokeWidth=${look.width};strokeColor=${look.color};${ARROW_KEYS[look.arrowhead]}endSize=${look.arrowSize};startArrow=none;${dashKeys(look.dash)}${points}`;
+}
+
+/** An edge label: the guide's label font in the edge colour, on the halo colour. */
+export function edgeLabelStyle(label: LabelFontSpec, color: string): string {
+  return `edgeLabel;html=0;${fontKeys(label, color)}labelBackgroundColor=${label.halo.color};align=center;verticalAlign=middle;`;
+}

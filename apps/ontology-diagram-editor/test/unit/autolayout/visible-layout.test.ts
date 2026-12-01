@@ -6,9 +6,10 @@ import { visibleGraph, type Box, type DiagramGraph, type Layout } from "../../..
 import { autoLayoutSession, currentLayout, openSession, showLevel, undo, levelState } from "../../../src/session/index.ts";
 import { largeOntology } from "../../fixtures/generate-large.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { ORTHOGONAL } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
-const options = { measure };
+const options = { guide: ORTHOGONAL, measure };
 const { text } = largeOntology();
 
 function graphOf(ttl: string): DiagramGraph {

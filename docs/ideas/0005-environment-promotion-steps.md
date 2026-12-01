@@ -196,3 +196,10 @@ let's potpone this.
 **Options offered:** Stop; I'll look first · Edits intended: update · Commit code only
 **A:** Remove AC-8 from spec-0005. I should be able to edit the ontology files.
 **Effect:** AC-8 removed from spec 0005 and its check and test; AC-9's altered copy with a changed `:level` dropped.
+
+### 2026-12-01 · follow-up · Q19
+**Asked by:** Claude
+**Q:** [bb-git-workflow:commit-merge-push · secret/local-file check] The .gitignore change stops ignoring data/ontology-acme-analytical-platform/ (v1/v2 .owl.ttl plus L1–L4 layout JSON) and ignores data/ontology-example instead. That would publish the ACME data in this public repo. What should I do with it?
+**Options offered:** Leave it out · Commit it · Revert .gitignore
+**A:** Commit it
+**Effect:** The folder is committed with the rest of the change (this is the removal of the `.gitignore` line Q16 anticipated).

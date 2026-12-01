@@ -7,6 +7,7 @@ import { type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { moveNodes } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
 import { keyCommand } from "../../../src/ui/diagram/keys.ts";
+import { RULES, ORTHOGONAL } from "../../support/guide.ts";
 
 const keys = ["A", "B", "C"];
 const nodes: DiagramNode[] = keys.map((k) => ({ key: k, kind: "class", label: k, iri: k, level: 1 }));
@@ -22,39 +23,39 @@ function setup(selection: Parameters<typeof DiagramView>[0]["selection"], mac = 
   const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
   const onSelect = vi.fn();
   const onCopy = vi.fn();
-  const utils = render(<DiagramView graph={{ nodes, edges: [] }} layout={layout} selection={selection} onEdit={onEdit} onSelect={onSelect} onCopy={onCopy} mac={mac} />);
+  const utils = render(<DiagramView guide={ORTHOGONAL} graph={{ nodes, edges: [] }} layout={layout} selection={selection} onEdit={onEdit} onSelect={onSelect} onCopy={onCopy} mac={mac} />);
   return { ...utils, svg: utils.container.querySelector("svg")!, onEdit, onSelect, onCopy };
 }
 
 describe("keyCommand (pure)", () => {
   it("S25/S26: arrows nudge by 1 px, Shift+arrows by the grid size", () => {
-    expect(keyCommand(key("ArrowRight"), true)).toEqual({ type: "nudge", dx: 1, dy: 0 });
-    expect(keyCommand(key("ArrowUp", { shiftKey: true }), true)).toEqual({ type: "nudge", dx: 0, dy: -10 });
+    expect(keyCommand(key("ArrowRight"), true, 10)).toEqual({ type: "nudge", dx: 1, dy: 0 });
+    expect(keyCommand(key("ArrowUp", { shiftKey: true }), true, 10)).toEqual({ type: "nudge", dx: 0, dy: -10 });
   });
   it("S27: Alt+arrow selects the nearest shape; E3/E6: Cmd+arrow and Alt+Shift+arrow do nothing", () => {
-    expect(keyCommand(key("ArrowLeft", { altKey: true }), true)).toEqual({ type: "nearest", direction: "left" });
-    expect(keyCommand(key("ArrowLeft", { metaKey: true }), true)).toEqual({ type: "swallow" });
-    expect(keyCommand(key("ArrowLeft", { altKey: true, shiftKey: true }), true)).toEqual({ type: "swallow" });
+    expect(keyCommand(key("ArrowLeft", { altKey: true }), true, 10)).toEqual({ type: "nearest", direction: "left" });
+    expect(keyCommand(key("ArrowLeft", { metaKey: true }), true, 10)).toEqual({ type: "swallow" });
+    expect(keyCommand(key("ArrowLeft", { altKey: true, shiftKey: true }), true, 10)).toEqual({ type: "swallow" });
   });
   it("S29 - S31: Cmd+A, Cmd+Shift+A, Escape; Ctrl+A off macOS", () => {
-    expect(keyCommand(key("a", { metaKey: true }), true)).toEqual({ type: "selectAll" });
-    expect(keyCommand(key("A", { metaKey: true, shiftKey: true }), true)).toEqual({ type: "clear" });
-    expect(keyCommand(key("a", { ctrlKey: true }), false)).toEqual({ type: "selectAll" });
-    expect(keyCommand(key("Escape"), true)).toEqual({ type: "clear" });
+    expect(keyCommand(key("a", { metaKey: true }), true, 10)).toEqual({ type: "selectAll" });
+    expect(keyCommand(key("A", { metaKey: true, shiftKey: true }), true, 10)).toEqual({ type: "clear" });
+    expect(keyCommand(key("a", { ctrlKey: true }), false, 10)).toEqual({ type: "selectAll" });
+    expect(keyCommand(key("Escape"), true, 10)).toEqual({ type: "clear" });
   });
   it("E6: Delete, Backspace, Cmd+V/X/D are swallowed; Cmd+S and Cmd+Z are left to the app", () => {
     for (const k of [key("Delete"), key("Backspace"), key("v", { metaKey: true }), key("x", { metaKey: true }), key("d", { metaKey: true })]) {
-      expect(keyCommand(k, true)).toEqual({ type: "swallow" });
+      expect(keyCommand(k, true, 10)).toEqual({ type: "swallow" });
     }
-    expect(keyCommand(key("s", { metaKey: true }), true)).toBeUndefined();
-    expect(keyCommand(key("z", { metaKey: true }), true)).toBeUndefined();
+    expect(keyCommand(key("s", { metaKey: true }), true, 10)).toBeUndefined();
+    expect(keyCommand(key("z", { metaKey: true }), true, 10)).toBeUndefined();
   });
   it("spec 0003 FR-7: Cmd+C (macOS) / Ctrl+C (others) gives copy", () => {
-    expect(keyCommand(key("c", { metaKey: true }), true)).toEqual({ type: "copy" });
-    expect(keyCommand(key("C", { metaKey: true, shiftKey: true }), true)).toEqual({ type: "copy" });
-    expect(keyCommand(key("c", { ctrlKey: true }), false)).toEqual({ type: "copy" });
-    expect(keyCommand(key("c", { ctrlKey: true }), true)).toBeUndefined();
-    expect(keyCommand(key("c"), true)).toBeUndefined();
+    expect(keyCommand(key("c", { metaKey: true }), true, 10)).toEqual({ type: "copy" });
+    expect(keyCommand(key("C", { metaKey: true, shiftKey: true }), true, 10)).toEqual({ type: "copy" });
+    expect(keyCommand(key("c", { ctrlKey: true }), false, 10)).toEqual({ type: "copy" });
+    expect(keyCommand(key("c", { ctrlKey: true }), true, 10)).toBeUndefined();
+    expect(keyCommand(key("c"), true, 10)).toBeUndefined();
   });
 });
 
@@ -64,8 +65,8 @@ describe("diagram keyboard (AC-15, AC-25, AC-26)", () => {
     fireEvent.keyDown(svg, { key: "ArrowRight" });
     fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true });
     expect(onEdit).toHaveBeenCalledTimes(2);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 1, 0));
-    expect(onEdit.mock.calls[1]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 10, 0));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 1, 0, { rules: RULES }));
+    expect(onEdit.mock.calls[1]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 10, 0, { rules: RULES }));
   });
 
   it("S28: arrows without selected shapes move nothing", () => {
@@ -127,7 +128,7 @@ describe("frames and the keyboard (spec 0006 FR-9)", () => {
     const graph = visibleGraph({ nodes: fnodes, edges: [{ key: "assertion F has M", kind: "assertion", source: "F", target: "M", predicate: "has", label: "has", definedBy: "F", frameLink: true }] }, 4);
     const flayout: Layout = { nodes: { F: { x: 0, y: 0, w: 300, h: 200 }, M: { x: 40, y: 40, w: 80, h: 32 } }, edges: {}, frames: ["F"] };
     const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
-    const { container } = render(<DiagramView graph={graph} layout={flayout} selection={{ kind: "nodes", keys: ["F"] }} onEdit={onEdit} onSelect={() => undefined} mac />);
+    const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={flayout} selection={{ kind: "nodes", keys: ["F"] }} onEdit={onEdit} onSelect={() => undefined} mac />);
     fireEvent.keyDown(container.querySelector("svg")!, { key: "ArrowDown", shiftKey: true });
     const result = onEdit.mock.calls[0]![0](flayout);
     expect(result.nodes.F).toMatchObject({ x: 0, y: 10 });
@@ -135,3 +136,9 @@ describe("frames and the keyboard (spec 0006 FR-9)", () => {
   });
 });
 
+
+describe("grid from the design guide (spec 0007 FR-7)", () => {
+  it("Shift+arrow nudges by the guide's grid step", () => {
+    expect(keyCommand({ key: "ArrowRight", shiftKey: true, altKey: false, metaKey: false, ctrlKey: false }, true, 25)).toEqual({ type: "nudge", dx: 25, dy: 0 });
+  });
+});

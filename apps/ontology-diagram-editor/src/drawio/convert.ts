@@ -4,9 +4,11 @@
 // points as waypoints, labels as child cells at the editor's label position. Copied frames (spec 0006
 // FR-13) are container cells, written first (outer first); a copied member or nested frame is their
 // child with geometry relative to the frame; a member copied without its frame is a plain shape.
-import { frameTypeLine, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Level, type Point } from "../model/index.ts";
+// Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
+import { edgeLook, type DesignGuide, type FontSpec } from "../guide/index.ts";
+import { frameTypeLine, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Level, type Point } from "../model/index.ts";
 import { labelPosition, routeLength } from "../layout/index.ts";
-import { EDGE_LABEL_STYLE, edgeStyle, FRAME_STYLE, vertexStyle, type ExitEntry } from "./styles.ts";
+import { cellValue, edgeLabelStyle, edgeStyle, frameStyle, vertexStyle, type ExitEntry } from "./styles.ts";
 import { labelText, writeXml, type XmlElement } from "./xml.ts";
 
 export interface DrawioPart {
@@ -37,13 +39,13 @@ interface Placed {
 const str = (n: number) => String(n);
 const attrs = (record: Record<string, string>) => Object.entries(record);
 
-/** The unrounded point at half the route's length (labelAnchor before rounding). */
+/** The unrounded point at half the route's length (labelAnchor before rounding; Euclidean, as there). */
 function midpoint(points: readonly Point[]): Point {
   let remaining = routeLength(points) / 2;
   for (let i = 1; i < points.length; i++) {
     const [x0, y0] = points[i - 1]!;
     const [x1, y1] = points[i]!;
-    const length = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    const length = Math.hypot(x1 - x0, y1 - y0);
     if (remaining <= length && length > 0) return [x0 + ((x1 - x0) * remaining) / length, y0 + ((y1 - y0) * remaining) / length];
     remaining -= length;
   }
@@ -65,27 +67,32 @@ function origin(placed: readonly Placed[], routes: readonly EdgeRoute[]): Point 
   return xs.length ? [Math.min(...xs), Math.min(...ys)] : [0, 0];
 }
 
-/** A frame's label: its name and type line on two lines (plan 0006). */
-const frameLabel = (node: DiagramNode) => `${labelText(node.label)}\n${labelText(frameTypeLine(node))}`;
+/** The text lines and their fonts of a shape: a frame's name and type line, a node's lines (FR-4). */
+function textOf({ node, frame }: Placed, guide: DesignGuide): { lines: string[]; fonts: readonly FontSpec[] } {
+  if (frame) return { lines: [node.label, frameTypeLine(node)].map(labelText), fonts: guide.shapes.frame.text };
+  return { lines: nodeLines(node).map(labelText), fonts: guide.shapes[node.kind].text };
+}
 
-function vertexCell({ node, box, id, frame, parent }: Placed, shift: Point): XmlElement {
+function vertexCell(placed: Placed, shift: Point, guide: DesignGuide): XmlElement {
+  const { node, box, id, frame, parent } = placed;
   // A child's geometry is relative to its container; a top-level cell's to the copy's origin.
   const [ox, oy] = parent ? [parent.box.x, parent.box.y] : shift;
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ x: str(box.x - ox), y: str(box.y - oy), width: str(box.w), height: str(box.h), as: "geometry" }) };
-  const style = frame ? FRAME_STYLE : vertexStyle(node.kind);
+  const text = textOf(placed, guide);
+  const style = frame ? frameStyle(guide, box.h) : vertexStyle(guide, node.kind, text.lines.length, box.h);
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, vertex: "1", parent: parent?.id ?? "1" }), children: [geometry] };
-  const label = frame ? frameLabel(node) : labelText(node.label);
+  const label = cellValue(text.lines, text.fonts);
   return { tag: "object", attrs: attrs({ id, label, iri: node.iri, kind: node.kind, level: str(node.level) }), children: [cell] };
 }
 
 const edgeLevel = (edge: DiagramEdge, source: Placed, target: Placed): Level => Math.max(source.node.level, target.node.level, edge.level ?? 1) as Level;
 
-function labelCell(id: string, edge: DiagramEdge, route: EdgeRoute): XmlElement {
+function labelCell(id: string, edge: DiagramEdge, route: EdgeRoute, style: string): XmlElement {
   const [mx, my] = midpoint(route.points);
   const [lx, ly] = labelPosition(route);
   const offset: XmlElement = { tag: "mxPoint", attrs: attrs({ x: str(lx - mx), y: str(ly - my), as: "offset" }) };
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: [offset] };
-  return { tag: "mxCell", attrs: attrs({ id: `${id}-label`, value: labelText(edge.label), style: EDGE_LABEL_STYLE, vertex: "1", connectable: "0", parent: id }), children: [geometry] };
+  return { tag: "mxCell", attrs: attrs({ id: `${id}-label`, value: labelText(edge.label), style, vertex: "1", connectable: "0", parent: id }), children: [geometry] };
 }
 
 interface EdgeInput {
@@ -96,14 +103,16 @@ interface EdgeInput {
   target: Placed;
 }
 
-function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]: Point): XmlElement[] {
+function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]: Point, guide: DesignGuide): XmlElement[] {
   const inner = route.points.slice(1, -1).map(([x, y]): XmlElement => ({ tag: "mxPoint", attrs: attrs({ x: str(x - ox), y: str(y - oy) }) }));
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: inner.length ? [{ tag: "Array", attrs: [["as", "points"]], children: inner }] : [] };
-  const style = edgeStyle(edge.kind, exitEntry(route.points, source.box, target.box));
+  // The edge takes its source shape's line colour (FR-3): a copied frame's if the source is one.
+  const look = edgeLook(guide, edge.kind, source.frame ? "frame" : source.node.kind);
+  const style = edgeStyle(guide, look, exitEntry(route.points, source.box, target.box));
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, edge: "1", parent: "1", source: source.id, target: target.id }), children: [geometry] };
   const data = { id, label: "", iri: edge.predicate, kind: edge.kind, level: str(edgeLevel(edge, source, target)), "source-iri": edge.source, "target-iri": edge.target };
   const object: XmlElement = { tag: "object", attrs: attrs(data), children: [cell] };
-  return edge.label ? [object, labelCell(id, edge, route)] : [object];
+  return edge.label ? [object, labelCell(id, edge, route, edgeLabelStyle(guide.lines.label, look.color))] : [object];
 }
 
 /** Shapes with a box, in drawing order, with their ids n1, n2, …; copied frames marked, children linked. */
@@ -150,19 +159,19 @@ function placeEdges(part: DrawioPart, byKey: ReadonlyMap<string, Placed>): EdgeI
   return inputs;
 }
 
-export function toDrawio(part: DrawioPart): DrawioResult {
+export function toDrawio(part: DrawioPart, guide: DesignGuide): DrawioResult {
   const placed = placeNodes(part);
   const edges = placeEdges(part, new Map(placed.map((p) => [p.node.key, p])));
   const shift = origin(placed, edges.map((e) => e.route));
   const cells: XmlElement[] = [
     { tag: "mxCell", attrs: [["id", "0"]] },
     { tag: "mxCell", attrs: [["id", "1"], ["parent", "0"]] },
-    ...framesFirst(part, placed).map((p) => vertexCell(p, shift)),
-    ...edges.flatMap((e) => connectorCells(e, shift)),
-    ...placed.filter((p) => !p.frame).map((p) => vertexCell(p, shift)),
+    ...framesFirst(part, placed).map((p) => vertexCell(p, shift, guide)),
+    ...edges.flatMap((e) => connectorCells(e, shift, guide)),
+    ...placed.filter((p) => !p.frame).map((p) => vertexCell(p, shift, guide)),
   ];
   const xml = writeXml({ tag: "mxGraphModel", children: [{ tag: "root", children: cells }] });
   return { xml, shapes: placed.length, edges: edges.length };
 }
 
-export const toDrawioXml = (part: DrawioPart): string => toDrawio(part).xml;
+export const toDrawioXml = (part: DrawioPart, guide: DesignGuide): string => toDrawio(part, guide).xml;

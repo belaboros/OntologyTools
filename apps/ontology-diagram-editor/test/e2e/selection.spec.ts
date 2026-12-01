@@ -6,7 +6,7 @@ test("AC-13: a rubberband from empty canvas selects the enclosed shapes and does
   await openWithCli(page, app);
   const viewport = page.locator("g.viewport");
   const before = await viewport.getAttribute("transform");
-  const target = await box(nodeLocator(page, `${NS}PlatformService`).locator("rect"));
+  const target = await box(nodeLocator(page, `${NS}PlatformService`).locator("rect.node-box"));
   const svg = await box(page.locator("svg.diagram"));
   // Start left of the shape on empty canvas (the grid background), end beyond its bottom-right corner.
   const start = { x: Math.max(svg.x + 2, target.x - 12), y: Math.max(svg.y + 2, target.y - 12) };
@@ -22,7 +22,7 @@ test("AC-13: a rubberband from empty canvas selects the enclosed shapes and does
 test("AC-16: Cmd/Ctrl+A then a drag moves every visible shape and edge by the same offset; one undo restores", async ({ page, app }) => {
   await openWithCli(page, app);
   const before = await geometry(page);
-  const first = nodeLocator(page, `${NS}PlatformService`).locator("rect");
+  const first = nodeLocator(page, `${NS}PlatformService`).locator("rect.node-box");
   await first.click();
   await page.keyboard.press("ControlOrMeta+a");
   await expect(page.locator("g.node.selected")).toHaveCount(Object.keys(before.nodes).length);

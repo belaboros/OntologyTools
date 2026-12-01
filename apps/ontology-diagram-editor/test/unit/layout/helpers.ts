@@ -1,5 +1,6 @@
 import { isValidRoute, parseEdgeKey, type DiagramGraph, type Layout } from "../../../src/model/index.ts";
 import { routeBetween } from "../../../src/layout/index.ts";
+import { RULES } from "../../support/guide.ts";
 
 /** Deterministic PRNG (mulberry32), so property-based tests are reproducible. */
 export function rng(seed: number): () => number {
@@ -24,7 +25,7 @@ export function gridLayout(graph: Pick<DiagramGraph, "nodes" | "edges">, columns
     layout.nodes[n.key] = { x: (i % columns) * 220, y: Math.floor(i / columns) * 140, w: 120, h: 40 };
   });
   for (const e of graph.edges) {
-    layout.edges[e.key] = { points: routeBetween(layout.nodes[e.source]!, layout.nodes[e.target]!), label: { dx: 0, dy: -10 } };
+    layout.edges[e.key] = { points: routeBetween(layout.nodes[e.source]!, layout.nodes[e.target]!, 0, RULES), label: { dx: 0, dy: -10 } };
   }
   return layout;
 }
@@ -37,7 +38,7 @@ export function invalidRoutes(layout: Layout): string[] {
       if (!parts) return true;
       const source = layout.nodes[parts.subject];
       const target = layout.nodes[parts.object];
-      return !source || !target || !isValidRoute(route.points, source, target);
+      return !source || !target || !isValidRoute(route.points, source, target, "orthogonal");
     })
     .map(([key]) => key);
 }

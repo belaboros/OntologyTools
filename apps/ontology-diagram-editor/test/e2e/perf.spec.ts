@@ -85,7 +85,7 @@ test("auto-layout level 1", async ({ page, app }) => {
   const running = await app(["large.owl.ttl"]);
   await page.goto(running.url);
   await expect(page.locator("g.node").first()).toBeVisible();
-  await dragBy(page, page.locator("g.node rect").first(), 400, 300);
+  await dragBy(page, page.locator("g.node rect.node-box").first(), 400, 300);
   await expect(page.locator(".unsaved")).toBeVisible();
   const before = await page.locator("g.node").evaluateAll((gs) => gs.map((g) => g.getAttribute("transform")).join());
   const started = Date.now();
@@ -106,7 +106,7 @@ test("dragging 60 selected shapes stays smooth", async ({ page, app }) => {
   await page.locator("svg.diagram").focus();
   await page.keyboard.press("ControlOrMeta+a");
   await expect(page.locator("g.node.selected")).toHaveCount(60);
-  const first = page.locator("g.node rect").first();
+  const first = page.locator("g.node rect.node-box").first();
   const b = await first.boundingBox();
   const [x, y] = [b!.x + b!.width / 2, b!.y + b!.height / 2];
   const before = await first.evaluate((r) => r.parentElement!.getAttribute("transform"));
