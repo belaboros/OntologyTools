@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html style=""><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><!-- frame-runtime --><!-- /frame-runtime --><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body style="">
+<title>Environment Promotion Options</title>
+
+<style>
+/* Layout: one narrow reading column; each option is a figure (diagram + trade-offs + Turtle), same notation throughout. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b2330; --muted: #5a6574; --line: #d6dbe2;
+  --old: #8a94a3; --old-bg: #eef0f3;
+  --new: #0e7490; --new-bg: #ddf1f6;
+  --inf: #7c3aed; --lit-bg: #f0efe9; --code-bg: #f1f3f6;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10141a; --surface: #171c24; --fg: #e4e8ee; --muted: #9aa4b2; --line: #2b333f;
+  --old: #6f7a89; --old-bg: #1e242d; --new: #3cc0db; --new-bg: #0f2b34;
+  --inf: #b197fc; --lit-bg: #252a31; --code-bg: #1c222b; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10141a; --surface: #171c24; --fg: #e4e8ee; --muted: #9aa4b2; --line: #2b333f;
+  --old: #6f7a89; --old-bg: #1e242d; --new: #3cc0db; --new-bg: #0f2b34;
+  --inf: #b197fc; --lit-bg: #252a31; --code-bg: #1c222b; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2rem 4rem; }
+main { max-width: 960px; margin: 0 auto; display: grid; gap: 2rem; }
+h1, h2 { text-wrap: balance; margin: 0; font-weight: 600; }
+h1 { font-size: 1.75rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+.lede { color: var(--muted); }
+header { display: grid; gap: 0.6rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; font-size: 0.85rem; color: var(--muted);
+  padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sw { display: inline-block; width: 26px; height: 14px; border: 1.5px solid; }
+.sw.cls { border-radius: 2px; border-color: var(--new); background: var(--new-bg); }
+.sw.ind { border-radius: 7px; border-color: var(--new); background: var(--new-bg); }
+.sw.old { border-radius: 7px; border-color: var(--old); background: var(--old-bg); }
+.sw.lit { border: none; background: var(--lit-bg); }
+.ln { display: inline-block; width: 28px; border-top: 2px solid var(--new); }
+.ln.inf { border-top: 2px dashed var(--inf); }
+
+figure.opt { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.25rem 1rem; display: grid; gap: 0.9rem; min-width: 0; }
+.opt-head { display: grid; gap: 0.3rem; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--new); font-weight: 600; }
+.rec { color: var(--surface); background: var(--new); padding: 0.1rem 0.45rem; border-radius: 3px; margin-left: 0.5rem; letter-spacing: 0.04em; }
+.diagram { overflow-x: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 0.5rem; }
+.diagram svg { display: block; width: 100%; min-width: 660px; height: auto; }
+.tradeoffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem 1.5rem; font-size: 0.9rem; }
+.tradeoffs div { min-width: 0; }
+.tradeoffs b { display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+details { font-size: 0.85rem; }
+summary { cursor: pointer; color: var(--muted); }
+summary:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+pre { background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; margin: 0.5rem 0 0; }
+
+/* SVG */
+svg text { font-family: var(--sans); }
+.n rect { stroke-width: 1.5; }
+.n.new rect { stroke: var(--new); fill: var(--new-bg); }
+.n.old rect { stroke: var(--old); fill: var(--old-bg); }
+.n.lit rect { stroke: none; fill: var(--lit-bg); }
+.n .lbl { font-family: var(--mono); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.n .sub { font-size: 11px; fill: var(--muted); }
+.e { fill: none; stroke-width: 1.6; }
+.e.new { stroke: var(--new); }
+.e.old { stroke: var(--old); }
+.e.inf { stroke: var(--inf); stroke-dasharray: 5 4; }
+.el { font-family: var(--mono); font-size: 11.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.el.new { fill: var(--new); } .el.old { fill: var(--old); } .el.inf { fill: var(--inf); }
+.mk-new { fill: var(--new); } .mk-old { fill: var(--old); } .mk-inf { fill: var(--inf); }
+.note { font-size: 11.5px; fill: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <h1>Environment Promotion Options</h1>
+    <p class="lede">Four ways to add promotion (LAB → DEV → ACC → PRD, each step behind a review and approval) to <code>acme-analytical-platform-v3.owl.ttl</code>. Each diagram shows only what that option adds, on top of the four environment individuals that are already in the file.</p>
+  </header>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw cls"></i>Class</span>
+    <span><i class="sw ind"></i>Individual</span>
+    <span><i class="sw lit"></i>Literal</span>
+    <span><i class="sw old"></i>Already in v3 / from another option</span>
+    <span><i class="ln"></i>Added by this option</span>
+    <span><i class="ln inf"></i>Inferred by a reasoner</span>
+  </div>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Option 1</span>
+      <h2>Order the environments</h2>
+      <p>One property, <code>:promotesTo</code>, links each environment to the next. It is a sub-property of the transitive <code>:precedes</code>, so a reasoner works out the full order.</p>
+    </div>
+    <div class="diagram"><svg id="d1" viewBox="0 0 900 240" role="img" aria-label="LAB promotesTo DEV promotesTo ACC promotesTo PRD, with inferred precedes arcs"><defs><marker id="d1-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d1-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d1-a-inf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-inf" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e new" d="M170,195 L270,195" marker-end="url(#d1-a-new)"></path><path class="e new" d="M400,195 L500,195" marker-end="url(#d1-a-new)"></path><path class="e new" d="M630,195 L730,195" marker-end="url(#d1-a-new)"></path><path class="e inf" d="M142.09677419354838,170 Q335,40 527.9032258064516,170" marker-end="url(#d1-a-inf)"></path><path class="e inf" d="M372.0967741935484,170 Q565,40 757.9032258064516,170" marker-end="url(#d1-a-inf)"></path><path class="e inf" d="M140.9375,170 Q450,-45 759.0625,170" marker-end="url(#d1-a-inf)"></path><g class="n old"><rect x="40" y="170" width="130" height="50" rx="25"></rect><text class="lbl" x="105" y="192" text-anchor="middle">:LAB</text><text class="sub" x="105" y="208" text-anchor="middle">environment</text></g><g class="n old"><rect x="270" y="170" width="130" height="50" rx="25"></rect><text class="lbl" x="335" y="192" text-anchor="middle">:DEV</text><text class="sub" x="335" y="208" text-anchor="middle">environment</text></g><g class="n old"><rect x="500" y="170" width="130" height="50" rx="25"></rect><text class="lbl" x="565" y="192" text-anchor="middle">:ACC</text><text class="sub" x="565" y="208" text-anchor="middle">environment</text></g><g class="n old"><rect x="730" y="170" width="130" height="50" rx="25"></rect><text class="lbl" x="795" y="192" text-anchor="middle">:PRD</text><text class="sub" x="795" y="208" text-anchor="middle">environment</text></g><text class="note" x="890" y="20" text-anchor="end">:promotesTo ⊑ :precedes (transitive)</text><text class="el new" x="220" y="187" text-anchor="middle">promotesTo</text><text class="el new" x="450" y="187" text-anchor="middle">promotesTo</text><text class="el new" x="680" y="187" text-anchor="middle">promotesTo</text><text class="el inf" x="335" y="99" text-anchor="middle">precedes</text><text class="el inf" x="565" y="99" text-anchor="middle">precedes</text><text class="el inf" x="450" y="56.5" text-anchor="middle">precedes</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>Very small and easy to draw. The ordering can be queried directly.</div>
+      <div><b>Missing</b>The three review-and-approval gates, and which resource is in which environment.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:precedes  a owl:ObjectProperty , owl:TransitiveProperty .
+:promotesTo a owl:ObjectProperty ; rdfs:subPropertyOf :precedes .
+
+:LAB :promotesTo :DEV .
+:DEV :promotesTo :ACC .
+:ACC :promotesTo :PRD .</pre></details>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Option 2 <span class="rec">Recommended</span></span>
+      <h2>Make each promotion step a thing</h2>
+      <p>Each arrow becomes a <code>:PromotionStep</code> individual. It names where it starts, where it goes and which review and approval it needs. This matches your description: three steps, three gates.</p>
+    </div>
+    <div class="diagram"><svg id="d2" viewBox="0 0 900 380" role="img" aria-label="Three PromotionStep individuals, each pointing from one environment to the next and requiring its own ReviewAndApproval"><defs><marker id="d2-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d2-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d2-a-inf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-inf" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e new" d="M199.46428571428572,170 L125.53571428571428,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M240.53571428571428,170 L314.4642857142857,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M220,220 L220,305" marker-end="url(#d2-a-new)"></path><path class="e new" d="M429.4642857142857,170 L355.5357142857143,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M470.5357142857143,170 L544.4642857142857,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M450,220 L450,305" marker-end="url(#d2-a-new)"></path><path class="e new" d="M659.4642857142857,170 L585.5357142857143,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M700.5357142857143,170 L774.4642857142857,80" marker-end="url(#d2-a-new)"></path><path class="e new" d="M680,220 L680,305" marker-end="url(#d2-a-new)"></path><g class="n old"><rect x="40" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="105" y="52" text-anchor="middle">:LAB</text><text class="sub" x="105" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="270" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="335" y="52" text-anchor="middle">:DEV</text><text class="sub" x="335" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="500" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="565" y="52" text-anchor="middle">:ACC</text><text class="sub" x="565" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="730" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="795" y="52" text-anchor="middle">:PRD</text><text class="sub" x="795" y="68" text-anchor="middle">environment</text></g><g class="n new"><rect x="140" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="220" y="192" text-anchor="middle">:LAB_to_DEV</text><text class="sub" x="220" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n new"><rect x="140" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="220" y="327" text-anchor="middle">:Approval1</text><text class="sub" x="220" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n new"><rect x="370" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="450" y="192" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="450" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n new"><rect x="370" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="450" y="327" text-anchor="middle">:Approval2</text><text class="sub" x="450" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n new"><rect x="600" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="680" y="192" text-anchor="middle">:ACC_to_PRD</text><text class="sub" x="680" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n new"><rect x="600" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="680" y="327" text-anchor="middle">:Approval3</text><text class="sub" x="680" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><text class="note" x="890" y="375" text-anchor="end">from = :fromEnvironment · to = :toEnvironment</text><text class="el new" x="154.5" y="129" text-anchor="end">from</text><text class="el new" x="285.5" y="129" text-anchor="start">to</text><text class="el new" x="228" y="266.5" text-anchor="start">requiresApproval</text><text class="el new" x="384.5" y="129" text-anchor="end">from</text><text class="el new" x="515.5" y="129" text-anchor="start">to</text><text class="el new" x="458" y="266.5" text-anchor="start">requiresApproval</text><text class="el new" x="614.5" y="129" text-anchor="end">from</text><text class="el new" x="745.5" y="129" text-anchor="start">to</text><text class="el new" x="688" y="266.5" text-anchor="start">requiresApproval</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>Each gate can get its own owner, reviewers and criteria later. Easy to read in the diagram editor.</div>
+      <div><b>Missing</b>It describes the process, not what happens to any particular resource.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:PromotionStep     a owl:Class .
+:ReviewAndApproval a owl:Class .
+:fromEnvironment  a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:domain :PromotionStep .
+:toEnvironment    a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:domain :PromotionStep .
+:requiresApproval a owl:ObjectProperty ; rdfs:domain :PromotionStep ; rdfs:range :ReviewAndApproval .
+
+:LAB_to_DEV a :PromotionStep ; :fromEnvironment :LAB ; :toEnvironment :DEV ; :requiresApproval :Approval1 .
+:DEV_to_ACC a :PromotionStep ; :fromEnvironment :DEV ; :toEnvironment :ACC ; :requiresApproval :Approval2 .
+:ACC_to_PRD a :PromotionStep ; :fromEnvironment :ACC ; :toEnvironment :PRD ; :requiresApproval :Approval3 .
+:Approval1 , :Approval2 , :Approval3 a :ReviewAndApproval .</pre></details>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Option 3</span>
+      <h2>Record each promotion as an event</h2>
+      <p>Every time a resource is promoted, a <code>:Promotion</code> record says which resource moved, along which step, who approved it and when. It builds on Option 2's steps and can be aligned with PROV-O (<code>prov:Activity</code>). The example below uses made-up records.</p>
+    </div>
+    <div class="diagram"><svg id="d3" viewBox="0 0 900 390" role="img" aria-label="A Promotion event linking a resource, a PromotionStep and an Approval with its reviewer and date"><defs><marker id="d3-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d3-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d3-a-inf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-inf" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e new" d="M394.44444444444446,170 L205.55555555555554,85" marker-end="url(#d3-a-new)"></path><path class="e new" d="M505.55555555555554,170 L694.4444444444445,85" marker-end="url(#d3-a-new)"></path><path class="e new" d="M450,220 L450,310" marker-end="url(#d3-a-new)"></path><path class="e new" d="M370,335 L255,335" marker-end="url(#d3-a-new)"></path><path class="e new" d="M530,335 L665,335" marker-end="url(#d3-a-new)"></path><g class="n new"><rect x="365" y="170" width="170" height="50" rx="25"></rect><text class="lbl" x="450" y="192" text-anchor="middle">:promotion_42</text><text class="sub" x="450" y="208" text-anchor="middle">a :Promotion</text></g><g class="n new"><rect x="55" y="35" width="190" height="50" rx="25"></rect><text class="lbl" x="150" y="57" text-anchor="middle">:salesDashboard</text><text class="sub" x="150" y="73" text-anchor="middle">a :Dashboard (example)</text></g><g class="n old"><rect x="650" y="35" width="200" height="50" rx="25"></rect><text class="lbl" x="750" y="57" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="750" y="73" text-anchor="middle">a :PromotionStep (Option 2)</text></g><g class="n new"><rect x="370" y="310" width="160" height="50" rx="25"></rect><text class="lbl" x="450" y="332" text-anchor="middle">:approval_42</text><text class="sub" x="450" y="348" text-anchor="middle">a :Approval</text></g><g class="n new"><rect x="45" y="310" width="210" height="50" rx="25"></rect><text class="lbl" x="150" y="332" text-anchor="middle">:DataGovernanceBoard</text><text class="sub" x="150" y="348" text-anchor="middle">a :PlatformTeam (example)</text></g><g class="n lit"><rect x="665" y="315" width="190" height="40" rx="4"></rect><text class="lbl" x="760" y="339.5" text-anchor="middle">"2026-11-12"^^xsd:date</text></g><text class="el new" x="300" y="119.5" text-anchor="middle">promotes</text><text class="el new" x="600" y="119.5" text-anchor="middle">followsStep</text><text class="el new" x="458" y="269" text-anchor="start">approvedBy</text><text class="el new" x="312.5" y="327" text-anchor="middle">decidedBy</text><text class="el new" x="597.5" y="327" text-anchor="middle">approvedOn</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>A full audit trail: who approved what, and when.</div>
+      <div><b>Cost</b>You need a record for each real promotion. It only pays off if the ontology holds real data and not just the domain model.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:Promotion a owl:Class ;   # optionally rdfs:subClassOf prov:Activity
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :promotes ;    owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :PlatformResource ] ,
+    [ a owl:Restriction ; owl:onProperty :followsStep ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :PromotionStep ] ,
+    [ a owl:Restriction ; owl:onProperty :approvedBy ;  owl:someValuesFrom :Approval ] .
+
+# example record
+:promotion_42 a :Promotion ; :promotes :salesDashboard ; :followsStep :DEV_to_ACC ; :approvedBy :approval_42 .
+:approval_42  a :Approval ; :decidedBy :DataGovernanceBoard ; :approvedOn "2026-11-12"^^xsd:date .</pre></details>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Option 4</span>
+      <h2>Say where each resource is deployed</h2>
+      <p>A resource gets one <code>:deployedIn</code> link per environment it has reached. Defined classes such as <code>:ProductionResource</code> then pick out the resources in an environment, and a reasoner fills them in.</p>
+    </div>
+    <div class="diagram"><svg id="d4" viewBox="0 0 900 400" role="img" aria-label="Two example resources with deployedIn links; the one deployed in PRD is inferred to be a ProductionResource"><defs><marker id="d4-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d4-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="d4-a-inf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-inf" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e new" d="M200.17241379310346,80 L124.82758620689656,175" marker-end="url(#d4-a-new)"></path><path class="e new" d="M239.82758620689654,80 L315.17241379310343,175" marker-end="url(#d4-a-new)"></path><path class="e new" d="M279.48275862068965,80 L505.51724137931035,175" marker-end="url(#d4-a-new)"></path><path class="e new" d="M349.13793103448273,320 L155.86206896551724,225" marker-end="url(#d4-a-new)"></path><path class="e new" d="M388.7931034482759,320 L346.2068965517241,225" marker-end="url(#d4-a-new)"></path><path class="e new" d="M428.44827586206895,320 L536.551724137931,225" marker-end="url(#d4-a-new)"></path><path class="e new" d="M468.1034482758621,320 L730,223.86075949367088" marker-end="url(#d4-a-new)"></path><path class="e inf" d="M490,345 L670,345" marker-end="url(#d4-a-inf)"></path><g class="n old"><rect x="40" y="175" width="130" height="50" rx="25"></rect><text class="lbl" x="105" y="197" text-anchor="middle">:LAB</text><text class="sub" x="105" y="213" text-anchor="middle">environment</text></g><g class="n old"><rect x="270" y="175" width="130" height="50" rx="25"></rect><text class="lbl" x="335" y="197" text-anchor="middle">:DEV</text><text class="sub" x="335" y="213" text-anchor="middle">environment</text></g><g class="n old"><rect x="500" y="175" width="130" height="50" rx="25"></rect><text class="lbl" x="565" y="197" text-anchor="middle">:ACC</text><text class="sub" x="565" y="213" text-anchor="middle">environment</text></g><g class="n old"><rect x="730" y="175" width="130" height="50" rx="25"></rect><text class="lbl" x="795" y="197" text-anchor="middle">:PRD</text><text class="sub" x="795" y="213" text-anchor="middle">environment</text></g><g class="n new"><rect x="125" y="30" width="190" height="50" rx="25"></rect><text class="lbl" x="220" y="52" text-anchor="middle">:salesDashboard</text><text class="sub" x="220" y="68" text-anchor="middle">a :Dashboard (example)</text></g><g class="n new"><rect x="310" y="320" width="180" height="50" rx="25"></rect><text class="lbl" x="400" y="342" text-anchor="middle">:churnModel</text><text class="sub" x="400" y="358" text-anchor="middle">a :MLModel (example)</text></g><g class="n new"><rect x="670" y="320" width="200" height="50" rx="2"></rect><text class="lbl" x="770" y="342" text-anchor="middle">:ProductionResource</text><text class="sub" x="770" y="358" text-anchor="middle">defined class</text></g><text class="note" x="890" y="20" text-anchor="end">:ProductionResource ≡ :PlatformResource ⊓ (:deployedIn value :PRD)</text><text class="note" x="890" y="38" text-anchor="end">:salesDashboard is not in PRD, so it is not inferred</text><text class="el new" x="156.5" y="127.5" text-anchor="end">deployedIn</text><text class="el new" x="283.5" y="127.5" text-anchor="start">deployedIn</text><text class="el new" x="398.5" y="123.5" text-anchor="start">deployedIn</text><text class="el new" x="246.5" y="272.5" text-anchor="end">deployedIn</text><text class="el new" x="607.051724137931" y="277.93037974683546" text-anchor="start">deployedIn</text><text class="el inf" x="580" y="337" text-anchor="middle">a (inferred)</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>Short, and gives classes like "production resource" for free. It sits next to the existing <code>:createdIn hasValue :LAB</code>.</div>
+      <div><b>Limit</b>OWL can't enforce "in PRD, so it must have passed ACC". OWL assumes anything not stated might still be true, so missing steps never show up as errors. Enforcing it needs SHACL or SPARQL checks.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:deployedIn a owl:ObjectProperty ; rdfs:domain :PlatformResource .   # can have several values
+
+:ProductionResource owl:equivalentClass [ owl:intersectionOf ( :PlatformResource
+    [ a owl:Restriction ; owl:onProperty :deployedIn ; owl:hasValue :PRD ] ) ] .
+
+# example records
+:salesDashboard a :Dashboard ; :deployedIn :LAB , :DEV , :ACC .
+:churnModel     a :MLModel   ; :deployedIn :LAB , :DEV , :ACC , :PRD .   # inferred: a :ProductionResource</pre></details>
+  </figure>
+
+  <p class="lede">Recommended combination: Option 2 for the process and its gates, plus <code>:deployedIn</code> from Option 4 for where each resource is. Add Option 1's <code>:precedes</code> if you want the order inferred, and Option 3 only if you need the history.</p>
+</main>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 150, H = 50;
+
+  function clip(n, tx, ty) {
+    const dx = tx - n.x, dy = ty - n.y;
+    const hw = (n.w || W) / 2, hh = (n.h || H) / 2;
+    const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+    return [n.x + dx * t, n.y + dy * t];
+  }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function draw(id, nodes, edges, notes) {
+    const svg = document.getElementById(id);
+    const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+    let out = `<defs>${["new", "old", "inf"].map(s =>
+      `<marker id="${id}-a-${s}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-${s}" d="M0,0 L10,5 L0,10 z"/></marker>`).join("")}</defs>`;
+    let labels = "";
+    for (const e of edges) {
+      const a = byId[e.from], b = byId[e.to];
+      let d, mx, my;
+      if (e.c) {
+        const p1 = clip(a, e.c[0], e.c[1]), p2 = clip(b, e.c[0], e.c[1]);
+        d = `M${p1} Q${e.c} ${p2}`;
+        mx = 0.25 * p1[0] + 0.5 * e.c[0] + 0.25 * p2[0];
+        my = 0.25 * p1[1] + 0.5 * e.c[1] + 0.25 * p2[1];
+      } else {
+        const p1 = clip(a, b.x, b.y), p2 = clip(b, a.x, a.y);
+        d = `M${p1} L${p2}`;
+        mx = (p1[0] + p2[0]) / 2; my = (p1[1] + p2[1]) / 2;
+      }
+      const s = e.s || "new";
+      out += `<path class="e ${s}" d="${d}" marker-end="url(#${id}-a-${s})"/>`;
+      if (e.label) {
+        const o = e.o || [0, -8];
+        labels += `<text class="el ${s}" x="${mx + o[0]}" y="${my + o[1]}" text-anchor="${e.anchor || "middle"}">${esc(e.label)}</text>`;
+      }
+    }
+    for (const n of nodes) {
+      const w = n.w || W, h = n.h || H, k = n.kind || "ind";
+      const rx = k === "class" ? 2 : k === "lit" ? 4 : h / 2;
+      const st = k === "lit" ? "lit" : (n.s || "new");
+      out += `<g class="n ${st}"><rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="${rx}"/>`;
+      if (n.sub) {
+        out += `<text class="lbl" x="${n.x}" y="${n.y - 3}" text-anchor="middle">${esc(n.label)}</text>`;
+        out += `<text class="sub" x="${n.x}" y="${n.y + 13}" text-anchor="middle">${esc(n.sub)}</text>`;
+      } else {
+        out += `<text class="lbl" x="${n.x}" y="${n.y + 4.5}" text-anchor="middle">${esc(n.label)}</text>`;
+      }
+      out += `</g>`;
+    }
+    for (const t of notes || []) out += `<text class="note" x="${t.x}" y="${t.y}" text-anchor="${t.anchor || "start"}">${esc(t.text)}</text>`;
+    svg.innerHTML = out + labels;
+  }
+
+  const env = (y, h) => [
+    { id: "LAB", x: 105, y, label: ":LAB", sub: "environment", s: "old", w: 130, h },
+    { id: "DEV", x: 335, y, label: ":DEV", sub: "environment", s: "old", w: 130, h },
+    { id: "ACC", x: 565, y, label: ":ACC", sub: "environment", s: "old", w: 130, h },
+    { id: "PRD", x: 795, y, label: ":PRD", sub: "environment", s: "old", w: 130, h },
+  ];
+
+  // Option 1
+  draw("d1", env(195, 50), [
+    { from: "LAB", to: "DEV", label: "promotesTo" },
+    { from: "DEV", to: "ACC", label: "promotesTo" },
+    { from: "ACC", to: "PRD", label: "promotesTo" },
+    { from: "LAB", to: "ACC", s: "inf", c: [335, 40], label: "precedes", o: [0, -6] },
+    { from: "DEV", to: "PRD", s: "inf", c: [565, 40], label: "precedes", o: [0, -6] },
+    { from: "LAB", to: "PRD", s: "inf", c: [450, -45], label: "precedes", o: [0, -6] },
+  ], [{ x: 890, y: 20, anchor: "end", text: ":promotesTo ⊑ :precedes (transitive)" }]);
+
+  // Option 2
+  const steps = [["LAB", "DEV", 220, 1], ["DEV", "ACC", 450, 2], ["ACC", "PRD", 680, 3]];
+  const n2 = env(55, 50), e2 = [];
+  for (const [f, t, x, i] of steps) {
+    n2.push({ id: `${f}_${t}`, x, y: 195, label: `:${f}_to_${t}`, sub: "a :PromotionStep", w: 160 });
+    n2.push({ id: `A${i}`, x, y: 330, label: `:Approval${i}`, sub: "a :ReviewAndApproval", w: 160 });
+    e2.push({ from: `${f}_${t}`, to: f, label: "from", anchor: "end", o: [-8, 4] });
+    e2.push({ from: `${f}_${t}`, to: t, label: "to", anchor: "start", o: [8, 4] });
+    e2.push({ from: `${f}_${t}`, to: `A${i}`, label: "requiresApproval", anchor: "start", o: [8, 4] });
+  }
+  draw("d2", n2, e2, [{ x: 890, y: 375, anchor: "end", text: "from = :fromEnvironment · to = :toEnvironment" }]);
+
+  // Option 3
+  draw("d3", [
+    { id: "P", x: 450, y: 195, label: ":promotion_42", sub: "a :Promotion", w: 170 },
+    { id: "R", x: 150, y: 60, label: ":salesDashboard", sub: "a :Dashboard (example)", w: 190 },
+    { id: "S", x: 750, y: 60, label: ":DEV_to_ACC", sub: "a :PromotionStep (Option 2)", s: "old", w: 200 },
+    { id: "A", x: 450, y: 335, label: ":approval_42", sub: "a :Approval", w: 160 },
+    { id: "T", x: 150, y: 335, label: ":DataGovernanceBoard", sub: "a :PlatformTeam (example)", w: 210 },
+    { id: "D", x: 760, y: 335, label: '"2026-11-12"^^xsd:date', kind: "lit", w: 190, h: 40 },
+  ], [
+    { from: "P", to: "R", label: "promotes" },
+    { from: "P", to: "S", label: "followsStep" },
+    { from: "P", to: "A", label: "approvedBy", anchor: "start", o: [8, 4] },
+    { from: "A", to: "T", label: "decidedBy" },
+    { from: "A", to: "D", label: "approvedOn" },
+  ]);
+
+  // Option 4
+  const n4 = env(200, 50);
+  n4.push({ id: "SD", x: 220, y: 55, label: ":salesDashboard", sub: "a :Dashboard (example)", w: 190 });
+  n4.push({ id: "CM", x: 400, y: 345, label: ":churnModel", sub: "a :MLModel (example)", w: 180 });
+  n4.push({ id: "PR", x: 770, y: 345, label: ":ProductionResource", sub: "defined class", kind: "class", w: 200 });
+  draw("d4", n4, [
+    { from: "SD", to: "LAB", label: "deployedIn", anchor: "end", o: [-6, 0] },
+    { from: "SD", to: "DEV", label: "deployedIn", anchor: "start", o: [6, 0] },
+    { from: "SD", to: "ACC", label: "deployedIn", anchor: "start", o: [6, -4] },
+    { from: "CM", to: "LAB", label: "deployedIn", anchor: "end", o: [-6, 0] },
+    { from: "CM", to: "DEV" },
+    { from: "CM", to: "ACC" },
+    { from: "CM", to: "PRD", label: "deployedIn", anchor: "start", o: [8, 6] },
+    { from: "CM", to: "PR", s: "inf", label: "a (inferred)" },
+  ], [
+    { x: 890, y: 20, anchor: "end", text: ":ProductionResource ≡ :PlatformResource ⊓ (:deployedIn value :PRD)" },
+    { x: 890, y: 38, anchor: "end", text: ":salesDashboard is not in PRD, so it is not inferred" },
+  ]);
+})();
+</script>
+
+</body></html>

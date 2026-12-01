@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><!-- frame-runtime --><!-- /frame-runtime --><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body tabindex="0">
+<title>Container Links Choice</title>
+
+<style>
+/* Layout: one column of two option cards, each a wide diagram with "good for / cost" below, like the Variant B page */
+:root {
+  --bg: #ffffff; --fg: #1f2733; --muted: #5b6573; --rule: #dde2e8;
+  --grey-b: #8a94a3; --grey-f: #eef0f3;
+  --teal-b: #0e7490; --teal-f: #f0f9fb; --teal-chip: #ddf1f6;
+  --amber: #c2410c;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --fg: #e6e9ee; --muted: #9aa3b0; --rule: #2c323b;
+  --grey-b: #6f7a8a; --grey-f: #1f242c;
+  --teal-b: #3cc0db; --teal-f: #0f2b34; --teal-chip: #123844;
+  --amber: #fb923c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14171c; --fg: #e6e9ee; --muted: #9aa3b0; --rule: #2c323b;
+  --grey-b: #6f7a8a; --grey-f: #1f242c;
+  --teal-b: #3cc0db; --teal-f: #0f2b34; --teal-chip: #123844;
+  --amber: #fb923c; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+main { max-width: 1000px; margin: 0 auto; padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px; }
+header h1 { font-size: 1.75rem; margin: 0 0 8px; text-wrap: balance; }
+header p { margin: 0; max-width: 68ch; color: var(--fg); }
+code { font-family: var(--mono); font-size: .92em; }
+.card { border: 1px solid var(--rule); border-radius: 8px; padding: 28px clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tag { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: var(--teal-b); }
+.chip { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; padding: 3px 10px; border-radius: 4px; background: var(--grey-f); color: var(--muted); }
+.chip.rec { background: var(--teal-chip); color: var(--teal-b); }
+.card h2 { margin: 0; font-size: 1.4rem; text-wrap: balance; }
+.card > p { margin: 0; max-width: 70ch; }
+.diagram { overflow-x: auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-block: 12px; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.pros { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.pros h3 { margin: 0 0 4px; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pros p, .pros ul { margin: 0; }
+.pros ul { padding-left: 1.1em; }
+.pros > div { min-width: 0; }
+@media (max-width: 640px) { .pros { grid-template-columns: 1fr; } }
+footer { color: var(--muted); font-size: .9rem; max-width: 70ch; }
+
+/* SVG */
+svg text { font-family: var(--sans); }
+.cls { fill: var(--grey-f); stroke: var(--grey-b); stroke-width: 1.5; }
+.ind { fill: var(--grey-f); stroke: var(--grey-b); stroke-width: 1.5; }
+.frame { fill: var(--teal-f); stroke: var(--teal-b); stroke-width: 1.6; }
+.nm { font-family: var(--mono); font-weight: 600; font-size: 13px; fill: var(--fg); text-anchor: middle; }
+.ty { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.fname { font-family: var(--mono); font-weight: 600; font-size: 14px; fill: var(--teal-b); }
+.fty { font-size: 11px; fill: var(--muted); }
+.e { stroke: var(--grey-b); stroke-width: 1.4; fill: none; }
+.el { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.el.in { stroke: var(--teal-f); }
+.mid { text-anchor: middle; }
+.hit { fill: var(--amber); }
+.note { font-size: 11.5px; fill: var(--muted); text-anchor: end; }
+.note .hitc { fill: var(--amber); }
+.arrow { fill: var(--grey-b); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="arrow" d="M0,0 L10,5 L0,10 z"></path>
+    </marker>
+  </defs>
+</svg>
+
+<main>
+  <header>
+    <h1>Which <code>:hasStep</code> links become frames?</h1>
+    <p>Both drawings show the v5 ontology at level 2, where <code>:hasStep :drawAs "container"</code>. The ontology is the same in both. The only difference is whether the class-level <code>:hasStep</code> edge (its domain and range, or a <code>some</code>/<code>only</code> restriction) also turns into a frame, or only the facts between individuals do.</p>
+  </header>
+
+  <section class="card" aria-labelledby="a-title">
+    <div class="eyebrow"><span class="tag">Option A</span><span class="chip rec">Recommended</span></div>
+    <h2 id="a-title">Only individual facts become frames</h2>
+    <p><code>:Productionization :hasStep :LAB_to_DEV</code> and the other two facts become the frame. The class-level edge <code>:Process → :PromotionStep</code> stays an arrow, so the schema above still reads as before.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 520" role="img" aria-label="Option A: class boxes Process and PromotionStep joined by a hasStep arrow; below them a frame named Productionization holding three promotion steps linked by nextStep, with their approvals">
+        <!-- class level, unchanged -->
+        <rect class="cls" x="110" y="40" width="160" height="50" rx="2"></rect>
+        <text class="nm" x="190" y="62">:Process</text><text class="ty" x="190" y="79">class</text>
+        <rect class="cls" x="470" y="40" width="170" height="50" rx="2"></rect>
+        <text class="nm" x="555" y="62">:PromotionStep</text><text class="ty" x="555" y="79">class</text>
+        <line class="e" x1="270" y1="65" x2="468" y2="65" marker-end="url(#ah)"></line>
+        <text class="el mid" x="369" y="57">hasStep</text>
+
+        <!-- the frame -->
+        <rect class="frame" x="60" y="170" width="780" height="320" rx="6"></rect>
+
+        <!-- type edges -->
+        <line class="e" x1="190" y1="170" x2="190" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="198" y="136">a</text>
+        <line class="e" x1="185" y1="210" x2="523" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="396" y="139">a</text>
+        <line class="e" x1="450" y1="210" x2="553" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="520" y="139">a</text>
+        <line class="e" x1="715" y1="210" x2="587" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="646" y="139">a</text>
+
+        <!-- steps -->
+        <rect class="ind" x="100" y="210" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="185" y="232">:LAB_to_DEV</text><text class="ty" x="185" y="249">a :PromotionStep</text>
+        <rect class="ind" x="365" y="210" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="450" y="232">:DEV_to_ACC</text><text class="ty" x="450" y="249">a :PromotionStep</text>
+        <rect class="ind" x="630" y="210" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="715" y="232">:ACC_to_PRD</text><text class="ty" x="715" y="249">a :PromotionStep</text>
+        <line class="e" x1="270" y1="235" x2="363" y2="235" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="317" y="226">nextStep</text>
+        <line class="e" x1="535" y1="235" x2="628" y2="235" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="582" y="226">nextStep</text>
+
+        <!-- approvals (inside, not members) -->
+        <line class="e" x1="185" y1="260" x2="185" y2="328" marker-end="url(#ah)"></line>
+        <text class="el in" x="193" y="299">requiresApproval</text>
+        <line class="e" x1="450" y1="260" x2="450" y2="328" marker-end="url(#ah)"></line>
+        <text class="el in" x="458" y="299">requiresApproval</text>
+        <line class="e" x1="715" y1="260" x2="715" y2="328" marker-end="url(#ah)"></line>
+        <text class="el in" x="723" y="299">requiresApproval</text>
+        <rect class="ind" x="100" y="330" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="185" y="352">:Approval1</text><text class="ty" x="185" y="369">a :ReviewAndApproval</text>
+        <rect class="ind" x="365" y="330" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="450" y="352">:Approval2</text><text class="ty" x="450" y="369">a :ReviewAndApproval</text>
+        <rect class="ind" x="630" y="330" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="715" y="352">:Approval3</text><text class="ty" x="715" y="369">a :ReviewAndApproval</text>
+
+        <text class="fname" x="80" y="448">:Productionization</text>
+        <text class="fty" x="80" y="467">a :Process · its :hasStep links drawn as this frame</text>
+
+        <text class="note" x="840" y="512">Environments and the from / to edges are hidden for room. Approvals sit inside by placement, not as members.</text>
+      </svg>
+    </div>
+    <div class="pros">
+      <div><h3>Good for</h3>
+        <ul><li>One meaning for a frame: this individual is made of these parts.</li>
+        <li>The class picture still shows the property's domain and range as an arrow, the way every other property is drawn.</li>
+        <li>A class can be the range of many processes without competing for one frame.</li></ul></div>
+      <div><h3>Cost</h3>
+        <ul><li>The schema shows <code>hasStep</code> as an arrow and the instances show it as a frame, so the same property has two looks on one diagram.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="b-title">
+    <div class="eyebrow"><span class="tag">Option B</span><span class="chip">Assertions and class edges</span></div>
+    <h2 id="b-title">Class edges become frames too</h2>
+    <p>The domain/range edge <code>:Process → :PromotionStep</code> (and any <code>some</code> or <code>only</code> restriction on <code>:hasStep</code>) also turns into a frame, so <code>:Process</code> is drawn as a frame around the class <code>:PromotionStep</code>.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 560" role="img" aria-label="Option B: the class Process drawn as a frame around the class PromotionStep; below it the Productionization frame with the steps; the steps' type edges cross both frame borders">
+        <!-- class frame -->
+        <rect class="frame" x="380" y="20" width="320" height="140" rx="6"></rect>
+        <rect class="cls" x="455" y="40" width="170" height="50" rx="2"></rect>
+        <text class="nm" x="540" y="62">:PromotionStep</text><text class="ty" x="540" y="79">class</text>
+        <text class="fname" x="396" y="126">:Process</text>
+        <text class="fty" x="396" y="145">class · :hasStep (domain → range) as frame</text>
+
+        <!-- process frame -->
+        <rect class="frame" x="60" y="210" width="780" height="320" rx="6"></rect>
+
+        <!-- type edges -->
+        <line class="e" x1="190" y1="210" x2="378" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="268" y="150" text-anchor="end">a</text>
+        <line class="e" x1="185" y1="250" x2="510" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="333" y="183">a</text>
+        <line class="e" x1="450" y1="250" x2="540" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="498" y="183">a</text>
+        <line class="e" x1="715" y1="250" x2="570" y2="92" marker-end="url(#ah)"></line>
+        <text class="el" x="660" y="183">a</text>
+        <!-- border crossings -->
+        <circle class="hit" cx="267.3" cy="210" r="3.5"></circle><circle class="hit" cx="380" cy="155.2" r="3.5"></circle>
+        <circle class="hit" cx="472.8" cy="210" r="3.5"></circle><circle class="hit" cx="501.3" cy="160" r="3.5"></circle>
+        <circle class="hit" cx="678.3" cy="210" r="3.5"></circle><circle class="hit" cx="632.4" cy="160" r="3.5"></circle>
+
+        <!-- steps -->
+        <rect class="ind" x="100" y="250" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="185" y="272">:LAB_to_DEV</text><text class="ty" x="185" y="289">a :PromotionStep</text>
+        <rect class="ind" x="365" y="250" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="450" y="272">:DEV_to_ACC</text><text class="ty" x="450" y="289">a :PromotionStep</text>
+        <rect class="ind" x="630" y="250" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="715" y="272">:ACC_to_PRD</text><text class="ty" x="715" y="289">a :PromotionStep</text>
+        <line class="e" x1="270" y1="275" x2="363" y2="275" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="317" y="266">nextStep</text>
+        <line class="e" x1="535" y1="275" x2="628" y2="275" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="582" y="266">nextStep</text>
+
+        <!-- approvals -->
+        <line class="e" x1="185" y1="300" x2="185" y2="368" marker-end="url(#ah)"></line>
+        <text class="el in" x="193" y="339">requiresApproval</text>
+        <line class="e" x1="450" y1="300" x2="450" y2="368" marker-end="url(#ah)"></line>
+        <text class="el in" x="458" y="339">requiresApproval</text>
+        <line class="e" x1="715" y1="300" x2="715" y2="368" marker-end="url(#ah)"></line>
+        <text class="el in" x="723" y="339">requiresApproval</text>
+        <rect class="ind" x="100" y="370" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="185" y="392">:Approval1</text><text class="ty" x="185" y="409">a :ReviewAndApproval</text>
+        <rect class="ind" x="365" y="370" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="450" y="392">:Approval2</text><text class="ty" x="450" y="409">a :ReviewAndApproval</text>
+        <rect class="ind" x="630" y="370" width="170" height="50" rx="25"></rect>
+        <text class="nm" x="715" y="392">:Approval3</text><text class="ty" x="715" y="409">a :ReviewAndApproval</text>
+
+        <text class="fname" x="80" y="488">:Productionization</text>
+        <text class="fty" x="80" y="507">a :Process · its :hasStep links drawn as this frame</text>
+
+        <text class="note" x="840" y="552"><tspan class="hitc">●</tspan> each step's type edge crosses two frame borders · environments hidden for room</text>
+      </svg>
+    </div>
+    <div class="pros">
+      <div><h3>Good for</h3>
+        <ul><li><code>hasStep</code> looks the same everywhere: always a frame, never an arrow.</li>
+        <li>At level 1 or 2 with no individuals shown, the schema alone already reads as "a process holds steps".</li></ul></div>
+      <div><h3>Cost</h3>
+        <ul><li>A class frame says "a Process may have PromotionSteps", which a reader easily takes as "PromotionStep is part of Process".</li>
+        <li>A class can sit in only one frame. If a second class (say <code>:Pipeline</code>) also has <code>hasStep</code> to <code>:PromotionStep</code>, its link falls back to an arrow.</li>
+        <li>Type edges from individuals to the inner class cross two frame borders, and the frame type edge (<code>:Productionization a :Process</code>) points at a frame.</li>
+        <li>More work: class frames also touch the restriction and property edge kinds, auto-layout and draw.io export.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="c-title">
+    <div class="eyebrow"><span class="tag">Sample</span><span class="chip">Class holds its instances</span></div>
+    <h2 id="c-title">:Environment as a frame around LAB, DEV, ACC and PRD</h2>
+    <p>The class <code>:Environment</code> is drawn as a frame and its four instances sit inside it, with the <code>:Productionization</code> frame below. Here the frame stands for <code>rdf:type</code> (<code>:LAB a :Environment</code>), not for an object property, so the four type edges disappear. The annotation would go on the class: <code>:Environment :drawAs "container"</code>.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1000 600" role="img" aria-label="A frame named Environment holding the LAB, DEV, ACC and PRD pills in a row; below it the Productionization frame with the three steps and their approvals; from and to edges run from each step up into the environment frame">
+        <rect class="frame" x="40" y="20" width="940" height="160" rx="6"></rect>
+        <rect class="frame" x="150" y="270" width="740" height="290" rx="6"></rect>
+
+        <!-- from / to -->
+        <line class="e" x1="250" y1="310" x2="180" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="216" y="223" text-anchor="end">from</text>
+        <line class="e" x1="310" y1="310" x2="380" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="344" y="223">to</text>
+        <line class="e" x1="490" y1="310" x2="420" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="456" y="223" text-anchor="end">from</text>
+        <line class="e" x1="550" y1="310" x2="620" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="584" y="223">to</text>
+        <line class="e" x1="730" y1="310" x2="660" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="696" y="223" text-anchor="end">from</text>
+        <line class="e" x1="790" y1="310" x2="860" y2="93" marker-end="url(#ah)"></line>
+        <text class="el" x="824" y="223">to</text>
+
+        <!-- environments -->
+        <rect class="ind" x="85" y="40" width="150" height="50" rx="25"></rect>
+        <text class="nm" x="160" y="62">:LAB</text><text class="ty" x="160" y="79">LAB environment</text>
+        <rect class="ind" x="325" y="40" width="150" height="50" rx="25"></rect>
+        <text class="nm" x="400" y="62">:DEV</text><text class="ty" x="400" y="79">DEV environment</text>
+        <rect class="ind" x="565" y="40" width="150" height="50" rx="25"></rect>
+        <text class="nm" x="640" y="62">:ACC</text><text class="ty" x="640" y="79">ACC environment</text>
+        <rect class="ind" x="805" y="40" width="150" height="50" rx="25"></rect>
+        <text class="nm" x="880" y="62">:PRD</text><text class="ty" x="880" y="79">PRD environment</text>
+        <text class="fname" x="60" y="146">:Environment</text>
+        <text class="fty" x="60" y="165">class · its instances (rdf:type) drawn inside this frame</text>
+
+        <!-- steps -->
+        <rect class="ind" x="200" y="310" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="280" y="332">:LAB_to_DEV</text><text class="ty" x="280" y="349">a :PromotionStep</text>
+        <rect class="ind" x="440" y="310" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="520" y="332">:DEV_to_ACC</text><text class="ty" x="520" y="349">a :PromotionStep</text>
+        <rect class="ind" x="680" y="310" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="760" y="332">:ACC_to_PRD</text><text class="ty" x="760" y="349">a :PromotionStep</text>
+        <line class="e" x1="360" y1="335" x2="438" y2="335" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="399" y="326">nextStep</text>
+        <line class="e" x1="600" y1="335" x2="678" y2="335" marker-end="url(#ah)"></line>
+        <text class="el in mid" x="639" y="326">nextStep</text>
+
+        <!-- approvals -->
+        <line class="e" x1="280" y1="360" x2="280" y2="428" marker-end="url(#ah)"></line>
+        <text class="el in" x="288" y="399">requiresApproval</text>
+        <line class="e" x1="520" y1="360" x2="520" y2="428" marker-end="url(#ah)"></line>
+        <text class="el in" x="528" y="399">requiresApproval</text>
+        <line class="e" x1="760" y1="360" x2="760" y2="428" marker-end="url(#ah)"></line>
+        <text class="el in" x="768" y="399">requiresApproval</text>
+        <rect class="ind" x="200" y="430" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="280" y="452">:Approval1</text><text class="ty" x="280" y="469">a :ReviewAndApproval</text>
+        <rect class="ind" x="440" y="430" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="520" y="452">:Approval2</text><text class="ty" x="520" y="469">a :ReviewAndApproval</text>
+        <rect class="ind" x="680" y="430" width="160" height="50" rx="25"></rect>
+        <text class="nm" x="760" y="452">:Approval3</text><text class="ty" x="760" y="469">a :ReviewAndApproval</text>
+        <text class="fname" x="170" y="520">:Productionization</text>
+        <text class="fty" x="170" y="539">a :Process · its :hasStep links drawn as this frame</text>
+
+        <text class="note" x="980" y="592">from = :fromEnvironment · to = :toEnvironment · :AcmeAnalyticalPlatform, its hasPart edges and the classes are hidden for room</text>
+      </svg>
+    </div>
+    <div class="pros">
+      <div><h3>Good for</h3>
+        <ul><li>The environments read as one set, and the steps' from / to edges reach into it as a clean row of V shapes.</li>
+        <li>Four type edges fewer on the diagram.</li></ul></div>
+      <div><h3>Cost</h3>
+        <ul><li>A third kind of frame: besides property facts and restrictions, the editor must also turn <code>rdf:type</code> into membership.</li>
+        <li><code>:LAB</code> is also <code>a owl:Thing</code> and <code>:AcmeAnalyticalPlatform :hasPart :LAB</code>. If the platform's <code>hasPart</code> were a frame too, LAB could be in only one of them; the other link stays an arrow.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="d-title">
+    <div class="eyebrow"><span class="tag">Example</span><span class="chip">hasValue restriction</span></div>
+    <h2 id="d-title">What a hasValue frame would mean</h2>
+    <p>The ACME ontology has one hasValue restriction: every <code>:PlatformResource</code> is created in LAB (<code>rdfs:subClassOf [ owl:onProperty :createdIn ; owl:hasValue :LAB ]</code>, drawn since spec 0004 as an arrow from the class to the individual). With <code>:drawAs "container"</code> on that restriction, the class would become a frame around <code>:LAB</code>.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Left: today, an arrow createdIn from the class PlatformResource to the individual LAB. Right: as a frame, the PlatformResource class frame contains the LAB pill">
+        <text class="fty" x="40" y="24">Today (spec 0004)</text>
+        <rect class="cls" x="40" y="80" width="180" height="50" rx="2"></rect>
+        <text class="nm" x="130" y="102">:PlatformResource</text><text class="ty" x="130" y="119">class</text>
+        <line class="e" x1="220" y1="105" x2="328" y2="105" marker-end="url(#ah)"></line>
+        <text class="el mid" x="274" y="96">createdIn</text>
+        <rect class="ind" x="330" y="80" width="130" height="50" rx="25"></rect>
+        <text class="nm" x="395" y="102">:LAB</text><text class="ty" x="395" y="119">a :Environment</text>
+
+        <text class="fty" x="540" y="24">With :drawAs "container" on the restriction</text>
+        <rect class="frame" x="540" y="40" width="380" height="170" rx="6"></rect>
+        <rect class="ind" x="665" y="70" width="130" height="50" rx="25"></rect>
+        <text class="nm" x="730" y="92">:LAB</text><text class="ty" x="730" y="109">a :Environment</text>
+        <text class="fname" x="560" y="172">:PlatformResource</text>
+        <text class="fty" x="560" y="191">class · createdIn value :LAB drawn as this frame</text>
+      </svg>
+    </div>
+    <div class="pros">
+      <div><h3>What it says</h3>
+        <ul><li>A hasValue restriction names one individual that every member of the class is linked to. It is not a part-whole statement.</li>
+        <li>Drawn as a frame it reads "LAB is inside PlatformResource", which is wrong here, and LAB could not also sit in the <code>:Environment</code> frame above.</li></ul></div>
+      <div><h3>So the choice is</h3>
+        <ul><li><b>No (recommended):</b> hasValue edges always stay arrows; a <code>:drawAs</code> on them is ignored.</li>
+        <li><b>Yes:</b> allowed for the rare model where the value really is a part, for example <code>:Car ⊑ hasPart value :SpareWheelKit</code>.</li></ul></div>
+    </div>
+  </section>
+
+  <footer>Spec 0006 interview, 2026-11-30. Shapes and colors follow the promotion-diagram style note: grey for what already exists, teal for what this feature adds.</footer>
+</main>
+
+</body></html>
