@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><!-- frame-runtime --><!-- /frame-runtime --><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Productionization Process Options</title>
+
+<style>
+/* Layout: one reading column; each variant is a figure over the same Option 2 base diagram, so only the additions move. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b2330; --muted: #5a6574; --line: #d6dbe2;
+  --old: #8a94a3; --old-bg: #eef0f3;
+  --new: #0e7490; --new-bg: #ddf1f6; --frame-bg: #f2fafc;
+  --inf: #7c3aed; --code-bg: #f1f3f6;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10141a; --surface: #171c24; --fg: #e4e8ee; --muted: #9aa4b2; --line: #2b333f;
+  --old: #6f7a89; --old-bg: #1e242d; --new: #3cc0db; --new-bg: #0f2b34; --frame-bg: #13232a;
+  --inf: #b197fc; --code-bg: #1c222b; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10141a; --surface: #171c24; --fg: #e4e8ee; --muted: #9aa4b2; --line: #2b333f;
+  --old: #6f7a89; --old-bg: #1e242d; --new: #3cc0db; --new-bg: #0f2b34; --frame-bg: #13232a;
+  --inf: #b197fc; --code-bg: #1c222b; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2rem 4rem; }
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 2rem; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 600; }
+h1 { font-size: 1.75rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+p { margin: 0; max-width: 70ch; }
+code { font-family: var(--mono); font-size: 0.9em; }
+.lede { color: var(--muted); }
+header, section { display: grid; gap: 0.7rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; font-size: 0.85rem; color: var(--muted);
+  padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sw { display: inline-block; width: 26px; height: 14px; border: 1.5px solid; }
+.sw.cls { border-radius: 2px; border-color: var(--new); background: var(--new-bg); }
+.sw.ind { border-radius: 7px; border-color: var(--new); background: var(--new-bg); }
+.sw.old { border-radius: 7px; border-color: var(--old); background: var(--old-bg); }
+.sw.frm { border-radius: 4px; border-color: var(--new); background: var(--frame-bg); }
+.ln { display: inline-block; width: 28px; border-top: 2px solid var(--new); }
+
+figure.opt { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.25rem 1rem; display: grid; gap: 0.9rem; min-width: 0; }
+.opt-head { display: grid; gap: 0.3rem; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--new); font-weight: 600; }
+.tag { color: var(--surface); background: var(--new); padding: 0.1rem 0.45rem; border-radius: 3px; margin-left: 0.5rem; letter-spacing: 0.04em; }
+.tag.soft { color: var(--muted); background: var(--old-bg); }
+.diagram { overflow-x: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 0.5rem; }
+.diagram svg { display: block; width: 100%; min-width: 700px; height: auto; }
+.tradeoffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem 1.5rem; font-size: 0.9rem; }
+.tradeoffs div { min-width: 0; }
+.tradeoffs b { display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+details { font-size: 0.85rem; }
+summary { cursor: pointer; color: var(--muted); }
+summary:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+pre { background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; margin: 0.5rem 0 0; }
+table { border-collapse: collapse; font-size: 0.88rem; width: 100%; }
+.tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+
+/* SVG */
+svg text { font-family: var(--sans); }
+.n rect { stroke-width: 1.5; }
+.n.new rect { stroke: var(--new); fill: var(--new-bg); }
+.n.old rect { stroke: var(--old); fill: var(--old-bg); }
+.n .lbl { font-family: var(--mono); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.n .sub { font-size: 11px; fill: var(--muted); }
+.frame rect { fill: var(--frame-bg); stroke: var(--new); stroke-width: 1.6; }
+.frame .lbl { font-family: var(--mono); font-size: 13px; font-weight: 600; fill: var(--new); }
+.frame .sub { font-size: 11px; fill: var(--muted); }
+.e { fill: none; stroke-width: 1.6; }
+.e.new { stroke: var(--new); } .e.old { stroke: var(--old); }
+.el { font-family: var(--mono); font-size: 11.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.frame ~ .el, .el.onframe { stroke: var(--frame-bg); }
+.el.new { fill: var(--new); } .el.old { fill: var(--old); }
+.mk-new { fill: var(--new); } .mk-old { fill: var(--old); }
+.note { font-size: 11.5px; fill: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <h1>Productionization Process Options</h1>
+    <p class="lede">Ways to name the LAB → DEV → ACC → PRD process "productionization" on top of Option 2 (promotion steps). There are two separate choices. The first is how to model the process (A, C, D). The second is how to draw it (arrows in A, or a frame in B). Grey is Option 2 as it already stands; teal is what each variant adds.</p>
+  </header>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw cls"></i>Class</span>
+    <span><i class="sw ind"></i>Individual</span>
+    <span><i class="sw frm"></i>Frame (drawing only)</span>
+    <span><i class="sw old"></i>Already in Option 2</span>
+    <span><i class="ln"></i>Added by this variant</span>
+  </div>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Variant A <span class="tag">Recommended</span></span>
+      <h2>A process individual with steps</h2>
+      <p><code>:Productionization</code> is an individual of a new <code>:Process</code> class. <code>:hasStep</code> links it to the three steps and is a sub-property of your existing <code>:hasPart</code>, so it reuses the generic part-whole relation. <code>:nextStep</code> makes the order explicit.</p>
+    </div>
+    <div class="diagram"><svg id="dA" viewBox="0 0 1000 380" role="img" aria-label="Productionization process individual with hasStep links to the three promotion steps, which are chained with nextStep"><defs><marker id="dA-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="dA-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e old" d="M299.4642857142857,170 L225.53571428571428,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M340.5357142857143,170 L414.4642857142857,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M320,220 L320,305" marker-end="url(#dA-a-old)"></path><path class="e old" d="M529.4642857142857,170 L455.5357142857143,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M570.5357142857143,170 L644.4642857142857,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M550,220 L550,305" marker-end="url(#dA-a-old)"></path><path class="e old" d="M759.4642857142857,170 L685.5357142857143,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M800.5357142857143,170 L874.4642857142857,80" marker-end="url(#dA-a-old)"></path><path class="e old" d="M780,220 L780,305" marker-end="url(#dA-a-old)"></path><path class="e new" d="M148.57142857142856,275 L266.42857142857144,220" marker-end="url(#dA-a-new)"></path><path class="e new" d="M180,280.38461538461536 L470,213.46153846153845" marker-end="url(#dA-a-new)"></path><path class="e new" d="M180,286.97080291970804 L700,207.26277372262774" marker-end="url(#dA-a-new)"></path><path class="e new" d="M400,195 L470,195" marker-end="url(#dA-a-new)"></path><path class="e new" d="M630,195 L700,195" marker-end="url(#dA-a-new)"></path><g class="n old"><rect x="140" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="205" y="52" text-anchor="middle">:LAB</text><text class="sub" x="205" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="370" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="435" y="52" text-anchor="middle">:DEV</text><text class="sub" x="435" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="600" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="665" y="52" text-anchor="middle">:ACC</text><text class="sub" x="665" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="830" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="895" y="52" text-anchor="middle">:PRD</text><text class="sub" x="895" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="240" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="320" y="192" text-anchor="middle">:LAB_to_DEV</text><text class="sub" x="320" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="240" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="320" y="327" text-anchor="middle">:Approval1</text><text class="sub" x="320" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n old"><rect x="470" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="550" y="192" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="550" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="470" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="550" y="327" text-anchor="middle">:Approval2</text><text class="sub" x="550" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n old"><rect x="700" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="780" y="192" text-anchor="middle">:ACC_to_PRD</text><text class="sub" x="780" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="700" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="780" y="327" text-anchor="middle">:Approval3</text><text class="sub" x="780" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n new"><rect x="10" y="275" width="170" height="50" rx="25"></rect><text class="lbl" x="95" y="297" text-anchor="middle">:Productionization</text><text class="sub" x="95" y="313" text-anchor="middle">a :Process</text></g><text class="note" x="990" y="372" text-anchor="end">:hasStep ⊑ :hasPart</text><text class="el old" x="254.5" y="129" text-anchor="end">from</text><text class="el old" x="385.5" y="129" text-anchor="start">to</text><text class="el old" x="328" y="266.5" text-anchor="start">requiresApproval</text><text class="el old" x="484.5" y="129" text-anchor="end">from</text><text class="el old" x="615.5" y="129" text-anchor="start">to</text><text class="el old" x="558" y="266.5" text-anchor="start">requiresApproval</text><text class="el old" x="714.5" y="129" text-anchor="end">from</text><text class="el old" x="845.5" y="129" text-anchor="start">to</text><text class="el old" x="788" y="266.5" text-anchor="start">requiresApproval</text><text class="el new" x="239.21428571428572" y="231.9" text-anchor="end">hasStep</text><text class="el new" x="411.79999999999995" y="227.5076923076923" text-anchor="end">hasStep</text><text class="el new" x="600.4" y="223.61021897810218" text-anchor="end">hasStep</text><text class="el new" x="435" y="163" text-anchor="middle">nextStep</text><text class="el new" x="665" y="163" text-anchor="middle">nextStep</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>The process is one thing you can describe: label, definition, owner, level, status. The editor can draw it today as ordinary nodes and arrows.</div>
+      <div><b>Cost</b>Two new properties. <code>:nextStep</code> can be stated, or inferred from the environments with a property chain (see Turtle).</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:Process a owl:Class ; rdfs:label "Process"@en .
+
+:Productionization a owl:NamedIndividual , :Process ;
+    rdfs:label "productionization"@en ;
+    skos:definition "Promoting a PlatformResource from LAB to PRD, one reviewed and approved step at a time."@en ;
+    :level 1 ; :status :DRAFT .
+
+:hasStep a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasPart ;            # reuses the existing part-whole relation
+    rdfs:domain :Process ; rdfs:range :PromotionStep .
+
+:nextStep a owl:ObjectProperty ;
+    rdfs:domain :PromotionStep ; rdfs:range :PromotionStep ;
+    # optional: infer it instead of stating it (step.to = next.from)
+    owl:propertyChainAxiom ( :toEnvironment [ owl:inverseOf :fromEnvironment ] ) .
+
+:Productionization :hasStep :LAB_to_DEV , :DEV_to_ACC , :ACC_to_PRD .
+:LAB_to_DEV :nextStep :DEV_to_ACC .
+:DEV_to_ACC :nextStep :ACC_to_PRD .</pre></details>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Variant B <span class="tag soft">Drawing of A</span></span>
+      <h2>The same model, drawn as a frame</h2>
+      <p>The ontology is exactly as in A. The difference is in the drawing: the <code>:hasStep</code> arrows become a frame named after the process, with the steps and their approvals inside it. This reads most like a process diagram.</p>
+    </div>
+    <div class="diagram"><svg id="dB" viewBox="0 0 1000 420" role="img" aria-label="A frame titled Productionization containing the three promotion steps and their approvals"><defs><marker id="dB-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="dB-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker></defs><g class="frame"><rect x="222" y="150" width="700" height="262" rx="6"></rect><text class="lbl" x="236" y="386">:Productionization</text><text class="sub" x="236" y="402">a :Process · its :hasStep links drawn as this frame</text></g><path class="e old" d="M299.4642857142857,170 L225.53571428571428,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M340.5357142857143,170 L414.4642857142857,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M320,220 L320,305" marker-end="url(#dB-a-old)"></path><path class="e old" d="M529.4642857142857,170 L455.5357142857143,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M570.5357142857143,170 L644.4642857142857,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M550,220 L550,305" marker-end="url(#dB-a-old)"></path><path class="e old" d="M759.4642857142857,170 L685.5357142857143,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M800.5357142857143,170 L874.4642857142857,80" marker-end="url(#dB-a-old)"></path><path class="e old" d="M780,220 L780,305" marker-end="url(#dB-a-old)"></path><path class="e new" d="M400,195 L470,195" marker-end="url(#dB-a-new)"></path><path class="e new" d="M630,195 L700,195" marker-end="url(#dB-a-new)"></path><g class="n old"><rect x="140" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="205" y="52" text-anchor="middle">:LAB</text><text class="sub" x="205" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="370" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="435" y="52" text-anchor="middle">:DEV</text><text class="sub" x="435" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="600" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="665" y="52" text-anchor="middle">:ACC</text><text class="sub" x="665" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="830" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="895" y="52" text-anchor="middle">:PRD</text><text class="sub" x="895" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="240" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="320" y="192" text-anchor="middle">:LAB_to_DEV</text><text class="sub" x="320" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="240" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="320" y="327" text-anchor="middle">:Approval1</text><text class="sub" x="320" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n old"><rect x="470" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="550" y="192" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="550" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="470" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="550" y="327" text-anchor="middle">:Approval2</text><text class="sub" x="550" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><g class="n old"><rect x="700" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="780" y="192" text-anchor="middle">:ACC_to_PRD</text><text class="sub" x="780" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="700" y="305" width="160" height="50" rx="25"></rect><text class="lbl" x="780" y="327" text-anchor="middle">:Approval3</text><text class="sub" x="780" y="343" text-anchor="middle">a :ReviewAndApproval</text></g><text class="el old" x="254.5" y="129" text-anchor="end">from</text><text class="el old" x="385.5" y="129" text-anchor="start">to</text><text class="el old onframe" x="328" y="266.5" text-anchor="start">requiresApproval</text><text class="el old" x="484.5" y="129" text-anchor="end">from</text><text class="el old" x="615.5" y="129" text-anchor="start">to</text><text class="el old onframe" x="558" y="266.5" text-anchor="start">requiresApproval</text><text class="el old" x="714.5" y="129" text-anchor="end">from</text><text class="el old" x="845.5" y="129" text-anchor="start">to</text><text class="el old onframe" x="788" y="266.5" text-anchor="start">requiresApproval</text><text class="el new onframe" x="435" y="163" text-anchor="middle">nextStep</text><text class="el new onframe" x="665" y="163" text-anchor="middle">nextStep</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>The clearest picture of "these steps are one process", with no extra arrows.</div>
+      <div><b>Cost</b>The diagram editor can't draw frames or groups yet, so this needs a new editor spec (for example, "draw <code>hasPart</code> sub-properties as containers"). draw.io supports containers, so copying to draw.io could keep the frame.</div>
+    </div>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Variant C</span>
+      <h2>Reuse the P-Plan vocabulary</h2>
+      <p><a href="https://www.opmw.org/model/p-plan/">P-Plan</a> is a small W3C-community ontology for plans and their steps, built on PROV-O. The process becomes a <code>p-plan:Plan</code>, each step points to it with <code>p-plan:isStepOfPlan</code>, and the order is <code>p-plan:isPrecededBy</code>. The arrows run from the steps to the plan, and from each step back to the one before it.</p>
+    </div>
+    <div class="diagram"><svg id="dC" viewBox="0 0 1000 380" role="img" aria-label="Productionization as a p-plan Plan; each step points to it with isStepOfPlan and to its predecessor with isPrecededBy"><defs><marker id="dC-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="dC-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e old" d="M299.4642857142857,170 L225.53571428571428,80" marker-end="url(#dC-a-old)"></path><path class="e old" d="M340.5357142857143,170 L414.4642857142857,80" marker-end="url(#dC-a-old)"></path><path class="e old" d="M529.4642857142857,170 L455.5357142857143,80" marker-end="url(#dC-a-old)"></path><path class="e old" d="M570.5357142857143,170 L644.4642857142857,80" marker-end="url(#dC-a-old)"></path><path class="e old" d="M759.4642857142857,170 L685.5357142857143,80" marker-end="url(#dC-a-old)"></path><path class="e old" d="M800.5357142857143,170 L874.4642857142857,80" marker-end="url(#dC-a-old)"></path><path class="e new" d="M362.5925925925926,220 L507.4074074074074,305" marker-end="url(#dC-a-new)"></path><path class="e new" d="M550,220 L550,305" marker-end="url(#dC-a-new)"></path><path class="e new" d="M737.4074074074074,220 L592.5925925925926,305" marker-end="url(#dC-a-new)"></path><path class="e new" d="M450,195 L420,195" marker-end="url(#dC-a-new)"></path><path class="e new" d="M680,195 L650,195" marker-end="url(#dC-a-new)"></path><g class="n old"><rect x="140" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="205" y="52" text-anchor="middle">:LAB</text><text class="sub" x="205" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="370" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="435" y="52" text-anchor="middle">:DEV</text><text class="sub" x="435" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="600" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="665" y="52" text-anchor="middle">:ACC</text><text class="sub" x="665" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="830" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="895" y="52" text-anchor="middle">:PRD</text><text class="sub" x="895" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="220" y="170" width="200" height="50" rx="25"></rect><text class="lbl" x="320" y="192" text-anchor="middle">:LAB_to_DEV</text><text class="sub" x="320" y="208" text-anchor="middle">a :PromotionStep, p-plan:Step</text></g><g class="n old"><rect x="450" y="170" width="200" height="50" rx="25"></rect><text class="lbl" x="550" y="192" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="550" y="208" text-anchor="middle">a :PromotionStep, p-plan:Step</text></g><g class="n old"><rect x="680" y="170" width="200" height="50" rx="25"></rect><text class="lbl" x="780" y="192" text-anchor="middle">:ACC_to_PRD</text><text class="sub" x="780" y="208" text-anchor="middle">a :PromotionStep, p-plan:Step</text></g><g class="n new"><rect x="455" y="305" width="190" height="50" rx="25"></rect><text class="lbl" x="550" y="327" text-anchor="middle">:Productionization</text><text class="sub" x="550" y="343" text-anchor="middle">a p-plan:Plan</text></g><text class="note" x="990" y="372" text-anchor="end">all three steps have p-plan:isStepOfPlan · approvals hidden here, unchanged</text><text class="el old" x="254.5" y="129" text-anchor="end">from</text><text class="el old" x="385.5" y="129" text-anchor="start">to</text><text class="el old" x="484.5" y="129" text-anchor="end">from</text><text class="el old" x="615.5" y="129" text-anchor="start">to</text><text class="el old" x="714.5" y="129" text-anchor="end">from</text><text class="el old" x="845.5" y="129" text-anchor="start">to</text><text class="el new" x="558" y="266.5" text-anchor="start">p-plan:isStepOfPlan</text><text class="el new" x="435" y="163" text-anchor="middle">p-plan:isPrecededBy</text><text class="el new" x="665" y="163" text-anchor="middle">p-plan:isPrecededBy</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>A standard vocabulary that other tools understand. It also fits Option 3 later: a real promotion becomes a <code>p-plan:Activity</code> that <code>p-plan:correspondsToStep</code> a step.</div>
+      <div><b>Cost</b>Adds an external namespace (and PROV-O behind it). Arrow directions are fixed by P-Plan.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>@prefix p-plan: &lt;http://purl.org/net/p-plan#&gt; .
+
+:Productionization a owl:NamedIndividual , p-plan:Plan ;
+    rdfs:label "productionization"@en .
+:PromotionStep rdfs:subClassOf p-plan:Step .
+
+:LAB_to_DEV p-plan:isStepOfPlan :Productionization .
+:DEV_to_ACC p-plan:isStepOfPlan :Productionization ; p-plan:isPrecededBy :LAB_to_DEV .
+:ACC_to_PRD p-plan:isStepOfPlan :Productionization ; p-plan:isPrecededBy :DEV_to_ACC .
+
+# A and C can be combined: keep :hasStep and declare
+# :hasStep owl:inverseOf p-plan:isStepOfPlan .</pre></details>
+  </figure>
+
+  <figure class="opt">
+    <div class="opt-head">
+      <span class="eyebrow">Variant D</span>
+      <h2>A class of productionization steps</h2>
+      <p>No process individual. The name lives in a class, <code>:ProductionizationStep</code>, a sub-class of <code>:PromotionStep</code>, and the three steps are typed with it.</p>
+    </div>
+    <div class="diagram"><svg id="dD" viewBox="0 0 1000 380" role="img" aria-label="The three promotion steps are typed as ProductionizationStep, a sub-class of PromotionStep"><defs><marker id="dD-a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-new" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="dD-a-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-old" d="M0,0 L10,5 L0,10 z"></path></marker></defs><path class="e old" d="M299.4642857142857,170 L225.53571428571428,80" marker-end="url(#dD-a-old)"></path><path class="e old" d="M340.5357142857143,170 L414.4642857142857,80" marker-end="url(#dD-a-old)"></path><path class="e old" d="M529.4642857142857,170 L455.5357142857143,80" marker-end="url(#dD-a-old)"></path><path class="e old" d="M570.5357142857143,170 L644.4642857142857,80" marker-end="url(#dD-a-old)"></path><path class="e old" d="M759.4642857142857,170 L685.5357142857143,80" marker-end="url(#dD-a-old)"></path><path class="e old" d="M800.5357142857143,170 L874.4642857142857,80" marker-end="url(#dD-a-old)"></path><path class="e new" d="M362.5925925925926,220 L507.4074074074074,305" marker-end="url(#dD-a-new)"></path><path class="e new" d="M550,220 L550,305" marker-end="url(#dD-a-new)"></path><path class="e new" d="M737.4074074074074,220 L592.5925925925926,305" marker-end="url(#dD-a-new)"></path><g class="n old"><rect x="140" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="205" y="52" text-anchor="middle">:LAB</text><text class="sub" x="205" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="370" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="435" y="52" text-anchor="middle">:DEV</text><text class="sub" x="435" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="600" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="665" y="52" text-anchor="middle">:ACC</text><text class="sub" x="665" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="830" y="30" width="130" height="50" rx="25"></rect><text class="lbl" x="895" y="52" text-anchor="middle">:PRD</text><text class="sub" x="895" y="68" text-anchor="middle">environment</text></g><g class="n old"><rect x="240" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="320" y="192" text-anchor="middle">:LAB_to_DEV</text><text class="sub" x="320" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="470" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="550" y="192" text-anchor="middle">:DEV_to_ACC</text><text class="sub" x="550" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n old"><rect x="700" y="170" width="160" height="50" rx="25"></rect><text class="lbl" x="780" y="192" text-anchor="middle">:ACC_to_PRD</text><text class="sub" x="780" y="208" text-anchor="middle">a :PromotionStep</text></g><g class="n new"><rect x="445" y="305" width="210" height="50" rx="2"></rect><text class="lbl" x="550" y="327" text-anchor="middle">:ProductionizationStep</text><text class="sub" x="550" y="343" text-anchor="middle">⊑ :PromotionStep</text></g><text class="note" x="990" y="372" text-anchor="end">all three steps typed as :ProductionizationStep · approvals hidden here, unchanged</text><text class="el old" x="254.5" y="129" text-anchor="end">from</text><text class="el old" x="385.5" y="129" text-anchor="start">to</text><text class="el old" x="484.5" y="129" text-anchor="end">from</text><text class="el old" x="615.5" y="129" text-anchor="start">to</text><text class="el old" x="714.5" y="129" text-anchor="end">from</text><text class="el old" x="845.5" y="129" text-anchor="start">to</text><text class="el new" x="558" y="266.5" text-anchor="start">a</text></svg></div>
+    <div class="tradeoffs">
+      <div><b>Good for</b>The smallest change: one class and three type statements.</div>
+      <div><b>Missing</b>The process itself can't be described (owner, definition, status), and the order isn't stated anywhere. If a second process with other steps comes along, it needs its own class.</div>
+    </div>
+    <details><summary>Turtle</summary><pre>:ProductionizationStep a owl:Class ;
+    rdfs:subClassOf :PromotionStep ;
+    rdfs:label "productionization step"@en .
+
+:LAB_to_DEV , :DEV_to_ACC , :ACC_to_PRD a :ProductionizationStep .</pre></details>
+  </figure>
+
+  <section>
+    <h2>Side by side</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Variant</th><th>Process is a thing you can describe</th><th>Step order stated</th><th>Draws in the editor today</th><th>New vocabulary</th></tr></thead>
+      <tbody>
+        <tr><td>A · process individual</td><td>Yes</td><td>Yes (<code>nextStep</code>, or inferred)</td><td>Yes</td><td>None</td></tr>
+        <tr><td>B · frame (drawing of A)</td><td>Yes</td><td>Yes</td><td>No, needs an editor spec</td><td>None</td></tr>
+        <tr><td>C · P-Plan</td><td>Yes</td><td>Yes (<code>isPrecededBy</code>)</td><td>Yes</td><td>P-Plan, PROV-O</td></tr>
+        <tr><td>D · class</td><td>No</td><td>No</td><td>Yes</td><td>None</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lede">Recommendation: model it as A now, since it draws today. Add <code>:hasStep owl:inverseOf p-plan:isStepOfPlan</code> if you want P-Plan compatibility. Treat the frame (B) as a later diagram-editor feature.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const W = 150, H = 50;
+  function clip(n, tx, ty) {
+    const dx = tx - n.x, dy = ty - n.y;
+    const hw = (n.w || W) / 2, hh = (n.h || H) / 2;
+    const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+    return [n.x + dx * t, n.y + dy * t];
+  }
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function draw(id, nodes, edges, notes, frame) {
+    const svg = document.getElementById(id);
+    const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+    let out = `<defs>${["new", "old"].map(s =>
+      `<marker id="${id}-a-${s}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-${s}" d="M0,0 L10,5 L0,10 z"/></marker>`).join("")}</defs>`;
+    if (frame) {
+      out += `<g class="frame"><rect x="${frame.x}" y="${frame.y}" width="${frame.w}" height="${frame.h}" rx="6"/>` +
+        `<text class="lbl" x="${frame.x + 14}" y="${frame.y + frame.h - 26}">${esc(frame.label)}</text>` +
+        `<text class="sub" x="${frame.x + 14}" y="${frame.y + frame.h - 10}">${esc(frame.sub)}</text></g>`;
+    }
+    let labels = "";
+    for (const e of edges) {
+      const a = byId[e.from], b = byId[e.to];
+      const p1 = clip(a, b.x, b.y), p2 = clip(b, a.x, a.y);
+      const t = e.t ?? 0.5;
+      const mx = p1[0] + (p2[0] - p1[0]) * t, my = p1[1] + (p2[1] - p1[1]) * t;
+      const s = e.s || "new";
+      out += `<path class="e ${s}" d="M${p1} L${p2}" marker-end="url(#${id}-a-${s})"/>`;
+      if (e.label) {
+        const o = e.o || [0, -8];
+        labels += `<text class="el ${s}${e.onframe ? " onframe" : ""}" x="${mx + o[0]}" y="${my + o[1]}" text-anchor="${e.anchor || "middle"}">${esc(e.label)}</text>`;
+      }
+    }
+    for (const n of nodes) {
+      const w = n.w || W, h = n.h || H;
+      const rx = n.kind === "class" ? 2 : h / 2;
+      out += `<g class="n ${n.s || "new"}"><rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="${rx}"/>`;
+      out += `<text class="lbl" x="${n.x}" y="${n.y - 3}" text-anchor="middle">${esc(n.label)}</text>`;
+      out += `<text class="sub" x="${n.x}" y="${n.y + 13}" text-anchor="middle">${esc(n.sub)}</text></g>`;
+    }
+    for (const t of notes || []) out += `<text class="note" x="${t.x}" y="${t.y}" text-anchor="${t.anchor || "start"}">${esc(t.text)}</text>`;
+    svg.innerHTML = out + labels;
+  }
+
+  // Option 2 base: environments, steps, approvals (all grey = already there)
+  const ENV = [["LAB", 205], ["DEV", 435], ["ACC", 665], ["PRD", 895]];
+  const STEPS = [["LAB", "DEV", 320, 1], ["DEV", "ACC", 550, 2], ["ACC", "PRD", 780, 3]];
+  function base(opts = {}) {
+    const stepSub = opts.stepSub || "a :PromotionStep";
+    const nodes = ENV.map(([k, x]) => ({ id: k, x, y: 55, label: `:${k}`, sub: "environment", s: "old", w: 130 }));
+    const edges = [];
+    for (const [f, t, x, i] of STEPS) {
+      const sid = `${f}_${t}`;
+      nodes.push({ id: sid, x, y: 195, label: `:${f}_to_${t}`, sub: stepSub, s: "old", w: 160 });
+      edges.push({ from: sid, to: f, s: "old", label: "from", anchor: "end", o: [-8, 4] });
+      edges.push({ from: sid, to: t, s: "old", label: "to", anchor: "start", o: [8, 4] });
+      if (!opts.noApprovals) {
+        nodes.push({ id: `A${i}`, x, y: 330, label: `:Approval${i}`, sub: "a :ReviewAndApproval", s: "old", w: 160 });
+        edges.push({ from: sid, to: `A${i}`, s: "old", label: "requiresApproval", anchor: "start", o: [8, 4], onframe: opts.onframe });
+      }
+    }
+    return { nodes, edges };
+  }
+  const chain = (label, reverse, onframe) => [["LAB_DEV", "DEV_ACC"], ["DEV_ACC", "ACC_PRD"]].map(([a, b]) =>
+    ({ from: reverse ? b : a, to: reverse ? a : b, label, o: [0, -32], onframe }));
+
+  // A: process individual + hasStep + nextStep
+  {
+    const { nodes, edges } = base();
+    nodes.push({ id: "P", x: 95, y: 300, label: ":Productionization", sub: "a :Process", w: 170 });
+    for (const [f, t] of STEPS) edges.push({ from: "P", to: `${f}_${t}`, label: "hasStep", t: 0.82, anchor: "end", o: [-6, 2] });
+    edges.push(...chain("nextStep"));
+    draw("dA", nodes, edges, [{ x: 990, y: 372, anchor: "end", text: ":hasStep ⊑ :hasPart" }]);
+  }
+
+  // B: same model, drawn as a frame
+  {
+    const { nodes, edges } = base({ onframe: true });
+    edges.push(...chain("nextStep", false, true));
+    draw("dB", nodes, edges, [], { x: 222, y: 150, w: 700, h: 262, label: ":Productionization", sub: "a :Process · its :hasStep links drawn as this frame" });
+  }
+
+  // C: P-Plan (approvals hidden so the plan links stay readable)
+  {
+    const { nodes, edges } = base({ noApprovals: true, stepSub: "a :PromotionStep, p-plan:Step" });
+    nodes.forEach(n => { if (n.sub && n.sub.startsWith("a :Promotion")) n.w = 200; });
+    nodes.push({ id: "P", x: 550, y: 330, label: ":Productionization", sub: "a p-plan:Plan", w: 190 });
+    for (const [f, t] of STEPS) edges.push({ from: `${f}_${t}`, to: "P" });
+    edges[edges.length - 2].label = "p-plan:isStepOfPlan";
+    edges[edges.length - 2].anchor = "start"; edges[edges.length - 2].o = [8, 4];
+    edges.push(...chain("p-plan:isPrecededBy", true));
+    draw("dC", nodes, edges, [{ x: 990, y: 372, anchor: "end", text: "all three steps have p-plan:isStepOfPlan · approvals hidden here, unchanged" }]);
+  }
+
+  // D: class of productionization steps
+  {
+    const { nodes, edges } = base({ noApprovals: true });
+    nodes.push({ id: "C", x: 550, y: 330, label: ":ProductionizationStep", sub: "⊑ :PromotionStep", kind: "class", w: 210 });
+    for (const [f, t] of STEPS) edges.push({ from: `${f}_${t}`, to: "C" });
+    edges[edges.length - 2].label = "a"; edges[edges.length - 2].anchor = "start"; edges[edges.length - 2].o = [8, 4];
+    draw("dD", nodes, edges, [{ x: 990, y: 372, anchor: "end", text: "all three steps typed as :ProductionizationStep · approvals hidden here, unchanged" }]);
+  }
+})();
+</script>
+
+</body></html>
