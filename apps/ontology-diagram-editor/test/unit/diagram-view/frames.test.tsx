@@ -61,12 +61,13 @@ describe("frames in the diagram view (FR-6)", () => {
     expect(container.querySelector(`g.frame[data-key="${E}"] text.frame-type`)!.textContent).toBe("class");
   });
 
-  it("the border band and label take pointer events, the interior does not", () => {
+  it("the whole frame takes pointer events: interior, border band and label (FR-11, idea Q31)", () => {
     const { container } = view();
     const frame = container.querySelector(`g.frame[data-key="${P}"]`)!;
     expect(frame.querySelector("rect.frame-box")!.getAttribute("pointer-events")).toBe("none");
     const band = frame.querySelector("rect.frame-hit")!;
-    expect(band.getAttribute("pointer-events")).toBe("stroke");
+    expect(band.getAttribute("pointer-events")).toBe("all");
+    expect(band.getAttribute("fill")).toBe("transparent");
     expect(band.getAttribute("stroke-width")).toBe("10");
     expect(frame.querySelector("rect.frame-label-hit")).not.toBeNull();
   });

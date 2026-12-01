@@ -223,13 +223,37 @@ describe("frame gestures (spec 0006 FR-9, FR-11)", () => {
     expect(result.nodes[F]).toMatchObject({ x: 0, y: 0 });
   });
 
-  it("the interior acts as the canvas: a rubberband selects enclosed shapes, one around the frame selects it", () => {
-    const { container, onSelect } = frameSetup();
-    // The frame interior has no pointer events, so the press lands on the background.
-    const bg = container.querySelector("rect.background")!;
-    drag(bg, [30, 30], [300, 150]);
-    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [M, X] });
-    drag(bg, [-10, -10], [420, 320]);
+  // jsdom does not hit-test, so these presses go to the frame's hit rect directly; that the
+  // interior reaches it in a browser is checked by frames.test.tsx (pointer-events) and the e2e test.
+  const frameHit = (c: Element) => c.querySelector(`g.frame[data-key="${F}"] rect.frame-hit`)!;
+
+  it("a click in the empty interior selects the frame (FR-11, idea Q31)", () => {
+    const { container, onSelect, onEdit } = frameSetup();
+    drag(frameHit(container), [300, 250], [300, 250]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [F] });
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("a drag from the interior of a selected frame moves it with its members", () => {
+    const { container, onEdit } = frameSetup({ selection: { kind: "nodes", keys: [F] } });
+    drag(frameHit(container), [300, 250], [340, 270]);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    const result = onEdit.mock.calls[0]![0](flayout);
+    expect(result.nodes[F]).toMatchObject({ x: 40, y: 20 });
+    expect(result.nodes[M]).toMatchObject({ x: 80, y: 60 });
+    expect(result.nodes[X]).toEqual(flayout.nodes[X]);
+  });
+
+  it("Alt+drag from the interior starts a rubberband; one around the frame on the canvas selects it", () => {
+    const { container, onSelect, onEdit } = frameSetup();
+    const alt = { button: 0, altKey: true, pointerId: 1 };
+    fireEvent.pointerDown(frameHit(container), { ...alt, clientX: 30, clientY: 30 });
+    fireEvent.pointerMove(window, { ...alt, clientX: 150, clientY: 90 });
+    fireEvent.pointerMove(window, { ...alt, clientX: 300, clientY: 150 });
+    fireEvent.pointerUp(window, { ...alt, clientX: 300, clientY: 150 });
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "nodes", keys: expect.arrayContaining([M, X]) }));
+    drag(container.querySelector("rect.background")!, [-10, -10], [420, 320]);
     expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [F, M, X] });
   });
 });

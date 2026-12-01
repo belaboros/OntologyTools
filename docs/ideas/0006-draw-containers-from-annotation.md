@@ -257,3 +257,10 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** Loosen it (Recommended) · Remove AC-14 · Loosen + refresh fixture
 **A:** Loosen. The *.owl.ttl files will be edited both by me and you. Your modifications should not prevent me working with them.
 **Effect:** FR-14 and AC-14 loosened: v5 parses and holds the `:drawAs` declaration and the two `drawAs "container"` annotations. No v4 hash, no exact v4→v5 diff, no fixture-equality check; the fixture stays a frozen copy for the editor's tests.
+
+### 2026-12-01 · follow-up · Q31
+**Asked by:** Claude
+**Q:** [Claude] Spec 0006 FR-11 makes a frame's empty interior act like empty canvas, which causes both bugs the user reported (Bug-1: a tap inside a frame does not select it, unlike draw.io; Bug-2: a selected frame cannot be dragged from inside, while a selected node can). How should the interior behave?
+**Options offered:** Like draw.io (Recommended): a click inside selects the frame, a drag from inside moves it with its members, Alt+drag starts a rubberband · Select only, no drag · Keep as specified
+**A:** Like draw.io.
+**Effect:** FR-11 and AC-11 changed: the whole frame (border, interior, name) takes presses like a node; a press on a member or a nested frame goes to that shape; Alt+drag from inside starts a rubberband, as on a node. App ADR superseding ADR-0008's hit-testing point.

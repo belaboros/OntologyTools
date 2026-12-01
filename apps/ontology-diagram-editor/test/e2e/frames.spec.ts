@@ -69,24 +69,34 @@ async function bandPoint(page: Page, key: string): Promise<Point> {
   return left;
 }
 
-/** A point inside the frame where the press reaches the canvas, nearest the given corner. */
+/** A point in the frame's empty interior (the topmost element is the frame itself), nearest the given corner. */
 async function interiorPoint(page: Page, key: string, corner: "top-left" | "bottom-right"): Promise<Point> {
   const b = await screenBox(page, key);
-  const inner = { x: b.x + 7, y: b.y + 7, w: b.w - 14, h: b.h - 14 };
-  const point =
-    corner === "top-left"
-      ? await findPoint(page, { ...inner, w: inner.w / 2, h: inner.h / 2 }, key, "background")
-      : await page.evaluate(
-          ({ inner }) => {
-            for (let y = inner.y + inner.h; y >= inner.y; y -= 3) {
-              for (let x = inner.x + inner.w; x >= inner.x; x -= 3) if (document.elementFromPoint(x, y)?.classList.contains("background")) return [x, y] as [number, number];
-            }
-            return undefined;
-          },
-          { inner },
-        );
+  const inner = { x: b.x + 12, y: b.y + 12, w: b.w - 24, h: b.h - 24 };
+  const point = await page.evaluate(
+    ({ inner, key, reverse }) => {
+      const isFrame = (el: Element | null) => !!el && el.classList.contains("frame-hit") && el.closest("g.frame")?.getAttribute("data-key") === key;
+      for (let i = 0; i <= inner.h; i += 3) {
+        const y = reverse ? inner.y + inner.h - i : inner.y + i;
+        for (let j = 0; j <= inner.w; j += 3) {
+          const x = reverse ? inner.x + inner.w - j : inner.x + j;
+          if (isFrame(document.elementFromPoint(x, y))) return [x, y] as [number, number];
+        }
+      }
+      return undefined;
+    },
+    { inner, key, reverse: corner === "bottom-right" },
+  );
   if (!point) throw new Error(`no free interior point in ${key}`);
   return point;
+}
+
+async function dragMouse(page: Page, [x0, y0]: Point, [x1, y1]: Point): Promise<void> {
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 3 });
+  await page.mouse.move(x1, y1, { steps: 3 });
+  await page.mouse.up();
 }
 
 const inside = (outer: Box, inner: Box, pad = 0, bottomPad = pad) =>
@@ -185,22 +195,33 @@ test.describe("frames (spec 0006)", () => {
     await expect(frameLocator(page, E)).toHaveClass(/selected/);
     await expect(page.locator(".line.hl").first()).toContainText(":Environment a owl:Class");
 
-    // A click on the empty interior clears the selection.
+    // A click on the canvas clears the selection; one on the empty interior selects the owner (idea 0006 Q31).
+    const sb0 = await screenBox(page, E);
+    const free = await findPoint(page, { x: sb0.x - 40, y: sb0.y - 40, w: 30, h: 30 }, E, "background");
+    if (!free) throw new Error("no free canvas point above-left of the frame");
+    await page.mouse.click(free[0], free[1]);
+    await expect(page.locator("g.frame.selected, g.node.selected")).toHaveCount(0);
     const [ix, iy] = await interiorPoint(page, E, "top-left");
     await page.mouse.click(ix, iy);
-    await expect(page.locator("g.frame.selected, g.node.selected")).toHaveCount(0);
+    await expect(frameLocator(page, E)).toHaveClass(/selected/);
+    await expect(page.locator("g.node.selected")).toHaveCount(0);
 
-    // A rubberband started in the interior selects the enclosed nodes only.
+    // A click on a member inside selects the member, not the frame.
+    await page.locator(`g.node[data-key="${ENVS[0]}"]`).click();
+    await expect(page.locator(`g.node[data-key="${ENVS[0]}"]`)).toHaveClass(/selected/);
+    await expect(frameLocator(page, E)).not.toHaveClass(/selected/);
+
+    // An Alt+drag started in the interior is an intersect rubberband: it selects the members it
+    // touches (and the frame it lies in) and moves nothing.
+    const before = await frameBox(page, E);
     const [ex, ey] = await interiorPoint(page, E, "bottom-right");
-    await page.mouse.move(ix, iy);
-    await page.mouse.down();
-    await page.mouse.move((ix + ex) / 2, (iy + ey) / 2, { steps: 3 });
-    await page.mouse.move(ex, ey, { steps: 3 });
-    await page.mouse.up();
+    await page.keyboard.down("Alt");
+    await dragMouse(page, [ix, iy], [ex, ey]);
+    await page.keyboard.up("Alt");
     const selected = await page.locator("g.node.selected").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-key")));
     expect(selected.length).toBeGreaterThan(0);
     for (const k of selected) expect(ENVS).toContain(k);
-    await expect(frameLocator(page, E)).not.toHaveClass(/selected/);
+    expect(await frameBox(page, E)).toEqual(before);
 
     // A rubberband that fully encloses the frame selects it.
     const sb = await screenBox(page, E);
@@ -212,5 +233,18 @@ test.describe("frames (spec 0006)", () => {
     await page.mouse.move(sb.x + sb.w + 10, sb.y + sb.h + 10, { steps: 3 });
     await page.mouse.up();
     await expect(frameLocator(page, E)).toHaveClass(/selected/);
+
+    // A drag started in the interior moves the frame and its members by the same amount.
+    const g0 = await geometry(page);
+    const f0 = await frameBox(page, E);
+    const [mx, my] = await interiorPoint(page, E, "bottom-right");
+    await dragMouse(page, [mx, my], [mx + 60, my + 40]);
+    await expect.poll(async () => (await frameBox(page, E)).x).not.toBe(f0.x);
+    const f1 = await frameBox(page, E);
+    const g1 = await geometry(page);
+    const [dx, dy] = [f1.x - f0.x, f1.y - f0.y];
+    expect(dx).toBeGreaterThan(0);
+    expect(dy).toBeGreaterThan(0);
+    for (const m of ENVS) expect([g1.nodes[m]!.x - g0.nodes[m]!.x, g1.nodes[m]!.y - g0.nodes[m]!.y], m).toEqual([dx, dy]);
   });
 });

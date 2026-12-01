@@ -214,7 +214,7 @@ sequenceDiagram
     participant L as layout-editing
     participant Sh as app-shell
     participant Se as session
-    U->>V: press on a shape or a frame's border band or label (Shift adds it, Cmd/Ctrl only toggles, Alt starts a rubberband, Space/right button pans; a frame's interior acts as the canvas)
+    U->>V: press on a shape or anywhere on a frame (Shift adds it, Cmd/Ctrl only toggles, Alt starts a rubberband, Space/right button pans; a frame takes presses like a node, ADR-0009)
     V->>V: startGesture: move the selection, or select the shape alone first; a selected frame's handle starts a resize
     loop every pointer move beyond 4 px
         V->>V: snapMove: grid, alignment and equal-spacing guides against the other drawn shapes, a moved frame's members excluded (Alt: off, Shift: one axis)

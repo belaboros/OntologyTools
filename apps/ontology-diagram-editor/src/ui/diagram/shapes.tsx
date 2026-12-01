@@ -77,15 +77,16 @@ export interface FrameShapeProps {
 
 /**
  * An owner drawn as a frame (spec 0006 FR-6): a rounded box, its name and type line at the
- * bottom-left. Only the border band and the label take pointer events (FR-11); the interior lets
- * presses through to the canvas.
+ * bottom-left. The whole frame takes pointer events, as a container in draw.io (FR-11, idea Q31):
+ * the interior, the border band (which reaches a little outside the box) and the label. Members and
+ * nested frames are drawn on top, so a press on them reaches them first.
  */
 export function FrameShape({ node, box, selected, labelWidth, scale, onPointerDown }: FrameShapeProps) {
   return (
     <g class={`frame frame-${node.kind}${selected ? " selected" : ""}`} data-key={node.key} transform={`translate(${box.x} ${box.y})`}>
       <title>{node.iri}</title>
       <rect class="frame-box" width={box.w} height={box.h} rx={FRAME_RADIUS} pointer-events="none" />
-      <rect class="frame-hit hit" width={box.w} height={box.h} rx={FRAME_RADIUS} fill="none" stroke="transparent" stroke-width={FRAME_HIT_BAND / scale} pointer-events="stroke" onPointerDown={onPointerDown} />
+      <rect class="frame-hit hit" width={box.w} height={box.h} rx={FRAME_RADIUS} fill="transparent" stroke="transparent" stroke-width={FRAME_HIT_BAND / scale} pointer-events="all" onPointerDown={onPointerDown} />
       <rect class="frame-label-hit hit" x={FRAME_LABEL_INSET} y={box.h - 40} width={labelWidth} height={34} fill="transparent" onPointerDown={onPointerDown} />
       <text class="frame-name" x={FRAME_LABEL_INSET} y={box.h - 26}>
         {node.label}

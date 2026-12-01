@@ -14,3 +14,4 @@ Create one with `/adr --app ontology-diagram-editor <decision>`, from [the templ
 | [0006](0006-copy-for-drawio-as-generated-graph-model-xml.md) | Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API | accepted | 2026-11-30 |
 | [0007](0007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | accepted | 2026-11-30 |
 | [0008](0008-frames-in-the-visible-graph-and-the-layout.md) | Resolve frames in `visibleGraph`, draw the owner's box as the frame, and lay frames out as ELK compound nodes | accepted | 2026-11-30 |
+| [0009](0009-whole-frame-takes-pointer-events.md) | Let the whole frame take pointer events, as a draw.io container (supersedes ADR-0008's hit-testing point) | accepted | 2026-12-01 |
