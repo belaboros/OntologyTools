@@ -9,6 +9,8 @@ Create one with `/adr --app ontology-diagram-editor <decision>`, from [the templ
 | [0001](0001-thin-local-server-browser-does-the-work.md) | Use a thin local Node server and do all ontology work in a TypeScript browser app | accepted | 2026-11-29 |
 | [0002](0002-own-svg-renderer-and-layout-model-with-elk.md) | Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts | accepted | 2026-11-29 |
 | [0003](0003-layout-file-format-v1.md) | Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI | superseded by [0004](0004-layout-file-per-visibility-level.md) | 2026-11-29 |
-| [0004](0004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | accepted | 2026-11-30 |
+| [0004](0004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | superseded by [0007](0007-layout-file-format-v2-with-frames.md) | 2026-11-30 |
 | [0005](0005-drawio-interaction-parity-by-reimplementation.md) | Match draw.io v32.7.7 interaction by re-implementing it in diagram-view, checked by recorded scenarios | accepted | 2026-11-30 |
 | [0006](0006-copy-for-drawio-as-generated-graph-model-xml.md) | Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API | accepted | 2026-11-30 |
+| [0007](0007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | accepted | 2026-11-30 |
+| [0008](0008-frames-in-the-visible-graph-and-the-layout.md) | Resolve frames in `visibleGraph`, draw the owner's box as the frame, and lay frames out as ELK compound nodes | accepted | 2026-11-30 |

@@ -119,3 +119,19 @@ describe("diagram keyboard (AC-15, AC-25, AC-26)", () => {
     expect(onCopy).not.toHaveBeenCalled();
   });
 });
+
+describe("frames and the keyboard (spec 0006 FR-9)", () => {
+  it("nudging a frame moves its members", async () => {
+    const { visibleGraph } = await import("../../../src/model/index.ts");
+    const fnodes: DiagramNode[] = ["F", "M"].map((k) => ({ key: k, kind: "individual", label: k, iri: k, level: 1 }));
+    const graph = visibleGraph({ nodes: fnodes, edges: [{ key: "assertion F has M", kind: "assertion", source: "F", target: "M", predicate: "has", label: "has", definedBy: "F", frameLink: true }] }, 4);
+    const flayout: Layout = { nodes: { F: { x: 0, y: 0, w: 300, h: 200 }, M: { x: 40, y: 40, w: 80, h: 32 } }, edges: {}, frames: ["F"] };
+    const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
+    const { container } = render(<DiagramView graph={graph} layout={flayout} selection={{ kind: "nodes", keys: ["F"] }} onEdit={onEdit} onSelect={() => undefined} mac />);
+    fireEvent.keyDown(container.querySelector("svg")!, { key: "ArrowDown", shiftKey: true });
+    const result = onEdit.mock.calls[0]![0](flayout);
+    expect(result.nodes.F).toMatchObject({ x: 0, y: 10 });
+    expect(result.nodes.M).toMatchObject({ x: 40, y: 50 });
+  });
+});
+

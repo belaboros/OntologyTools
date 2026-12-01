@@ -1,9 +1,23 @@
 // Full auto-layout with ELK (FR-10): layered algorithm, orthogonal routing, edge-label placement.
 // The result is converted to the app's own integer Layout; any route that does not survive the
-// conversion is replaced by routeBetween, so every route satisfies the invariant.
+// conversion is replaced by routeBetween, so every route satisfies the invariant. Frames (spec 0006
+// FR-8, ADR-0008) are ELK compound nodes with their members as children, in root coordinates; if
+// ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import type { Box, DiagramEdge, DiagramNode, EdgeRoute, Layout, Point } from "../model/index.ts";
-import { isCleanRoute, labelAnchor, laneOf, normaliseRoute, routeBetween } from "../layout/index.ts";
+import { EMPTY_FRAME_TREE, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
+import {
+  FRAME_LABEL_BAND,
+  FRAME_PADDING,
+  frameContext,
+  growFrames,
+  isCleanRoute,
+  labelAnchor,
+  laneOf,
+  minFrameBox,
+  normaliseRoute,
+  routeBetween,
+  type FrameContext,
+} from "../layout/index.ts";
 
 /** Width of a text in pixels (canvas measureText in the browser, an estimate in tests). */
 export type TextMeasurer = (text: string) => number;
@@ -43,14 +57,67 @@ export function nodeSize(label: string, measure: TextMeasurer): { w: number; h: 
   return { w: Math.max(NODE_MIN_WIDTH, Math.ceil(measure(label)) + NODE_PADDING), h: NODE_HEIGHT };
 }
 
-function elkGraph(graph: { nodes: DiagramNode[]; edges: DiagramEdge[] }, measure: TextMeasurer): ElkNode {
+/** The graph auto-layout takes: a visible graph, frames optional. */
+export interface LayoutGraph {
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+  frames?: FrameTree;
+}
+
+/** Root options added for a graph with frames (plan 0006). */
+const COMPOUND_OPTIONS: Record<string, string> = {
+  "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+  "elk.json.shapeCoords": "ROOT",
+  "elk.json.edgeCoords": "ROOT",
+};
+
+const FRAME_ELK_PADDING = `[top=${FRAME_PADDING},left=${FRAME_PADDING},bottom=${FRAME_PADDING + FRAME_LABEL_BAND},right=${FRAME_PADDING}]`;
+
+function frameOptions(ctx: FrameContext, key: string): Record<string, string> {
+  const min = minFrameBox({ nodes: {}, edges: {} }, ctx, key);
+  return { "elk.padding": FRAME_ELK_PADDING, "elk.nodeSize.constraints": "MINIMUM_SIZE", "elk.nodeSize.minimum": `(${min.w}, ${min.h})` };
+}
+
+/** The ELK node of `n`: a plain box, or (with `nested`) a compound node holding its members. */
+function elkNode(n: DiagramNode, measure: TextMeasurer, ctx: FrameContext | undefined, children: Map<string, ElkNode[]>): ElkNode {
+  const kids = children.get(n.key);
+  if (!ctx || !kids) {
+    const size = nodeSize(n.label, measure);
+    return { id: n.key, width: size.w, height: size.h };
+  }
+  return { id: n.key, layoutOptions: frameOptions(ctx, n.key), children: kids };
+}
+
+/** Root children of the ELK graph; with frames, every member nested in its frame. */
+function elkChildren(graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): ElkNode[] {
+  const parent = ctx?.tree.parent ?? new Map<string, string>();
+  const children = new Map<string, ElkNode[]>((ctx?.tree.frames ?? []).map((f) => [f.key, []]));
+  const byKey = new Map(graph.nodes.map((n) => [n.key, n]));
+  // Deepest first, so a nested frame's children are complete before it is built.
+  const order = [...graph.nodes].sort((a, b) => depth(parent, b.key) - depth(parent, a.key));
+  const roots: ElkNode[] = [];
+  for (const n of order) {
+    const elk = elkNode(byKey.get(n.key)!, measure, ctx, children);
+    const owner = parent.get(n.key);
+    (owner !== undefined && children.has(owner) ? children.get(owner)! : roots).push(elk);
+  }
+  const rank = new Map(graph.nodes.map((n, i) => [n.key, i]));
+  const byModelOrder = (a: ElkNode, b: ElkNode) => rank.get(a.id)! - rank.get(b.id)!;
+  for (const list of children.values()) list.sort(byModelOrder);
+  return roots.sort(byModelOrder);
+}
+
+function depth(parent: ReadonlyMap<string, string>, key: string): number {
+  let d = 0;
+  for (let p = parent.get(key); p !== undefined; p = parent.get(p)) d++;
+  return d;
+}
+
+function elkGraph(graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): ElkNode {
   return {
     id: "root",
-    layoutOptions: ELK_OPTIONS,
-    children: graph.nodes.map((n) => {
-      const size = nodeSize(n.label, measure);
-      return { id: n.key, width: size.w, height: size.h };
-    }),
+    layoutOptions: ctx ? { ...ELK_OPTIONS, ...COMPOUND_OPTIONS } : ELK_OPTIONS,
+    children: elkChildren(graph, measure, ctx),
     edges: graph.edges.map((e) => ({
       id: e.key,
       sources: [e.source],
@@ -89,21 +156,54 @@ async function bundledElk(): Promise<ElkLike> {
 }
 
 function boxOf(child: ElkNode): Box {
-  return { x: Math.round(child.x ?? 0), y: Math.round(child.y ?? 0), w: child.width ?? 0, h: child.height ?? 0 };
+  return { x: Math.round(child.x ?? 0), y: Math.round(child.y ?? 0), w: Math.round(child.width ?? 0), h: Math.round(child.height ?? 0) };
 }
 
-export async function autoLayout(
-  graph: { nodes: DiagramNode[]; edges: DiagramEdge[] },
-  options: AutoLayoutOptions,
-): Promise<Layout> {
+/** Every node box of the ELK result, nested ones included (root coordinates). */
+function collectBoxes(node: ElkNode, into: Layout["nodes"]): void {
+  for (const child of node.children ?? []) {
+    into[child.id] = boxOf(child);
+    collectBoxes(child, into);
+  }
+}
+
+/** ELK edges by id; with hierarchy handling ELK may report an edge inside a compound node. */
+function collectEdges(node: ElkNode, into: Map<string, ElkExtendedEdge>): void {
+  for (const e of node.edges ?? []) into.set(e.id, e);
+  for (const child of node.children ?? []) collectEdges(child, into);
+}
+
+/** Frame context of a graph with frames, or undefined without. */
+function contextOf(graph: LayoutGraph, measure: TextMeasurer): FrameContext | undefined {
+  const frames = graph.frames ?? EMPTY_FRAME_TREE;
+  return frames.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure) : undefined;
+}
+
+async function runElk(elk: ElkLike, graph: LayoutGraph, measure: TextMeasurer, ctx: FrameContext | undefined): Promise<ElkNode> {
+  if (!ctx) return elk.layout(elkGraph(graph, measure, undefined));
+  try {
+    return await elk.layout(elkGraph(graph, measure, ctx));
+  } catch {
+    return elk.layout(elkGraph(graph, measure, undefined)); // flat fallback; frames are grown below
+  }
+}
+
+function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undefined): Layout {
   const layout: Layout = { nodes: {}, edges: {} };
-  if (!graph.nodes.length) return layout;
-  const elk = options.elk ?? (await bundledElk());
-  const result = await elk.layout(elkGraph(graph, options.measure));
-  for (const child of result.children ?? []) layout.nodes[child.id] = boxOf(child);
+  collectBoxes(result, layout.nodes);
+  if (ctx) layout.frames = ctx.tree.frames.map((f) => f.key).sort();
   // Every edge key goes in first, so lanes of fallback routes are counted over all parallel edges.
   for (const edge of graph.edges) layout.edges[edge.key] = { points: [] };
-  const byId = new Map((result.edges ?? []).map((e) => [e.id, e]));
+  const byId = new Map<string, ElkExtendedEdge>();
+  collectEdges(result, byId);
   for (const edge of graph.edges) layout.edges[edge.key] = convertEdge(byId.get(edge.key) ?? { id: edge.key, sources: [], targets: [] }, layout, edge);
   return layout;
+}
+
+export async function autoLayout(graph: LayoutGraph, options: AutoLayoutOptions): Promise<Layout> {
+  if (!graph.nodes.length) return { nodes: {}, edges: {} };
+  const elk = options.elk ?? (await bundledElk());
+  const ctx = contextOf(graph, options.measure);
+  const layout = toLayout(await runElk(elk, graph, options.measure, ctx), graph, ctx);
+  return ctx ? growFrames(layout, ctx) : layout;
 }

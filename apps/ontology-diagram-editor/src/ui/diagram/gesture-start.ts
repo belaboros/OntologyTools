@@ -1,14 +1,17 @@
 // Which gesture a pointer press starts, following the reference draw.io version (spec 0002 FR-13,
 // FR-16, FR-18, FR-22; drawio-reference S7, S11 - S16, S33 - S37, E6, E7). Pure, so the start
 // conditions are tested as a table; the pointer state machine in gestures.ts only carries them out.
+import type { FrameHandle } from "../../layout/index.ts";
 import type { CatchRule } from "./hit.ts";
-import { isToggle, type Mods, type SelectionAction } from "./selection.ts";
+import { isToggle, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
 
 export type PressTarget =
   | { kind: "node"; key: string }
   | { kind: "segment"; key: string; index: number; horizontal: boolean }
   | { kind: "label"; key: string }
   | { kind: "edge"; key: string }
+  /** A resize handle of a selected frame (spec 0006 FR-10). */
+  | { kind: "resize"; key: string; handle: FrameHandle }
   | { kind: "background" };
 
 export interface Press {
@@ -33,7 +36,8 @@ export type Gesture =
   | { kind: "move"; keys: string[]; onPress?: SelectionAction; click?: SelectionAction }
   | { kind: "click"; click: SelectionAction }
   | { kind: "segment"; key: string; index: number; horizontal: boolean; click: SelectionAction }
-  | { kind: "label"; key: string; click: SelectionAction };
+  | { kind: "label"; key: string; click: SelectionAction }
+  | { kind: "resize"; key: string; handle: FrameHandle; click: SelectionAction };
 
 const isPanTrigger = (p: Press) => p.button === 1 || p.button === 2 || p.space || (p.mac && p.ctrl && !p.mods.shift);
 
@@ -52,6 +56,13 @@ function onBackground(p: Press): Gesture {
   return { kind: "rubberband", rule: mods.alt ? "intersect" : "contain", click: { type: "clickEmpty", mods } };
 }
 
+/** The gesture of a left-button press on an edge, a handle or a label. */
+function onEdgePart(t: Exclude<PressTarget, { kind: "node" } | { kind: "background" } | { kind: "resize" }>): Gesture {
+  if (t.kind === "segment") return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
+  if (t.kind === "label") return { kind: "label", key: t.key, click: { type: "clickEdge", key: t.key } };
+  return { kind: "click", click: { type: "clickEdge", key: t.key } };
+}
+
 export function startGesture(p: Press): Gesture {
   if (isPanTrigger(p)) return { kind: "pan" };
   if (p.button !== 0 || (p.mods.alt && p.mods.shift && p.mods.toggle)) return { kind: "none" };
@@ -59,14 +70,12 @@ export function startGesture(p: Press): Gesture {
   switch (t.kind) {
     case "node":
       return onNode(p, t.key);
-    case "segment":
-      return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
-    case "label":
-      return { kind: "label", key: t.key, click: { type: "clickEdge", key: t.key } };
-    case "edge":
-      return { kind: "click", click: { type: "clickEdge", key: t.key } };
-    default:
+    case "resize":
+      return { kind: "resize", key: t.key, handle: t.handle, click: { type: "clickShape", key: t.key, mods: NO_MODS } };
+    case "background":
       return onBackground(p);
+    default:
+      return onEdgePart(t);
   }
 }
 

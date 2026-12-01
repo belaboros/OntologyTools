@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isOnBorder, isValidRoute, type Box, type Point } from "../../../src/model/index.ts";
+import { edgeKey, isOnBorder, isValidRoute, type Box, type Layout, type Point } from "../../../src/model/index.ts";
+import { moveLabel, moveNode, moveNodes, moveSegment } from "../../../src/layout/index.ts";
 
 const a: Box = { x: 0, y: 0, w: 100, h: 40 };
 const b: Box = { x: 200, y: 200, w: 100, h: 40 };
@@ -52,3 +53,25 @@ describe("isValidRoute", () => {
     expect(isValidRoute([[50, 40], [50, Number.NaN]], a, b)).toBe(false);
   });
 });
+
+describe("frames survives every edit (spec 0006, plan risk)", () => {
+  const key = edgeKey("assertion", "f", "p", "n");
+  const layout: Layout = {
+    nodes: { f: { x: 0, y: 0, w: 200, h: 120 }, n: { x: 400, y: 0, w: 100, h: 40 } },
+    edges: { [key]: { points: [[200, 20], [300, 20], [300, 30], [400, 30]] } },
+    frames: ["f"],
+  };
+
+  it.each([
+    ["moveNode", (l: Layout) => moveNode(l, "n", 10, 10)],
+    ["moveNodes", (l: Layout) => moveNodes(l, ["n", "f"], 10, 10)],
+    ["moveNodes of one end", (l: Layout) => moveNodes(l, ["f"], 0, 30)],
+    ["moveSegment", (l: Layout) => moveSegment(l, key, 1, 10)],
+    ["moveLabel", (l: Layout) => moveLabel(l, key, 5, 5)],
+  ])("%s", (_name, edit) => {
+    const after = edit(layout);
+    expect(after).not.toBe(layout);
+    expect(after.frames).toEqual(["f"]);
+  });
+});
+

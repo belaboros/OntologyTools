@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "diagram-model",
-      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level.",
+      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with its frames.",
       "paths": [
         "apps/ontology-diagram-editor/src/model/**"
       ],
@@ -14,7 +14,7 @@
     },
     {
       "name": "ontology-reader",
-      "responsibility": "Reads Turtle text into the drawable graph with each element's level, its element details and source line ranges, or a parse error with its line.",
+      "responsibility": "Reads Turtle text into the drawable graph with each element's level and display hints, its element details and source line ranges, or a parse error with its line.",
       "paths": [
         "apps/ontology-diagram-editor/src/reader/**"
       ],
@@ -27,7 +27,7 @@
     },
     {
       "name": "layout-editing",
-      "responsibility": "Applies orthogonality-preserving edits to a layout: node, group, segment and label moves, and simple orthogonal routes.",
+      "responsibility": "Applies orthogonality-preserving edits to a layout: node, group, frame, segment and label moves, frame resizes, and simple orthogonal routes.",
       "paths": [
         "apps/ontology-diagram-editor/src/layout/**"
       ],
@@ -40,7 +40,7 @@
     },
     {
       "name": "auto-layout",
-      "responsibility": "Computes positions, orthogonal routes and label positions for a whole graph with ELK, or for new elements around a kept layout.",
+      "responsibility": "Computes positions, orthogonal routes and label positions for a whole graph with nested frames with ELK, or for new elements around a kept layout.",
       "paths": [
         "apps/ontology-diagram-editor/src/autolayout/**"
       ],
@@ -85,7 +85,7 @@
     },
     {
       "name": "diagram-view",
-      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
+      "responsibility": "Renders a diagram document as SVG on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/diagram/**"
       ],
@@ -99,7 +99,7 @@
     },
     {
       "name": "drawio-export",
-      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML.",
+      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML, frames as containers.",
       "paths": [
         "apps/ontology-diagram-editor/src/drawio/**"
       ],

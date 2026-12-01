@@ -11,7 +11,7 @@ Two deliverables, both outside any app:
    - the label of `:environmentOf` becomes `"environment of"@en` (the only v3 statement removed);
    - each of `:LAB`, `:DEV`, `:ACC`, `:PRD` gets `, :Environment` added to its existing `a owl:Thing`;
    - one new section at the end of the file, `# Productionization: promotion of PlatformResources between environments (spec 0005)`, holds every new class, property and individual (Turtle below).
-2. **The check.** A Node script, `tools/ontology/check-promotion-steps.mjs`, parses v3 and v4 with N3.js (already installed, hoisted to the root `node_modules`) and runs one check function per acceptance criterion AC-1 … AC-8. It prints `PASS AC-n` or `FAIL AC-n: <what is missing or wrong>` per check and exits 0 only if all pass. Its test, `check-promotion-steps.test.mjs` (Node's built-in `node:test`), runs it on v4 and on three altered copies (AC-9).
+2. **The check.** A Node script, `tools/ontology/check-promotion-steps.mjs`, parses v3 and v4 with N3.js (already installed, hoisted to the root `node_modules`) and runs one check function per acceptance criterion AC-1 … AC-7 (AC-8 removed 2026-12-01, idea Q18). It prints `PASS AC-n` or `FAIL AC-n: <what is missing or wrong>` per check and exits 0 only if all pass. Its test, `check-promotion-steps.test.mjs` (Node's built-in `node:test`), runs it on v4 and on two altered copies (AC-9).
 
 The check is a script in `tools/`, not part of an app or a library, because nothing else uses it, the spec rules out app changes, and the data folder is not a registered dataset. Plain `.mjs` with JSDoc matches the other scripts in `tools/` (for example `tools/quality/js-ts/metrics.mjs`) and needs no build or tsconfig.
 
@@ -120,7 +120,7 @@ The check is a script in `tools/`, not part of an app or a library, because noth
 |------|-------------|----------------|
 | `data/ontology-acme-analytical-platform/acme-analytical-platform-v4.owl.ttl` | new (git-ignored, Q13) | The ontology with the productionization model |
 | `tools/ontology/turtle.mjs` | new | Loads a Turtle file into an N3 store and reports a parse error with file and line; compares triples, including blank-node triples by signature |
-| `tools/ontology/check-promotion-steps.mjs` | new | CLI that runs the spec 0005 checks AC-1 … AC-8 on v3 and v4 and reports each result |
+| `tools/ontology/check-promotion-steps.mjs` | new | CLI that runs the spec 0005 checks AC-1 … AC-7 on v3 and v4 and reports each result |
 | `tools/ontology/check-promotion-steps.test.mjs` | new | `node:test` suite: the check passes on v4 and fails, naming the check, on three altered copies (AC-9) |
 | `tools/ontology/README.md` | new | What the ontology checks are, how to run them, and why the test skips without the data |
 | `package.json` (root) | changed | Declares `n3` (2.13.12, the version the editor already pins) as a root devDependency, so `tools/` does not rely on hoisting. Adds the `check:promotion-steps` and `test:tools` scripts and makes `test` run both workspaces and tools |
@@ -150,13 +150,12 @@ then a summary line. The exit codes are 0 when all pass, 1 when a check fails, a
 | AC-5 | For each step: type, and exactly one value each of from, to and approval, equal to the table in FR-5. Each approval is a `:ReviewAndApproval`. The three approvals are distinct |
 | AC-6 | Class, individual, sub-property, domain and range. The set of `:Productionization :hasStep` objects is exactly the three steps |
 | AC-7 | Domain and range. `owl:propertyChainAxiom` is a 2-item list: `:toEnvironment`, then a blank node whose only triple is `owl:inverseOf :fromEnvironment`. The stated `:nextStep` pairs equal both the FR-7 pairs and the pairs computed from from/to. No forbidden type, no `owl:propertyDisjointWith` either way, not in an `owl:AllDisjointProperties` list, and no restriction on it with any `owl:(min\|max\|qualified\|minQualified\|maxQualified)?Cardinality` |
-| AC-8 | Named subjects of v4 minus named subjects of v3. Each has an `@en` `rdfs:label`, an `@en` `skos:definition`, `:level` equal to integer 2 and `:status :CONFIRMED` |
+| AC-8 | Removed 2026-12-01 (idea Q18) |
 
 **Test (AC-9).** `before`: if v4 is missing, the whole suite is skipped with a message, because the data folder is git-ignored and absent in CI and fresh clones. Otherwise each case parses v4, changes the quads in memory, writes the result with `N3.Writer` to a temp dir (`fs.mkdtemp`) and runs the CLI with `--v4 <copy>` through `child_process.execFileSync`:
 - unchanged v4 → exit 0;
 - `:DEV_to_ACC :requiresApproval :Approval2` removed → exit ≠ 0, output has `FAIL AC-5`;
 - `:ACC_to_PRD :nextStep :LAB_to_DEV` added → exit ≠ 0, output has `FAIL AC-7`;
-- `:level` of `:Approval1` changed to 3 → exit ≠ 0, output has `FAIL AC-8`;
 - plus one case for the missing-file error path: `--v4 <nonexistent>` → exit ≠ 0, output names the file.
 
 ## Architecture impact
@@ -183,7 +182,7 @@ then a summary line. The exit codes are 0 when all pass, 1 when a check fails, a
 | AC-5 | `npm run check:promotion-steps` → `PASS AC-5`. Test "fails without a requiresApproval" → `FAIL AC-5` |
 | AC-6 | `npm run check:promotion-steps` → `PASS AC-6` |
 | AC-7 | `npm run check:promotion-steps` → `PASS AC-7`. Test "fails with an extra nextStep" → `FAIL AC-7` |
-| AC-8 | `npm run check:promotion-steps` → `PASS AC-8`. Test "fails with a changed level" → `FAIL AC-8` |
+| AC-8 | Removed 2026-12-01 (idea Q18) |
 | AC-9 | `npm run test:tools` (`node --test "tools/**/*.test.mjs"`): the five cases in `tools/ontology/check-promotion-steps.test.mjs` pass |
 | Goal 2, edge cases (level 1 unchanged, chain not drawn) | Manual: open v4 in the editor at levels 1 and 2 (T8) and compare with Option 2 in the research note. Not an acceptance criterion |
 

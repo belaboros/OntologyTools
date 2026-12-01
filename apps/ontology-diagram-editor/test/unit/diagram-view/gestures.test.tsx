@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { edgeKey, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
+import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { labelPosition, moveLabel, moveNode, moveNodes, moveSegment, routeBetween } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
@@ -174,6 +174,117 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     fireEvent.pointerDown(nodeEl(container, B), { button: 0, altKey: true, clientX: 60, clientY: 20, pointerId: 1 });
     fireEvent.pointerUp(window, { button: 0, altKey: true, clientX: 60, clientY: 20, pointerId: 1 });
     expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [A] });
+  });
+});
+
+describe("frame gestures (spec 0006 FR-9, FR-11)", () => {
+  // F is a frame around M; X lies inside F without being a member.
+  const F = "http://x#F";
+  const M = "http://x#M";
+  const X = "http://x#X";
+  const fnodes: DiagramNode[] = [F, M, X].map((k) => ({ key: k, kind: "individual", label: k.slice(-1), iri: k, level: 1 }));
+  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F, frameLink: true };
+  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4);
+  const flayout: Layout = {
+    nodes: { [F]: { x: 0, y: 0, w: 400, h: 300 }, [M]: { x: 40, y: 40, w: 80, h: 32 }, [X]: { x: 200, y: 100, w: 80, h: 32 } },
+    edges: {},
+    frames: [F],
+  };
+
+  function frameSetup(extra: Partial<Parameters<typeof DiagramView>[0]> = {}) {
+    const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
+    const onSelect = vi.fn();
+    const utils = render(<DiagramView graph={graph} layout={flayout} onEdit={onEdit} onSelect={onSelect} {...extra} />);
+    return { ...utils, onEdit, onSelect };
+  }
+
+  it("frame drag moves members", () => {
+    const { container, onEdit, onSelect } = frameSetup();
+    drag(container.querySelector(`g.frame[data-key="${F}"] rect.frame-hit`)!, [0, 150], [30, 170]);
+    expect(onSelect).toHaveBeenCalledWith({ kind: "nodes", keys: [F] });
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    const result = onEdit.mock.calls[0]![0](flayout);
+    expect(result.nodes[F]).toMatchObject({ x: 30, y: 20 });
+    expect(result.nodes[M]).toMatchObject({ x: 70, y: 60 });
+    expect(result.nodes[X]).toEqual(flayout.nodes[X]);
+  });
+
+  it("a press on the frame's label selects the owner", () => {
+    const { container, onSelect } = frameSetup();
+    drag(container.querySelector(`g.frame[data-key="${F}"] rect.frame-label-hit`)!, [20, 280], [20, 280]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [F] });
+  });
+
+  it("dragging a member grows its frame", () => {
+    const { container, onEdit } = frameSetup();
+    drag(nodeEl(container, M), [50, 50], [450, 50]);
+    const result = onEdit.mock.calls[0]![0](flayout);
+    expect(result.nodes[F]!.x + result.nodes[F]!.w).toBeGreaterThanOrEqual(result.nodes[M]!.x + result.nodes[M]!.w + 16);
+    expect(result.nodes[F]).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it("the interior acts as the canvas: a rubberband selects enclosed shapes, one around the frame selects it", () => {
+    const { container, onSelect } = frameSetup();
+    // The frame interior has no pointer events, so the press lands on the background.
+    const bg = container.querySelector("rect.background")!;
+    drag(bg, [30, 30], [300, 150]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [M, X] });
+    drag(bg, [-10, -10], [420, 320]);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [F, M, X] });
+  });
+});
+
+describe("resizing frames (spec 0006 FR-10)", () => {
+  const F = "http://x#F";
+  const M = "http://x#M";
+  const fnodes: DiagramNode[] = [F, M].map((k) => ({ key: k, kind: "individual", label: k.slice(-1), iri: k, level: 1 }));
+  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F, frameLink: true };
+  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4);
+  const flayout: Layout = { nodes: { [F]: { x: 0, y: 0, w: 400, h: 300 }, [M]: { x: 40, y: 40, w: 80, h: 32 } }, edges: {}, frames: [F] };
+
+  function frameSetup(selection: Parameters<typeof DiagramView>[0]["selection"]) {
+    const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
+    const onSelect = vi.fn();
+    const utils = render(<DiagramView graph={graph} layout={flayout} selection={selection} onEdit={onEdit} onSelect={onSelect} />);
+    return { ...utils, onEdit, onSelect };
+  }
+  const handle = (c: Element, h: string) => c.querySelector(`g.resize-handles[data-key="${F}"] rect[data-handle="${h}"]`)!;
+
+  it("a selected frame shows 8 handles; an unselected one none", () => {
+    expect(frameSetup(undefined).container.querySelectorAll("g.resize-handles rect")).toHaveLength(0);
+    cleanup();
+    const { container } = frameSetup({ kind: "nodes", keys: [F] });
+    const handles = [...container.querySelectorAll(`g.resize-handles[data-key="${F}"] rect`)].map((r) => r.getAttribute("data-handle"));
+    expect(handles.sort()).toEqual(["e", "n", "ne", "nw", "s", "se", "sw", "w"]);
+    expect((handle(container, "se") as SVGElement).style.cursor).toBe("nwse-resize");
+  });
+
+  it("resize commits one edit", () => {
+    const { container, onEdit } = frameSetup({ kind: "nodes", keys: [F] });
+    fireEvent.pointerDown(handle(container, "se"), { button: 0, clientX: 400, clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 450, clientY: 340, pointerId: 1 });
+    expect(container.querySelector(`g.frame[data-key="${F}"] rect.frame-box`)!.getAttribute("width")).toBe("450");
+    expect(onEdit).not.toHaveBeenCalled();
+    fireEvent.pointerUp(window, { clientX: 450, clientY: 340, pointerId: 1 });
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit.mock.calls[0]![0](flayout).nodes[F]).toEqual({ x: 0, y: 0, w: 450, h: 340 });
+  });
+
+  it("resizing inwards stops at the members plus padding", () => {
+    const { container, onEdit } = frameSetup({ kind: "nodes", keys: [F] });
+    drag(handle(container, "nw"), [0, 0], [300, 300]);
+    const box = onEdit.mock.calls[0]![0](flayout).nodes[F]!;
+    expect([box.x, box.y]).toEqual([40 - 16, 40 - 16]);
+  });
+
+  it("Escape cancels a resize", () => {
+    const { container, onEdit } = frameSetup({ kind: "nodes", keys: [F] });
+    fireEvent.pointerDown(handle(container, "e"), { button: 0, clientX: 400, clientY: 150, pointerId: 1 });
+    fireEvent.pointerMove(window, { clientX: 480, clientY: 150, pointerId: 1 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(window, { clientX: 480, clientY: 150, pointerId: 1 });
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(container.querySelector(`g.frame[data-key="${F}"] rect.frame-box`)!.getAttribute("width")).toBe("400");
   });
 });
 

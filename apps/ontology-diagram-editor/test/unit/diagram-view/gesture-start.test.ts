@@ -30,6 +30,9 @@ const table: [string, Partial<Press>, unknown][] = [
   ["segment handle drags the segment", { target: { kind: "segment", key: "e", index: 1, horizontal: true } }, { kind: "segment", key: "e", index: 1, horizontal: true, click: { type: "clickEdge", key: "e" } }],
   ["label drags the label", { target: { kind: "label", key: "e" } }, { kind: "label", key: "e", click: { type: "clickEdge", key: "e" } }],
   ["X-2 an edge (or its end) is only clicked, never dragged", { target: { kind: "edge", key: "e" } }, { kind: "click", click: { type: "clickEdge", key: "e" } }],
+  ["spec 0006 FR-10 a resize handle resizes the frame; a click keeps it selected", { target: { kind: "resize", key: "A", handle: "se" } }, { kind: "resize", key: "A", handle: "se", click: { type: "clickShape", key: "A", mods: NO_MODS } }],
+  ["spec 0006 FR-10 Shift on a resize handle still resizes", { target: { kind: "resize", key: "A", handle: "n" }, mods: shift }, { kind: "resize", key: "A", handle: "n", click: { type: "clickShape", key: "A", mods: NO_MODS } }],
+  ["spec 0006 a right-button press on a resize handle pans", { target: { kind: "resize", key: "A", handle: "w" }, button: 2 }, { kind: "pan" }],
 ];
 
 describe("gesture start conditions (spec 0002 FR-13, FR-16, FR-18, FR-22)", () => {

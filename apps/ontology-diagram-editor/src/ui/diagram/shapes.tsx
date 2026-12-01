@@ -1,7 +1,7 @@
-// SVG shapes for nodes, edges and arrow markers.
-import type { Box, DiagramEdge, DiagramNode, EdgeRoute, Point } from "../../model/index.ts";
-import { labelPosition } from "../../layout/index.ts";
-import { EXTERNAL_DASH, NODE_RADIUS } from "./style.ts";
+// SVG shapes for nodes, frames, edges and arrow markers.
+import { frameTypeLine, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type Point } from "../../model/index.ts";
+import { FRAME_LABEL_INSET, labelPosition } from "../../layout/index.ts";
+import { EXTERNAL_DASH, FRAME_HIT_BAND, FRAME_RADIUS, NODE_RADIUS } from "./style.ts";
 
 export const pathData = (points: readonly Point[]) => "M" + points.map(([x, y]) => `${x} ${y}`).join(" L");
 
@@ -60,6 +60,39 @@ export function EdgeShape({ edge, route, selected, onPointerDown, onLabelPointer
           {edge.label}
         </text>
       ) : null}
+    </g>
+  );
+}
+
+export interface FrameShapeProps {
+  node: DiagramNode;
+  box: Box;
+  selected: boolean;
+  /** Width of the label (wider line), for the label's hit box. */
+  labelWidth: number;
+  /** Viewport scale, so the border band is FRAME_HIT_BAND screen pixels wide. */
+  scale: number;
+  onPointerDown?: (event: PointerEvent) => void;
+}
+
+/**
+ * An owner drawn as a frame (spec 0006 FR-6): a rounded box, its name and type line at the
+ * bottom-left. Only the border band and the label take pointer events (FR-11); the interior lets
+ * presses through to the canvas.
+ */
+export function FrameShape({ node, box, selected, labelWidth, scale, onPointerDown }: FrameShapeProps) {
+  return (
+    <g class={`frame frame-${node.kind}${selected ? " selected" : ""}`} data-key={node.key} transform={`translate(${box.x} ${box.y})`}>
+      <title>{node.iri}</title>
+      <rect class="frame-box" width={box.w} height={box.h} rx={FRAME_RADIUS} pointer-events="none" />
+      <rect class="frame-hit hit" width={box.w} height={box.h} rx={FRAME_RADIUS} fill="none" stroke="transparent" stroke-width={FRAME_HIT_BAND / scale} pointer-events="stroke" onPointerDown={onPointerDown} />
+      <rect class="frame-label-hit hit" x={FRAME_LABEL_INSET} y={box.h - 40} width={labelWidth} height={34} fill="transparent" onPointerDown={onPointerDown} />
+      <text class="frame-name" x={FRAME_LABEL_INSET} y={box.h - 26}>
+        {node.label}
+      </text>
+      <text class="frame-type" x={FRAME_LABEL_INSET} y={box.h - 10}>
+        {frameTypeLine(node)}
+      </text>
     </g>
   );
 }

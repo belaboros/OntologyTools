@@ -4,6 +4,7 @@
 // end point moves with the box and the bend next to it slides along; if that no longer gives a
 // clean route, the edge is re-routed with routeBetween. Every other edge and box stays as it is.
 import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
+import { growFrames, withDescendants, type FrameContext } from "./frames.ts";
 import { endsOf, isCleanRoute, laneOf } from "./geometry.ts";
 import { normaliseRoute, routeBetween } from "./route.ts";
 
@@ -64,7 +65,18 @@ function movedEdge(layout: Layout, key: string, move: Move): EdgeRoute {
   return route;
 }
 
-export function moveNodes(layout: Layout, keys: readonly string[], dx: number, dy: number): Layout {
+/**
+ * Moves boxes by (dx, dy). With a frame context (spec 0006 FR-9) a moved frame takes its members and
+ * nested frames along, and the frames around a moved box grow so it stays inside.
+ */
+export function moveNodes(layout: Layout, keys: readonly string[], dx: number, dy: number, frames?: FrameContext): Layout {
+  if (!frames) return moveBoxes(layout, keys, dx, dy);
+  const all = withDescendants(frames, keys);
+  const moved = moveBoxes(layout, all, dx, dy);
+  return moved === layout ? layout : growFrames(moved, frames, all);
+}
+
+function moveBoxes(layout: Layout, keys: readonly string[], dx: number, dy: number): Layout {
   const moved = new Set(keys.filter((k) => layout.nodes[k]));
   const [rx, ry] = [Math.round(dx), Math.round(dy)];
   if (!moved.size || (rx === 0 && ry === 0)) return layout;
@@ -76,5 +88,5 @@ export function moveNodes(layout: Layout, keys: readonly string[], dx: number, d
   const move: Move = { moved, dx: rx, dy: ry, nodes };
   const edges: Layout["edges"] = {};
   for (const key of Object.keys(layout.edges)) edges[key] = movedEdge(layout, key, move);
-  return { nodes, edges };
+  return { ...layout, nodes, edges };
 }

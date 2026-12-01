@@ -2,12 +2,13 @@
 // selection holds several shapes, and loses the ones that are no longer visible.
 import { describe, expect, it } from "vitest";
 import { pruneSelection, reloadSession, select, selectedNodeKeys, showLevel, type Selection } from "../../../src/session/index.ts";
-import type { VisibleGraph } from "../../../src/model/index.ts";
+import { EMPTY_FRAME_TREE, type VisibleGraph } from "../../../src/model/index.ts";
 import { NS, acme, measure, opened } from "./helpers.ts";
 
 const visible: VisibleGraph = {
   nodes: ["a", "b"].map((key) => ({ key, kind: "class", label: key, iri: key, level: 1 })),
   edges: [{ key: "e", kind: "subclass", source: "a", target: "b", predicate: "p", label: "", definedBy: "a" }],
+  frames: EMPTY_FRAME_TREE,
 };
 
 describe("selection (FR-14, FR-17)", () => {

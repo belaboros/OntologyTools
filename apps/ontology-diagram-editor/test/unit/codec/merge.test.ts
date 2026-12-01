@@ -85,3 +85,44 @@ describe("merge (FR-18)", () => {
     expect(result.report).toEqual({ added: 1, removed: 0 });
   });
 });
+
+describe("merge with frames (spec 0006 FR-12)", () => {
+  const base = `@prefix : <${NS}> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+:drawAs a owl:AnnotationProperty .
+:level a owl:AnnotationProperty .
+:C a owl:Class ; :level 1 .
+:D a owl:Class ; :level 1 .
+:x a owl:NamedIndividual , :C ; :level 3 .
+`;
+
+  it("drawAs added on reload: owner placed as frame, reported 1 new 1 removed", async () => {
+    const before = readOntology(base);
+    const after = readOntology(base.replace(":C a owl:Class ; :level 1 .", ':C a owl:Class ; :level 1 ; :drawAs "container" .'));
+    if (!before.ok || !after.ok) throw new Error("parse");
+    const kept = (await load(base, undefined, { measure })) as { layout: import("../../../src/model/index.ts").Layout };
+    const { visibleGraph } = await import("../../../src/model/index.ts");
+    const level1 = { ...kept.layout, nodes: { [`${NS}C`]: kept.layout.nodes[`${NS}C`]!, [`${NS}D`]: kept.layout.nodes[`${NS}D`]! }, edges: {} };
+    const merged = mergeLayout(visibleGraph(after.graph, 1), level1, { measure });
+    expect(merged).toMatchObject({ added: 1, removed: 1 });
+    expect(merged.layout.frames).toEqual([`${NS}C`]);
+    expect(merged.layout.nodes[`${NS}D`]).toEqual(level1.nodes[`${NS}D`]);
+    expect(merged.layout.nodes[`${NS}C`]).toMatchObject({ w: 160, h: 96 });
+    // And back: the frame entry is dropped and C is placed as a plain shape again.
+    const back = mergeLayout(visibleGraph(before.graph, 1), merged.layout, { measure });
+    expect(back).toMatchObject({ added: 1, removed: 1 });
+    expect(back.layout.frames).toBeUndefined();
+    expect(back.layout.nodes[`${NS}C`]!.h).toBe(32);
+  });
+
+  it("frames are never resized to their label like plain shapes", async () => {
+    const after = readOntology(base.replace(":C a owl:Class ; :level 1 .", ':C a owl:Class ; :level 1 ; :drawAs "container" .'));
+    if (!after.ok) throw new Error("parse");
+    const { visibleGraph } = await import("../../../src/model/index.ts");
+    const layout = { nodes: { [`${NS}C`]: { x: 0, y: 0, w: 400, h: 300 }, [`${NS}D`]: { x: 500, y: 0, w: 64, h: 32 } }, edges: {}, frames: [`${NS}C`] };
+    const merged = mergeLayout(visibleGraph(after.graph, 1), layout, { measure });
+    expect(merged.layout.nodes[`${NS}C`]).toEqual(layout.nodes[`${NS}C`]);
+    expect(merged).toMatchObject({ added: 0, removed: 0 });
+  });
+});
+

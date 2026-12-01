@@ -1,0 +1,368 @@
+@prefix : <http://analytical.platform.acme.org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://analytical.platform.acme.org> a owl:Ontology ;
+    rdfs:label "Ontology of the analytical platform of the ACME corporation" .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "Level-1: conceptual understanding for newcomers; Level-2: minimum info needed for the first happy path usage; Level-3: detailed-level with edge cases for experts; Level-4+: hidden/technical ontology elements." .
+
+:status a owl:AnnotationProperty ;
+    rdfs:label "status"@en ;
+    rdfs:range :Status ;
+    skos:definition "Lifecycle status of an ontology element."@en .
+
+:drawAs a owl:AnnotationProperty ;
+    rdfs:label "draw as"@en ;
+    rdfs:range xsd:string ;
+    skos:definition "Display hint for diagram editors: \"container\" on an object property, a class or a some/only restriction draws its links as a frame around their targets; \"container-and-domain\" on an object property also frames its domain around its range."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+# The enum: a class with exactly these four members
+:Status a owl:Class ;
+    rdfs:label "Status"@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) ] ;
+    :level 4 ;
+    .
+
+:FROM_SOURCE_ONTOLOGY a owl:NamedIndividual, :Status ;
+    rdfs:label "ontology source"@en ;
+    skos:definition "Taken from an external ontology source and not reviewed yet."@en ;
+    :level 4 .
+
+:DRAFT a owl:NamedIndividual, :Status ;
+    rdfs:label "draft"@en ;
+    skos:definition "Proposed from text corpus or statement sources."@en ;
+    :level 4 .
+
+:CONFIRMED a owl:NamedIndividual, :Status ;
+    rdfs:label "confirmed"@en ;
+    skos:definition "Reviewed and accepted."@en ;
+    :level 4 .
+
+:EXCLUDED a owl:NamedIndividual, :Status ;
+    rdfs:label "excluded"@en ;
+    skos:definition "Reviewed and deliberately left out."@en ;
+    :level 4 .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) .
+
+# Generic part-whole relation (reusable for other compositions)
+:hasPart a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "has part"@en ;
+    owl:inverseOf :partOf .
+
+:partOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "part of"@en .
+
+
+# Generic ownership relation (reused by PlatformService and PlatformResource)
+:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    skos:definition "The team that is accountable for an element."@en ;
+    owl:inverseOf :owns ;
+    :level 1 ;
+    :status :DRAFT .
+
+:owns a owl:ObjectProperty ;
+    rdfs:label "owns"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposesPlatformService a owl:ObjectProperty ;
+    rdfs:label "exposes platform service"@en ;
+    skos:definition "A platform makes a PlatformService available to its users."@en ;
+    rdfs:range :PlatformService ;
+    owl:inverseOf :exposedBy ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposedBy a owl:ObjectProperty ;
+    rdfs:label "exposed by"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:allowsCreating a owl:ObjectProperty ;
+    rdfs:label "allows creating"@en ;
+    skos:definition "A PlatformService lets ProductTeams create PlatformResources of a kind."@en ;
+    rdfs:domain :PlatformService ;
+    rdfs:range :PlatformResource ;
+    owl:inverseOf :createdWith ;
+    :level 3 ;
+    :status :DRAFT .
+
+:createdWith a owl:ObjectProperty ;
+    rdfs:label "created with"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:createdBy a owl:ObjectProperty ;
+    rdfs:label "created by"@en ;
+    skos:definition "The ProductTeam that created a PlatformResource."@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range :ProductTeam ;
+    owl:inverseOf :creates ;
+    :level 1 ;
+    :status :DRAFT .
+
+:creates a owl:ObjectProperty ;
+    rdfs:label "creates"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:createdIn a owl:ObjectProperty ;
+    rdfs:label "created in"@en ;
+    skos:definition "The environment of the platform in which a PlatformResource is created."@en ;
+    rdfs:domain :PlatformResource ;
+    :level 1 ;
+    :status :DRAFT .
+
+
+:AcmeAnalyticalPlatform a owl:Thing ,
+        # 1. The platform exposes PlatformServices
+        [ a owl:Restriction ;
+          owl:onProperty :exposesPlatformService ;
+          owl:someValuesFrom :PlatformService ] ;
+    rdfs:label "ACME analytical platform"@en ;
+    skos:definition "The analytical data platform at ACME corporation." ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformService a owl:Class ;
+    rdfs:label "PlatformService" ;
+    skos:definition "Service of the platform to be used by ProductTeams to create/use PlatformResources." ;
+    # 2. A PlatformService is owned by a PlatformTeam
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :ownedBy ;
+          owl:someValuesFrom :PlatformTeam ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformTeam a owl:Class ;
+    rdfs:label "PlatformTeam"@en ;
+    skos:definition "Team that builds, runs and owns PlatformServices."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ProductTeam a owl:Class ;
+    rdfs:label "ProductTeam"@en ;
+    skos:definition "Team that uses PlatformServices to create and own PlatformResources."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    skos:definition "A resource created on the platform through a PlatformService."@en ;
+    # 3. Every PlatformResource is created via one or more PlatformServices
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :createdWith ;
+          owl:someValuesFrom :PlatformService ] ,
+        # 5. Every PlatformResource is created by and owned by a ProductTeam
+        #    (exactly one: a PlatformResource cannot be owned by multiple ProductTeams)
+        [ a owl:Restriction ;
+          owl:onProperty :createdBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :ProductTeam ] ,
+        [ a owl:Restriction ;
+          owl:onProperty :ownedBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :ProductTeam ] ,
+        # 6. Every PlatformResource is created in the LAB environment
+        [ a owl:Restriction ;
+          owl:onProperty :createdIn ;
+          owl:hasValue :LAB ;
+          :level 1 
+          ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# 4. Kinds of PlatformResource
+:DataProduct a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "DataProduct"@en ;
+    skos:definition "DataProduct. TODO: expand the abbreviation."@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:Dashboard a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Dashboard"@en ;
+    skos:definition "A visual report of data, built on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:MLModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "ML model"@en ;
+    skos:definition "A machine learning model trained or served on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AnalyticalApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Analytical application"@en ;
+    skos:definition "An application that analyses data, built on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI model"@en ;
+    skos:definition "An AI model (for example a large language model) used on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI application"@en ;
+    skos:definition "An application built on top of one or more AI models."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+
+
+# Environments of the platform (specific individuals)
+:AcmeAnalyticalPlatform :hasPart :LAB , :DEV , :ACC , :PRD .
+
+:environmentOf a owl:ObjectProperty ;
+    rdfs:label "environment of"@en ;
+    rdfs:subPropertyOf :partOf ;
+    :level 3 .
+
+:LAB a owl:Thing , :Environment ;
+    rdfs:label "LAB environment"@en ;
+    skos:definition "The LAB environment of the AcmeAnalyticalPlatform."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:DEV a owl:Thing , :Environment ;
+    rdfs:label "DEV environment"@en ;
+    skos:definition "The DEV environment of the AcmeAnalyticalPlatform."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ACC a owl:Thing , :Environment ;
+    rdfs:label "ACC environment"@en ;
+    skos:definition "The ACC environment of the AcmeAnalyticalPlatform."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PRD a owl:Thing , :Environment ;
+    rdfs:label "PRD environment"@en ;
+    skos:definition "The PRD environment of the AcmeAnalyticalPlatform."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :LAB :DEV :ACC :PRD ) .
+
+# Productionization: promotion of PlatformResources between environments (spec 0005)
+
+:Environment a owl:Class ;
+    rdfs:label "Environment"@en ;
+    :drawAs "container" ;
+    skos:definition "A stage of the platform in which PlatformResources are built, tested or run: LAB, DEV, ACC or PRD."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Process a owl:Class ;
+    rdfs:label "Process"@en ;
+    skos:definition "A named sequence of steps that is carried out on the platform."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:PromotionStep a owl:Class ;
+    rdfs:label "PromotionStep"@en ;
+    skos:definition "The move of a PlatformResource from one environment to the next, allowed only after its review and approval."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:ReviewAndApproval a owl:Class ;
+    rdfs:label "ReviewAndApproval"@en ;
+    skos:definition "The review of a PlatformResource and the approval that a promotion step needs before it takes place."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:fromEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "from environment"@en ;
+    skos:definition "The environment a promotion step starts from."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :Environment ;
+    :level 2 ; :status :CONFIRMED .
+
+:toEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "to environment"@en ;
+    skos:definition "The environment a promotion step leads to."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :Environment ;
+    :level 2 ; :status :CONFIRMED .
+
+:requiresApproval a owl:ObjectProperty ;
+    rdfs:label "requires approval"@en ;
+    skos:definition "The review and approval that must be given before a promotion step takes place."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :ReviewAndApproval ;
+    :level 2 ; :status :CONFIRMED .
+
+:hasStep a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasPart ;
+    :drawAs "container" ;
+    rdfs:label "has step"@en ;
+    skos:definition "A step that is part of a process."@en ;
+    rdfs:domain :Process ; rdfs:range :PromotionStep ;
+    :level 2 ; :status :CONFIRMED .
+
+# Stated for the diagram (the editor does not reason) and defined by the chain for reasoners.
+# OWL 2 DL: never make :nextStep functional, inverse-functional, irreflexive, asymmetric or
+# disjoint, and never use it in a cardinality restriction.
+:nextStep a owl:ObjectProperty ;
+    rdfs:label "next step"@en ;
+    skos:definition "The promotion step that starts in the environment where this one ends."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :PromotionStep ;
+    owl:propertyChainAxiom ( :toEnvironment [ owl:inverseOf :fromEnvironment ] ) ;
+    :level 2 ; :status :CONFIRMED .
+
+:Productionization a owl:NamedIndividual , :Process ;
+    rdfs:label "productionization"@en ;
+    skos:definition "The process that takes a PlatformResource from LAB to PRD, one reviewed and approved promotion step at a time."@en ;
+    :hasStep :LAB_to_DEV , :DEV_to_ACC , :ACC_to_PRD ;
+    :level 2 ; :status :CONFIRMED .
+
+:LAB_to_DEV a owl:NamedIndividual , :PromotionStep ;
+    rdfs:label "promotion LAB → DEV"@en ;
+    skos:definition "Promotion of a PlatformResource from the LAB to the DEV environment."@en ;
+    :fromEnvironment :LAB ; :toEnvironment :DEV ; :requiresApproval :Approval1 ;
+    :nextStep :DEV_to_ACC ;
+    :level 2 ; :status :CONFIRMED .
+
+:DEV_to_ACC a owl:NamedIndividual , :PromotionStep ;
+    rdfs:label "promotion DEV → ACC"@en ;
+    skos:definition "Promotion of a PlatformResource from the DEV to the ACC environment."@en ;
+    :fromEnvironment :DEV ; :toEnvironment :ACC ; :requiresApproval :Approval2 ;
+    :nextStep :ACC_to_PRD ;
+    :level 2 ; :status :CONFIRMED .
+
+:ACC_to_PRD a owl:NamedIndividual , :PromotionStep ;
+    rdfs:label "promotion ACC → PRD"@en ;
+    skos:definition "Promotion of a PlatformResource from the ACC to the PRD environment."@en ;
+    :fromEnvironment :ACC ; :toEnvironment :PRD ; :requiresApproval :Approval3 ;
+    :level 2 ; :status :CONFIRMED .
+
+:Approval1 a owl:NamedIndividual , :ReviewAndApproval ;
+    rdfs:label "review and approval 1 (LAB → DEV)"@en ;
+    skos:definition "The review and approval a PlatformResource needs before it moves from LAB to DEV."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Approval2 a owl:NamedIndividual , :ReviewAndApproval ;
+    rdfs:label "review and approval 2 (DEV → ACC)"@en ;
+    skos:definition "The review and approval a PlatformResource needs before it moves from DEV to ACC."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Approval3 a owl:NamedIndividual , :ReviewAndApproval ;
+    rdfs:label "review and approval 3 (ACC → PRD)"@en ;
+    skos:definition "The review and approval a PlatformResource needs before it moves from ACC to PRD."@en ;
+    :level 2 ; :status :CONFIRMED .

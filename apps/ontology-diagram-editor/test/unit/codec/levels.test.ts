@@ -124,3 +124,28 @@ describe("reloadLevel", () => {
     expect(result.layout.nodes[`${NS}PlatformService`]).toEqual(l1.nodes[`${NS}PlatformService`]);
   });
 });
+
+describe("layout file v1 with frames now in the graph (spec 0006 FR-12, AC-12)", () => {
+  const v5 = graphOf(readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8"));
+  const F = ["Environment", "Productionization"].map((k) => `${NS}${k}`);
+
+  it("v1 file: frames placed as new, plain shapes kept, level not unsaved without frames", async () => {
+    // A v1 file written before spec 0006: every element a plain shape.
+    const flat = await autoLayout({ nodes: v5.nodes.filter((n) => n.level <= 2), edges: visibleGraph({ nodes: v5.nodes, edges: v5.edges.map(({ frameLink: _f, ...e }) => e) }, 2).edges }, options);
+    const v1 = serializeLayout(flat).replace('"version": 2', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
+    expect(JSON.parse(v1)).toMatchObject({ version: 1 });
+    const result = await levelLayout(v5, 2, { 2: v1 }, options);
+    expect(result.origin).toBe("file");
+    expect(result.layout.frames).toEqual(F);
+    for (const [key, box] of Object.entries(flat.nodes)) if (!F.includes(key)) expect(result.layout.nodes[key], key).toEqual(box);
+    // 2 owners now frames (removed as shapes, added as frames) + the 7 frame links no longer edges.
+    expect(result.report).toEqual({ added: 2, removed: 9 });
+
+    // Without frames, a v1 file re-serialises to exactly what the level holds: not unsaved.
+    const noFrames = await savedLevel(1);
+    const oldText = serializeLayout(noFrames).replace('"version": 2', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
+    const opened = await levelLayout(graph, 1, { 1: oldText }, options);
+    expect(serializeLayout(opened.layout)).toBe(serializeLayout(noFrames));
+  });
+});
+

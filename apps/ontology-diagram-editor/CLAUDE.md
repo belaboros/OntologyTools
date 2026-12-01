@@ -29,11 +29,11 @@ Tech stack (plan 0001, ADR-0001/0002): TypeScript; Node.js server with built-in 
 | Build | `npm run build -w apps/ontology-diagram-editor` |
 | Run | `tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- [<file.ttl>] [--root <dir>]` |
 | Unit tests | `npm test -w apps/ontology-diagram-editor` |
-| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too). `test/e2e/drawio-cli.spec.ts` (spec 0003 AC-8) needs the draw.io desktop app at `/Applications/draw.io.app` (reference v32.7.4) and is skipped without it; the clipboard tests run in Chromium only |
+| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too). `test/e2e/drawio-cli.spec.ts` (spec 0003 AC-8) needs the draw.io desktop app at `/Applications/draw.io.app` (reference v32.7.4) and is skipped without it; the clipboard tests run in Chromium only. The frame screenshot in `test/e2e/frames.spec.ts` (spec 0006 AC-6) has a Chromium-on-macOS baseline and is skipped elsewhere; refresh it with `-- --update-snapshots` only after checking the picture |
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:
-- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-0004) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
+- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-0004; format v2 with frames, ADR-0007) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
 - Every layout edit is a pure `Layout → Layout` function in `layout-editing`; routes must satisfy `isValidRoute`.
-- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-0003, ADR-0004).
-- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else.
+- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-0003, ADR-0004, ADR-0007).
+- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides frames (ADR-0008); no other module reads `frameLink`.

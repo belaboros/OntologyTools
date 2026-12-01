@@ -9,8 +9,17 @@ export const SVG_STYLE = `
 .edge-subclass path.route { stroke: #1e293b; }
 .edge-type path.route { stroke-dasharray: 4 3; }
 .edge text.edge-label { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1e3a8a; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
-.selected rect, .selected path.route { stroke: #2563eb; stroke-width: 2.5; }
+.node.selected rect, .selected path.route { stroke: #2563eb; stroke-width: 2.5; }
+.frame rect.frame-box { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; }
+.frame.selected rect.frame-box { stroke: #2563eb; stroke-width: 2.5; }
+.frame text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: none; }
+.frame text.frame-name { font-weight: 600; fill: #0f172a; }
+.frame text.frame-type { font-size: 11px; fill: #475569; }
 `;
 
 export const NODE_RADIUS = { class: 0, individual: 12, external: 4 } as const;
 export const EXTERNAL_DASH = "6 4";
+
+/** Frames (spec 0006, plan 0006): corner radius and the border hit band in screen pixels. */
+export const FRAME_RADIUS = 8;
+export const FRAME_HIT_BAND = 10;

@@ -5,7 +5,7 @@
 // Escape cancels, and dragging shapes near the pane's edge auto-scrolls.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Box, Layout, Point } from "../../model/index.ts";
-import { moveLabel, moveNodes, moveSegment } from "../../layout/index.ts";
+import { moveLabel, moveNodes, moveSegment, resizeFrame, withDescendants, type FrameContext } from "../../layout/index.ts";
 import { autoScrollStep, DRAG_TOLERANCE, startGesture, type Gesture, type PaneRect, type PressTarget } from "./gesture-start.ts";
 import { caught, normRect, shapesAt, worldRect } from "./hit.ts";
 import { nextSelection, nodeKeys, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
@@ -24,6 +24,8 @@ export interface GestureOptions {
   /** Keys of the drawn shapes in drawing order (the last one is on top). */
   drawOrder: readonly string[];
   mac: boolean;
+  /** Frames of the shown graph (spec 0006): moves take members along and grow enclosing frames. */
+  frames?: FrameContext | undefined;
   onEdit: (edit: (layout: Layout) => Layout) => void;
   onSelect: (selection: DiagramSelection) => void;
   onViewport?: ((viewport: Viewport) => void) | undefined;
@@ -72,15 +74,27 @@ function drawnBoxes(layout: Layout, keys: readonly string[]): Record<string, Box
 }
 
 /** The layout edit and guides of the current drag, or undefined for gestures that do not edit. */
+/** The edit of a segment, label or resize drag (no snapping, no guides), or undefined for others. */
+function handleEdit(g: Gesture, o: GestureOptions, dx: number, dy: number): ((l: Layout) => Layout) | undefined {
+  if (g.kind === "segment") return (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx));
+  if (g.kind === "label") return (l) => moveLabel(l, g.key, Math.round(dx), Math.round(dy));
+  const frames = o.frames;
+  // Resizing does not snap to the grid (plan 0006).
+  if (g.kind === "resize" && frames) return (l) => resizeFrame(l, frames, { key: g.key, handle: g.handle, dx: Math.round(dx), dy: Math.round(dy) });
+  return undefined;
+}
+
 function dragEdit(a: Active, o: GestureOptions, live: Mods): { edit: (l: Layout) => Layout; guides?: Guide[] } | undefined {
   const [dx, dy] = worldDelta(a);
   const g = a.gesture;
-  if (g.kind === "segment") return { edit: (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx)) };
-  if (g.kind === "label") return { edit: (l) => moveLabel(l, g.key, Math.round(dx), Math.round(dy)) };
+  const edit = handleEdit(g, o, dx, dy);
+  if (edit) return { edit };
   if (g.kind !== "move") return undefined;
   const boxes = drawnBoxes(o.layout, o.drawOrder);
-  const snapped = snapMove({ boxes, moving: g.keys, dx, dy, mods: live, scale: a.vp.scale });
-  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy), guides: snapped.guides };
+  // A moved frame's members move with it, so they are not snapping targets (spec 0006 FR-9).
+  const moving = o.frames ? withDescendants(o.frames, g.keys) : g.keys;
+  const snapped = snapMove({ boxes, moving, dx, dy, mods: live, scale: a.vp.scale });
+  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy, o.frames), guides: snapped.guides };
 }
 
 function rubberbandRect(a: Active): Box {

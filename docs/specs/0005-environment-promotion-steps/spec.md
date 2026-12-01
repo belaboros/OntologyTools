@@ -3,7 +3,7 @@
 - **Status:** implemented
 - **Scope:** system
 - **Idea:** [0005-environment-promotion-steps](../../ideas/0005-environment-promotion-steps.md)
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-01
 
 ## Problem
 The ACME analytical platform ontology ([acme-analytical-platform-v3.owl.ttl](../../../data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl)) says that every PlatformResource is created in the LAB environment, but not how it reaches the higher environments. In practice a resource is promoted LAB → DEV → ACC → PRD, and every step needs its own review and approval. This process, called productionization, is missing from the ontology, so it can be neither read nor drawn.
@@ -36,8 +36,8 @@ The ACME analytical platform ontology ([acme-analytical-platform-v3.owl.ttl](../
 | FR-5 | Three promotion steps: `:LAB_to_DEV` (LAB → DEV, needs `:Approval1`), `:DEV_to_ACC` (DEV → ACC, needs `:Approval2`), `:ACC_to_PRD` (ACC → PRD, needs `:Approval3`). Each approval is a `:ReviewAndApproval`. | must |
 | FR-6 | A class `:Process` and an individual `:Productionization` of it. An object property `:hasStep`, a sub-property of the existing `:hasPart`, with domain `:Process` and range `:PromotionStep`. `:Productionization` has exactly the three steps of FR-5. | must |
 | FR-7 | An object property `:nextStep` (domain and range `:PromotionStep`) with the property chain `:toEnvironment` then the inverse of `:fromEnvironment`. The order is also stated: `:LAB_to_DEV :nextStep :DEV_to_ACC` and `:DEV_to_ACC :nextStep :ACC_to_PRD`, and nothing else. The stated order agrees with what the chain implies. | must |
-| FR-8 | Every element new in v4 (the classes, properties and individuals of FR-3 to FR-7) has an English `rdfs:label`, an English `skos:definition`, `:level 2` and `:status :CONFIRMED`. | must |
-| FR-9 | One command checks v4 against FR-1 to FR-8. It exits 0 when all checks pass. Otherwise it exits non-zero and names each failed check and the missing or wrong statement. | must |
+| FR-8 | *Removed 2026-12-01 (idea Q18): the ontology files are edited by hand, so the labels, definitions, levels and status of the new elements are no longer checked.* | — |
+| FR-9 | One command checks v4 against FR-1 to FR-7. It exits 0 when all checks pass. Otherwise it exits non-zero and names each failed check and the missing or wrong statement. | must |
 
 ## Apps and shared data affected
 No app changes. The diagram editor opens v4 as it opens any `.ttl` today.
@@ -59,8 +59,8 @@ All are checked by the FR-9 command unless noted.
 - [ ] AC-5 (FR-5): Each of the three steps is a `:PromotionStep` with exactly one `:fromEnvironment`, one `:toEnvironment` and one `:requiresApproval`, with the values in FR-5. Each approval is a `:ReviewAndApproval`. No two steps share an approval.
 - [ ] AC-6 (FR-6): v4 has `:Process a owl:Class`, `:Productionization a :Process`, `:hasStep rdfs:subPropertyOf :hasPart` with domain `:Process` and range `:PromotionStep`, and `:Productionization :hasStep` exactly the three steps.
 - [ ] AC-7 (FR-7, NFR): `:nextStep` has domain and range `:PromotionStep` and a chain list of exactly two items, `:toEnvironment` then a blank node `owl:inverseOf :fromEnvironment`. The stated `:nextStep` triples are exactly the two in FR-7, and they equal the pairs (s1, s2) where s1's `:toEnvironment` is s2's `:fromEnvironment`. `:nextStep` has none of the characteristics forbidden in the NFR and is not used in a cardinality restriction.
-- [ ] AC-8 (FR-8): Every IRI that is a subject in v4 and not in v3 has an `rdfs:label` and a `skos:definition` with language `en`, `:level 2` and `:status :CONFIRMED`.
-- [ ] AC-9 (FR-9): The command exits 0 on v4. A test runs it on altered copies of v4 (one with a step's `:requiresApproval` removed, one with an extra `:nextStep` triple, one with a `:level` changed): each exits non-zero and its output names the failed check.
+- AC-8 (FR-8): *Removed 2026-12-01 (idea Q18).*
+- [ ] AC-9 (FR-9): The command exits 0 on v4. A test runs it on altered copies of v4 (one with a step's `:requiresApproval` removed and one with an extra `:nextStep` triple): each exits non-zero and its output names the failed check.
 
 ## Edge cases and failure modes
 - At level 1 the editor shows none of the new elements, and the environments' new `a :Environment` edges are hidden because `:Environment` is at level 2. The level-1 diagram stays as it is in v3.

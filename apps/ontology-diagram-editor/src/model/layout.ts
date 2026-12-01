@@ -25,6 +25,8 @@ export interface EdgeRoute {
 export interface Layout {
   nodes: Record<string, Box>;
   edges: Record<string, EdgeRoute>;
+  /** Sorted keys of the boxes in `nodes` that are frames (spec 0006, ADR-0007). Absent: none. */
+  frames?: string[];
 }
 
 export const EMPTY_LAYOUT: Layout = { nodes: {}, edges: {} };

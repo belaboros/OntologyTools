@@ -102,16 +102,6 @@ export function missingFromMultiset(part, whole) {
 }
 
 /**
- * @param {N3.Store} store
- * @returns {Set<string>} the IRIs that are the subject of at least one triple.
- */
-export function namedSubjects(store) {
-  const iris = new Set();
-  for (const s of store.getSubjects(null, null, null)) if (s.termType === "NamedNode") iris.add(s.value);
-  return iris;
-}
-
-/**
  * Reads an RDF list (rdf:first / rdf:rest) into an array of its items.
  * @param {N3.Store} store
  * @param {N3.Term} head

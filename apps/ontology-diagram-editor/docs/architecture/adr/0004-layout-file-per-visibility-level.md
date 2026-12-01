@@ -1,6 +1,6 @@
 # ADR-0004: Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-0007](0007-layout-file-format-v2-with-frames.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-30
 - **Related:** spec 0002 (FR-7 – FR-11, NFR reliability), idea 0002 Q9 – Q11, Q13, Q21; plan 0002; supersedes [ADR-0003](0003-layout-file-format-v1.md)

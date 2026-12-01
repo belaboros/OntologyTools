@@ -16,6 +16,11 @@ export interface DiagramNode {
   iri: string;
   /** Effective visibility level (spec 0002 FR-1). */
   level: Level;
+  /**
+   * Individuals only: labels of their named types other than owl:NamedIndividual / owl:Thing,
+   * sorted (spec 0006 FR-6, the frame's second label line).
+   */
+  types?: string[];
 }
 
 export interface DiagramEdge {
@@ -38,6 +43,8 @@ export interface DiagramEdge {
   level?: Level;
   /** value edges only: the hasValue restriction's own level (spec 0004 FR-2). */
   restrictionLevel?: Level;
+  /** A frame-link candidate marked by `drawAs` (spec 0006 FR-1 - FR-4); resolved by visibleGraph. */
+  frameLink?: true;
 }
 
 /** 1-based, inclusive line range in the Turtle source. */

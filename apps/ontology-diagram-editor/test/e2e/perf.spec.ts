@@ -43,6 +43,18 @@ test("AC-14: 200-element fixture + 20 marked hasValue opens and lays out within 
   }
 });
 
+// Spec 0006 NFR speed: ACME v5 at level 2 (two frames, ELK compound layout) shows within the same
+// 3 s budget as the 200-element fixture, and as fast as v4's content without frames (v3 + v4 facts).
+test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app }) => {
+  const running = await app(["acme-v5.owl.ttl"]);
+  await page.goto(running.url);
+  await expect(page.locator("g.node").first()).toBeVisible({ timeout: 3000 });
+  const started = Date.now();
+  await page.locator("select.level").selectOption("2");
+  await expect(page.locator("g.frame")).toHaveCount(2, { timeout: 3000 });
+  expect(Date.now() - started).toBeLessThan(3000);
+});
+
 // Spec 0002 AC-23: with a saved layout for every level, each level switch shows within 1 s.
 test("switching levels on the 200-element fixture < 1 s each", async ({ page, app }) => {
   const first = await app(["large.owl.ttl"]);

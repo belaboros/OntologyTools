@@ -13,8 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SCRIPT = path.join(ROOT, "tools/ontology/check-promotion-steps.mjs");
 const V4 = path.join(ROOT, "data/ontology-acme-analytical-platform/acme-analytical-platform-v4.owl.ttl");
 const ACME = "http://analytical.platform.acme.org#";
-const { namedNode, literal, quad } = N3.DataFactory;
-const XSD_INTEGER = namedNode("http://www.w3.org/2001/XMLSchema#integer");
+const { namedNode, quad } = N3.DataFactory;
 
 const skip = fs.existsSync(V4) ? false : `${path.relative(ROOT, V4)} is absent (git-ignored data, ADR-0020)`;
 
@@ -52,7 +51,7 @@ describe("check-promotion-steps (spec 0005, AC-9)", { skip }, () => {
   it("passes on v4", () => {
     const { code, out } = runCheck([]);
     assert.equal(code, 0, out);
-    for (let n = 1; n <= 8; n++) assert.match(out, new RegExp(`PASS AC-${n}\\b`));
+    for (let n = 1; n <= 7; n++) assert.match(out, new RegExp(`PASS AC-${n}\\b`));
   });
 
   it("fails AC-5 without a requiresApproval", () => {
@@ -71,18 +70,6 @@ describe("check-promotion-steps (spec 0005, AC-9)", { skip }, () => {
     const { code, out } = runCheck(["--v4", file]);
     assert.notEqual(code, 0, out);
     assert.match(out, /FAIL AC-7/);
-  });
-
-  it("fails AC-8 with a changed level", () => {
-    const approval = namedNode(`${ACME}Approval1`);
-    const level = namedNode(`${ACME}level`);
-    const file = alteredCopy("changed-level", (s) => {
-      s.removeQuads(s.getQuads(approval, level, null, null));
-      s.addQuad(quad(approval, level, literal("3", XSD_INTEGER)));
-    });
-    const { code, out } = runCheck(["--v4", file]);
-    assert.notEqual(code, 0, out);
-    assert.match(out, /FAIL AC-8/);
   });
 });
 

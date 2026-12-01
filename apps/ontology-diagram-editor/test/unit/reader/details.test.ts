@@ -60,4 +60,22 @@ describe("element details, edge cases", () => {
   it("punned facts of a class node are listed as undrawn Turtle", () => {
     expect(g.details.get("http://x#P")?.undrawn).toEqual(["a :C", ":p :i"]);
   });
+
+  it("spec 0006 NFR: drawAs appears as an annotation; details otherwise unchanged", () => {
+    const text = (extra: string) => `@prefix : <${ACME}> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:drawAs a owl:AnnotationProperty .
+:hasStep a owl:ObjectProperty ; rdfs:label "has step"@en${extra} .
+:P a owl:NamedIndividual ; :hasStep :S .
+:S a owl:NamedIndividual .
+`;
+    const plain = readText(text(""));
+    const annotated = readText(text(' ; :drawAs "container"'));
+    const details = annotated.details.get(`${ACME}hasStep`)!;
+    expect(details.annotations).toEqual([expect.objectContaining({ predicate: `${ACME}drawAs`, value: "container" })]);
+    expect({ ...details, annotations: [] }).toEqual({ ...plain.details.get(`${ACME}hasStep`)!, annotations: [] });
+    expect(annotated.details.get(`${ACME}P`)).toEqual(plain.details.get(`${ACME}P`));
+  });
 });
+

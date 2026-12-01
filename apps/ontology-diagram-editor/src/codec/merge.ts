@@ -1,7 +1,10 @@
 // Merge a saved (or in-memory) layout with a possibly changed graph (FR-18, ADR-0003): keep what
 // still exists, resize boxes whose label width changed, re-route only edges that no longer fit,
-// place new elements without moving others, and count what is new and what was removed.
-import type { DiagramGraph, Layout } from "../model/index.ts";
+// place new elements without moving others, and count what is new and what was removed. An entry is
+// kept only if its kind still matches (a frame box for a frame, a plain box for a shape; spec 0006
+// FR-12, ADR-0007); otherwise it counts as removed and the element is placed as new. Frames are
+// never resized to their label.
+import { EMPTY_FRAME_TREE, type DiagramGraph, type FrameTree, type Layout } from "../model/index.ts";
 import { nodeSize, placeNew, type TextMeasurer } from "../autolayout/index.ts";
 
 export interface MergeOptions {
@@ -22,12 +25,15 @@ function changedWidth(stored: number, measured: number): boolean {
   return Math.abs(stored - measured) > Math.max(8, stored * 0.15);
 }
 
-function resizedNodes(graph: Pick<DiagramGraph, "nodes">, layout: Layout, measure: TextMeasurer): { nodes: Layout["nodes"]; resized: Set<string> } {
-  const nodes = { ...layout.nodes };
+type MergeGraph = Pick<DiagramGraph, "nodes" | "edges"> & { frames?: FrameTree };
+
+function resizedNodes(graph: MergeGraph, nodes: Layout["nodes"], measure: TextMeasurer): { nodes: Layout["nodes"]; resized: Set<string> } {
+  nodes = { ...nodes };
   const resized = new Set<string>();
+  const frames = new Set((graph.frames ?? EMPTY_FRAME_TREE).frames.map((f) => f.key));
   for (const n of graph.nodes) {
     const box = nodes[n.key];
-    if (!box) continue;
+    if (!box || frames.has(n.key)) continue;
     const size = nodeSize(n.label, measure);
     if (changedWidth(box.w, size.w) || box.h !== size.h) {
       nodes[n.key] = { ...box, ...size };
@@ -41,14 +47,28 @@ function countMissing(keys: string[], present: Set<string>): number {
   return keys.filter((k) => !present.has(k)).length;
 }
 
-export function mergeLayout(graph: Pick<DiagramGraph, "nodes" | "edges">, layout: Layout, options: MergeOptions): Merged {
-  const { nodes, resized } = resizedNodes(graph, layout, options.measure);
+/** The node entries whose kind (frame or plain shape) matches the graph, and the keys of the others. */
+function sameKind(graph: MergeGraph, layout: Layout): { nodes: Layout["nodes"]; changed: string[] } {
+  const isFrame = new Set((graph.frames ?? EMPTY_FRAME_TREE).frames.map((f) => f.key));
+  const wasFrame = new Set(layout.frames ?? []);
+  const nodes: Layout["nodes"] = {};
+  const changed: string[] = [];
+  for (const [key, box] of Object.entries(layout.nodes)) {
+    if (isFrame.has(key) === wasFrame.has(key)) nodes[key] = box;
+    else changed.push(key);
+  }
+  return { nodes, changed };
+}
+
+export function mergeLayout(graph: MergeGraph, layout: Layout, options: MergeOptions): Merged {
+  const kind = sameKind(graph, layout);
+  const { nodes, resized } = resizedNodes(graph, kind.nodes, options.measure);
   const placed = placeNew(graph, { nodes, edges: layout.edges }, { ...options, resized });
   const graphKeys = new Set([...graph.nodes.map((n) => n.key), ...graph.edges.map((e) => e.key)]);
-  const layoutKeys = new Set([...Object.keys(layout.nodes), ...Object.keys(layout.edges)]);
+  const layoutKeys = new Set([...Object.keys(kind.nodes), ...Object.keys(layout.edges)]);
   return {
     layout: placed,
     added: countMissing([...graphKeys], layoutKeys),
-    removed: countMissing([...layoutKeys], graphKeys),
+    removed: countMissing([...layoutKeys], graphKeys) + kind.changed.length,
   };
 }

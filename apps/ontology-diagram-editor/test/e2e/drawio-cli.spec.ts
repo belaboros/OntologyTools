@@ -29,3 +29,29 @@ test("the clipboard content of AC-1 loads and exports in draw.io desktop", async
   expect(copied.labels.length).toBeGreaterThan(copied.vertices.length);
   for (const label of copied.labels) expect(texts, label).toContain(label);
 });
+
+// Spec 0006 AC-13: a copy with frames (containers with child cells) renders in draw.io desktop too.
+test("renders a copy with frames", async ({ page, app, root, browserName }) => {
+  test.skip(!existsSync(DRAWIO), `draw.io desktop is not installed at ${DRAWIO}`);
+  test.setTimeout(90_000);
+  await useClipboard(page, browserName);
+  await openWithCli(page, app, "acme-v5.owl.ttl");
+  await page.locator("select.level").selectOption("2");
+  await expect(page.locator("g.frame")).toHaveCount(2);
+  await page.getByRole("button", { name: "Copy for draw.io" }).click();
+  await expect(page.locator(".banner-info")).toContainText("for draw.io");
+  const xml = await readClipboard(page);
+  expect(xml).toContain("container=1");
+  const input = join(root, "frames.drawio");
+  const output = join(root, "frames.svg");
+  writeFileSync(input, xml);
+  execFileSync(DRAWIO, ["-x", "-f", "svg", "-o", output, input], { timeout: 60_000, stdio: "pipe" });
+  const svg = readFileSync(output, "utf8");
+  const texts = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    // A wrapping label (the frame style's whiteSpace=wrap) is exported as HTML in a <foreignObject>.
+    return [...doc.querySelectorAll("text, foreignObject")].map((t) => t.textContent ?? "").join("\n");
+  }, svg);
+  for (const label of ["productionization", "Process", "Environment", "promotion LAB → DEV", "LAB environment"]) expect(texts, label).toContain(label);
+});
+

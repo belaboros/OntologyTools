@@ -1,9 +1,13 @@
-// Layout file format v1 (ADR-0003): sorted keys at every level, integer coordinates, 2-space
-// indent, points written inline, trailing newline, so an unchanged layout gives identical bytes.
+// Layout file format v2 (ADR-0003, ADR-0007): sorted keys at every level, integer coordinates,
+// 2-space indent, points written inline, trailing newline, so an unchanged layout gives identical
+// bytes. `nodes` holds plain shapes and `frames` frame boxes (spec 0006); in memory both are in
+// `Layout.nodes` and `Layout.frames` lists the frame keys. Version 1 files (no frames) still read.
 import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
 
 export const LAYOUT_FORMAT = "ontology-diagram-editor/layout";
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;
+/** Versions parseLayout reads: v1 is read as v2 without frames (ADR-0007). */
+const READABLE_VERSIONS: readonly unknown[] = [1, 2];
 
 type Json = number | string | Json[] | { [key: string]: Json };
 
@@ -32,11 +36,15 @@ function routeJson(route: EdgeRoute): Json {
 }
 
 export function serializeLayout(layout: Layout): string {
+  const frameKeys = new Set(layout.frames ?? []);
   const nodes: { [key: string]: Json } = {};
-  for (const [key, b] of Object.entries(layout.nodes)) nodes[key] = { x: int(b.x), y: int(b.y), w: int(b.w), h: int(b.h) };
+  const frames: { [key: string]: Json } = {};
+  for (const [key, b] of Object.entries(layout.nodes)) {
+    (frameKeys.has(key) ? frames : nodes)[key] = { x: int(b.x), y: int(b.y), w: int(b.w), h: int(b.h) };
+  }
   const edges: { [key: string]: Json } = {};
   for (const [key, route] of Object.entries(layout.edges)) edges[key] = routeJson(route);
-  return write({ format: LAYOUT_FORMAT, version: LAYOUT_VERSION, nodes, edges }, "") + "\n";
+  return write({ format: LAYOUT_FORMAT, version: LAYOUT_VERSION, nodes, frames, edges }, "") + "\n";
 }
 
 export type ParsedLayout = { ok: true; layout: Layout } | { ok: false; problem: string };
@@ -86,9 +94,18 @@ export function parseLayout(text: string): ParsedLayout {
   }
   if (!isObject(json)) return { ok: false, problem: "The layout file is not a JSON object." };
   if (json.format !== LAYOUT_FORMAT) return { ok: false, problem: `The layout file has an unknown format (${String(json.format)}).` };
-  if (json.version !== LAYOUT_VERSION) return { ok: false, problem: `The layout file has an unknown version ${String(json.version)}.` };
+  if (!READABLE_VERSIONS.includes(json.version)) return { ok: false, problem: `The layout file has an unknown version ${String(json.version)}.` };
   const nodes = entries(json.nodes, toBox);
   const edges = entries(json.edges, toRoute);
-  if (!nodes || !edges) return { ok: false, problem: "The layout file has invalid node or edge entries." };
-  return { ok: true, layout: { nodes, edges } };
+  const frames = json.version === 1 ? {} : entries(json.frames, toBox);
+  if (!nodes || !edges || !frames) return { ok: false, problem: "The layout file has invalid node, frame or edge entries." };
+  return withFrames(nodes, frames, edges);
+}
+
+/** Puts frame boxes into `nodes` and lists their keys in `frames` (ADR-0007). */
+function withFrames(nodes: Record<string, Box>, frames: Record<string, Box>, edges: Record<string, EdgeRoute>): ParsedLayout {
+  const frameKeys = Object.keys(frames).sort();
+  if (frameKeys.some((k) => k in nodes)) return { ok: false, problem: "The layout file has a key in both nodes and frames." };
+  if (!frameKeys.length) return { ok: true, layout: { nodes, edges } };
+  return { ok: true, layout: { nodes: { ...nodes, ...frames }, edges, frames: frameKeys } };
 }

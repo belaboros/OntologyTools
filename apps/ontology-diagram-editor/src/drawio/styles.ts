@@ -42,3 +42,10 @@ export function edgeStyle(kind: EdgeKind, ends: ExitEntry): string {
   const points = `exitX=${ends.exitX};exitY=${ends.exitY};exitPerimeter=0;entryX=${ends.entryX};entryY=${ends.entryY};entryPerimeter=0;`;
   return DRAWIO_STYLES.edge + DRAWIO_STYLES.edges[kind] + points;
 }
+
+/**
+ * A frame (spec 0006 FR-13, plan 0006): a draw.io container in the editor's frame style, with the
+ * label (name and type line) at the bottom-left.
+ */
+export const FRAME_STYLE =
+  "rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;recursiveResize=0;html=0;whiteSpace=wrap;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;align=left;verticalAlign=bottom;spacingLeft=12;spacingBottom=6;fontSize=13;fontColor=#0f172a;";

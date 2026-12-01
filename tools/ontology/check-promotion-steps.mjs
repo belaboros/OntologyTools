@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks acme-analytical-platform-v4.owl.ttl against spec 0005 (docs/specs/0005-environment-promotion-steps),
-// one function per acceptance criterion AC-1 … AC-8 (ADR-0020).
+// one function per acceptance criterion AC-1 … AC-7 (ADR-0020).
 // Usage: node tools/ontology/check-promotion-steps.mjs [--v4 <file>] [--v3 <file>]
 // Exit codes: 0 all checks pass, 1 a check failed, 2 usage error.
 import path from "node:path";
@@ -12,7 +12,6 @@ import {
   hasBlankNode,
   loadTurtle,
   missingFromMultiset,
-  namedSubjects,
   readList,
   sha256,
 } from "./turtle.mjs";
@@ -41,11 +40,6 @@ const iri = (curie) => {
 
 const RDF_TYPE = iri("rdf:type");
 const LABEL = iri("rdfs:label");
-const DEFINITION = iri("skos:definition");
-const LEVEL = iri(":level");
-const STATUS = iri(":status");
-const LEVEL_2 = literal("2", iri("xsd:integer"));
-const CONFIRMED = iri(":CONFIRMED");
 const NEXT_STEP = iri(":nextStep");
 
 /** The three steps of FR-5. */
@@ -253,28 +247,6 @@ function checkNextStepAc7({ v4 }) {
   ];
 }
 
-/** Checks the annotations FR-8 asks of one new element. */
-function checkAnnotations(v4, subject) {
-  const failures = [];
-  const name = short(subject);
-  const hasEnglish = (p) => v4.getObjects(subject, p, null).some((o) => o.termType === "Literal" && o.language === "en");
-  if (!hasEnglish(LABEL)) failures.push(`${name} has no rdfs:label in English`);
-  if (!hasEnglish(DEFINITION)) failures.push(`${name} has no skos:definition in English`);
-  const levels = v4.getObjects(subject, LEVEL, null);
-  if (levels.length !== 1 || !levels[0].equals(LEVEL_2)) failures.push(`${name} :level is ${showTerms(levels)} (expected exactly 2)`);
-  const statuses = v4.getObjects(subject, STATUS, null);
-  if (statuses.length !== 1 || !statuses[0].equals(CONFIRMED)) failures.push(`${name} :status is ${showTerms(statuses)} (expected exactly :CONFIRMED)`);
-  return failures;
-}
-
-/** AC-8 (FR-8): every element new in v4 has an English label and definition, :level 2 and :status :CONFIRMED. */
-function checkNewElementsAc8({ v3, v4 }) {
-  const before = namedSubjects(v3);
-  const added = [...namedSubjects(v4)].filter((s) => !before.has(s)).sort();
-  if (added.length === 0) return ["v4 has no element that v3 lacks"];
-  return added.flatMap((s) => checkAnnotations(v4, namedNode(s)));
-}
-
 const CHECKS = [
   { id: "AC-1", title: "v4 parses; v3 SHA-256 unchanged", run: checkFilesAc1, needs: [] },
   { id: "AC-2", title: "every v3 statement is kept, except the old :environmentOf label", run: checkV3KeptAc2, needs: ["v3", "v4"] },
@@ -283,7 +255,6 @@ const CHECKS = [
   { id: "AC-5", title: "three promotion steps, each with its own approval", run: checkStepsAc5, needs: ["v4"] },
   { id: "AC-6", title: ":Productionization and its three steps", run: checkProcessAc6, needs: ["v4"] },
   { id: "AC-7", title: ":nextStep, its chain and the stated order", run: checkNextStepAc7, needs: ["v4"] },
-  { id: "AC-8", title: "every new element is labelled, defined, level 2, confirmed", run: checkNewElementsAc8, needs: ["v3", "v4"] },
 ];
 
 /** Parses `--v4 <file>` and `--v3 <file>`; throws a usage message on anything else. */

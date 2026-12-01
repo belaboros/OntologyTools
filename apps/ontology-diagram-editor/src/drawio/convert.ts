@@ -1,15 +1,19 @@
 // Visible shapes and edges with their layout -> the cells of one draw.io graph model (spec 0003
 // FR-10 - FR-14), as fixed in drawio-paste-reference.md "Cells": coordinates shifted to start at
 // 0, vertices with the editor's boxes, connectors with fixed exit/entry points and the inner route
-// points as waypoints, labels as child cells at the editor's label position.
-import type { Box, DiagramEdge, DiagramNode, EdgeRoute, Layout, Level, Point } from "../model/index.ts";
+// points as waypoints, labels as child cells at the editor's label position. Copied frames (spec 0006
+// FR-13) are container cells, written first (outer first); a copied member or nested frame is their
+// child with geometry relative to the frame; a member copied without its frame is a plain shape.
+import { frameTypeLine, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Level, type Point } from "../model/index.ts";
 import { labelPosition, routeLength } from "../layout/index.ts";
-import { EDGE_LABEL_STYLE, edgeStyle, vertexStyle, type ExitEntry } from "./styles.ts";
+import { EDGE_LABEL_STYLE, edgeStyle, FRAME_STYLE, vertexStyle, type ExitEntry } from "./styles.ts";
 import { labelText, writeXml, type XmlElement } from "./xml.ts";
 
 export interface DrawioPart {
   nodes: readonly DiagramNode[];
   edges: readonly DiagramEdge[];
+  /** The frame tree of the shown level (visibleGraph); absent: no frames. */
+  frames?: FrameTree | undefined;
   layout: Layout;
 }
 
@@ -24,6 +28,10 @@ interface Placed {
   node: DiagramNode;
   box: Box;
   id: string;
+  /** Copied frames only: drawn as a container. */
+  frame?: true;
+  /** The copied frame this cell is a child of. */
+  parent?: Placed;
 }
 
 const str = (n: number) => String(n);
@@ -57,10 +65,17 @@ function origin(placed: readonly Placed[], routes: readonly EdgeRoute[]): Point 
   return xs.length ? [Math.min(...xs), Math.min(...ys)] : [0, 0];
 }
 
-function vertexCell({ node, box, id }: Placed, [ox, oy]: Point): XmlElement {
+/** A frame's label: its name and type line on two lines (plan 0006). */
+const frameLabel = (node: DiagramNode) => `${labelText(node.label)}\n${labelText(frameTypeLine(node))}`;
+
+function vertexCell({ node, box, id, frame, parent }: Placed, shift: Point): XmlElement {
+  // A child's geometry is relative to its container; a top-level cell's to the copy's origin.
+  const [ox, oy] = parent ? [parent.box.x, parent.box.y] : shift;
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ x: str(box.x - ox), y: str(box.y - oy), width: str(box.w), height: str(box.h), as: "geometry" }) };
-  const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style: vertexStyle(node.kind), vertex: "1", parent: "1" }), children: [geometry] };
-  return { tag: "object", attrs: attrs({ id, label: labelText(node.label), iri: node.iri, kind: node.kind, level: str(node.level) }), children: [cell] };
+  const style = frame ? FRAME_STYLE : vertexStyle(node.kind);
+  const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, vertex: "1", parent: parent?.id ?? "1" }), children: [geometry] };
+  const label = frame ? frameLabel(node) : labelText(node.label);
+  return { tag: "object", attrs: attrs({ id, label, iri: node.iri, kind: node.kind, level: str(node.level) }), children: [cell] };
 }
 
 const edgeLevel = (edge: DiagramEdge, source: Placed, target: Placed): Level => Math.max(source.node.level, target.node.level, edge.level ?? 1) as Level;
@@ -91,14 +106,36 @@ function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]
   return edge.label ? [object, labelCell(id, edge, route)] : [object];
 }
 
-/** Shapes with a box, in drawing order, with their ids n1, n2, … */
+/** Shapes with a box, in drawing order, with their ids n1, n2, …; copied frames marked, children linked. */
 function placeNodes(part: DrawioPart): Placed[] {
+  const frames = new Set(part.frames?.frames.map((f) => f.key) ?? []);
   const placed: Placed[] = [];
   for (const node of part.nodes) {
     const box = part.layout.nodes[node.key];
-    if (box) placed.push({ node, box, id: `n${placed.length + 1}` });
+    if (!box) continue;
+    const p: Placed = { node, box, id: `n${placed.length + 1}` };
+    if (frames.has(node.key)) p.frame = true;
+    placed.push(p);
   }
+  linkParents(placed, part.frames);
   return placed;
+}
+
+/** Makes each cell a child of its frame when that frame is copied too. */
+function linkParents(placed: Placed[], frames: FrameTree | undefined): void {
+  if (!frames) return;
+  const byKey = new Map(placed.map((p) => [p.node.key, p]));
+  for (const p of placed) {
+    const owner = frames.parent.get(p.node.key);
+    const parent = owner === undefined ? undefined : byKey.get(owner);
+    if (parent?.frame) p.parent = parent;
+  }
+}
+
+/** Copied frames, outer first (by the tree's order), so every container precedes its children. */
+function framesFirst(part: DrawioPart, placed: readonly Placed[]): Placed[] {
+  const byKey = new Map(placed.filter((p) => p.frame).map((p) => [p.node.key, p]));
+  return (part.frames?.frames ?? []).flatMap((f) => (byKey.has(f.key) ? [byKey.get(f.key)!] : []));
 }
 
 /** Edges with a route and both ends placed, in drawing order, with their ids e1, e2, … */
@@ -120,8 +157,9 @@ export function toDrawio(part: DrawioPart): DrawioResult {
   const cells: XmlElement[] = [
     { tag: "mxCell", attrs: [["id", "0"]] },
     { tag: "mxCell", attrs: [["id", "1"], ["parent", "0"]] },
+    ...framesFirst(part, placed).map((p) => vertexCell(p, shift)),
     ...edges.flatMap((e) => connectorCells(e, shift)),
-    ...placed.map((p) => vertexCell(p, shift)),
+    ...placed.filter((p) => !p.frame).map((p) => vertexCell(p, shift)),
   ];
   const xml = writeXml({ tag: "mxGraphModel", children: [{ tag: "root", children: cells }] });
   return { xml, shapes: placed.length, edges: edges.length };

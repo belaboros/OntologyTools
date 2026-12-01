@@ -1,12 +1,12 @@
 {
   "date": "2026-11-30",
-  "commit": "234ef44535e1c46c5eb48687a9a186025427e26f",
+  "commit": "e3142359461e6ea2e2708d8f8f429e2b58eaac62",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 1969,
-    "ccAvg": 1.76,
+    "count": 2317,
+    "ccAvg": 1.78,
     "ccMax": 10,
     "overWarn": []
   },
@@ -16,7 +16,7 @@
       "ca": 0,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 2.33,
+      "relationalCohesion": 2.44,
       "abstractness": 0.69,
       "distance": 0.31,
       "externalDeps": [
@@ -27,7 +27,7 @@
         "preact",
         "vitest"
       ],
-      "modules": 177
+      "modules": 188
     }
   ],
   "dependencies": [],

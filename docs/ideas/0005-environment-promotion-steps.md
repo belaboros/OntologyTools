@@ -189,3 +189,10 @@ let's potpone this.
 **Options offered:** Edit it in place (Recommended); Supersede with ADR-0021
 **A:** Edit it in place
 **Effect:** No edit needed after Q16, because the wording is now true. ADR-0020 stays as written.
+
+### 2026-12-01 · follow-up · Q18
+**Asked by:** Claude
+**Q:** [commit-merge-push · pre-commit failure] The commit was blocked by the pre-commit tests: the local ACME v4 file was edited (its SHA-256 changed, and `:PromotionStep` / `:ReviewAndApproval` now have `:level 3`), so `check-promotion-steps` fails AC-8 (expected exactly level 2); v5 no longer matches the editor's fixture (spec 0006 AC-14). How should I proceed?
+**Options offered:** Stop; I'll look first · Edits intended: update · Commit code only
+**A:** Remove AC-8 from spec-0005. I should be able to edit the ontology files.
+**Effect:** AC-8 removed from spec 0005 and its check and test; AC-9's altered copy with a changed `:level` dropped.

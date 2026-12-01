@@ -39,7 +39,8 @@ function donorOrder(level: Level): Level[] {
 function onlyKeys(layout: Layout, nodeKeys: Set<string>, edgeKeys: Set<string>): Layout {
   const nodes = Object.fromEntries(Object.entries(layout.nodes).filter(([k]) => nodeKeys.has(k)));
   const edges = Object.fromEntries(Object.entries(layout.edges).filter(([k]) => edgeKeys.has(k)));
-  return { nodes, edges };
+  const frames = layout.frames?.filter((k) => nodeKeys.has(k));
+  return frames?.length ? { nodes, edges, frames } : { nodes, edges };
 }
 
 function layoutOptions(options: LoadOptions) {
