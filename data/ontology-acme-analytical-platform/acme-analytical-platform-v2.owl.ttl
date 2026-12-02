@@ -117,10 +117,13 @@
     :level 1 ;
     :status :DRAFT .
 
-:createdIn a owl:ObjectProperty ;
+# Functional: a resource is created in exactly one environment, so together with
+# "every PlatformResource is created in LAB" a resource created in PRD is a contradiction.
+:createdIn a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "created in"@en ;
     skos:definition "The environment of the platform in which a PlatformResource is created."@en ;
     rdfs:domain :PlatformResource ;
+    rdfs:range :Environment ;
     :level 1 ;
     :status :DRAFT .
 
@@ -187,7 +190,7 @@
 :DataProduct a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
     rdfs:label "DataProduct"@en ;
-    skos:definition "DataProduct. TODO: expand the abbreviation."@en ;
+    skos:definition "A trustable data with contract, owner, metadata, built by (ingestion or processing) data pipeline(s)., ."@en ;
     :level 1 ;
     :status :DRAFT .
 
@@ -286,7 +289,16 @@
     :level 4 ; :status :CONFIRMED .
 
 :PromotionStep a owl:Class ;
-    rdfs:subClassOf :ProcessStep ;
+    rdfs:subClassOf :ProcessStep ,
+        # Every promotion step promotes exactly one PlatformResource
+        [ a owl:Restriction ;
+          owl:onProperty :promotes ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :PlatformResource ] ,
+        # Covering axiom: these three are the only promotion steps there are,
+        # so a step from DEV to PRD (or any other skip) is a contradiction.
+        [ a owl:Class ;
+          owl:unionOf ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD ) ] ;
     rdfs:label "PromotionStep"@en ;
     skos:definition "The move of a PlatformResource from one environment to the next, allowed only after its review and approval."@en ;
     :level 4 ; :status :CONFIRMED .
@@ -333,44 +345,76 @@
     owl:propertyChainAxiom ( :toEnvironment [ owl:inverseOf :fromEnvironment ] ) ;
     :level 2 ; :status :CONFIRMED .
 
-:Productionization a owl:NamedIndividual , :Process ;
+:promotes a owl:ObjectProperty ;
+    rdfs:label "promotes"@en ;
+    skos:definition "The PlatformResource that a promotion step moves to the next environment."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :PlatformResource ;
+    :level 2 ; :status :DRAFT .
+
+# The steps and approvals are classes: each PlatformResource gets its own instances,
+# e.g. :LAB_to_DEV_a_DataProduct a :LAB_to_DEV ; :promotes :aDataProduct .
+# Productionization is a class too, because in OWL 2 DL an individual cannot point to a class.
+:Productionization a owl:Class ;
+    rdfs:subClassOf :Process ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :LAB_to_DEV ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :DEV_to_ACC ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :ACC_to_PRD ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval1 ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval2 ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval3 ; :drawAs "container" ] ;
     rdfs:label "productionization"@en ;
     skos:definition "The process that takes a PlatformResource from LAB to PRD, one reviewed and approved promotion step at a time."@en ;
-    :hasStep :LAB_to_DEV , :DEV_to_ACC , :ACC_to_PRD ,
-             :Approval1 , :Approval2 , :Approval3 ;
     :level 2 ; :status :CONFIRMED .
 
-:LAB_to_DEV a owl:NamedIndividual , :PromotionStep ;
+:LAB_to_DEV a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :LAB ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :DEV ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval1 ] ,
+        [ a owl:Restriction ; owl:onProperty :nextStep ; owl:allValuesFrom :DEV_to_ACC ] ;
     rdfs:label "promotion LAB → DEV"@en ;
     skos:definition "Promotion of a PlatformResource from the LAB to the DEV environment."@en ;
-    :fromEnvironment :LAB ; :toEnvironment :DEV ; :requiresApproval :Approval1 ;
-    :nextStep :DEV_to_ACC ;
     :level 2 ; :status :CONFIRMED .
 
-:DEV_to_ACC a owl:NamedIndividual , :PromotionStep ;
+:DEV_to_ACC a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :DEV ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :ACC ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval2 ] ,
+        [ a owl:Restriction ; owl:onProperty :nextStep ; owl:allValuesFrom :ACC_to_PRD ] ;
     rdfs:label "promotion DEV → ACC"@en ;
     skos:definition "Promotion of a PlatformResource from the DEV to the ACC environment."@en ;
-    :fromEnvironment :DEV ; :toEnvironment :ACC ; :requiresApproval :Approval2 ;
-    :nextStep :ACC_to_PRD ;
     :level 2 ; :status :CONFIRMED .
 
-:ACC_to_PRD a owl:NamedIndividual , :PromotionStep ;
+:ACC_to_PRD a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :ACC ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :PRD ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval3 ] ;
     rdfs:label "promotion ACC → PRD"@en ;
     skos:definition "Promotion of a PlatformResource from the ACC to the PRD environment."@en ;
-    :fromEnvironment :ACC ; :toEnvironment :PRD ; :requiresApproval :Approval3 ;
     :level 2 ; :status :CONFIRMED .
 
-:Approval1 a owl:NamedIndividual , :ReviewAndApproval ;
+[] a owl:AllDisjointClasses ;
+    owl:members ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD ) .
+
+:Approval1 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
     rdfs:label "review and approval 1 (LAB → DEV)"@en ;
     skos:definition "The review and approval a PlatformResource needs before it moves from LAB to DEV."@en ;
     :level 2 ; :status :CONFIRMED .
 
-:Approval2 a owl:NamedIndividual , :ReviewAndApproval ;
+:Approval2 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
     rdfs:label "review and approval 2 (DEV → ACC)"@en ;
     skos:definition "The review and approval a PlatformResource needs before it moves from DEV to ACC."@en ;
     :level 2 ; :status :CONFIRMED .
 
-:Approval3 a owl:NamedIndividual , :ReviewAndApproval ;
+:Approval3 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
     rdfs:label "review and approval 3 (ACC → PRD)"@en ;
     skos:definition "The review and approval a PlatformResource needs before it moves from ACC to PRD."@en ;
     :level 2 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Approval1 :Approval2 :Approval3 ) .

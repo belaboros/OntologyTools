@@ -203,3 +203,17 @@ let's potpone this.
 **Options offered:** Leave it out · Commit it · Revert .gitignore
 **A:** Commit it
 **Effect:** The folder is committed with the rest of the change (this is the removal of the `.gitignore` line Q16 anticipated).
+
+### 2026-12-02 · follow-up · Q20
+**Asked by:** Claude
+**Q:** [Claude] Removing `owl:NamedIndividual` from `:LAB_to_DEV`, `:DEV_to_ACC`, `:ACC_to_PRD` (and `:Approval1`–`3`) in v2 does not make them classes: `a :PromotionStep` and their property values still make them individuals. Should I turn them into subclasses with restrictions in v2, including `:Approval1`–`3` and `:Productionization`?
+**Options offered:** Apply the restriction version (Recommended); Punning (also declare them `owl:Class`); Leave as is
+**A:** Keep v1 as it is. In v2 turn the three steps and the three approvals into classes. Instances will be made per PlatformResource (e.g. `LAB_to_DEV_a_DataProduct`). A reasoner should point out wrong steps, e.g. a DataProduct created directly in PRD, or a promotion straight from DEV to PRD.
+**Effect:** v2 edited by hand (Q18): steps and approvals are subclasses of `:PromotionStep` / `:ReviewAndApproval` with `hasValue`, `some` and `only` restrictions; covering and disjointness axioms; `:Productionization` became a class; new `:promotes` property; `:createdIn` made functional with range `:Environment`.
+
+### 2026-12-02 · follow-up · Q21
+**Asked by:** Claude
+**Q:** [Claude] Each step class in v2 draws two arrows to its approval (`requiresApproval some` and `requiresApproval only`). Only `only` lets a reasoner catch a wrong approval; `some` never flags a missing one, because OWL assumes it may exist unstated. Should the three `requiresApproval some` restrictions be removed?
+**Options offered:** Remove them (Recommended); Keep both
+**A:** Let's delete the 3 "some" restriction arrows to the approvals.
+**Effect:** The three `requiresApproval some :ApprovalN` restrictions removed from `:LAB_to_DEV`, `:DEV_to_ACC` and `:ACC_to_PRD` in v2; the `only` restrictions stay.
