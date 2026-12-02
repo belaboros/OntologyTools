@@ -45,10 +45,12 @@ function nodeShape<T extends z.ZodType>(text: T) {
 const twoLines = z.tuple([font, font]);
 const oneLine = z.tuple([font]);
 
+/** The colours of a frame whose owner is of one node kind: fill, line, and the two label lines' colours. */
+const frameColours = z.strictObject({ fill: colour, stroke, textColors: z.tuple([colour, colour]) });
+const labelFont = font.omit({ color: true });
+
 const frame = z.strictObject({
   outline,
-  fill: colour,
-  stroke,
   padding: nonNegative,
   label: z.strictObject({
     position: z.enum(["bottom-left", "top-left"]),
@@ -57,7 +59,11 @@ const frame = z.strictObject({
     margin: nonNegative,
   }),
   emptySize: z.strictObject({ width: positive, height: positive }),
-  text: twoLines,
+  /** Fonts of the two label lines; their colours come from the owner's kind. */
+  text: z.tuple([labelFont, labelFont]),
+  class: frameColours,
+  individual: frameColours,
+  external: frameColours,
 });
 
 const edgeKind = z.strictObject({

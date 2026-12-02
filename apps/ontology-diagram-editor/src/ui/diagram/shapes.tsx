@@ -1,7 +1,7 @@
 // SVG shapes for nodes, frames, edges and arrow markers, drawn in the design guide's look (spec 0007
 // FR-2 - FR-5). A selected shape or edge gets a selection outline on top, in the overlay layer, so an
 // exported SVG never shows it.
-import type { DesignGuide, EdgeLook, FontSpec } from "../../guide/index.ts";
+import { frameLook, type DesignGuide, type EdgeLook, type FontSpec } from "../../guide/index.ts";
 import { frameTypeLine, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type Point } from "../../model/index.ts";
 import { labelPosition, type FrameRules } from "../../layout/index.ts";
 import { EDGE_HIT_BAND, edgeAttrs, FRAME_HIT_BAND, labelAttrs, markerId, selectionAttrs, shapeAttrs, textAttrs } from "./style.ts";
@@ -126,13 +126,13 @@ function frameLabel(rules: FrameRules, box: Box): { top: number; name: number; t
 }
 
 /**
- * An owner drawn as a frame (spec 0006 FR-6): a box in the guide's frame look, its name and type
+ * An owner drawn as a frame (spec 0006 FR-6): a box in the guide's frame look for the owner's kind, its name and type
  * line in the label band (spec 0007 FR-2). The whole frame takes pointer events, as a container in
  * draw.io (FR-11, idea Q31): the interior, the border band (which reaches a little outside the box)
  * and the label. Members and nested frames are drawn on top, so a press on them reaches them first.
  */
 export function FrameShape({ node, box, selected, guide, rules, labelWidth, scale, onPointerDown }: FrameShapeProps) {
-  const spec = guide.shapes.frame;
+  const spec = frameLook(guide, node.kind);
   const label = frameLabel(rules, box);
   const rx = shapeAttrs(spec, box).rx;
   return (

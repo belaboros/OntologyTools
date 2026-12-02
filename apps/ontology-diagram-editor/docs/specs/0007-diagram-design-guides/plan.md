@@ -32,7 +32,7 @@ AC-2 forbids hex colours in `src/ui/diagram`. The canvas has six colours that ar
 | Required keys | Every key is required, and unknown keys are errors (FR-8). "No dash" is written `dash: none` |
 | Colour format | `#rgb` or `#rrggbb` |
 | Exit code for a bad guide | 78 (`EX_CONFIG`); a bad command line stays 64 |
-| Palette (idea Q14) | individuals teal `#0e7490` on `#ddf1f6`; classes grey `#8a94a3` on `#eef0f3`; frames `#0e7490` (1.6 px) on `#f2fafc`; external terms `#8a94a3` dashed `5 4` on `#ffffff` |
+| Palette (idea Q14) | individuals teal `#0e7490` on `#ddf1f6`; classes grey `#8a94a3` on `#eef0f3`; frames in their owner's colours (2026-12-02, idea Q18): class frames `#8a94a3` (1.6 px) on `#f6f7f9`, individual frames `#0e7490` (1.6 px) on `#f2fafc`; external terms `#8a94a3` dashed `5 4` on `#ffffff` |
 | Text | line 1: `"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace`, 13 px, weight 600, `#1b2330`; line 2: `"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif`, 11 px, weight 400, `#5a6574`; frame name in the frame line colour (as Variant B) |
 | Box | min width 150, height 50, padding x 12; class corner radius 2; individual `pill`; external radius 4 |
 | Frame | radius 6, padding 16, label `bottom-left` (also `top-left` allowed), label inset 14, label band 40, label margin 24, empty size 160 × 96 |
@@ -99,12 +99,14 @@ shapes:
   external:   { …, stroke: { color: "#8a94a3", width: 1.5, dash: "5 4" }, text: [ { … } ] }   # one line
   frame:
     outline: { kind: rect, cornerRadius: 6 }
-    fill: "#f2fafc"
-    stroke: { color: "#0e7490", width: 1.6, dash: none }
     padding: 16
     label: { position: bottom-left, inset: 14, band: 40, margin: 24 }
     emptySize: { width: 160, height: 96 }
-    text: [ { … }, { … } ]
+    text: [ { family, size, weight }, { family, size, weight } ]   # no colour: it comes from the owner's kind
+    # Colours by the owner's kind (FR-3, idea Q18, 2026-12-02)
+    class:      { fill: "#f6f7f9", stroke: { color: "#8a94a3", width: 1.6, dash: none }, textColors: ["#5a6574", "#5a6574"] }
+    individual: { fill: "#f2fafc", stroke: { color: "#0e7490", width: 1.6, dash: none }, textColors: ["#0e7490", "#5a6574"] }
+    external:   { fill: "#ffffff", stroke: { color: "#8a94a3", width: 1.6, dash: "5 4" }, textColors: ["#1b2330", "#5a6574"] }
 lines:
   lineShape: straight            # straight | orthogonal
   width: 1.6
@@ -121,7 +123,7 @@ canvas:
   rubberband: "#3399ff"
   alignmentGuide: "#0d6efd"
 ```
-The text line count is fixed per kind by the schema: two for class, individual and frame, one for external. An edge's line colour, arrowhead colour and label colour are the `stroke.color` of its source shape's kind (FR-3); the guide has no edge colours.
+The text line count is fixed per kind by the schema: two for class, individual and frame, one for external. An edge's line colour, arrowhead colour and label colour are the `stroke.color` of its source shape's kind (FR-3); the guide has no edge colours. A frame's look is `frameLook(guide, ownerKind)` (design-guide): the shared outline and fonts with the owner kind's colours; an edge from a frame uses the shape kind `<kind>-frame` (2026-12-02, idea Q18).
 
 ### Errors (FR-8, AC-9)
 `loadGuide` returns every problem it finds, each as `{ file, key, reason }`:
@@ -185,7 +187,7 @@ The text line count is fixed per kind by the schema: two for class, individual a
 |----------------------|------------------------------------------|
 | AC-1 | `test/unit/guide/load.test.ts` › "variant-b.yaml passes the schema and returns its values" (reads the file with `yaml` separately and compares a sample of keys: class fill, individual outline, `lines.lineShape`, `spacing.grid`) |
 | AC-2 | `test/unit/guide/no-hard-coded-style.test.ts`: scans `src/ui/diagram`, `src/autolayout`, `src/layout`, `src/drawio` for `#[0-9a-f]{3,8}`, `font-size`/`fontSize` and `stroke-width`/`strokeWidth` followed by a number literal; fails with file and line. Allowed: `src/guide/schema.ts` (outside the scanned folders) and the transparent hit-band widths, which are interaction sizes, listed by name in the test |
-| AC-3 | `test/unit/diagram-view/guide-look.test.tsx` › "classes, individuals and frames take the guide's outline, fill and stroke" (renders `acme-v5.owl.ttl` level 2 with `VARIANT_B`; every class `rect` has `rx=2` and the class colours, every individual `rect` has `rx = h/2` and the individual colours, every frame the frame colours and width) |
+| AC-3 | `test/unit/diagram-view/guide-look.test.tsx` › "classes, individuals and frames take the guide's outline, fill and stroke" (renders `acme-v5.owl.ttl` level 2 with `VARIANT_B`; every class `rect` has `rx=2` and the class colours, every individual `rect` has `rx = h/2` and the individual colours, every class frame and individual frame the frame colours of its kind and the width) |
 | AC-4 | `guide-look.test.tsx` › "an edge takes its source shape's line colour": an rdf:type edge from an individual has the individual stroke on its path, its marker's path and its label; a subclass edge has the class stroke |
 | AC-5 | `guide-look.test.tsx` › "two text lines" (`promotion LAB → DEV` / `a PromotionStep`, idea Q16; `⊑ <super>`; `class`; external one line; each `<text>` has its line's font size and colour) and `test/unit/autolayout/node-size.test.ts` › "a long name widens the box so every line fits inside its padding" |
 | AC-6 | `guide-look.test.tsx` › "arrowheads and dashes per edge kind" (subclass marker is a hollow triangle, type path has `stroke-dasharray="4 3"`, others filled triangles) and › "a test guide's arrowSize and line width reach the marker and the stroke" (with `wide.yaml`) |

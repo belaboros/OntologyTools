@@ -15,7 +15,7 @@ version: 1
 name: bad-colour
 
 # ---------------------------------------------------------------------------------------------------
-# Shapes. Each kind has one fill and one line colour (FR-3). Text lines (FR-4):
+# Shapes. Each kind has one fill and one line colour; a frame takes the colours of its owner's kind (FR-3). Text lines (FR-4):
 #   class:      name / "⊑ <superclass>" (or "class")
 #   individual: name / "a <type>" (or "individual")
 #   external:   name only
@@ -53,8 +53,6 @@ shapes:
   # Containers drawn from drawAs-annotated links (spec 0006).
   frame:
     outline: { kind: rect, cornerRadius: 6 }
-    fill: "#f2fafc"
-    stroke: { color: "#0e7490", width: 1.6, dash: none }
     padding: 16                                   # space between the frame border and its members
     label:
       position: bottom-left                       # bottom-left | top-left
@@ -62,9 +60,14 @@ shapes:
       band: 40                                    # height of the strip that holds the two label lines
       margin: 24                                  # extra width to the right of the label text
     emptySize: { width: 160, height: 96 }         # size of a frame without members
-    text:
-      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#0e7490" }
-      - { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 400, color: "#5a6574" }
+    text:                                         # fonts of the two label lines; colours by kind below
+      - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600 }
+      - { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 400 }
+    # Colours by the kind of the owner drawn as the frame: a class frame is grey like a class box, an
+    # individual frame teal like an individual. textColors: [name line, type line].
+    class:      { fill: "#f6f7f9", stroke: { color: "#8a94a3", width: 1.6, dash: none }, textColors: ["#5a6574", "#5a6574"] }
+    individual: { fill: "#f2fafc", stroke: { color: "#0e7490", width: 1.6, dash: none }, textColors: ["#0e7490", "#5a6574"] }
+    external:   { fill: "#ffffff", stroke: { color: "#8a94a3", width: 1.6, dash: "5 4" }, textColors: ["#1b2330", "#5a6574"] }
 
 # ---------------------------------------------------------------------------------------------------
 # Lines. An edge's line, arrowhead and label take the line colour of its source shape (FR-3).

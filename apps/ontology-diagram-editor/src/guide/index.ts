@@ -5,12 +5,28 @@ import type { DesignGuide } from "./schema.ts";
 
 export type { DesignGuide } from "./schema.ts";
 
-export type ShapeKind = NodeKind | "frame";
+/** A shape: a node box of a kind, or a frame whose owner is a node of that kind (`class-frame`, ...). */
+export type ShapeKind = NodeKind | `${NodeKind}-frame`;
+
+/** The shape kind of a node of `kind`, drawn as a frame or as a box. */
+export function shapeKind(kind: NodeKind, frame: boolean): ShapeKind {
+  return frame ? `${kind}-frame` : kind;
+}
 export type FontSpec = DesignGuide["shapes"]["class"]["text"][0];
 export type StrokeSpec = DesignGuide["shapes"]["class"]["stroke"];
 export type OutlineSpec = DesignGuide["shapes"]["class"]["outline"];
 export type NodeShapeSpec = DesignGuide["shapes"]["class"] | DesignGuide["shapes"]["individual"] | DesignGuide["shapes"]["external"];
 export type FrameSpec = DesignGuide["shapes"]["frame"];
+/** The fonts of a frame label line, without a colour. */
+export type LabelLineFont = FrameSpec["text"][0];
+
+/** A frame's look for an owner of one kind: the shared outline and the kind's colours (FR-3). */
+export interface FrameLook {
+  outline: OutlineSpec;
+  fill: string;
+  stroke: StrokeSpec;
+  text: readonly [FontSpec, FontSpec];
+}
 export type Arrowhead = DesignGuide["lines"]["kinds"]["subclass"]["arrowhead"];
 export type LabelFontSpec = DesignGuide["lines"]["label"];
 export type SpacingSpec = DesignGuide["spacing"];
@@ -38,14 +54,23 @@ export function fontCss(font: { family: string; size: number; weight: number }):
   return `${font.weight} ${font.size}px ${font.family}`;
 }
 
-/** The line colour of a shape kind. */
-export function strokeOf(guide: DesignGuide, kind: ShapeKind): string {
-  return guide.shapes[kind].stroke.color;
+/** The look of a frame whose owner is a node of `kind`: a class frame in the class frame colours, and so on (FR-3). */
+export function frameLook(guide: DesignGuide, kind: NodeKind): FrameLook {
+  const f = guide.shapes.frame;
+  const c = f[kind];
+  const [name, type] = f.text;
+  return { outline: f.outline, fill: c.fill, stroke: c.stroke, text: [{ ...name, color: c.textColors[0] }, { ...type, color: c.textColors[1] }] };
 }
 
-export function edgeLook(guide: DesignGuide, edgeKind: EdgeKind, sourceKind: ShapeKind): EdgeLook {
+/** The line colour of a shape: a node box's, or the frame colour of its kind. */
+export function strokeOf(guide: DesignGuide, shape: ShapeKind): string {
+  if (shape.endsWith("-frame")) return guide.shapes.frame[shape.slice(0, -"-frame".length) as NodeKind].stroke.color;
+  return guide.shapes[shape as NodeKind].stroke.color;
+}
+
+export function edgeLook(guide: DesignGuide, edgeKind: EdgeKind, source: ShapeKind): EdgeLook {
   const k = guide.lines.kinds[edgeKind];
-  return { color: strokeOf(guide, sourceKind), width: guide.lines.width, dash: k.dash, arrowhead: k.arrowhead, arrowSize: k.arrowSize };
+  return { color: strokeOf(guide, source), width: guide.lines.width, dash: k.dash, arrowhead: k.arrowhead, arrowSize: k.arrowSize };
 }
 
 /** The guide's shape values of a node kind. */

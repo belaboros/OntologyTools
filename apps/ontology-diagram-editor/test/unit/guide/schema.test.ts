@@ -1,6 +1,6 @@
 // Spec 0007 FR-1, FR-2, FR-5: the design guide schema and the browser-safe helpers of design-guide.
 import { describe, expect, it } from "vitest";
-import { edgeLook, fontCss, strokeOf, type DesignGuide } from "../../../src/guide/index.ts";
+import { edgeLook, fontCss, frameLook, strokeOf, type DesignGuide } from "../../../src/guide/index.ts";
 import { guideSchema } from "../../../src/guide/schema.ts";
 import { font, minimalGuide } from "./helpers.ts";
 
@@ -80,7 +80,14 @@ describe("guide helpers", () => {
   it("strokeOf gives the line colour of a shape kind", () => {
     expect(strokeOf(guide, "individual")).toBe("#0e7490");
     expect(strokeOf(guide, "class")).toBe("#8a94a3");
-    expect(strokeOf(guide, "frame")).toBe("#0e7490");
+    expect(strokeOf(guide, "individual-frame")).toBe("#0e7490");
+    expect(strokeOf(guide, "class-frame")).toBe("#8a94a3");
+  });
+
+  it("frameLook gives a frame the colours of its owner's kind and the shared outline and fonts", () => {
+    expect(frameLook(guide, "class")).toMatchObject({ fill: "#f6f7f9", stroke: { color: "#8a94a3" }, text: [{ size: 13, color: "#5a6574" }, { size: 11, color: "#5a6574" }] });
+    expect(frameLook(guide, "individual")).toMatchObject({ fill: "#f2fafc", stroke: { color: "#0e7490" }, text: [{ color: "#0e7490" }, { color: "#5a6574" }] });
+    expect(frameLook(guide, "individual").outline).toEqual(guide.shapes.frame.outline);
   });
 
   it("edgeLook takes the source shape's colour and the edge kind's arrowhead and dash", () => {

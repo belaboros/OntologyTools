@@ -165,3 +165,10 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** Approve both · Changes needed
 **A:** Approve both
 **Effect:** Both baselines kept (AC-12 met); the spec 0006 frames baseline is replaced by the variant-b picture.
+
+### 2026-12-02 · change request · Q18
+**Asked by:** user
+**Q:** Fix the colours of the current diagram and change `design-guides/variant-b.yaml`: keep the current grey for classes and the current blue/green (teal) for instances. A class drawn as a frame should also be grey, and an instance drawn as a frame also teal.
+**Options offered:** none (direct request)
+**A:** As requested.
+**Effect:** Spec 0007 FR-3 changed: a frame takes the colours of its owner's kind. The guide's `shapes.frame` keeps outline, padding, label, emptySize and the label fonts (without colour), and gets `class`, `individual` and `external` blocks with `fill`, `stroke` and `textColors`. variant-b: class frames `#8a94a3` on `#f6f7f9`, individual frames `#0e7490` on `#f2fafc` (as before), external frames grey dashed on white. AC-3 and AC-10 tests check each kind. The spec 0006 and 0007 screenshot baselines still pass (the change is within their tolerance), so they were not refreshed.

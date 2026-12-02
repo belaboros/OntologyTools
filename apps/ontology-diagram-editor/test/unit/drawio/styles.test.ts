@@ -91,9 +91,11 @@ describe("draw.io mapping (plan 0007)", () => {
 
   it("frame label bottom-left / top-left: align=left;verticalAlign=bottom / top, spacingLeft=<inset>", () => {
     const f = g.shapes.frame;
-    expect(parse(frameStyle(g, 200))).toMatchObject({ container: "1", align: "left", verticalAlign: "bottom", spacingLeft: String(f.label.inset), fillColor: f.fill, strokeColor: f.stroke.color, strokeWidth: String(f.stroke.width), html: "1" });
+    const c = f.individual;
+    expect(parse(frameStyle(g, "individual", 200))).toMatchObject({ container: "1", align: "left", verticalAlign: "bottom", spacingLeft: String(f.label.inset), fillColor: c.fill, strokeColor: c.stroke.color, strokeWidth: String(c.stroke.width), html: "1" });
+    expect(parse(frameStyle(g, "class", 200))).toMatchObject({ fillColor: f.class.fill, strokeColor: f.class.stroke.color });
     const top = withGuide({ shapes: { frame: { label: { position: "top-left" } } } });
-    expect(parse(frameStyle(top, 200)).verticalAlign).toBe("top");
+    expect(parse(frameStyle(top, "class", 200)).verticalAlign).toBe("top");
   });
 
   it("AC-7 (spec 0003): value, some, only connectors have the same style", () => {

@@ -3,7 +3,7 @@
 // structure. Later keys win in draw.io, so per-kind keys follow the common ones. Where draw.io has
 // no equivalent of a guide value, the closest one is used: the label halo becomes the label's
 // background colour (draw.io has no halo width).
-import type { DesignGuide, EdgeLook, FontSpec, LabelFontSpec, OutlineSpec, StrokeSpec } from "../guide/index.ts";
+import { frameLook, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type StrokeSpec } from "../guide/index.ts";
 import type { NodeKind } from "../model/index.ts";
 
 /** Fixed connection points of a connector, as fractions of its end shapes' boxes. */
@@ -61,12 +61,13 @@ export function vertexStyle(guide: DesignGuide, kind: NodeKind, lines: number, h
   return `whiteSpace=nowrap;align=center;verticalAlign=middle;${text}${outlineKeys(shape.outline, height)}${strokeKeys(shape.fill, shape.stroke)}`;
 }
 
-/** A frame (spec 0006 FR-13): a draw.io container in the guide's frame look, its two label lines at the guide's label position. */
-export function frameStyle(guide: DesignGuide, height: number): string {
+/** A frame (spec 0006 FR-13): a draw.io container in the guide's frame look for an owner of `kind`, its two label lines at the guide's label position. */
+export function frameStyle(guide: DesignGuide, kind: NodeKind, height: number): string {
   const frame = guide.shapes.frame;
+  const look = frameLook(guide, kind);
   const vertical = frame.label.position === "top-left" ? "top" : "bottom";
   return (
-    `container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;${outlineKeys(frame.outline, height)}${strokeKeys(frame.fill, frame.stroke)}` +
+    `container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;${outlineKeys(look.outline, height)}${strokeKeys(look.fill, look.stroke)}` +
     `align=left;verticalAlign=${vertical};spacingLeft=${frame.label.inset};spacingBottom=6;spacingTop=6;`
   );
 }

@@ -5,7 +5,7 @@
 // FR-13) are container cells, written first (outer first); a copied member or nested frame is their
 // child with geometry relative to the frame; a member copied without its frame is a plain shape.
 // Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
-import { edgeLook, type DesignGuide, type FontSpec } from "../guide/index.ts";
+import { edgeLook, frameLook, shapeKind, type DesignGuide, type FontSpec } from "../guide/index.ts";
 import { frameTypeLine, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Level, type Point } from "../model/index.ts";
 import { labelPosition, routeLength } from "../layout/index.ts";
 import { cellValue, edgeLabelStyle, edgeStyle, frameStyle, vertexStyle, type ExitEntry } from "./styles.ts";
@@ -69,7 +69,7 @@ function origin(placed: readonly Placed[], routes: readonly EdgeRoute[]): Point 
 
 /** The text lines and their fonts of a shape: a frame's name and type line, a node's lines (FR-4). */
 function textOf({ node, frame }: Placed, guide: DesignGuide): { lines: string[]; fonts: readonly FontSpec[] } {
-  if (frame) return { lines: [node.label, frameTypeLine(node)].map(labelText), fonts: guide.shapes.frame.text };
+  if (frame) return { lines: [node.label, frameTypeLine(node)].map(labelText), fonts: frameLook(guide, node.kind).text };
   return { lines: nodeLines(node).map(labelText), fonts: guide.shapes[node.kind].text };
 }
 
@@ -79,7 +79,7 @@ function vertexCell(placed: Placed, shift: Point, guide: DesignGuide): XmlElemen
   const [ox, oy] = parent ? [parent.box.x, parent.box.y] : shift;
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ x: str(box.x - ox), y: str(box.y - oy), width: str(box.w), height: str(box.h), as: "geometry" }) };
   const text = textOf(placed, guide);
-  const style = frame ? frameStyle(guide, box.h) : vertexStyle(guide, node.kind, text.lines.length, box.h);
+  const style = frame ? frameStyle(guide, node.kind, box.h) : vertexStyle(guide, node.kind, text.lines.length, box.h);
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, vertex: "1", parent: parent?.id ?? "1" }), children: [geometry] };
   const label = cellValue(text.lines, text.fonts);
   return { tag: "object", attrs: attrs({ id, label, iri: node.iri, kind: node.kind, level: str(node.level) }), children: [cell] };
@@ -107,7 +107,7 @@ function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]
   const inner = route.points.slice(1, -1).map(([x, y]): XmlElement => ({ tag: "mxPoint", attrs: attrs({ x: str(x - ox), y: str(y - oy) }) }));
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: inner.length ? [{ tag: "Array", attrs: [["as", "points"]], children: inner }] : [] };
   // The edge takes its source shape's line colour (FR-3): a copied frame's if the source is one.
-  const look = edgeLook(guide, edge.kind, source.frame ? "frame" : source.node.kind);
+  const look = edgeLook(guide, edge.kind, shapeKind(source.node.kind, !!source.frame));
   const style = edgeStyle(guide, look, exitEntry(route.points, source.box, target.box));
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, edge: "1", parent: "1", source: source.id, target: target.id }), children: [geometry] };
   const data = { id, label: "", iri: edge.predicate, kind: edge.kind, level: str(edgeLevel(edge, source, target)), "source-iri": edge.source, "target-iri": edge.target };

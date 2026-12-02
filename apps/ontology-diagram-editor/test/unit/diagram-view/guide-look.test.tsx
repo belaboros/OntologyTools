@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it } from "vitest";
-import type { DesignGuide } from "../../../src/guide/index.ts";
+import { frameLook, type DesignGuide } from "../../../src/guide/index.ts";
 import { edgeKey, visibleGraph, type Layout, type Level, type VisibleGraph } from "../../../src/model/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
@@ -40,7 +40,9 @@ describe("shapes (AC-3)", () => {
     const g = VARIANT_B.shapes;
     const classes = [...container.querySelectorAll("g.node-class rect.node-box")];
     const individuals = [...container.querySelectorAll("g.node-individual rect.node-box")];
-    const frames = [...container.querySelectorAll("g.frame rect.frame-box")];
+    const classFrames = [...container.querySelectorAll("g.frame-class rect.frame-box")];
+    const individualFrames = [...container.querySelectorAll("g.frame-individual rect.frame-box")];
+    const frames = [...classFrames, ...individualFrames];
     expect(classes.length).toBeGreaterThan(0);
     expect(individuals.length).toBeGreaterThan(0);
     expect(frames.length).toBeGreaterThan(0);
@@ -50,7 +52,10 @@ describe("shapes (AC-3)", () => {
       expect(Number(r.getAttribute("rx"))).toBe(Number(r.getAttribute("height")) / 2);
       expect(attrs(r, "fill", "stroke")).toEqual([g.individual.fill, g.individual.stroke.color]);
     }
-    for (const r of frames) expect(attrs(r, "fill", "stroke", "stroke-width")).toEqual([g.frame.fill, g.frame.stroke.color, String(g.frame.stroke.width)]);
+    for (const [kind, rects] of [["class", classFrames], ["individual", individualFrames]] as const) {
+      const look = frameLook(VARIANT_B, kind);
+      for (const r of rects) expect(attrs(r, "fill", "stroke", "stroke-width")).toEqual([look.fill, look.stroke.color, String(look.stroke.width)]);
+    }
   });
 
   it("an external term is dashed in the external colours", async () => {

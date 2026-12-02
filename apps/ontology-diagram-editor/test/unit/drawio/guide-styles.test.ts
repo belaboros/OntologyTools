@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { DesignGuide } from "../../../src/guide/index.ts";
+import { frameLook, type DesignGuide } from "../../../src/guide/index.ts";
 import { edgeKey, visibleGraph, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { toDrawio } from "../../../src/drawio/index.ts";
@@ -29,14 +29,14 @@ describe("draw.io export in the guide's look (AC-10)", () => {
     for (const v of model.vertices) {
       const style = styleMap(v.style);
       const node = graph.nodes.find((n) => n.iri === v.data.iri)!;
-      const kind = frames.has(node.key) ? "frame" : node.kind;
-      const spec = VARIANT_B.shapes[kind];
+      const kind = frames.has(node.key) ? `${node.kind}-frame` : node.kind;
+      const spec = frames.has(node.key) ? frameLook(VARIANT_B, node.kind) : VARIANT_B.shapes[node.kind];
       kinds.add(kind);
       expect(style, v.data.iri).toMatchObject({ fillColor: spec.fill, strokeColor: spec.stroke.color, strokeWidth: String(spec.stroke.width) });
       const arc = spec.outline.kind === "pill" ? String(v.h) : String(spec.outline.cornerRadius * 2);
       expect(style.arcSize, v.data.iri).toBe(arc);
     }
-    expect([...kinds].sort()).toEqual(["class", "frame", "individual"]);
+    expect([...kinds].sort()).toEqual(["class", "class-frame", "individual", "individual-frame"]);
   });
 
   it("edges have the guide's end arrow, size and dash; with straight they are not orthogonal", async () => {

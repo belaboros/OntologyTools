@@ -1,7 +1,7 @@
 // The design guide values that layout edits need (spec 0007 FR-2, FR-6, FR-7; ADR-0011): the line
 // shape, the router's lane step and loop gap, and the frame geometry. Taken from the guide by the
 // caller and passed in, so every edit stays a pure function of its arguments.
-import type { DesignGuide, FontSpec } from "../guide/index.ts";
+import type { DesignGuide, LabelLineFont } from "../guide/index.ts";
 import type { LineShape } from "../model/index.ts";
 
 export interface FrameRules {
@@ -18,7 +18,7 @@ export interface FrameRules {
   /** Size of a frame without visible members (the width grows with a long label). */
   empty: { w: number; h: number };
   /** Fonts of the two label lines, for measuring the label width. */
-  fonts: readonly [FontSpec, FontSpec];
+  fonts: readonly [LabelLineFont, LabelLineFont];
 }
 
 /** What the router needs: the line shape, the offset between parallel edges and the loop clearance. */

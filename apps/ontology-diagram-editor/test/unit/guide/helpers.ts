@@ -1,5 +1,6 @@
 // A complete, valid guide as plain data, for schema and loader tests.
 export const font = (size: number) => ({ family: "Menlo, monospace", size, weight: 600, color: "#1b2330" });
+const labelFont = (size: number) => ({ family: "Menlo, monospace", size, weight: 600 });
 const node = (outline: object, lines: number) => ({
   outline,
   fill: "#eef0f3",
@@ -19,12 +20,13 @@ export function minimalGuide(): Record<string, unknown> {
       external: { ...node({ kind: "rect", cornerRadius: 4 }, 1), stroke: { color: "#8a94a3", width: 1.5, dash: "5 4" } },
       frame: {
         outline: { kind: "rect", cornerRadius: 6 },
-        fill: "#f2fafc",
-        stroke: { color: "#0e7490", width: 1.6, dash: "none" },
         padding: 16,
         label: { position: "bottom-left", inset: 14, band: 40, margin: 24 },
         emptySize: { width: 160, height: 96 },
-        text: [font(13), font(11)],
+        text: [labelFont(13), labelFont(11)],
+        class: { fill: "#f6f7f9", stroke: { color: "#8a94a3", width: 1.6, dash: "none" }, textColors: ["#5a6574", "#5a6574"] },
+        individual: { fill: "#f2fafc", stroke: { color: "#0e7490", width: 1.6, dash: "none" }, textColors: ["#0e7490", "#5a6574"] },
+        external: { fill: "#ffffff", stroke: { color: "#8a94a3", width: 1.6, dash: "5 4" }, textColors: ["#1b2330", "#5a6574"] },
       },
     },
     lines: {

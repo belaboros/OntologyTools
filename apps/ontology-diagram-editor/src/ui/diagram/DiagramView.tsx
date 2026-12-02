@@ -4,7 +4,7 @@
 // Every visual value comes from the design guide (spec 0007).
 import type { JSX } from "preact";
 import { useMemo } from "preact/hooks";
-import type { DesignGuide, EdgeLook, ShapeKind, TextMeasurer } from "../../guide/index.ts";
+import { shapeKind, type DesignGuide, type EdgeLook, type ShapeKind, type TextMeasurer } from "../../guide/index.ts";
 import { EMPTY_FRAME_TREE, type DiagramEdge, type DiagramGraph, type EdgeRoute, type FrameTree, type Layout } from "../../model/index.ts";
 import { frameContext, layoutRules, type FrameContext, type FrameHandle, type LayoutRules } from "../../layout/index.ts";
 import { canvasMeasurer } from "./browser.ts";
@@ -260,7 +260,7 @@ function useEdgeLooks(graph: DiagramViewProps["graph"], frames: FrameContext, gu
   return useMemo(() => {
     const isFrame = new Set(frames.tree.frames.map((f) => f.key));
     const kinds = new Map(graph.nodes.map((n) => [n.key, n.kind]));
-    const sourceKind = (e: DiagramEdge): ShapeKind => (isFrame.has(e.source) ? "frame" : (kinds.get(e.source) ?? "external"));
+    const sourceKind = (e: DiagramEdge): ShapeKind => shapeKind(kinds.get(e.source) ?? "external", isFrame.has(e.source));
     return new Map(graph.edges.map((e) => [e.key, lookOf(guide, e.kind, sourceKind(e))]));
   }, [graph, frames, guide]);
 }

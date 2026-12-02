@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { frameStyle, toDrawio } from "../../../src/drawio/index.ts";
+import { frameLook } from "../../../src/guide/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { visibleGraph, type Box, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
@@ -49,6 +50,7 @@ function vertices(xml: string): Cell[] {
 }
 
 const byIri = (cells: Cell[], iri: string) => cells.find((c) => c.iri === iri)!;
+const kindOf = (key: string) => graph.nodes.find((n) => n.key === key)!.kind;
 
 describe("copy for draw.io with frames (FR-13, AC-13)", () => {
   it("v5 level 2", () => {
@@ -56,9 +58,9 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
     const cells = vertices(xml);
     for (const [frame, members] of [[P, STEPS], [E, ENVS]] as const) {
       const f = byIri(cells, frame);
-      const look = ORTHOGONAL.shapes.frame;
+      const look = frameLook(ORTHOGONAL, kindOf(frame));
       expect(styleMap(f.style)).toMatchObject({ container: "1", collapsible: "0", rounded: "1", fillColor: look.fill, strokeColor: look.stroke.color, align: "left", verticalAlign: "bottom" });
-      expect(f.style).toBe(frameStyle(ORTHOGONAL, f.geometry.h));
+      expect(f.style).toBe(frameStyle(ORTHOGONAL, kindOf(frame), f.geometry.h));
       expect(f.parent).toBe("1");
       for (const m of members) {
         const c = byIri(cells, m);
@@ -102,7 +104,7 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
     const node = graph.nodes.find((n) => n.key === P)!;
     const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, ORTHOGONAL).xml);
     expect(cells).toHaveLength(1);
-    expect(cells[0]!.style).toBe(frameStyle(ORTHOGONAL, layout.nodes[P]!.h));
+    expect(cells[0]!.style).toBe(frameStyle(ORTHOGONAL, node.kind, layout.nodes[P]!.h));
     expect(cells[0]!.geometry).toEqual({ x: 0, y: 0, w: layout.nodes[P]!.w, h: layout.nodes[P]!.h });
   });
 });

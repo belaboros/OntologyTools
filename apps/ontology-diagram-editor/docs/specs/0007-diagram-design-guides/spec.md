@@ -3,7 +3,7 @@
 - **Status:** implemented
 - **Scope:** app `ontology-diagram-editor`
 - **Idea:** [0007-diagram-design-guides](../../../../../docs/ideas/0007-diagram-design-guides.md)
-- **Last updated:** 2026-12-01
+- **Last updated:** 2026-12-02
 - **Builds on:** [spec 0001](../0001-ontology-drawing-app/spec.md), [spec 0003](../0003-copy-paste-diagram-into-drawio/spec.md) (draw.io export) and [spec 0006](../0006-draw-containers-from-annotation/spec.md) (frames). Where this spec changes one of their requirements, it says so.
 
 ## Problem
@@ -38,7 +38,7 @@ The idea says there will be several design guides to choose from. This spec does
 |-------|-------------|----------|
 | FR-1  | The app ships a design guide file in YAML, `variant-b`, and uses it as the default guide. The canvas, the auto-layout and the draw.io export take every value listed in FR-2 … FR-7 from the guide; none of these values is hard-coded anywhere else. | must |
 | FR-2  | **Shape properties.** Classes, individuals (owl:Thing instances), external terms and frames each have their own values: the outline (rectangle with a corner radius, or pill), fill colour, line colour, line width, optional dash pattern, minimum width, height and inner margins. Text has its own values for each line: font family, size, weight and colour. Frames also have the padding around their members and the position of their label. | must |
-| FR-3  | **Colours by kind.** There is exactly one fill colour and one line colour each for individuals, classes and frames, plus one pair for external terms. An edge's line, arrowhead and label are drawn in the line colour of its **source** shape. | must |
+| FR-3  | **Colours by kind.** There is exactly one fill colour and one line colour each for individuals and classes, plus one pair for external terms. A frame takes the colours of its owner's kind: the guide has one frame fill, line colour and pair of label text colours for each of class, individual and external owners (idea Q18), so a class frame is grey like a class and an individual frame teal like an individual in `variant-b`. The frame outline, padding, label and fonts are shared. An edge's line, arrowhead and label are drawn in the line colour of its **source** shape (for a frame, its kind's frame line colour). | must |
 | FR-4  | **Two text lines.** An individual shows its name on line 1 and `a <type>` on line 2. Several types are joined with `, `, and an individual with no named type shows `individual`. A class shows its name on line 1 and `⊑ <superclass>` on line 2 (joined with `, ` if it has several), or `class` if it has none. An external term keeps one line. Frames keep their two lines from spec 0006. A box is as wide as the longer line plus its margins, but never narrower than the minimum width. Each type or superclass is shown as its label, the same way the editor shows names today. | must |
 | FR-5  | **Line properties.** Every edge has a line width, a label font (family, size, colour taken from FR-3) and a halo around the label. Each edge kind (subclass, property, some, only, type, assertion, value) sets its own arrowhead shape (`triangle`, `hollow-triangle`, `open`, `none`), arrowhead size and optional dash pattern. Variant B: a filled triangle by default, a hollow triangle for subclass, a dashed line for rdf:type. | must |
 | FR-6  | **Line shape.** One setting, `lineShape`, chooses `straight` or `orthogonal` for all edges; `variant-b` uses `straight`. A straight edge without bend points is a single segment between the two box borders, on the line that joins the two box centres. A straight edge with bend points the user placed goes through them in straight segments. With `orthogonal`, every segment is horizontal or vertical, as today. Spec 0001's orthogonal-only rule now applies only when `lineShape` is `orthogonal`. | must |
@@ -59,7 +59,7 @@ This app only: `ontology-diagram-editor`. No dataset is read or written, and no 
 ## Acceptance criteria
 - [x] AC-1 (FR-1, FR-8): The app contains `variant-b.yaml`, and it passes the schema check. A unit test loads it, and the values it returns are the ones in the file.
 - [x] AC-2 (FR-1, NFR one source): A check (a test or a lint rule) finds no hex colour, `font-size` or stroke width written directly in `src/ui/diagram`, `src/autolayout`, `src/layout` or `src/drawio`, except in the guide loader's schema.
-- [x] AC-3 (FR-2, FR-3): When the test ontology is drawn with `variant-b`, every class box has the guide's class corner radius, fill and line colour, and every individual box is a pill (corner radius = half its height) with the individual fill and line colour. A frame's fill, line colour and line width match the guide's frame values.
+- [x] AC-3 (FR-2, FR-3): When the test ontology is drawn with `variant-b`, every class box has the guide's class corner radius, fill and line colour, and every individual box is a pill (corner radius = half its height) with the individual fill and line colour. A frame's fill, line colour and line width match the guide's frame values for its owner's kind (class or individual).
 - [x] AC-4 (FR-3): An rdf:type edge from an individual to a class is drawn with the individual line colour on the line, the arrowhead and the label. A subclass edge between two classes is drawn in the class line colour.
 - [x] AC-5 (FR-4): Individual `:LAB_to_DEV` shows two text lines, its label `promotion LAB → DEV` and `a PromotionStep` (the label of its type; idea Q16). A class with a superclass shows `⊑ <superclass>`, a class without one shows `class`, and an external term shows one line. Each line uses its own font size and colour from the guide. A name longer than the minimum width makes its box wider, and the text does not spill over the border.
 - [x] AC-6 (FR-5): The subclass arrowhead is a hollow triangle, the rdf:type edge uses the guide's dash pattern, and other edges end in a filled triangle. If a test guide changes the arrowhead size or the line width, the drawn marker and stroke change with it.
@@ -75,7 +75,7 @@ This app only: `ontology-diagram-editor`. No dataset is read or written, and no 
 - **Self-loop or boxes that overlap:** with `straight` there is no straight segment between the borders, so the loop route from today is used.
 - **Several edges between the same two shapes:** with `straight` they would lie on top of each other. They are spread apart as parallel lines by the lane step.
 - **Edge from an external term:** it takes the external term's line colour (FR-3 with the external pair).
-- **Edge drawn as a frame (spec 0006):** no edge is drawn, so it has no colour. The frame uses the frame colours.
+- **Edge drawn as a frame (spec 0006):** no edge is drawn, so it has no colour. The frame uses the frame colours of its owner's kind.
 - **Guide sets a font that the browser does not have:** the browser uses its fallback font. Box widths are measured with the font that is actually drawn, so the text still fits.
 - **draw.io cannot draw a value** (for example a dash pattern): the export uses draw.io's closest equivalent. The test documents the mapping.
 
