@@ -128,19 +128,26 @@
     :status :DRAFT .
 
 
+
+#############################################################
+#############     ACME Analytical Platform.     #############
+#############################################################
+
+
+
 :AcmeAnalyticalPlatform a owl:Thing ,
         # 1. The platform exposes PlatformServices
         [ a owl:Restriction ;
           owl:onProperty :exposesPlatformService ;
           owl:someValuesFrom :PlatformService ] ;
     rdfs:label "ACME analytical platform"@en ;
-    skos:definition "The analytical data platform at ACME corporation." ;
+    skos:definition "The analytical data platform at ACME corporation. It allows connecting data from multiple sources to analyze, understand, extract business value from it and share with other users." ;
     :level 1 ;
     :status :CONFIRMED .
 
 :PlatformService a owl:Class ;
     rdfs:label "PlatformService" ;
-    skos:definition "Service of the platform to be used by ProductTeams to create/use PlatformResources." ;
+    skos:definition "Service of the platform to be used by ProductTeams to create/manage/use PlatformResources." ;
     # 2. A PlatformService is owned by a PlatformTeam
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty :ownedBy ;
@@ -156,13 +163,13 @@
 
 :ProductTeam a owl:Class ;
     rdfs:label "ProductTeam"@en ;
-    skos:definition "Team that uses PlatformServices to create and own PlatformResources."@en ;
+    skos:definition "User of the AcmeAnalyticalPlatform are called as ProductTeams. They build PlatformResources: DataProducts, Dashboards, AnalyticalApplications, ... via the exposed PlatformServices."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
 :PlatformResource a owl:Class ;
     rdfs:label "PlatformResource"@en ;
-    skos:definition "A resource created on the platform through a PlatformService."@en ;
+    skos:definition "An analytical product resource created by a ProductTeam via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by a Product team, i.e. the users of the platform."@en ;
     # 3. Every PlatformResource is created via one or more PlatformServices
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty :createdWith ;
@@ -190,7 +197,7 @@
 :DataProduct a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
     rdfs:label "DataProduct"@en ;
-    skos:definition "A trustable data with contract, owner, metadata, built by (ingestion or processing) data pipeline(s)., ."@en ;
+    skos:definition "A trustable data with contract, owner, metadata, built by automated (ingestion and/or processing) data pipeline(s)."@en ;
     :level 1 ;
     :status :DRAFT .
 
@@ -204,14 +211,14 @@
 :MLModel a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
     rdfs:label "ML model"@en ;
-    skos:definition "A machine learning model trained or served on the platform."@en ;
+    skos:definition "A machine learning model trained/served on the platform."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
 :AnalyticalApplication a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
     rdfs:label "Analytical application"@en ;
-    skos:definition "An application that analyses data, built on the platform."@en ;
+    skos:definition "An application that runs on the Platform to do analysis and/or trigger activities based on the outcome."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
