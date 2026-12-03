@@ -67,10 +67,10 @@ export function resultLine(r: ItemResult): string {
   return `${r.pass ? "PASS" : "FAIL"} ${r.id} (${facts})${r.reasons.length ? ` — ${r.reasons.join("; ")}` : ""}`;
 }
 
-export function report(results: ItemResult[]): { lines: string[]; summary: string; exitCode: 0 | 1 } {
+export function report(results: ItemResult[], passRate = PASS_RATE): { lines: string[]; summary: string; exitCode: 0 | 1 } {
   const passed = results.filter((r) => r.pass).length;
   const rate = results.length ? passed / results.length : 0;
   const cost = results.reduce((sum, r) => sum + (r.usage?.costUsd ?? 0), 0);
-  const summary = `${passed}/${results.length} passed (${(rate * 100).toFixed(1)} %), threshold ${PASS_RATE * 100} %, estimated cost ${money(cost)}`;
-  return { lines: results.map(resultLine), summary, exitCode: rate >= PASS_RATE ? 0 : 1 };
+  const summary = `${passed}/${results.length} passed (${(rate * 100).toFixed(1)} %), threshold ${passRate * 100} %, estimated cost ${money(cost)}`;
+  return { lines: results.map(resultLine), summary, exitCode: rate >= passRate ? 0 : 1 };
 }

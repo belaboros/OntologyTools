@@ -30,7 +30,8 @@ Tech stack (plan 0008, root ADR-0021, ADR-0001–0004): TypeScript; Node.js serv
 | Run | `tools/env/with-env.sh domain-ai-expert -- npm start -w apps/domain-ai-expert -- [<file.ttl>] [--root <dir>]` |
 | Unit tests | `npm test -w apps/domain-ai-expert` (never calls the live API; uses `test/fixtures/recordings/`) |
 | End-to-end tests | `npm run e2e -w apps/domain-ai-expert` (replay client) |
-| Golden evaluation (live API, costs money) | `tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- [--only <ids>] [--record <dir>]`; exit 0 at ≥ 90 %, 1 below, 2 without `ANTHROPIC_API_KEY` |
+| Golden evaluation (live API, costs money) | `tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- [--golden <file>] [--ontology <file>] [--pass-rate <percent>] [--only <ids>] [--record <dir>]`; defaults: `eval/golden.yaml`, `test/fixtures/acme-v2.owl.ttl`, 90 %; exit 0 at or above the pass rate, 1 below, 2 without `ANTHROPIC_API_KEY` (spec 0010) |
+| Reference check (offline, free) | `npm run eval -w apps/domain-ai-expert -- --offline [--golden <file>] [--ontology <file>]`: required IRIs exist and reference verdicts hold with the reasoner; no key, no network; exit 0 or 1 |
 | Lint | `npm run lint -w apps/domain-ai-expert` |
 
 App rules:

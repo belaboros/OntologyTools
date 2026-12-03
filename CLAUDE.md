@@ -78,4 +78,5 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
   - Metrics for one level: `node tools/quality/js-ts/metrics.mjs <components.json>`; merge and render: `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...`
   - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-0020)
   - Check the ACME ontology v4 against spec 0005: `npm run check:promotion-steps [-- --v4 <file>]` (plan 0005)
+  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-0022)
   - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.

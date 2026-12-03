@@ -1,19 +1,19 @@
 {
   "date": "2026-12-03",
-  "commit": "689b1f02ac546418736453dfaeb7a425dda7b021",
+  "commit": "1f6ae711d06823804c8d95743ff3bfa5d5c943ca",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 668,
-    "ccAvg": 2.33,
+    "count": 682,
+    "ccAvg": 2.34,
     "ccMax": 10,
     "overWarn": []
   },
   "components": [
     {
       "name": "ontology-graph",
-      "ca": 4,
+      "ca": 5,
       "ce": 0,
       "instability": 0,
       "relationalCohesion": 2.55,
@@ -26,23 +26,23 @@
     },
     {
       "name": "reasoner",
-      "ca": 3,
+      "ca": 4,
       "ce": 1,
-      "instability": 0.25,
+      "instability": 0.2,
       "relationalCohesion": 2.85,
       "abstractness": 0.76,
-      "distance": 0.01,
+      "distance": 0.04,
       "externalDeps": [],
       "modules": 13
     },
     {
       "name": "evidence-tools",
-      "ca": 2,
+      "ca": 3,
       "ce": 2,
-      "instability": 0.5,
+      "instability": 0.4,
       "relationalCohesion": 2.3,
       "abstractness": 0.81,
-      "distance": 0.31,
+      "distance": 0.21,
       "externalDeps": [
         "zod"
       ],
@@ -152,16 +152,16 @@
     {
       "name": "golden-eval",
       "ca": 0,
-      "ce": 3,
+      "ce": 6,
       "instability": 1,
-      "relationalCohesion": 1.8,
-      "abstractness": 0.75,
-      "distance": 0.75,
+      "relationalCohesion": 2.14,
+      "abstractness": 0.78,
+      "distance": 0.78,
       "externalDeps": [
         "yaml",
         "zod"
       ],
-      "modules": 5
+      "modules": 7
     }
   ],
   "dependencies": [
@@ -252,6 +252,21 @@
     },
     {
       "from": "session",
+      "to": "evidence-tools",
+      "count": 1
+    },
+    {
+      "from": "golden-eval",
+      "to": "ontology-graph",
+      "count": 1
+    },
+    {
+      "from": "golden-eval",
+      "to": "reasoner",
+      "count": 1
+    },
+    {
+      "from": "golden-eval",
       "to": "evidence-tools",
       "count": 1
     },

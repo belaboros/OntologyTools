@@ -1,11 +1,11 @@
 {
   "date": "2026-12-03",
-  "commit": "689b1f02ac546418736453dfaeb7a425dda7b021",
+  "commit": "1f6ae711d06823804c8d95743ff3bfa5d5c943ca",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 3880,
+    "count": 3918,
     "ccAvg": 1.8,
     "ccMax": 10,
     "overWarn": []
@@ -36,7 +36,7 @@
       "ca": 0,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 2.47,
+      "relationalCohesion": 2.48,
       "abstractness": 0.69,
       "distance": 0.31,
       "externalDeps": [
@@ -52,7 +52,7 @@
         "yaml",
         "zod"
       ],
-      "modules": 153
+      "modules": 158
     }
   ],
   "dependencies": [],

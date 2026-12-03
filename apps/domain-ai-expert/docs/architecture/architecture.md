@@ -61,7 +61,7 @@ flowchart TB
     ui --> api
     ui --> md
     server --> session & model & api
-    evalc --> session & model & api
+    evalc --> session & model & api & tools & reasoner & graph
     session --> agent & tools & cit & reasoner & graph & api
     agent --> model & tools & cit & api
     tools --> reasoner & graph
@@ -82,16 +82,16 @@ flowchart TB
 | server | Parses the command line and environment, and serves the UI, the file picker and the session's API on 127.0.0.1 only, streaming chat replies as Server-Sent Events. | session, model-client, api-contract | `src/server/` |
 | markdown-view | Renders untrusted Markdown text as Preact elements, never as HTML, with a caller-drawn slot for each marked range. | — | `src/markdown/` |
 | chat-ui | Shows the file picker and, for a loaded session, the three-column view of options, conversation and element details, keeping the view settings in the browser. | api-contract, markdown-view | `src/ui/` |
-| golden-eval | Runs the golden set through a session against a real or replayed model client and scores each item. | session, model-client, api-contract | `src/eval/` |
+| golden-eval | Runs a golden set through a session against a real or replayed model client and scores each item, or checks its references with the reasoner alone (spec 0010). | session, model-client, api-contract, evidence-tools, reasoner, ontology-graph | `src/eval/` |
 
 ## 4. Coupling and modularity
 
 <!-- coupling:begin (generated, do not edit) -->
 ```mermaid
 flowchart LR
-    ontology_graph["ontology-graph<br/>4·0·0"]
-    reasoner["reasoner<br/>3·1·0.25"]
-    evidence_tools["evidence-tools<br/>2·2·0.5"]
+    ontology_graph["ontology-graph<br/>5·0·0"]
+    reasoner["reasoner<br/>4·1·0.2"]
+    evidence_tools["evidence-tools<br/>3·2·0.4"]
     citations["citations<br/>2·2·0.5"]
     model_client["model-client<br/>3·0·0"]
     api_contract["api-contract<br/>5·0·0"]
@@ -100,7 +100,7 @@ flowchart LR
     server["server<br/>0·3·1"]
     markdown_view["markdown-view<br/>1·0·0"]
     chat_ui["chat-ui<br/>0·2·1"]
-    golden_eval["golden-eval<br/>0·3·1"]
+    golden_eval["golden-eval<br/>0·6·1"]
     expert_agent -->|3| model_client
     expert_agent -->|1| api_contract
     expert_agent -->|1| citations
@@ -119,6 +119,9 @@ flowchart LR
     session -->|1| ontology_graph
     session -->|1| reasoner
     session -->|1| evidence_tools
+    golden_eval -->|1| ontology_graph
+    golden_eval -->|1| reasoner
+    golden_eval -->|1| evidence_tools
     server -->|3| model_client
     server -->|1| api_contract
     server -->|1| session

@@ -248,28 +248,31 @@
 
 :LAB a owl:Thing , :Environment ;
     rdfs:label "LAB"@en ;
-    skos:definition "The LAB environment of the AcmeAnalyticalPlatform."@en ;
+    # Synonym: "experimentation" names using LAB to create/use PlatformResources (not a separate concept)
+    skos:altLabel "experimentation"@en ;
+    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived."@en ;
+    skos:definition "The LAB environment can be used for experimentation and fast prototyping. This is the environment where new PlatformResources are created either manually or by automation. ProductTeams and individual developers can use it as long as there is a positive balance provided by their department."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
     :status :CONFIRMED .
 
 :DEV a owl:Thing , :Environment ;
     rdfs:label "DEV"@en ;
-    skos:definition "The DEV environment of the AcmeAnalyticalPlatform."@en ;
+    skos:definition "The DEV environment is the entry point for approverd and registered BusinessApplications. PlatformResources can be promoted from LAB to DEV environment by ProductTeams after approval and registration."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
     :status :CONFIRMED .
 
 :ACC a owl:Thing , :Environment ;
     rdfs:label "ACC"@en ;
-    skos:definition "The ACC environment of the AcmeAnalyticalPlatform."@en ;
+    skos:definition "ProductTeams may trigger promoting their PlatformResources to ACC environment if all their metrics are green. Promotion happens via the CI/CD pipeline. Manual deployment is not possible on ACC and on PRD environments."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
     :status :CONFIRMED .
 
 :PRD a owl:Thing , :Environment ;
     rdfs:label "PRD"@en ;
-    skos:definition "The PRD environment of the AcmeAnalyticalPlatform."@en ;
+    skos:definition "the live production analytical environment."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
     :status :CONFIRMED .
@@ -427,3 +430,144 @@
 
 [] a owl:AllDisjointClasses ;
     owl:members ( :Approval1 :Approval2 :Approval3 ) .
+
+
+#############################################################
+#############   Departments and LAB budgets     #############
+#############################################################
+# Spec 0010. Concepts and generic rules only: no budget instances, amounts or balances.
+
+# Teams: the two kinds are disjoint and together cover every team.
+:Team a owl:Class ;
+    rdfs:label "Team"@en ;
+    skos:definition "A group of people at ACME that works with the AcmeAnalyticalPlatform. Every Team is either a ProductTeam or a PlatformTeam, never both."@en ;
+    rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :ProductTeam :PlatformTeam ) ] ;
+    :level 3 ; :status :CONFIRMED .
+
+:ProductTeam  rdfs:subClassOf :Team .
+:PlatformTeam rdfs:subClassOf :Team .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :ProductTeam :PlatformTeam ) .
+
+# Departments
+:Department a owl:Class ;
+    rdfs:label "Department"@en ;
+    skos:definition "An organisational unit of ACME that teams belong to. A Department is either a PlatformDepartment or a ProductDepartment. A Department may hold Budgets that pay for its teams' use of the platform."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PlatformDepartment a owl:Class ;
+    rdfs:subClassOf :Department ;
+    rdfs:label "PlatformDepartment"@en ;
+    skos:definition "A Department whose teams are PlatformTeams. It has no ProductTeams. The AnalyticalDepartment is one."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:ProductDepartment a owl:Class ;
+    rdfs:subClassOf :Department ;
+    rdfs:label "ProductDepartment"@en ;
+    skos:altLabel "non-platform department"@en ;
+    skos:definition "A Department whose teams are ProductTeams. Every ProductTeam belongs to exactly one ProductDepartment. A ProductDepartment may hold a CollectiveLabBudget."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :PlatformDepartment :ProductDepartment ) .
+
+:AnalyticalDepartment a owl:NamedIndividual , :PlatformDepartment ;
+    rdfs:label "AnalyticalDepartment"@en ;
+    skos:definition "The PlatformDepartment that the PlatformTeams of the AcmeAnalyticalPlatform belong to."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+# Membership: generic, with domain Team (never ProductTeam), plus typed sub-properties.
+:belongsToDepartment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "belongs to department"@en ;
+    skos:definition "The one Department a Team belongs to."@en ;
+    rdfs:domain :Team ; rdfs:range :Department ;
+    owl:inverseOf :hasTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasTeam a owl:ObjectProperty ;
+    rdfs:label "has team"@en ;
+    skos:definition "A Team that belongs to the Department."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasProductTeam a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasTeam ;
+    rdfs:label "has product team"@en ;
+    skos:definition "A ProductTeam that belongs to the ProductDepartment."@en ;
+    rdfs:domain :ProductDepartment ; rdfs:range :ProductTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasPlatformTeam a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasTeam ;
+    rdfs:label "has platform team"@en ;
+    skos:definition "A PlatformTeam that belongs to the PlatformDepartment."@en ;
+    rdfs:domain :PlatformDepartment ; rdfs:range :PlatformTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+# Every ProductTeam belongs to exactly one Department, and it is a ProductDepartment.
+:ProductTeam rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ;
+      :level 3 ] ,
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:allValuesFrom :ProductDepartment ;
+      :level 3 ] .
+
+# Every PlatformTeam belongs to the AnalyticalDepartment.
+:PlatformTeam rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:hasValue :AnalyticalDepartment ;
+      :level 4 ] .
+
+# Budgets. Instances are created periodically in operational systems and are not part of this ontology.
+:Budget a owl:Class ;
+    rdfs:label "Budget"@en ;
+    skos:definition "Money a Department provides to pay for its teams' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. Today there is one: CollectiveLabBudget, which pays for the LAB environment. More kinds will follow, and any kind of Department may hold them."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasBudget a owl:ObjectProperty ;
+    rdfs:label "has budget"@en ;
+    skos:definition "A Budget the Department holds. A Department may hold Budgets but does not have to."@en ;
+    rdfs:domain :Department ; rdfs:range :Budget ;
+    owl:inverseOf :budgetOf ;
+    :level 3 ; :status :CONFIRMED .
+
+:budgetOf a owl:ObjectProperty ;
+    rdfs:label "budget of"@en ;
+    skos:definition "The Department that holds the Budget."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForEnvironment a owl:ObjectProperty ;
+    rdfs:label "pays for environment"@en ;
+    skos:definition "The Environment whose use the Budget pays for."@en ;
+    rdfs:domain :Budget ; rdfs:range :Environment ;
+    :level 3 ; :status :CONFIRMED .
+
+:CollectiveLabBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ;
+          :level 3 ] ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ;
+          owl:allValuesFrom :ProductDepartment ;
+          :level 3 ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ;
+          owl:hasValue :LAB ;
+          :level 3 ] ;
+    rdfs:label "CollectiveLabBudget"@en ;
+    skos:altLabel "collective LAB budget"@en , "LAB budget"@en ;
+    skos:definition "A quarterly Budget of one ProductDepartment, shared by all its ProductTeams, that pays for their use of the LAB environment (experimentation)."@en ;
+    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. A ProductTeam can experiment in LAB only while that budget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB are stopped and archived, and the department can no longer use them."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:validFrom a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid from"@en ;
+    skos:definition "The first day a CollectiveLabBudget can be spent: the first day of its quarter."@en ;
+    rdfs:domain :CollectiveLabBudget ; rdfs:range xsd:date ;
+    :level 3 ; :status :CONFIRMED .
+
+:validTo a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid to"@en ;
+    skos:definition "The last day a CollectiveLabBudget can be spent: the last day of its quarter."@en ;
+    rdfs:domain :CollectiveLabBudget ; rdfs:range xsd:date ;
+    :level 3 ; :status :CONFIRMED .

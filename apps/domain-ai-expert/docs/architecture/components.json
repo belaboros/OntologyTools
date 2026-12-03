@@ -151,14 +151,17 @@
     },
     {
       "name": "golden-eval",
-      "responsibility": "Runs the golden set through a session against a real or replayed model client and scores each item.",
+      "responsibility": "Runs a golden set through a session against a real or replayed model client and scores each item, or checks its references with the reasoner alone.",
       "paths": [
         "apps/domain-ai-expert/src/eval/**"
       ],
       "mayDependOn": [
         "session",
         "model-client",
-        "api-contract"
+        "api-contract",
+        "evidence-tools",
+        "reasoner",
+        "ontology-graph"
       ],
       "public": [
         "apps/domain-ai-expert/src/eval/index.ts"

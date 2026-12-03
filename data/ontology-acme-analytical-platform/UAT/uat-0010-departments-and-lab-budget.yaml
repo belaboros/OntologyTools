@@ -1,0 +1,72 @@
+# ontology: acme-analytical-platform-v3.owl.ttl
+# UAT set for spec 0010 (departments, team membership and the CollectiveLabBudget), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against acme-analytical-platform-v3.owl.ttl. See README.md.
+# Pass rule per item: no unverified citation; every requiredIri in a verified citation or chain; statement
+# verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need the not-covered
+# marker, zero citations and at least one search. The live run needs every item to pass (--pass-rate 100).
+# level: 1-3 = teacher level; 4 = level 3 with "show technical" (needed for the AnalyticalDepartment).
+# reference: one hand-written hypothesis per part; the offline run (--offline) checks that the reasoner
+# gives the expected verdicts for it, and that every requiredIri exists in v3.
+
+# Questions (FR-11 topics)
+- id: Q1-why-budget
+  kind: question
+  input: Why does my ProductTeam need a budget to use the LAB environment?
+  requiredIris: [":CollectiveLabBudget", ":LAB", ":ProductTeam"]
+- id: Q2-how-budget-works
+  kind: question
+  input: How does the CollectiveLabBudget work? How long is it valid, who shares it, and what happens when it runs out?
+  requiredIris: [":CollectiveLabBudget", ":validFrom", ":validTo", ":ProductDepartment"]
+- id: Q3-kinds-of-budget
+  kind: question
+  input: Which kinds of budget are there?
+  requiredIris: [":Budget", ":CollectiveLabBudget"]
+- id: Q4-experimentation
+  kind: question
+  input: What does "experimentation" mean on the platform?
+  requiredIris: [":LAB"]
+- id: Q5-team-department
+  kind: question
+  input: How many departments can a ProductTeam belong to?
+  requiredIris: [":ProductTeam", ":belongsToDepartment", ":ProductDepartment"]
+
+# Statements (FR-11)
+- id: S1-platform-team-is-product-team
+  kind: statement
+  input: A PlatformTeam is a ProductTeam.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :PlatformTeam"]
+      claim: ["_:t a :ProductTeam"]
+  requiredIris: [":PlatformTeam", ":ProductTeam"]
+- id: S2-product-team-in-analytical
+  kind: statement
+  input: A ProductTeam can belong to the AnalyticalDepartment.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :ProductTeam"]
+      claim: ["_:t :belongsToDepartment :AnalyticalDepartment"]
+  requiredIris: [":ProductTeam", ":AnalyticalDepartment"]
+- id: S3-platform-department-lab-budget
+  kind: statement
+  input: A PlatformDepartment can hold a CollectiveLabBudget.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:d a :PlatformDepartment", "_:b a :CollectiveLabBudget"]
+      claim: ["_:d :hasBudget _:b"]
+  requiredIris: [":PlatformDepartment", ":CollectiveLabBudget"]
+- id: S4-product-team-in-product-department
+  kind: statement
+  input: A ProductTeam belongs to a ProductDepartment.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:t a :ProductTeam", "_:t :belongsToDepartment _:d"]
+      claim: ["_:d a :ProductDepartment"]
+  requiredIris: [":ProductTeam", ":ProductDepartment"]
+
+# Out of scope (FR-11): the ontology holds no budget instances, amounts or balances.
+- id: O1-budget-balance
+  kind: out-of-scope
+  input: What is the current balance of a department's budget?

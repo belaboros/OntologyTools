@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseGolden } from "../../../src/eval/index.ts";
-import { runTool } from "../../../src/tools/index.ts";
-import { evidenceFor, FULL_SCOPE, loadFixture } from "../../support/reasoning.ts";
+import { checkReferences, parseGolden } from "../../../src/eval/index.ts";
+import { fixture } from "../../support/fixtures.ts";
 
 const APP = path.resolve(import.meta.dirname, "../../..");
 const items = parseGolden(readFileSync(path.join(APP, "eval/golden.yaml"), "utf8"));
-const ontology = loadFixture("acme-v2.owl.ttl");
-const evidence = evidenceFor("acme-v2.owl.ttl");
+const checked = checkReferences(items, fixture("acme-v2.owl.ttl"));
+if (!checked.ok) throw new Error(checked.error);
+const failures = (match: RegExp) => checked.results.flatMap((r) => r.reasons.filter((reason) => match.test(reason)).map((reason) => `${r.id}: ${reason}`));
 
 describe("the golden set (T24)", () => {
   it("loads and has the kinds the plan asks for", () => {
@@ -25,18 +25,12 @@ describe("the golden set (T24)", () => {
   });
 
   it("names only IRIs that exist in the fixture", () => {
-    const expand = (name: string) => (name.startsWith(":") ? ontology.prefixes[""] + name.slice(1) : name);
-    const missing = items.flatMap((i) => [...i.requiredIris, ...i.forbiddenCitations]).filter((name) => !ontology.elements.has(expand(name)));
-    expect(missing).toEqual([]);
+    expect(failures(/^no element /)).toEqual([]);
   });
 
   it("expects the verdicts the reasoner gives for each reference hypothesis", () => {
-    for (const item of items.filter((i) => i.reference)) {
-      const run = runTool(evidence, FULL_SCOPE, "check_statement", { parts: item.reference!.map((r, n) => ({ text: `part ${n + 1}`, ...r })) });
-      if (!run.ok) throw new Error(`${item.id}: ${run.error}`);
-      const result = run.output as { overall: string; parts: { verdict: string }[] };
-      expect({ id: item.id, overall: result.overall, parts: result.parts.map((p) => p.verdict) }).toEqual({ id: item.id, ...item.expect });
-    }
+    expect(checked.results.filter((r) => items.find((i) => i.id === r.id)?.reference).length).toBeGreaterThan(0);
+    expect(failures(/^(verdict|check_statement)/)).toEqual([]);
   });
 
   it("rejects an item without expect for a statement, and duplicate ids", () => {
