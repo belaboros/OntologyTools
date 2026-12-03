@@ -2,25 +2,39 @@
 body { margin: 0; }
 button { cursor: pointer; }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
-.start, .chat { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.start { max-width: 60rem; margin: 0 auto; padding: 1rem; }
 .picker ul { list-style: none; padding: 0; }
 .picker button { background: none; border: none; color: #2457c5; padding: 0.15rem 0; }
 .load-error, .error, .flag { background: #fdecec; border: 1px solid #e6a5a5; padding: 0.5rem; border-radius: 4px; }
-.summary { border-bottom: 1px solid #d8dce4; padding-bottom: 0.5rem; }
 .inconsistent { background: #fff4e0; border: 1px solid #e8c37a; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; }
-.toolbar { display: flex; gap: 1rem; align-items: center; padding: 0.5rem 0; }
-.chat-layout { display: flex; }
-.chat { flex: 1; }
 .turn { background: white; border: 1px solid #d8dce4; border-radius: 6px; padding: 0.75rem; margin: 0.75rem 0; }
 .question { font-weight: 600; }
-.tool-calls { font-size: 0.85em; color: #555; }
-.tool-calls .failed { color: #a33; }
+.steps { display: inline-block; max-width: 100%; background: #eef0f3; border: 1px solid #c9ced8; border-radius: 6px; padding: 0.1rem 0.5rem; margin: 0.3rem 0; font-size: 0.85em; color: #4a5260; }
+.steps[open] { display: block; }
+.steps summary { cursor: pointer; }
+.steps ol { margin: 0.3rem 0; padding-left: 1.4rem; }
+.steps code { word-break: break-all; }
+.steps .failed { color: #a33; }
 .answer { white-space: pre-wrap; line-height: 1.5; }
-.chip { display: inline-block; border-radius: 4px; padding: 0 0.3rem; margin: 0 0.1rem; border: 1px solid; }
-.chip.stated { background: #e7f5ea; border-color: #7cbf8a; }
-.chip.inferred { background: #e8eefc; border-color: #8aa4e6; }
-.chip.unverified { background: #fdecec; border-color: #e6a5a5; }
-.chip summary { cursor: pointer; }
+.answer.markdown { white-space: normal; }
+/* Citation chips (spec 0009, FR-3–FR-6): a rounded rectangle in the status colour at every level. */
+.chip { display: inline-block; border-radius: 6px; padding: 0 0.35rem; margin: 0 0.1rem; border: 1px solid; font: inherit; line-height: 1.35; }
+.chip.stated { background: #e3f4e7; border-color: #3f9e58; color: #1d5e2e; }
+.chip.inferred { background: #e5ecfc; border-color: #4a74d6; color: #213f8c; }
+.chip.unverified { background: #fde8e8; border-color: #d65151; color: #8f2020; }
+.chip.pending { background: #eef0f3; border-color: #b8bec9; color: #6a7280; }
+.chip.compact { cursor: pointer; font-size: 0.85em; vertical-align: baseline; }
+.chip.compact:focus-visible { outline: 2px solid #2457c5; outline-offset: 1px; }
+.chip.level-2 { display: inline-flex; max-width: 100%; vertical-align: bottom; }
+.table-scroll .chip.level-2 { max-width: 30rem; } /* a cell grows with its content, so cap it to clip there too */
+.chip-triple { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.chip.full { color: #1d2433; }
+.chip .fold { background: none; border: none; padding: 0 0.2rem 0 0; font: inherit; color: inherit; }
+.chain-toggle { display: inline; }
+.chain-toggle[open] { display: block; }
+.chain-toggle summary { display: inline; cursor: pointer; list-style: none; margin-left: 0.3rem; }
+.chain-toggle[open] summary { display: inline-block; transform: rotate(90deg); }
+.warn-mark { color: #b26a00; margin-left: 0.25rem; cursor: help; }
 .status, .badge, .rule, .kind { font-size: 0.75em; margin-left: 0.3rem; color: #555; }
 .badge { background: #eee; border-radius: 3px; padding: 0 0.2rem; }
 .badge.warn { background: #fff4e0; }
@@ -32,8 +46,59 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
 .verdict.True { color: #1f7a35; } .verdict.False { color: #a33; } .verdict.Unknown, .verdict.Partly { color: #8a6d1f; }
 .not-covered, .notice { font-style: italic; color: #555; }
 .usage { font-size: 0.8em; color: #777; }
-.ask { display: flex; gap: 0.5rem; }
+.ask { display: flex; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid #d8dce4; background: #f7f8fa; }
 .ask textarea { flex: 1; min-height: 3rem; }
-.side-panel { width: 26rem; border-left: 1px solid #d8dce4; padding: 1rem; background: white; height: 100vh; overflow: auto; position: sticky; top: 0; }
+.side-panel header { display: flex; gap: 0.4rem; align-items: baseline; flex-wrap: wrap; padding-right: 1.5rem; }
+.side-panel header button { margin-left: auto; }
 .side-panel ul { list-style: none; padding: 0; }
 .side-panel li { margin: 0.3rem 0; }
+
+/* Three-column layout (spec 0009, FR-10, FR-12): options | chat (elastic) | element. */
+html, body, #app { height: 100%; }
+.layout { display: grid; height: 100vh; width: 100%; overflow: hidden; }
+.chat-column { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+.chat { flex: 1; overflow: auto; padding: 0 1rem 1rem; }
+.panel { position: relative; min-width: 0; height: 100vh; background: white; }
+.panel.side-options { border-right: 1px solid #d8dce4; }
+.panel.side-element { border-left: 1px solid #d8dce4; }
+.panel-body { height: 100%; overflow: auto; padding: 0.75rem 1rem; box-sizing: border-box; }
+.panel-strip { height: 100vh; background: #eef0f3; display: flex; justify-content: center; padding-top: 0.5rem; box-sizing: border-box; }
+.panel-strip.side-options { border-right: 1px solid #d8dce4; }
+.panel-strip.side-element { border-left: 1px solid #d8dce4; }
+.fold-panel { background: none; border: 1px solid transparent; border-radius: 4px; color: #4a5260; font-size: 1rem; line-height: 1; padding: 0.1rem 0.35rem; }
+.fold-panel:hover, .fold-panel:focus-visible { border-color: #b8bec9; background: #f2f4f7; }
+.panel > .fold-panel { position: absolute; top: 0.4rem; z-index: 1; }
+.panel.side-options > .fold-panel { right: 0.6rem; }
+.panel.side-element > .fold-panel { left: 0.6rem; }
+.panel.side-element .panel-body { padding-left: 2.2rem; }
+.handle { position: absolute; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; }
+.side-options > .handle { right: -3px; }
+.side-element > .handle { left: -3px; }
+.handle:hover, .handle:focus-visible { background: #8aa4e6; outline: none; }
+.inconsistent { margin-top: 0.75rem; }
+
+/* Options panel (FR-11) and legend (FR-8). */
+.options { display: flex; flex-direction: column; gap: 0.6rem; padding-right: 1.5rem; }
+.options .file-summary p { margin: 0.2rem 0; font-size: 0.9em; color: #4a5260; }
+.options .file-summary strong { word-break: break-all; }
+.options label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9em; }
+.options label.check { flex-direction: row; align-items: center; gap: 0.3rem; }
+.options button, .options .button { text-align: left; font: inherit; padding: 0.3rem 0.5rem; border: 1px solid #c9ced8; border-radius: 4px; background: #f7f8fa; color: inherit; text-decoration: none; }
+.legend { border-top: 1px solid #d8dce4; padding-top: 0.5rem; font-size: 0.85em; }
+.legend summary { cursor: pointer; font-weight: 600; }
+.legend ul { list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.steps-sample { display: inline-block; background: #eef0f3; border: 1px solid #c9ced8; border-radius: 6px; padding: 0 0.35rem; color: #4a5260; }
+
+/* Answer Markdown (FR-1). */
+.answer.markdown > :first-child { margin-top: 0; }
+.answer.markdown h1, .answer.markdown h2, .answer.markdown h3 { line-height: 1.25; margin: 0.9rem 0 0.4rem; }
+.answer.markdown h1 { font-size: 1.3em; } .answer.markdown h2 { font-size: 1.15em; } .answer.markdown h3 { font-size: 1.05em; }
+.answer.markdown p, .answer.markdown ul, .answer.markdown ol, .answer.markdown blockquote, .answer.markdown pre { margin: 0.5rem 0; }
+.answer.markdown blockquote { border-left: 3px solid #c9ced8; padding-left: 0.75rem; color: #4a5260; }
+.answer.markdown pre { background: #f2f4f7; padding: 0.5rem; border-radius: 4px; overflow-x: auto; }
+.answer.markdown :not(pre) > code { background: #f2f4f7; padding: 0 0.2rem; border-radius: 3px; }
+.answer.markdown a { color: #2457c5; }
+.table-scroll { overflow-x: auto; max-width: 100%; margin: 0.5rem 0; }
+.table-scroll table { border-collapse: collapse; }
+.table-scroll th, .table-scroll td { border: 1px solid #d8dce4; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+.table-scroll th { background: #f2f4f7; }

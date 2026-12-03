@@ -1,5 +1,5 @@
 {
-  "$comment": "Browser code (chat-ui and the API contract it shares with the server) and its tests.",
+  "$comment": "Browser code (chat-ui, markdown-view and the API contract it shares with the server) and its tests.",
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
@@ -7,5 +7,5 @@
     "jsxImportSource": "preact",
     "types": ["vite/client"]
   },
-  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/api/**/*.ts", "test/unit/ui/**/*.ts", "test/unit/ui/**/*.tsx", "vite.config.ts"]
+  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/api/**/*.ts", "src/markdown/**/*.ts", "src/markdown/**/*.tsx", "test/unit/ui/**/*.ts", "test/unit/ui/**/*.tsx", "test/unit/markdown/**/*.ts", "test/unit/markdown/**/*.tsx", "vite.config.ts"]
 }

@@ -24,6 +24,9 @@ async function show(client: ReturnType<typeof fakeClient>) {
   fireEvent.input(await screen.findByRole("textbox", { name: /question/i }), { target: { value: "Q" } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   await screen.findByTestId("usage");
+  // Spec 0009: at the default detail level 1 a chip is a marker; its IRIs are clickable once it is opened.
+  const chip = screen.queryByTestId("chip");
+  if (chip?.tagName === "BUTTON") fireEvent.click(chip);
 }
 
 describe("side panel (FR-16, AC-15) and export (FR-20, AC-19)", () => {
@@ -40,7 +43,10 @@ describe("side panel (FR-16, AC-15) and export (FR-20, AC-19)", () => {
 
   it("does not offer predicates such as 'a' or literals as elements", async () => {
     await show(fakeClient({ chats: [[answer(text, { citations }), usage]] }));
-    const names = within(screen.getByTestId("chip")).getAllByRole("button").map((b) => b.textContent);
+    const names = within(screen.getByTestId("chip"))
+      .getAllByRole("button")
+      .filter((b) => b.classList.contains("iri"))
+      .map((b) => b.textContent);
     expect(names).toEqual([":LAB", ":Environment"]);
   });
 

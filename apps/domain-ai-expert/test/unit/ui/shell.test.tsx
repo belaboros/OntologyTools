@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../../../src/ui/index.ts";
 import { answer, fakeClient, usage } from "./fake-client.ts";
 
-afterEach(cleanup);
+// Spec 0009: settings are kept in localStorage; each test starts from a first visit.
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("the app shell (FR-1, FR-2, FR-14, FR-18)", () => {
   it("lists the .ttl files to choose from and opens the chosen one (AC-1)", async () => {
@@ -53,7 +57,7 @@ describe("the app shell (FR-1, FR-2, FR-14, FR-18)", () => {
     fireEvent.input(box, { target: { value: "What is LAB?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await screen.findByText("One.");
-    fireEvent.change(screen.getByRole("combobox", { name: /level/i }), { target: { value: "1" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /teacher level/i }), { target: { value: "1" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /show technical/i }));
     fireEvent.input(box, { target: { value: "And DEV?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));

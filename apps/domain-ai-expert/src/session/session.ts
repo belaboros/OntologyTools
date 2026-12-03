@@ -79,6 +79,7 @@ export class Session {
     const systemNote = this.note(input);
     const scope = { level: input.level, showTechnical: input.showTechnical, named: this.namedIn(input.message) };
     await runTurn({ model: this.config.model, evidence: this.evidence, config: this.agent }, this.conversation, { message: input.message, scope, ...(systemNote ? { systemNote } : {}) }, (e) => {
+      if (e.type === "tool_call") (turn.steps ??= []).push({ name: e.name, input: e.input, ...(e.error ? { error: e.error } : {}) });
       if (e.type === "answer") turn.answer = e;
       if (e.type === "error") turn.error = e.message;
       emit(e);

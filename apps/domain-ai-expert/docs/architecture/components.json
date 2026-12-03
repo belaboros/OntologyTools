@@ -125,13 +125,25 @@
       ]
     },
     {
+      "name": "markdown-view",
+      "responsibility": "Renders untrusted Markdown text as Preact elements, never as HTML, with a caller-drawn slot for each marked range.",
+      "paths": [
+        "apps/domain-ai-expert/src/markdown/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/domain-ai-expert/src/markdown/index.ts"
+      ]
+    },
+    {
       "name": "chat-ui",
-      "responsibility": "Shows the file picker, load errors and inconsistency notices, the chat with tool calls, citation chips, chains, verdict tables and usage, the element side panel, the level selector and the export.",
+      "responsibility": "Shows the file picker and, for a loaded session, the three-column view of options, conversation and element details, keeping the view settings in the browser.",
       "paths": [
         "apps/domain-ai-expert/src/ui/**"
       ],
       "mayDependOn": [
-        "api-contract"
+        "api-contract",
+        "markdown-view"
       ],
       "public": [
         "apps/domain-ai-expert/src/ui/index.ts"

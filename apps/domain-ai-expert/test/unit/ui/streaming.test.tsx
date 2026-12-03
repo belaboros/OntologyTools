@@ -30,6 +30,19 @@ describe("streaming (FR-17, AC-16)", () => {
     expect(line.textContent).toContain("2.3 s");
   });
 
+  it("renders a streamed bullet list as a list before the answer arrives (spec 0009, AC-4)", async () => {
+    const deltas = ["Steps:\n\n- LAB", " [[:LAB a :Environment]]\n- DE", "V [[:DEV a"];
+    const final = "Steps:\n\n- LAB [[:LAB a :Environment]]\n- DEV [[:DEV a :Environment]]";
+    const client = fakeClient({ chats: [[...deltas.flatMap((text) => [{ type: "text_delta", text } as StreamEvent, 40]), 200, answer(final), usage]] });
+    await ask(client);
+    const turn = await screen.findByTestId("turn");
+    await waitFor(() => expect([...turn.querySelectorAll("ul li")].map((li) => li.textContent)).toEqual([expect.stringContaining("LAB"), "DEV"]));
+    expect(turn.querySelectorAll("[data-testid=chip-pending]")).toHaveLength(1);
+    expect(turn.textContent).not.toContain("[[");
+    expect(turn.querySelector("[data-testid=usage]")).toBeNull();
+    await screen.findByTestId("usage");
+  });
+
   it("says n/a when the price is unknown", async () => {
     await ask(fakeClient({ chats: [[answer("Hi."), { ...usage, costUsd: null } as StreamEvent]] }));
     expect((await screen.findByTestId("usage")).textContent).toContain("n/a");

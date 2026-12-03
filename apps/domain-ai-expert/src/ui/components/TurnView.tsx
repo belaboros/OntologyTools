@@ -1,22 +1,44 @@
-// One question and its reply: tool calls, streaming text, the checked answer, usage, or an error with
+// One question and its reply: the steps chip, streaming text, the checked answer, usage, or an error with
 // a retry (FR-6, FR-17).
-import type { ToolCallEvent, UsageEvent } from "../../api/index.ts";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { UsageEvent } from "../../api/index.ts";
+import { MarkdownView } from "../../markdown/index.ts";
 import type { Turn } from "../turns.ts";
 import { Answer } from "./Answer.tsx";
+import { PendingCitation } from "./Citation.tsx";
+import { Steps } from "./Steps.tsx";
 import type { OnElement } from "./Triple.tsx";
 
-function ToolCalls({ calls }: { calls: ToolCallEvent[] }) {
-  if (calls.length === 0) return null;
-  return (
-    <ol class="tool-calls" aria-label="Tool calls">
-      {calls.map((c) => (
-        <li key={c.id} class={c.ok ? "ok" : "failed"}>
-          <strong>{c.name}</strong> <code>{JSON.stringify(c.input)}</code>
-          {c.error && <span class="error"> {c.error}</span>}
-        </li>
-      ))}
-    </ol>
-  );
+const MARKER = /\[\[[^\]]*\]\]/g;
+const NOT_COVERED = /^\[\[\s*not-covered:/i;
+const UNFINISHED = /\[\[[^\]]*\]?$/;
+
+/** Partial answer text with each complete `[[…]]` marker as a slot and an unfinished trailing one hidden. */
+export function streamingSlots(partial: string): { text: string; raws: string[] } {
+  const raws: string[] = [];
+  const text = partial.replace(UNFINISHED, "").replace(MARKER, (m) => {
+    if (NOT_COVERED.test(m)) return "";
+    raws.push(m.slice(2, -2).trim());
+    return `\uE000${raws.length - 1}\uE001`;
+  });
+  return { text, raws };
+}
+
+/** The latest value, updated at most once per animation frame. */
+function useFrameValue<T>(value: T): T {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(value));
+    return () => cancelAnimationFrame(id);
+  }, [value]);
+  return shown;
+}
+
+function StreamingText({ text }: { text: string }) {
+  const shown = useFrameValue(text);
+  const { text: slotted, raws } = useMemo(() => streamingSlots(shown), [shown]);
+  const pending = (i: number) => <PendingCitation raw={raws[i] ?? ""} />;
+  return <MarkdownView class="answer streaming" text={slotted} renderSlot={pending} />;
 }
 
 function UsageLine({ usage }: { usage: UsageEvent }) {
@@ -32,8 +54,8 @@ export function TurnView({ turn, onElement, onRetry }: { turn: Turn; onElement: 
   return (
     <article class="turn" data-testid="turn">
       <p class="question">{turn.request.message}</p>
-      <ToolCalls calls={turn.toolCalls} />
-      {turn.answer ? <Answer answer={turn.answer} onElement={onElement} /> : turn.text && <p class="answer streaming">{turn.text}</p>}
+      <Steps calls={turn.toolCalls} done={Boolean(turn.answer ?? turn.error)} />
+      {turn.answer ? <Answer answer={turn.answer} onElement={onElement} /> : turn.text && <StreamingText text={turn.text} />}
       {turn.error && (
         <div class="error" role="alert">
           {turn.error.message}{" "}

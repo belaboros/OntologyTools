@@ -1,8 +1,17 @@
-// The Markdown export of a conversation (FR-20): every question, answer, verdict, citation and chain.
+// The Markdown export of a conversation (FR-20): every question, its steps (spec 0009, FR-15), answer,
+// verdict, citation and chain.
 import type { AnswerEvent, ChainDto, ClashDto } from "../api/index.ts";
+
+export interface TranscriptStep {
+  name: string;
+  input: unknown;
+  error?: string;
+}
 
 export interface TranscriptTurn {
   question: string;
+  /** The turn's tool calls, in order (spec 0009, FR-15). */
+  steps?: TranscriptStep[];
   answer?: AnswerEvent;
   error?: string;
 }
@@ -30,6 +39,11 @@ function citationLines(a: AnswerEvent): string[] {
   })];
 }
 
+function stepLines(steps: readonly TranscriptStep[] | undefined): string[] {
+  if (!steps || steps.length === 0) return [];
+  return ["", "Steps:", ...steps.map((s, i) => `${i + 1}. ${s.name} \`${JSON.stringify(s.input)}\`${s.error ? `: failed: ${s.error}` : ""}`)];
+}
+
 function answerLines(a: AnswerEvent): string[] {
   const lines = ["", a.text];
   if (a.notice) lines.push("", `_${a.notice}_`);
@@ -42,6 +56,7 @@ export function toMarkdown(file: string, turns: readonly TranscriptTurn[]): stri
   const lines = [`# Conversation about ${file}`];
   turns.forEach((turn, i) => {
     lines.push("", `## ${i + 1}. ${turn.question.split("\n")[0]}`, "", ...turn.question.split("\n").map((l) => `> ${l}`));
+    lines.push(...stepLines(turn.steps));
     if (turn.answer) lines.push(...answerLines(turn.answer));
     if (turn.error) lines.push("", `Error: ${turn.error}`);
   });

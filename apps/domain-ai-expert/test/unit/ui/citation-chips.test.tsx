@@ -17,6 +17,15 @@ const citations: CitationDto[] = [
 ];
 const verdicts = [{ overall: "Partly" as const, parts: [{ text: ":LAB_to_DEV a :ProcessStep", verdict: "True" as const, basis: [":LAB_to_DEV rdfs:subClassOf :ProcessStep"] }, { text: ":DEV_to_PRD a :PromotionStep", verdict: "False" as const, basis: [], note: "covering axiom" }] }];
 
+/** Opens every chip in full (spec 0009: chips show as a marker at the default detail level 1). */
+function openChips() {
+  screen.getAllByTestId("chip").forEach((_, i) => {
+    const chip = screen.getAllByTestId("chip")[i]!;
+    if (chip.tagName === "BUTTON") fireEvent.click(chip);
+  });
+  return screen.getAllByTestId("chip");
+}
+
 async function show(extra = {}) {
   render(<App client={fakeClient({ chats: [[answer(text, { citations, flags: { unverified: true, noEvidence: false }, flagged: true, ...extra }), usage]] })} />);
   fireEvent.click(await screen.findByRole("button", { name: "acme-v2.owl.ttl" }));
@@ -28,7 +37,7 @@ async function show(extra = {}) {
 describe("citation chips (FR-7, FR-8, FR-9, FR-11, AC-7, AC-8)", () => {
   it("marks stated, inferred and unverified citations, unconfirmed ones, and flags the answer", async () => {
     await show();
-    const chips = screen.getAllByTestId("chip");
+    const chips = openChips();
     expect(chips.map((c) => c.dataset.status)).toEqual(["stated", "inferred", "unverified"]);
     expect(chips[0]!.textContent).toMatch(/unconfirmed/i);
     expect(chips[1]!.textContent).toMatch(/depends on the inconsistency/i);
@@ -38,7 +47,7 @@ describe("citation chips (FR-7, FR-8, FR-9, FR-11, AC-7, AC-8)", () => {
 
   it("expands an inferred citation's chain down to the stated triples, naming the rule (AC-8)", async () => {
     await show();
-    const inferred = screen.getAllByTestId("chip")[1]!;
+    const inferred = openChips()[1]!;
     fireEvent.click(inferred.querySelector("summary")!);
     const tree = inferred.querySelector("[data-testid=chain]")!;
     expect(tree.textContent).toContain("scm-sco");

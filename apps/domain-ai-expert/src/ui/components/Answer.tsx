@@ -1,52 +1,22 @@
-// An answer with its citation chips (stated / inferred / unverified, unconfirmed), flags, verdict
-// tables and the not-covered notice (FR-7–FR-11, FR-18).
-import type { AnswerEvent, CitationDto, VerdictTableDto } from "../../api/index.ts";
-import { ChainView } from "./Chain.tsx";
-import { TripleText, type OnElement } from "./Triple.tsx";
+// An answer, rendered as Markdown (spec 0009, FR-1), with its citation chips (stated / inferred /
+// unverified, unconfirmed), flags, verdict tables and the not-covered notice (FR-7–FR-11, FR-18).
+import { memo } from "preact/compat";
+import { useCallback, useMemo } from "preact/hooks";
+import type { AnswerEvent, VerdictTableDto } from "../../api/index.ts";
+import { MarkdownView, withSlots } from "../../markdown/index.ts";
+import { Citation } from "./Citation.tsx";
+import type { OnElement } from "./Triple.tsx";
 
 const NOT_COVERED = /\[\[\s*not-covered:[^\]]*\]\]/gi;
-const STATUS_LABEL = { stated: "stated", inferred: "inferred", unverified: "unverified" } as const;
 
-function Badges({ citation }: { citation: CitationDto }) {
-  return (
-    <>
-      <span class="status">{STATUS_LABEL[citation.status]}</span>
-      {citation.unconfirmed && <span class="badge">unconfirmed</span>}
-      {citation.dependsOnInconsistency && <span class="badge warn">depends on the inconsistency</span>}
-    </>
-  );
-}
-
-function Chip({ citation, onElement }: { citation: CitationDto; onElement: OnElement }) {
-  const triple = <TripleText triple={citation.triple ?? citation.raw} onElement={onElement} />;
-  return (
-    <span class={`chip ${citation.status}`} data-testid="chip" data-status={citation.status}>
-      {citation.chain ? (
-        <details>
-          <summary>
-            {triple} <Badges citation={citation} />
-          </summary>
-          <ChainView chain={citation.chain} />
-        </details>
-      ) : (
-        <>
-          {triple} <Badges citation={citation} />
-        </>
-      )}
-    </span>
-  );
-}
-
+/** The answer's Markdown with one slot per citation; the not-covered marker is removed after slotting. */
 function AnswerText({ answer, onElement }: { answer: AnswerEvent; onElement: OnElement }) {
-  const parts = [];
-  let at = 0;
-  for (const c of [...answer.citations].sort((a, b) => a.start - b.start)) {
-    parts.push(answer.text.slice(at, c.start).replace(NOT_COVERED, ""));
-    parts.push(<Chip key={c.start} citation={c} onElement={onElement} />);
-    at = c.end;
-  }
-  parts.push(answer.text.slice(at).replace(NOT_COVERED, ""));
-  return <p class="answer">{parts}</p>;
+  const text = useMemo(() => withSlots(answer.text, answer.citations).replace(NOT_COVERED, ""), [answer]);
+  const renderSlot = useCallback((i: number) => {
+    const c = answer.citations[i];
+    return c ? <Citation citation={c} onElement={onElement} /> : null;
+  }, [answer, onElement]);
+  return <MarkdownView class="answer" text={text} renderSlot={renderSlot} />;
 }
 
 function VerdictTable({ table }: { table: VerdictTableDto }) {
@@ -92,7 +62,7 @@ function Flags({ answer }: { answer: AnswerEvent }) {
   );
 }
 
-export function Answer({ answer, onElement }: { answer: AnswerEvent; onElement: OnElement }) {
+function AnswerView({ answer, onElement }: { answer: AnswerEvent; onElement: OnElement }) {
   return (
     <div class="answer-block">
       <Flags answer={answer} />
@@ -105,3 +75,6 @@ export function Answer({ answer, onElement }: { answer: AnswerEvent; onElement: 
     </div>
   );
 }
+
+/** Memoised: a detail-level change re-renders only the chips (they read DetailContext), not the Markdown. */
+export const Answer = memo(AnswerView);

@@ -1,0 +1,19 @@
+{
+  "description": "spec 0009 e2e: a Markdown answer with a heading, a list, a table, a stated, an inferred, a long definition and a restriction citation (hand-written). Loops, so every question gets it.",
+  "loop": true,
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "## Environments\n\nThe platform has **four** environments. For example:\n\n- LAB is an environment [[:LAB a :Environment]]\n- LAB is part of the platform [[:LAB :partOf :AcmeAnalyticalPlatform]]\n\n| Element | Definition |\n|---|---|\n| Environment | [[:Environment skos:definition \"A stage of the platform in which PlatformResources are built, tested or run: LAB, DEV, ACC or PRD.\"@en]] |\n\nA promotion step is one of three steps [[:PromotionStep rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)]]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 1200,
+        "output_tokens": 120
+      }
+    }
+  ]
+}

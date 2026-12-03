@@ -13,7 +13,9 @@ export interface ModelSettings {
 async function replayFrom(dir: string): Promise<ModelClient> {
   const names = (await readdir(dir)).filter((n) => n.endsWith(".json")).sort();
   const recordings: Recording[] = await Promise.all(names.map(async (n) => parseRecording(await readFile(path.join(dir, n), "utf8"))));
-  return new ReplayModelClient({ description: `replay of ${names.join(", ")}`, responses: recordings.flatMap((r) => r.responses) });
+  // The last recording's `loop` flag carries over, so a folder ending in a looping one never runs dry.
+  const loop = recordings.at(-1)?.loop === true;
+  return new ReplayModelClient({ description: `replay of ${names.join(", ")}`, loop, responses: recordings.flatMap((r) => r.responses) });
 }
 
 export async function modelFor(env: Readonly<Record<string, string | undefined>>, settings: ModelSettings, warn: (message: string) => void): Promise<ModelClient> {

@@ -1,12 +1,12 @@
 {
   "date": "2026-12-03",
-  "commit": "ba73b52810826e37c1d73ca308c1cd0ae2852bf6",
+  "commit": "689b1f02ac546418736453dfaeb7a425dda7b021",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 554,
-    "ccAvg": 2.44,
+    "count": 668,
+    "ccAvg": 2.33,
     "ccMax": 10,
     "overWarn": []
   },
@@ -102,8 +102,8 @@
       "ce": 6,
       "instability": 0.75,
       "relationalCohesion": 1.33,
-      "abstractness": 0.6,
-      "distance": 0.35,
+      "abstractness": 0.67,
+      "distance": 0.42,
       "externalDeps": [],
       "modules": 3
     },
@@ -121,17 +121,33 @@
       "modules": 10
     },
     {
+      "name": "markdown-view",
+      "ca": 1,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 1.33,
+      "abstractness": 0.5,
+      "distance": 0.5,
+      "externalDeps": [
+        "mdast-util-from-markdown",
+        "mdast-util-gfm-table",
+        "micromark-extension-gfm-table",
+        "preact"
+      ],
+      "modules": 3
+    },
+    {
       "name": "chat-ui",
       "ca": 0,
-      "ce": 1,
+      "ce": 2,
       "instability": 1,
-      "relationalCohesion": 1.69,
-      "abstractness": 0.57,
-      "distance": 0.57,
+      "relationalCohesion": 1.76,
+      "abstractness": 0.63,
+      "distance": 0.63,
       "externalDeps": [
         "preact"
       ],
-      "modules": 13
+      "modules": 21
     },
     {
       "name": "golden-eval",
@@ -257,7 +273,12 @@
     {
       "from": "chat-ui",
       "to": "api-contract",
-      "count": 10
+      "count": 13
+    },
+    {
+      "from": "chat-ui",
+      "to": "markdown-view",
+      "count": 2
     }
   ],
   "cycles": [],
