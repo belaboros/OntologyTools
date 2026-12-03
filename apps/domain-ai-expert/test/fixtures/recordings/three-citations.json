@@ -1,0 +1,15 @@
+{
+  "description": "AC-7: a recorded answer citing one stated, one inferred and one non-existent triple (hand-written).",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "A Dashboard is a kind of PlatformResource [[:Dashboard rdfs:subClassOf :PlatformResource]]. The promotion LAB → DEV is a process step [[:LAB_to_DEV rdfs:subClassOf :ProcessStep]]. A Dashboard is also an environment [[:Dashboard rdfs:subClassOf :Environment]]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": { "input_tokens": 1200, "output_tokens": 80 }
+    }
+  ]
+}

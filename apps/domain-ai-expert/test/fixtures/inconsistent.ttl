@@ -1,0 +1,10 @@
+@prefix : <http://example.org/zoo#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Cat a owl:Class ; rdfs:label "Cat" ; owl:disjointWith :Dog .
+:Dog a owl:Class ; rdfs:label "Dog" .
+:Puppy a owl:Class ; rdfs:label "Puppy" ; rdfs:subClassOf :Dog .
+:Tom a owl:NamedIndividual , :Cat ; rdfs:label "Tom" .
+:Tom a :Puppy .
+:Rex a owl:NamedIndividual , :Dog ; rdfs:label "Rex" .

@@ -1,0 +1,12 @@
+{
+  "inferred": [
+    {
+      "triple": ":y :p :x",
+      "rule": "prp-symp",
+      "premises": [
+        ":p a owl:SymmetricProperty",
+        ":x :p :y"
+      ]
+    }
+  ]
+}

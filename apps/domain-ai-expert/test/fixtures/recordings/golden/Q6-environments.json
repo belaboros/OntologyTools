@@ -1,0 +1,242 @@
+{
+  "description": "golden Q6-environments: Which environments does the platform have?",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_013k6gvxLgJ8UYNXwKSdQ3uD",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "Environment"
+            ],
+            "limit": 15
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 2099,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2099,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 73,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 4,
+            "output_tokens": 73,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2099,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2099,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01C8wamvLh5gKdrJzPAjGaBc",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Environment"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 926,
+        "cache_read_input_tokens": 2099,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 926,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 50,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 50,
+            "cache_read_input_tokens": 2099,
+            "cache_creation_input_tokens": 926,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 926,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSzwUKEAgUGAI4AUIIdGhpbmtpbmcSDP66pdtDH+KV8s3PpRoMGIrLn5T+PPXGucJ3IjDROc2h1XXtcl94jzIgUskpJHggoGDK6SZjAUAzt54N2ot7/nNzT7LcnHNXFnjyuR0q7ARE8KRCgU3jB9dRFLtMwgKbrgR+qqMTmG4GThmhfzHvMlBTlWp7Hyv+WH6rglg2/5IZcl+oMO57GNLww97rSaNvlvVeJbIINp9YTZ5gkhQfREs/9qYac1xYZgb3f1vNgXQPyKcV3UCVPhxD6/vgJ3GDSc7PmcgGWXp/UvdrNZ0DwLJImufLpZjYzHMRF/+I9abPfjOZWmUNBWvhBGbTLLDIYQOeN1BS3rsNR4bcvS5PaUDwk5gpFaQo1HbROv+gBnbsM6mb4lAirCvTyU4xU/0J4AeWgDCriLQd4yy0tMN0NsX7l2pt2pWXLtyjjhQ8Zi1haUT+nj54M1jYqQgEvLtWrr+bxZmvnlNKDVNO7nk/JUO2mM1GjjFUPezni3f4hRSxvtUziQQCJS4ZQNxPY2lUJFV5HGKJlgxGBj6fAvX9wkem3IqB9t8aOmmXK4xZ7R524Aq4Ce7udk/FMvP4Fzz9gy6cFt4aZMYYQJyCxPoA5M7+nxX2c4KEnkwnvWQPQlgZTbhA0UspeDz3ljZ64lKD6AwA6E3EdXdDmPnmDR7EBY5lgCQ8z8tUpV0j4IJ7GomBHDAE1zdVwPN68uxJOoHHLFlxqABqfAu6u/YAvcvKjvpLE8Y5DDkVpeAFbJaqerF0fclWF9qPbSOc+2HMDvkL2hyeUAogU8xwgaUukDpfxMMrXrJtt4eiuyHUnS0BkuSmDVY7a56UD4sRmL3m5oiSiIBj3UaegyaKNOjgf2UY4aDtqxCvbbkFXSjJFS2uqq26QbR2AczaB1hP4v65Q0TZvM2dOdMDunVKycYHQLOTANNshXAURC312cN8khgB"
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01DXPmH3H6R9qEqzywSBEV97",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":LAB"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 513,
+        "cache_read_input_tokens": 3025,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 513,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 80,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 80,
+            "cache_read_input_tokens": 3025,
+            "cache_creation_input_tokens": 513,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 513,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 29
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSqgYKEAgUGAI4AUIIdGhpbmtpbmcSDMTBuhkjs3+vytWpABoMcNmIUS8NnRVJxaq2IjCN1IXreaTAGAaMDG8OBre46non4EQh3QPSqIozovVW7fSs5H9/s1Yis2nokCuBPGUqxwXBjBG/fMfu7b09nvSuj1B2tXP8lReHqfmjVpjoBnxN4M36iaK2rBYdotI49u80hzcvBhpVMRqQEIN1VMSJVVJ0TUWw6nXOtSfp53cuXT8/BmTMHejG39WEr49V9//8mflWmB629vv4HdrxnCmmbS3C12tKsdEOiTW0mO01JLDL4DbCrbdIMc/9Fn+wkOMtmxXInFiOOPqL5CEk3LLEpHZ5Kb582Wel1tWBY9yI4ECWBNLUukvSaHxkyV6983kxMJM8Wm0LFL4U2VeZzgmxzy3p8Hl5gBSkjM/Ij27LKJ5VbuKgi1Nsm5SoXnXGFlCOiahvKdwOQGr93ur+KYfzSXiEh5UMP3YI4KjdtgdH7ZMQmc5UnF65sQ74n5+229EzD1nsz2XbgUmPjRdgvIBOIjpBYJUsOgSSwonm4r43zadPx3TBl5j1mzHkqlddtw0rCedc9l4SrvewaMyjatTCvlGI1nIXfgkYIAJnUAEmEP9hOd962w4DGxFRFj6y4k7EAX3QZ6e5Ze7exT5kVEB61rj98x1hVNXuSgizwuaQtTfuMjGLCae9OmaQWNIAvNKDouVmXxD8cIQHv+MKF0YpSksk1HD0yX6VKg7gGDTgGVP12XaZfwDubVsviXjG0WaSFATpoXLXTSD69cUdjupsU2c2cTMWbXBTuyHHG5oYiGQfQyR9MDLOhWfzVs7VYh123uZXDPvdYwhhKCvpUOQN1+mnG/RJq9EYKxYxGC0VnJVJXqodiX5vVorFXmX7qH7j75VdT6KSm19BBnjOgibnGmJWpgXQZEnKfYo92aTyoMo5jJARZCbEazIMpG21mGdoBtVYD9itWHeFfRtA3N7Z+GOui/Q9lQLSvMrhZeUT+2KvFTqeIveHMpla9bStE1OpdwRIjPXzFvi9PCEEPr+Otit9QycEYz0eKKBVcH64+L3AuMwvZsy3n3kYAQ=="
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_015zbNCsmwKPHMxX6HLze8Vz",
+          "name": "neighbours",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":AcmeAnalyticalPlatform",
+            "depth": 1
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 461,
+        "cache_read_input_tokens": 3538,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 461,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 125,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 125,
+            "cache_read_input_tokens": 3538,
+            "cache_creation_input_tokens": 461,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 461,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 39
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "The ACME analytical platform has four environments: LAB, DEV, ACC and PRD.\n\n- **LAB** [[:LAB a :Environment]] [[:LAB :environmentOf :AcmeAnalyticalPlatform]]\n- **DEV** [[:DEV a :Environment]] [[:DEV :environmentOf :AcmeAnalyticalPlatform]]\n- **ACC** [[:ACC a :Environment]] [[:ACC :environmentOf :AcmeAnalyticalPlatform]]\n- **PRD** [[:PRD a :Environment]] [[:PRD :environmentOf :AcmeAnalyticalPlatform]]\n\nEach environment is also a part of the platform, for example [[:AcmeAnalyticalPlatform :hasPart :LAB]] and [[:AcmeAnalyticalPlatform :hasPart :PRD]].\n\nAn environment is a stage of the platform where PlatformResources are built, tested or run. The ontology also describes how resources are promoted from one environment to the next, from LAB to DEV to ACC to PRD. If you want, I can explain those promotion steps in more detail."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 980,
+        "cache_read_input_tokens": 3999,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 980,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 386,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 386,
+            "cache_read_input_tokens": 3999,
+            "cache_creation_input_tokens": 980,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 980,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    }
+  ]
+}

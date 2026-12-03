@@ -26,3 +26,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [0018](0018-add-ontology-diagram-editor-app.md) | Add the ontology-diagram-editor app | accepted | 2026-11-29 |
 | [0019](0019-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-11-29 |
 | [0020](0020-ontology-checks-as-node-scripts-in-tools.md) | Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test` | accepted | 2026-11-30 |
+| [0021](0021-add-domain-ai-expert-app.md) | Add the domain-ai-expert app | accepted | 2026-12-03 |

@@ -1,0 +1,11 @@
+{
+  "inferred": [
+    {
+      "triple": ":x :p :v",
+      "rule": "cls-hv1",
+      "premises": [
+        ":x a (:p value :v)"
+      ]
+    }
+  ]
+}

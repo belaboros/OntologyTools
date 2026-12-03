@@ -1,0 +1,19 @@
+{
+  "inferred": [
+    {
+      "triple": ":x a (:q some owl:Thing)",
+      "rule": "cls-svf2",
+      "premises": [
+        ":x :q :y"
+      ]
+    },
+    {
+      "triple": ":x a :Linked",
+      "rule": "cax-sco",
+      "premises": [
+        "(:q some owl:Thing) rdfs:subClassOf :Linked",
+        ":x a (:q some owl:Thing)"
+      ]
+    }
+  ]
+}

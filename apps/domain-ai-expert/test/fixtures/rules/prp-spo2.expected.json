@@ -1,0 +1,13 @@
+{
+  "inferred": [
+    {
+      "triple": ":x :p :z",
+      "rule": "prp-spo2",
+      "premises": [
+        ":p owl:propertyChainAxiom (:q (inverse :r))",
+        ":x :q :y",
+        ":z :r :y"
+      ]
+    }
+  ]
+}

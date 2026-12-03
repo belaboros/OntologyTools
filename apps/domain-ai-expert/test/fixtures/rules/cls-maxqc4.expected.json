@@ -1,0 +1,22 @@
+{
+  "inferred": [
+    {
+      "triple": ":y1 owl:sameAs :y2",
+      "rule": "cls-maxqc4",
+      "premises": [
+        ":x a (:p max 1 owl:Thing)",
+        ":x :p :y1",
+        ":x :p :y2"
+      ]
+    },
+    {
+      "triple": ":y2 owl:sameAs :y1",
+      "rule": "cls-maxqc4",
+      "premises": [
+        ":x a (:p max 1 owl:Thing)",
+        ":x :p :y2",
+        ":x :p :y1"
+      ]
+    }
+  ]
+}

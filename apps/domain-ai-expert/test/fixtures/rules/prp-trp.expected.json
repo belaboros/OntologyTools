@@ -1,0 +1,13 @@
+{
+  "inferred": [
+    {
+      "triple": ":x :p :z",
+      "rule": "prp-trp",
+      "premises": [
+        ":p a owl:TransitiveProperty",
+        ":x :p :y",
+        ":y :p :z"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "inferred": [],
+  "clashes": [
+    {
+      "rule": "cax-dw",
+      "premises": [
+        ":A owl:disjointWith :B",
+        ":x a :A",
+        ":x a :B"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "inferred": [],
+  "clashes": [
+    {
+      "rule": "cax-adc",
+      "premises": [
+        "[] owl:members (:A :B :C)",
+        ":x a :A",
+        ":x a :C"
+      ]
+    }
+  ]
+}

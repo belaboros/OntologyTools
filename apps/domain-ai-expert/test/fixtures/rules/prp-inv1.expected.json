@@ -1,0 +1,12 @@
+{
+  "inferred": [
+    {
+      "triple": ":y :q :x",
+      "rule": "prp-inv1",
+      "premises": [
+        ":p owl:inverseOf :q",
+        ":x :p :y"
+      ]
+    }
+  ]
+}

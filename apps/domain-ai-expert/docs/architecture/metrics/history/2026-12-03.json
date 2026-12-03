@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-03",
+  "commit": "ba73b52810826e37c1d73ca308c1cd0ae2852bf6",
+  "languages": [
+    "js-ts"
+  ],
+  "functions": {
+    "count": 554,
+    "ccAvg": 2.44,
+    "ccMax": 10,
+    "overWarn": []
+  },
+  "components": [
+    {
+      "name": "ontology-graph",
+      "ca": 4,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 2.55,
+      "abstractness": 0.53,
+      "distance": 0.47,
+      "externalDeps": [
+        "n3"
+      ],
+      "modules": 11
+    },
+    {
+      "name": "reasoner",
+      "ca": 3,
+      "ce": 1,
+      "instability": 0.25,
+      "relationalCohesion": 2.85,
+      "abstractness": 0.76,
+      "distance": 0.01,
+      "externalDeps": [],
+      "modules": 13
+    },
+    {
+      "name": "evidence-tools",
+      "ca": 2,
+      "ce": 2,
+      "instability": 0.5,
+      "relationalCohesion": 2.3,
+      "abstractness": 0.81,
+      "distance": 0.31,
+      "externalDeps": [
+        "zod"
+      ],
+      "modules": 10
+    },
+    {
+      "name": "citations",
+      "ca": 2,
+      "ce": 2,
+      "instability": 0.5,
+      "relationalCohesion": 1.5,
+      "abstractness": 0.88,
+      "distance": 0.38,
+      "externalDeps": [],
+      "modules": 4
+    },
+    {
+      "name": "model-client",
+      "ca": 3,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 1.8,
+      "abstractness": 0.33,
+      "distance": 0.67,
+      "externalDeps": [
+        "@anthropic-ai/sdk"
+      ],
+      "modules": 5
+    },
+    {
+      "name": "api-contract",
+      "ca": 5,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 1.67,
+      "abstractness": 0.89,
+      "distance": 0.11,
+      "externalDeps": [],
+      "modules": 3
+    },
+    {
+      "name": "expert-agent",
+      "ca": 1,
+      "ce": 4,
+      "instability": 0.8,
+      "relationalCohesion": 1.6,
+      "abstractness": 0.67,
+      "distance": 0.47,
+      "externalDeps": [
+        "@anthropic-ai/sdk"
+      ],
+      "modules": 5
+    },
+    {
+      "name": "session",
+      "ca": 2,
+      "ce": 6,
+      "instability": 0.75,
+      "relationalCohesion": 1.33,
+      "abstractness": 0.6,
+      "distance": 0.35,
+      "externalDeps": [],
+      "modules": 3
+    },
+    {
+      "name": "server",
+      "ca": 0,
+      "ce": 3,
+      "instability": 1,
+      "relationalCohesion": 1.8,
+      "abstractness": 0.58,
+      "distance": 0.58,
+      "externalDeps": [
+        "zod"
+      ],
+      "modules": 10
+    },
+    {
+      "name": "chat-ui",
+      "ca": 0,
+      "ce": 1,
+      "instability": 1,
+      "relationalCohesion": 1.69,
+      "abstractness": 0.57,
+      "distance": 0.57,
+      "externalDeps": [
+        "preact"
+      ],
+      "modules": 13
+    },
+    {
+      "name": "golden-eval",
+      "ca": 0,
+      "ce": 3,
+      "instability": 1,
+      "relationalCohesion": 1.8,
+      "abstractness": 0.75,
+      "distance": 0.75,
+      "externalDeps": [
+        "yaml",
+        "zod"
+      ],
+      "modules": 5
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "expert-agent",
+      "to": "model-client",
+      "count": 3
+    },
+    {
+      "from": "expert-agent",
+      "to": "api-contract",
+      "count": 1
+    },
+    {
+      "from": "expert-agent",
+      "to": "citations",
+      "count": 1
+    },
+    {
+      "from": "expert-agent",
+      "to": "evidence-tools",
+      "count": 1
+    },
+    {
+      "from": "citations",
+      "to": "ontology-graph",
+      "count": 2
+    },
+    {
+      "from": "citations",
+      "to": "reasoner",
+      "count": 2
+    },
+    {
+      "from": "reasoner",
+      "to": "ontology-graph",
+      "count": 11
+    },
+    {
+      "from": "evidence-tools",
+      "to": "ontology-graph",
+      "count": 7
+    },
+    {
+      "from": "evidence-tools",
+      "to": "reasoner",
+      "count": 3
+    },
+    {
+      "from": "golden-eval",
+      "to": "api-contract",
+      "count": 2
+    },
+    {
+      "from": "golden-eval",
+      "to": "model-client",
+      "count": 2
+    },
+    {
+      "from": "golden-eval",
+      "to": "session",
+      "count": 1
+    },
+    {
+      "from": "session",
+      "to": "api-contract",
+      "count": 2
+    },
+    {
+      "from": "session",
+      "to": "expert-agent",
+      "count": 1
+    },
+    {
+      "from": "session",
+      "to": "citations",
+      "count": 1
+    },
+    {
+      "from": "session",
+      "to": "ontology-graph",
+      "count": 1
+    },
+    {
+      "from": "session",
+      "to": "reasoner",
+      "count": 1
+    },
+    {
+      "from": "session",
+      "to": "evidence-tools",
+      "count": 1
+    },
+    {
+      "from": "server",
+      "to": "model-client",
+      "count": 3
+    },
+    {
+      "from": "server",
+      "to": "api-contract",
+      "count": 1
+    },
+    {
+      "from": "server",
+      "to": "session",
+      "count": 1
+    },
+    {
+      "from": "chat-ui",
+      "to": "api-contract",
+      "count": 10
+    }
+  ],
+  "cycles": [],
+  "violations": [
+    {
+      "kind": "sdp",
+      "detail": "session (I=0.75) -> expert-agent (I=0.8)"
+    }
+  ],
+  "result": "warn"
+}

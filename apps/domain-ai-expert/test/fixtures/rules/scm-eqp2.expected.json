@@ -1,0 +1,4 @@
+{ "inferred": [
+  { "triple": ":p owl:equivalentProperty :q", "rule": "scm-eqp2", "premises": [":p rdfs:subPropertyOf :q", ":q rdfs:subPropertyOf :p"] },
+  { "triple": ":q owl:equivalentProperty :p", "rule": "scm-eqp2", "premises": [":q rdfs:subPropertyOf :p", ":p rdfs:subPropertyOf :q"] }
+] }

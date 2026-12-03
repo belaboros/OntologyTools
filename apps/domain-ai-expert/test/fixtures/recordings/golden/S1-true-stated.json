@@ -1,0 +1,166 @@
+{
+  "description": "golden S1-true-stated: A Dashboard is a PlatformResource.",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01BxTVcj9t3TwdRfADSigfdw",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "Dashboard",
+              "PlatformResource"
+            ],
+            "limit": 5
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 2104,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2104,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 83,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 4,
+            "output_tokens": 83,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2104,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2104,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Q5nPzdJ2ij1Gq7mFYx5EEi",
+          "name": "check_statement",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "parts": [
+              {
+                "text": "Every Dashboard is a PlatformResource",
+                "given": [
+                  "_:d a :Dashboard"
+                ],
+                "claim": [
+                  "_:d a :PlatformResource"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_019CHYvtYtCrQEEL2vPkZXSF",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Dashboard"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 454,
+        "cache_read_input_tokens": 2104,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 454,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 154,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 154,
+            "cache_read_input_tokens": 2104,
+            "cache_creation_input_tokens": 454,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 454,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSkQYKEAgUGAI4AUIIdGhpbmtpbmcSDCduplnyxnJn8W0KNRoMiH5MRnTSk9tWoNgnIjC08TlpMGnJVev3xkJ/nnemmP+RsSNs/ByuSwAKXzfxgJTljKaNt2+SjEp1ci2hAF4qrgUXqgmy6BhnDLUzpvZLfAP+uK1xwDcBcLCixaD1oJ2GFOqKDwXJylfNLxmtOAWwKjtysPR9We1CxlnO9kk3WcpHtj+inlD3EpIXcskrIWjwwrHlgtx6bqJSiu66WfsD7zwcagMWx0a8qg8W/tR0fH0fFTeLIStgEdzemHGn5jR+uKGpo39Tgt7xC3kTYkpVhLaSXMkATk46I7vVKUyA6v+wwUJZYNWoCtmKchuWQVIBkW7kgGkxJl2EX6c38W9SIQPAUEnwD1xDfZK/hMzaOyaaegDgOms5+ObXRdHtNKLDWL67BKHtW+egXdoAu3XjkbF3qyWEeQQfxmofnUTIavbX5Wz9cdT1vRLItMe3/Bm4BXRyeuVjhFw4ytwD8hn3b3GY++GA2CwX1EodR4c2qZ6tJQCa8TtLEqQpp+kF1B1EW4ZyL6G2FFv+eZdVPerZ7L4CRbcfKI/UMDwaRlEY0+yeN6fQvjiMFD3+9zOhE9uc7lDh9oZCyudbWDRwKOG+fusTzbxViEytSyq9MXpH5XvMYEqOiqe6V6fGGzQ5WA2EKtlKgIiGzWRFIO7W5uTLC2y3kpTa6jfkBzZlWN62ZZg2ir8SN2mU2lt1ioQFIVwcf/E3VXa3HvetVXG5jVAEFgqeVbwuO7SGifO+miv2NDLliKHTmX56i6q/Tn/lI0u4RVKCNv1QQscNGSXSf9PrIq343LFElYyOPXR5iu3fyxbNxB5wESgR62nPdZ8/urcJc4uN7tnoOeouCcko6xSSmB1+ummFTq4LMxE75sLZXy+eCDY1NCtabIaFYHorZMlm3QScKO5eeEJCcfikL8I+PyivYpd3ffTD6AyJgzUfXj42Es9pqpzucGWJN2V+rhjMwDT5vna6R0AZxJ5slZis3sw4v5tDPG2q92ZW6qUkLxgB"
+        },
+        {
+          "type": "text",
+          "text": "The verdict is **True**. The ontology states directly that a Dashboard is a kind of PlatformResource [[:Dashboard rdfs:subClassOf :PlatformResource]].\n\nA Dashboard is described as a visual report of data built on the platform [[:Dashboard skos:definition \"A visual report of data, built on the platform.\"@en]]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 775,
+        "cache_read_input_tokens": 2558,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 775,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 167,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 167,
+            "cache_read_input_tokens": 2558,
+            "cache_creation_input_tokens": 775,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 775,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 52
+        }
+      }
+    }
+  ]
+}

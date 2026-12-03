@@ -1,0 +1,51 @@
+{
+  "inferred": [
+    {
+      "triple": ":b owl:sameAs :a",
+      "rule": "eq-sym",
+      "premises": [
+        ":a owl:sameAs :b"
+      ]
+    },
+    {
+      "triple": ":b owl:differentFrom :b",
+      "rule": "eq-rep-s",
+      "premises": [
+        ":a owl:sameAs :b",
+        ":a owl:differentFrom :b"
+      ]
+    },
+    {
+      "triple": ":a owl:differentFrom :a",
+      "rule": "eq-rep-o",
+      "premises": [
+        ":b owl:sameAs :a",
+        ":a owl:differentFrom :b"
+      ]
+    },
+    {
+      "triple": ":b owl:differentFrom :a",
+      "rule": "eq-rep-o",
+      "premises": [
+        ":b owl:sameAs :a",
+        ":b owl:differentFrom :b"
+      ]
+    }
+  ],
+  "clashes": [
+    {
+      "rule": "eq-diff1",
+      "premises": [
+        ":a owl:sameAs :b",
+        ":a owl:differentFrom :b"
+      ]
+    },
+    {
+      "rule": "eq-diff1",
+      "premises": [
+        ":b owl:sameAs :a",
+        ":b owl:differentFrom :a"
+      ]
+    }
+  ]
+}

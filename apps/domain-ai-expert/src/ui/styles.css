@@ -1,0 +1,39 @@
+:root { font-family: system-ui, sans-serif; color: #1d2433; background: #f7f8fa; }
+body { margin: 0; }
+button { cursor: pointer; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
+.start, .chat { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.picker ul { list-style: none; padding: 0; }
+.picker button { background: none; border: none; color: #2457c5; padding: 0.15rem 0; }
+.load-error, .error, .flag { background: #fdecec; border: 1px solid #e6a5a5; padding: 0.5rem; border-radius: 4px; }
+.summary { border-bottom: 1px solid #d8dce4; padding-bottom: 0.5rem; }
+.inconsistent { background: #fff4e0; border: 1px solid #e8c37a; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; }
+.toolbar { display: flex; gap: 1rem; align-items: center; padding: 0.5rem 0; }
+.chat-layout { display: flex; }
+.chat { flex: 1; }
+.turn { background: white; border: 1px solid #d8dce4; border-radius: 6px; padding: 0.75rem; margin: 0.75rem 0; }
+.question { font-weight: 600; }
+.tool-calls { font-size: 0.85em; color: #555; }
+.tool-calls .failed { color: #a33; }
+.answer { white-space: pre-wrap; line-height: 1.5; }
+.chip { display: inline-block; border-radius: 4px; padding: 0 0.3rem; margin: 0 0.1rem; border: 1px solid; }
+.chip.stated { background: #e7f5ea; border-color: #7cbf8a; }
+.chip.inferred { background: #e8eefc; border-color: #8aa4e6; }
+.chip.unverified { background: #fdecec; border-color: #e6a5a5; }
+.chip summary { cursor: pointer; }
+.status, .badge, .rule, .kind { font-size: 0.75em; margin-left: 0.3rem; color: #555; }
+.badge { background: #eee; border-radius: 3px; padding: 0 0.2rem; }
+.badge.warn { background: #fff4e0; }
+.rule { background: #e8eefc; border-radius: 3px; padding: 0 0.2rem; }
+.chain ul { margin: 0.2rem 0; padding-left: 1.2rem; }
+.iri { background: none; border: none; padding: 0; color: #2457c5; font: inherit; text-decoration: underline dotted; }
+.verdicts { border-collapse: collapse; margin: 0.5rem 0; }
+.verdicts td, .verdicts th { border: 1px solid #d8dce4; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+.verdict.True { color: #1f7a35; } .verdict.False { color: #a33; } .verdict.Unknown, .verdict.Partly { color: #8a6d1f; }
+.not-covered, .notice { font-style: italic; color: #555; }
+.usage { font-size: 0.8em; color: #777; }
+.ask { display: flex; gap: 0.5rem; }
+.ask textarea { flex: 1; min-height: 3rem; }
+.side-panel { width: 26rem; border-left: 1px solid #d8dce4; padding: 1rem; background: white; height: 100vh; overflow: auto; position: sticky; top: 0; }
+.side-panel ul { list-style: none; padding: 0; }
+.side-panel li { margin: 0.3rem 0; }

@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":p rdfs:subPropertyOf :r", "rule": "scm-spo", "premises": [":p rdfs:subPropertyOf :q", ":q rdfs:subPropertyOf :r"] }
+] }

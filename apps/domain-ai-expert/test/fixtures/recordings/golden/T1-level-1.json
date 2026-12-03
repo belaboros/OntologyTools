@@ -1,0 +1,152 @@
+{
+  "description": "golden T1-level-1: Explain to a beginner what a PlatformResource is and who makes it.",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Mi7aekmC8U9EPMNhjpJnFZ",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":PlatformResource"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2171,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2171,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 53,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 53,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2171,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2171,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS5gUKEAgUGAI4AUIIdGhpbmtpbmcSDOIGHymJFgSL4r0VDhoMh9GeYI98/bGipKAcIjAXrw4NM0fZPEM/WUhX8rqZp4MMtRdAqA3SaeyrqGOmGLwcLg5xiNJVqcHfk+VlmVAqgwUvNxsed27a8wWcKDZ8OPESYqmNIV7In6Ld87UWHxl2lheadyTlLLR5i3tXyRmRF0DCA3vhskoNd2LPZl+t6c0iRaF144cwbpcWLYlzE4jEsgDZnnvDJ/t3GNjMR1Hv93OmNzmNhzocwugx6bKyg3BIDHOlPeVFTv2+hzdz2fdMS0PLuhGmqrqISSY5v1hTe6I5plTRfP7vh5vXh4KfvRJbMfaOZB4+ddjP6YRMra/eKUDKmvSAv8l23q/Kb8kjbECzpxIWSHIAf2cPVJbTVAjVvv4ZYVoRJTITqhdZzJwhh8EyPQbqs+gIcegx5D3FtiPdkXJh12JeDiMw0buEYWZvKNZ3kEhxV3uhipWDJhYlC12mVdFuS7veAjOtdHJS3a+CSAEFvmFp2M4ZHONUTXNBve758v/IHH8/RE5lbwVb39HuMIOT8i/B8tmurel7bAuGF5/ZuPxVFPqLIhgyz79FwmHl/GU16ipm3yLkrE+mkxxaFTKSFgl464ICZD5eWeaK3wz+dgeZomrCO7O1dgCL9cydXcoM803jJq3HFFvCzRmaS7jrsiS9+T9nJAMRTIwRuNUBiGkPrKLmslQwglaBTaDk8EghtCMn59lySCdJAN3HXKi2FCoGbu/0xd5XIpxcBS4Up5tyG6OVevjyVrFZlu/7fPbHxIxInbX5mHF8qVVjWuVCWnM25BU8YKgqmgpeBOOGc2yTFxZVE0owZKfmzqAly02l49IF/0hx60FRI7FTnfvNOYwFQKgRbdHHamjYRaL3RTzaYbI/YLcI6xNFNeOYrA7Nror0wQO/7xBku6HwVeLzJw6/fxoPkJgI9E3qg+nXi12J74TLaztr77U1U2GcGAE="
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01NbGmxwGnvtCkbT7CXp2xdK",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":ProductTeam"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01873m5DF7D6MENr72QJZmzM",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":PlatformService"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 990,
+        "cache_read_input_tokens": 2171,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 990,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 146,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 146,
+            "cache_read_input_tokens": 2171,
+            "cache_creation_input_tokens": 990,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 990,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 43
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "**What a PlatformResource is**\n\nA PlatformResource is something a team builds on the analytics platform to do analysis. The platform stores and runs it, but it belongs to the team that uses the platform, not to the platform itself [[:PlatformResource a owl:Class]].\n\nSome common kinds of PlatformResource:\n- a Data Product [[:DataProduct rdfs:subClassOf :PlatformResource]]\n- a Dashboard [[:Dashboard rdfs:subClassOf :PlatformResource]]\n- a Machine Learning model [[:MLModel rdfs:subClassOf :PlatformResource]]\n- an AI model [[:AIModel rdfs:subClassOf :PlatformResource]]\n- an analytical application [[:AnalyticalApplication rdfs:subClassOf :PlatformResource]]\n- an AI application [[:AIApplication rdfs:subClassOf :PlatformResource]]\n\n**Who makes it**\n\nA Product Team makes it. Product Teams are the users of the platform. Each PlatformResource is created by exactly one Product Team [[:PlatformResource rdfs:subClassOf (:createdBy exactly 1 :ProductTeam)]]. That same single team owns it [[:PlatformResource rdfs:subClassOf (:ownedBy exactly 1 :ProductTeam)]].\n\n**How it's made**\n\nThe team doesn't build it from scratch. It uses at least one of the platform's ready-made services, called PlatformServices [[:PlatformResource rdfs:subClassOf (:createdWith some :PlatformService)]]. A separate group, the Platform Team, owns those services [[:PlatformService rdfs:subClassOf (:ownedBy some :PlatformTeam)]].\n\n**Where it starts**\n\nEvery PlatformResource is created in the LAB environment [[:PlatformResource rdfs:subClassOf (:createdIn value :LAB)]]. You can think of LAB as the workshop where new things get built.\n\n**In short:** Product Teams use the Platform Team's services to build things like dashboards, data products and models. They build them in the LAB, and they own what they build."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 960,
+        "cache_read_input_tokens": 3161,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 960,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 715,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 715,
+            "cache_read_input_tokens": 3161,
+            "cache_creation_input_tokens": 960,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 960,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    }
+  ]
+}

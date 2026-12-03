@@ -1,0 +1,225 @@
+{
+  "description": "golden T2-level-2: Explain the productionization of a PlatformResource.",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01CcEsyNcBAVr6YbwZrMch5Y",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "productionization",
+              "PlatformResource",
+              "production"
+            ],
+            "limit": 10
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2167,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2167,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 84,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 84,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2167,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2167,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01RzdJrW3ceGqgnzXUSQA6nn",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Productionization"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01PqDiWZprsquVX1aHTFaZup",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":ACC_to_PRD"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01DGwALAYB2tYmJiAjMtkDHV",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Approval1"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 793,
+        "cache_read_input_tokens": 2167,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 793,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 152,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 152,
+            "cache_read_input_tokens": 2167,
+            "cache_creation_input_tokens": 793,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 793,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01TL7A2hcXethuwqwn5vyC8J",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":LAB_to_DEV"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_015boZ32iuDkGBi8iVb7PyHe",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":DEV_to_ACC"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1610,
+        "cache_read_input_tokens": 2960,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1610,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 109,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 109,
+            "cache_read_input_tokens": 2960,
+            "cache_creation_input_tokens": 1610,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 1610,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSsgYKEAgUGAI4AUIIdGhpbmtpbmcSDP53anD5eyFgLzE2rxoM0HB9XF3JMnHbXy5iIjAu4oaEYYdmfD2v9H4yJ5faMCfPkxGbAk9YG1wXPRBMRu8Js3O7SNPWjy57uaJ98lwqzwVy/Ta7aYFPblM5WtTlEbDl3e94gCUZ8BeacCPH3aS2C/1egYAPFnX6hMZ+hzTb8ea516u/Lb0BulWQDmvN+cZGG5NpVfpVsZbZDT6N/Uy1gB4calgKtuRro53zUux0EO/DOWaRAQet3EFiD7i0PfrwX6EKfNJ87SC0FXCP+MqX2qYPIvEhD5xIdtUFD4i10NovbwZrWuY9T7vnEjacurITmiET6/j0cy7wA6FV0fQ0cJNpq5ZMQwvaqCD5mWIJIBKF2z1itDfAO0494N8CaRGXqT9omFgrRcH9xa7j7D89X0pP4Qp5RXlkIU6W3qPllNPyjwpeazQH2GKPVtVYu9Tac+nH+zPH/EMfDn3j3mEDbsIm7gibG/UoExK3nWZ0lq+kJ05CmA/A1lMgpeHQkqyoGuiL/RryB/GV/licPfwku2a2NfYllg9u92FsT75XBK+KrTbDTtdcVRHOgub3mlDHgaz0nQIqoQ85XTAKUUv1amn2K5tbrlwVGXdWz+kXytw7B2bTJnel02b2L86CbvKshH5ufkbFxxlRwQ5YPdrJclRrfJ/dNJpkHmyZAGtqgbSyKuObWbUZjKNuak3mKMXA95r/MiRyFGCW0VL0e7sJidpyYyMrZlaMWGW0+dXw0dQmjEm9udBZjha1Ghg5wsQZBRB2ejAmHr1zwWW78yV0CvDQ6sXRaE+aPdqDv5hQ/wfTCWIniSzxzqzSBzYI9zPIw+fR6pZA6HZYlC1AXBq8Iko6LGX3GGytMGbuGvwdubRVlQmL3MWSwzb13+jF5FIG78y6Twm2mMmfQrh+G/Ljqt+OE7L7NvSnLMvENStXASIcYnXV5HApeuJgDxZlD6gFkj601OuOtH2y5yjidlR4a2D1KUv36UtY5v3TqzXrqMJzPYj6URz3c1RMqb07cjoT6HZP5VxwgMr49W2g/w4IwoOQ8Za1RcTxVe42O+TG4xgB"
+        },
+        {
+          "type": "text",
+          "text": "Productionization is how a PlatformResource gets from the LAB environment all the way to PRD (production). It moves one stage at a time, and each move is reviewed and approved first.\n\n**What the process contains**\nProductionization has three promotion steps:\n- LAB → DEV [[:Productionization rdfs:subClassOf (:hasStep some :LAB_to_DEV)]]\n- DEV → ACC [[:Productionization rdfs:subClassOf (:hasStep some :DEV_to_ACC)]]\n- ACC → PRD [[:Productionization rdfs:subClassOf (:hasStep some :ACC_to_PRD)]]\n\nIt also has three reviews and approvals: Approval1 [[:Productionization rdfs:subClassOf (:hasStep some :Approval1)]], Approval2 [[:Productionization rdfs:subClassOf (:hasStep some :Approval2)]] and Approval3 [[:Productionization rdfs:subClassOf (:hasStep some :Approval3)]].\n\n**The steps in order**\n1. **LAB → DEV.** The resource starts in LAB [[:LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)]] and moves to DEV [[:LAB_to_DEV rdfs:subClassOf (:toEnvironment value :DEV)]]. The only approval this step can require is Approval1 [[:LAB_to_DEV rdfs:subClassOf (:requiresApproval only :Approval1)]]. The only step that can follow it is DEV → ACC [[:LAB_to_DEV rdfs:subClassOf (:nextStep only :DEV_to_ACC)]].\n2. **DEV → ACC.** The resource moves from DEV [[:DEV_to_ACC rdfs:subClassOf (:fromEnvironment value :DEV)]] to ACC [[:DEV_to_ACC rdfs:subClassOf (:toEnvironment value :ACC)]]. The only approval this step can require is Approval2 [[:DEV_to_ACC rdfs:subClassOf (:requiresApproval only :Approval2)]]. The only step that can follow it is ACC → PRD [[:DEV_to_ACC rdfs:subClassOf (:nextStep only :ACC_to_PRD)]].\n3. **ACC → PRD.** The resource moves from ACC [[:ACC_to_PRD rdfs:subClassOf (:fromEnvironment value :ACC)]] to PRD, the last stage [[:ACC_to_PRD rdfs:subClassOf (:toEnvironment value :PRD)]]. The only approval this step can require is Approval3 [[:ACC_to_PRD rdfs:subClassOf (:requiresApproval only :Approval3)]].\n\n**In short:** LAB → (Approval1) → DEV → (Approval2) → ACC → (Approval3) → PRD.\n\nThe rules only say which approval each step can require and which step can come next. They don't actually require any step to have an approval or a next step. Also, the ontology doesn't say who does the reviews, or what they check."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1387,
+        "cache_read_input_tokens": 4570,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1387,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1106,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1106,
+            "cache_read_input_tokens": 4570,
+            "cache_creation_input_tokens": 1387,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 1387,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 55
+        }
+      }
+    }
+  ]
+}

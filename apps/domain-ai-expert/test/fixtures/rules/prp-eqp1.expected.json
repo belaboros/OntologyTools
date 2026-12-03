@@ -1,0 +1,34 @@
+{
+  "inferred": [
+    {
+      "triple": ":p rdfs:subPropertyOf :q",
+      "rule": "scm-eqp1",
+      "premises": [
+        ":p owl:equivalentProperty :q"
+      ]
+    },
+    {
+      "triple": ":q rdfs:subPropertyOf :p",
+      "rule": "scm-eqp1",
+      "premises": [
+        ":p owl:equivalentProperty :q"
+      ]
+    },
+    {
+      "triple": ":x :q :y",
+      "rule": "prp-eqp1",
+      "premises": [
+        ":p owl:equivalentProperty :q",
+        ":x :p :y"
+      ]
+    },
+    {
+      "triple": ":q owl:equivalentProperty :p",
+      "rule": "scm-eqp2",
+      "premises": [
+        ":q rdfs:subPropertyOf :p",
+        ":p rdfs:subPropertyOf :q"
+      ]
+    }
+  ]
+}

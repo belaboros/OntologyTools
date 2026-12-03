@@ -217,3 +217,16 @@ let's potpone this.
 **Options offered:** Remove them (Recommended); Keep both
 **A:** Let's delete the 3 "some" restriction arrows to the approvals.
 **Effect:** The three `requiresApproval some :ApprovalN` restrictions removed from `:LAB_to_DEV`, `:DEV_to_ACC` and `:ACC_to_PRD` in v2; the `only` restrictions stay.
+
+### 2026-12-03 · follow-up · Q22
+**Asked by:** User
+**Q:** What are the official ways to declare a synonym in an ontology? I want to add "go live" as a synonym for productionization.
+**A:** `skos:altLabel` (alternative name; the main name stays `rdfs:label`/`skos:prefLabel`), `skos:hiddenLabel` (matched by search, never shown), the OBO `oboInOwl:has{Exact,Narrow,Broad,Related}Synonym` family, and `owl:equivalentClass`/`owl:sameAs` only for two distinct IRIs. Recommended `skos:altLabel`, as v3 already uses SKOS.
+**Effect:** v3 `:Productionization` got `skos:altLabel "go live"@en, "go-live"@en` and `skos:hiddenLabel "golive"@en` (the latter two at the user's request).
+
+### 2026-12-03 · follow-up · Q23
+**Asked by:** Claude
+**Q:** [Claude] The v3 ontology file is not tracked yet, so committing the synonym labels commits the whole v3 file; the working tree also holds other uncommitted work (domain-ai-expert app, ADR-0021, idea 0008, architecture docs, sessions, v3 L1–L4 JSON). You're on main. What should the commit include?
+**Options offered:** v3 .ttl only (Recommended); v3 .ttl + its L1–L4 JSON; Everything
+**A:** Everything
+**Effect:** All working-tree changes committed together.

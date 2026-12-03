@@ -1,0 +1,7 @@
+@prefix : <http://example.org/r#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:R owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue :v ] . :x :p :v .
+# :R is named so the result shows the class; scm/cax rules add the equivalence consequences.

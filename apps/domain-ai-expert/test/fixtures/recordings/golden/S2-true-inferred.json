@@ -1,0 +1,217 @@
+{
+  "description": "golden S2-true-inferred: The promotion LAB → DEV is a process step.",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01NSqRyvLJRXK36yQSfyfqW2",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "LAB_to_DEV",
+              "process step",
+              "promotion"
+            ],
+            "limit": 10
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2158,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2158,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 88,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 88,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2158,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2158,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01SxPP11FmJ8heTmMGmvkZgf",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":LAB_to_DEV"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01ShqfNYHBGca38Rcxqrb1XA",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "ProcessStep",
+              "step"
+            ],
+            "limit": 10
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 694,
+        "cache_read_input_tokens": 2158,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 694,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 132,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 132,
+            "cache_read_input_tokens": 2158,
+            "cache_creation_input_tokens": 694,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 694,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_012WQ6YueHTC36SGLMVKmsHz",
+          "name": "check_statement",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "parts": [
+              {
+                "text": "Every promotion LAB → DEV is a process step.",
+                "given": [
+                  "_:s a :LAB_to_DEV"
+                ],
+                "claim": [
+                  "_:s a :ProcessStep"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1736,
+        "cache_read_input_tokens": 2852,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1736,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 111,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 111,
+            "cache_read_input_tokens": 2852,
+            "cache_creation_input_tokens": 1736,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 1736,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS1AYKEAgUGAI4AUIIdGhpbmtpbmcSDLAI3keWDo7UDmd87BoM9Idhv681SlP/5K+oIjDUBeQKY2ic89CqNQ8atB7TDFn8PZjkuJBwiEXgbvRopunguSuqKfGImvF9swmpbckq8QVWnf27Qnspdwwu6vhuXe85EkJ0JJnpMZD9OvMfqNQc3tegR/defvFX2UX60pXF7QuCXfs1TjFmFc/763F6qAXvK1vaLyAdVEtTopzJaI2dNZrQ/APnEtWQMV4Z2VmwJfsfA3hM4VsSqrD1F9o6E9Elszcu9gPRfLSX3LpUUUD+3ftKbkV1TZ9rnueeA72arVRsW4aA1JnpNuBUXpuDOskGjoNqoOcH1FP56pI4Zj9NwBT+tAjPctdbi0F+kpNx5nKR7lx7VA7uGkHE7lJ2XPGsnUENbYASPGO3tAenrQ3P4FGu39bxKdpLTmN8In0VokUB8ExCCHEFN97FoMtaLf0scftxj8OpfiJdgcKCS2Lvkrq8SuPBMthh16Bn+6JjvMhzYngpdsFZ0G6kklfjq6GdRSduo6mdKsLGyttS92e3wc79gfxJVw5JYFwcFgZjYLEMw6vYL5z5XoD2NKhQrrOVYrXujZFUYn+wBelNx53gDpsuBUKzvD+eyrcK6/iVySvgDf+ykZvPNpO1etYic+T5sgXr5iICpGz4sMtKrF/bdtwJ0oUOqgqZNNeUexXcFGVBwUovMQTCmgE29gearc5zAWcsOqcjm1MlFe0l3shYd7Kf0LaiaP3w9GzHHPiAcb7+CHexddGf5bzNLxbSpheBy1EMY4UG4hwn5MkgDAnOkf/R+9F7SICRboKTXi4arCLq5E0TFPm24bfQeAS/rzoOBZrY/04egoIku088PMXmZ/1t5mVozmkseijs+edZ0hCLpZYJ3dnPsjWa8xmUoUUB7+UVBuBTlaWLjsJueleAuZ+W+mgNiekNGTHg9jq0Oe+KcN/gheq7z8cjcPk+1iPeRiZdODw08qQPJxIIpUVu9c93ct0xuqlJDAAp7+T1YBonU1gvLvBc/k2HOaoWEIb8GrUTPfRrUBQ9wNzloC8iS6wOqzXx3kaJDzvxp1IN0KIlUDtXrlQlu+++XfFhoEHkZonJ6XWmBRhkg3pCIBFkDoIYAQ=="
+        },
+        {
+          "type": "text",
+          "text": "**Verdict: True.**\n\nThis follows by inference. The ontology does not state it directly:\n\n- A LAB → DEV promotion is a kind of promotion step [[:LAB_to_DEV rdfs:subClassOf :PromotionStep]].\n- Every promotion step is a process step [[:PromotionStep rdfs:subClassOf :ProcessStep]].\n- So every LAB → DEV promotion is a process step [[:LAB_to_DEV rdfs:subClassOf :ProcessStep]].\n\n**Details and edge cases:**\n\n- **It is a class, not a single step.** `:LAB_to_DEV` is a class [[:LAB_to_DEV a owl:Class]], and no individual promotions are recorded under it. So \"the promotion LAB → DEV\" here means \"every promotion of the LAB → DEV kind\". The reasoner checked this using a placeholder promotion and gave the same verdict, True.\n- **What else defines this step:**\n  - It starts in LAB [[:LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)]] and ends in DEV [[:LAB_to_DEV rdfs:subClassOf (:toEnvironment value :DEV)]].\n  - Its only allowed approval is Approval1 [[:LAB_to_DEV rdfs:subClassOf (:requiresApproval only :Approval1)]].\n  - Its next step can only be DEV → ACC [[:LAB_to_DEV rdfs:subClassOf (:nextStep only :DEV_to_ACC)]].\n- **One of three kinds.** Every promotion step is LAB → DEV, DEV → ACC or ACC → PRD [[:PromotionStep rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)]].\n- **One caveat.** Each LAB → DEV promotion moves exactly one PlatformResource [[:LAB_to_DEV rdfs:subClassOf (:promotes exactly 1 :PlatformResource)]]. The ontology marks this rule as unconfirmed. It does not affect the verdict."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 341,
+        "cache_read_input_tokens": 4588,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 341,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 795,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 795,
+            "cache_read_input_tokens": 4588,
+            "cache_creation_input_tokens": 341,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 341,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 68
+        }
+      }
+    }
+  ]
+}

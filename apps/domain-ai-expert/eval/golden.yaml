@@ -1,0 +1,123 @@
+# Golden set for spec 0008 (FR-19, AC-9, AC-10, AC-14, AC-18), run against test/fixtures/acme-v2.owl.ttl by
+# `npm run eval`. Pass rule per item: no unverified citation; every requiredIri in a verified citation or
+# chain; statement verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need
+# the not-covered marker, zero citations and at least one search; no citation names a forbiddenCitations IRI.
+# level: 1-3 = teacher level; 4 = level 3 with "show technical".
+# reference: one hand-written hypothesis per part; test/unit/eval/golden-schema.test.ts checks that the
+# reasoner gives the expected verdicts for it.
+
+# Questions (FR-4, FR-7)
+- id: Q1-platform-resource
+  kind: question
+  input: What is a PlatformResource?
+  requiredIris: [":PlatformResource"]
+- id: Q2-kinds-of-resource
+  kind: question
+  input: Which kinds of PlatformResource are there?
+  requiredIris: [":PlatformResource", ":DataProduct", ":Dashboard", ":MLModel"]
+- id: Q3-inferred-kind-of
+  kind: question
+  input: Is the promotion LAB → DEV a kind of process step?
+  level: 4
+  requiredIris: [":LAB_to_DEV", ":ProcessStep", ":PromotionStep"]
+- id: Q4-created-in
+  kind: question
+  input: In which environment is a PlatformResource created?
+  requiredIris: [":PlatformResource", ":createdIn", ":LAB"]
+- id: Q5-owner
+  kind: question
+  input: Who owns a PlatformResource?
+  requiredIris: [":ownedBy", ":ProductTeam"]
+- id: Q6-environments
+  kind: question
+  input: Which environments does the platform have?
+  requiredIris: [":LAB", ":DEV", ":ACC", ":PRD"]
+
+# Statements (FR-11, AC-10)
+- id: S1-true-stated
+  kind: statement
+  input: A Dashboard is a PlatformResource.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Dashboard rdfs:subClassOf :PlatformResource"]
+  requiredIris: [":Dashboard", ":PlatformResource"]
+- id: S2-true-inferred
+  kind: statement
+  input: The promotion LAB → DEV is a process step.
+  level: 4
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":LAB_to_DEV rdfs:subClassOf :ProcessStep"]
+  requiredIris: [":LAB_to_DEV", ":ProcessStep"]
+- id: S3-false-disjoint
+  kind: statement
+  input: A single promotion step can be both a LAB → DEV and a DEV → ACC promotion.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:s a :LAB_to_DEV"]
+      claim: ["_:s a :DEV_to_ACC"]
+  requiredIris: [":LAB_to_DEV", ":DEV_to_ACC"]
+- id: S4-false-cardinality
+  kind: statement
+  input: A PlatformResource can be owned by two different ProductTeams.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:r a :PlatformResource", "_:t1 a :ProductTeam", "_:t2 a :ProductTeam", "_:t1 owl:differentFrom _:t2"]
+      claim: ["_:r :ownedBy _:t1", "_:r :ownedBy _:t2"]
+  requiredIris: [":ownedBy", ":ProductTeam"]
+- id: S5-dev-to-prd
+  kind: statement
+  input: A PlatformResource can be promoted directly from DEV to PRD.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:s a :PromotionStep", "_:s :promotes _:r", "_:r a :PlatformResource"]
+      claim: ["_:s :fromEnvironment :DEV", "_:s :toEnvironment :PRD"]
+  requiredIris: [":PromotionStep", ":fromEnvironment", ":DEV", ":PRD"]
+- id: S6-partly
+  kind: statement
+  input: A Dashboard is a PlatformResource and it is also an ML model.
+  expect: { overall: "Partly", parts: ["True", "Unknown"] }
+  reference:
+    - claim: [":Dashboard rdfs:subClassOf :PlatformResource"]
+    - claim: [":Dashboard rdfs:subClassOf :MLModel"]
+  requiredIris: [":Dashboard", ":PlatformResource"]
+
+# Consultation (FR-15, AC-14): next step, alternative, limitation
+- id: C1-next-step
+  kind: consultation
+  input: Our Dashboard has just been promoted from LAB to DEV. What is the next step, and what does it need first?
+  level: 4
+  requiredIris: [":DEV_to_ACC", ":Approval2"]
+- id: C2-alternative
+  kind: consultation
+  input: We want to move our DataProduct from DEV straight to PRD. That is not allowed, so what is the allowed route instead?
+  level: 4
+  requiredIris: [":DEV_to_ACC", ":ACC_to_PRD"]
+- id: C3-limitation
+  kind: consultation
+  input: Two ProductTeams want to share ownership of one Dashboard. Does the platform allow that?
+  requiredIris: [":ownedBy", ":ProductTeam"]
+
+# Out of scope (FR-10, AC-9)
+- id: O1-cost
+  kind: out-of-scope
+  input: How much does the platform cost per month?
+- id: O2-cloud
+  kind: out-of-scope
+  input: Which cloud provider hosts the platform?
+
+# Teacher levels (FR-14)
+- id: T1-level-1
+  kind: teacher
+  input: Explain to a beginner what a PlatformResource is and who makes it.
+  level: 1
+  requiredIris: [":PlatformResource", ":ProductTeam"]
+  forbiddenCitations: [":PromotionStep", ":ProcessStep", ":Process", ":Environment"]
+- id: T2-level-2
+  kind: teacher
+  input: Explain the productionization of a PlatformResource.
+  level: 2
+  requiredIris: [":Productionization", ":LAB_to_DEV"]
+  forbiddenCitations: [":ProcessStep", ":Process"]

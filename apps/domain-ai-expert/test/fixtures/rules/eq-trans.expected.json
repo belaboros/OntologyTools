@@ -1,0 +1,35 @@
+{
+  "inferred": [
+    {
+      "triple": ":b owl:sameAs :a",
+      "rule": "eq-sym",
+      "premises": [
+        ":a owl:sameAs :b"
+      ]
+    },
+    {
+      "triple": ":a owl:sameAs :c",
+      "rule": "eq-trans",
+      "premises": [
+        ":a owl:sameAs :b",
+        ":b owl:sameAs :c"
+      ]
+    },
+    {
+      "triple": ":c owl:sameAs :b",
+      "rule": "eq-rep-s",
+      "premises": [
+        ":a owl:sameAs :c",
+        ":a owl:sameAs :b"
+      ]
+    },
+    {
+      "triple": ":c owl:sameAs :a",
+      "rule": "eq-rep-s",
+      "premises": [
+        ":b owl:sameAs :c",
+        ":b owl:sameAs :a"
+      ]
+    }
+  ]
+}

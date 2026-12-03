@@ -1,0 +1,11 @@
+{
+  "inferred": [],
+  "clashes": [
+    {
+      "rule": "cls-nothing2",
+      "premises": [
+        ":x a owl:Nothing"
+      ]
+    }
+  ]
+}

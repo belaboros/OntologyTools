@@ -1,0 +1,4 @@
+{ "inferred": [
+  { "triple": ":A owl:equivalentClass :B", "rule": "scm-eqc2", "premises": [":A rdfs:subClassOf :B", ":B rdfs:subClassOf :A"] },
+  { "triple": ":B owl:equivalentClass :A", "rule": "scm-eqc2", "premises": [":B rdfs:subClassOf :A", ":A rdfs:subClassOf :B"] }
+] }

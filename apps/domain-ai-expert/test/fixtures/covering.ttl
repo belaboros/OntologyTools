@@ -1,0 +1,15 @@
+@prefix : <http://example.org/cov#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Covering axiom: every Step is an A, a B or a C; each kind starts at its own place.
+:Step a owl:Class ; rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :A :B :C ) ] .
+:A rdfs:subClassOf :Step , [ a owl:Restriction ; owl:onProperty :from ; owl:hasValue :l1 ] .
+:B rdfs:subClassOf :Step , [ a owl:Restriction ; owl:onProperty :from ; owl:hasValue :l2 ] .
+:C rdfs:subClassOf :Step , [ a owl:Restriction ; owl:onProperty :from ; owl:hasValue :l3 ] .
+:from a owl:ObjectProperty , owl:FunctionalProperty .
+[] a owl:AllDifferent ; owl:distinctMembers ( :l1 :l2 :l3 :l4 ) .
+
+:s1 a :Step ; :from :l2 .
+:s2 a :Step ; :from :l4 .
+:s3 a :Step .

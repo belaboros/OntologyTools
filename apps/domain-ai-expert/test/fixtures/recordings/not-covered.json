@@ -1,0 +1,20 @@
+{
+  "description": "AC-9: a question outside the ontology; the model searches, then answers with the not-covered marker (hand-written).",
+  "responses": [
+    {
+      "content": [
+        { "type": "text", "text": "Let me search the ontology. " },
+        { "type": "tool_use", "id": "toolu_1", "name": "search", "input": { "terms": ["kubernetes", "cluster"], "limit": 10 } }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 900, "output_tokens": 40 }
+    },
+    {
+      "content": [
+        { "type": "text", "text": "The ontology does not cover Kubernetes. I searched for \"kubernetes\" and \"cluster\" and found no element about container orchestration. [[not-covered: anything about Kubernetes or container clusters]]" }
+      ],
+      "stop_reason": "end_turn",
+      "usage": { "input_tokens": 1000, "output_tokens": 60 }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":p rdfs:range :A", "rule": "scm-rng2", "premises": [":q rdfs:range :A", ":p rdfs:subPropertyOf :q"] }
+] }

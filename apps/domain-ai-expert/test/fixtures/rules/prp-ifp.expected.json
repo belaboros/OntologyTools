@@ -1,0 +1,22 @@
+{
+  "inferred": [
+    {
+      "triple": ":x1 owl:sameAs :x2",
+      "rule": "prp-ifp",
+      "premises": [
+        ":p a owl:InverseFunctionalProperty",
+        ":x1 :p :y",
+        ":x2 :p :y"
+      ]
+    },
+    {
+      "triple": ":x2 owl:sameAs :x1",
+      "rule": "prp-ifp",
+      "premises": [
+        ":p a owl:InverseFunctionalProperty",
+        ":x2 :p :y",
+        ":x1 :p :y"
+      ]
+    }
+  ]
+}

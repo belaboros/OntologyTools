@@ -1,0 +1,95 @@
+{
+  "description": "golden Q2-kinds-of-resource: Which kinds of PlatformResource are there?",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01KGn4kLJj4LqoGgL7MLxUr3",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":PlatformResource"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 2104,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2104,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 53,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 4,
+            "output_tokens": 53,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2104,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2104,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS4gUKEAgUGAI4AUIIdGhpbmtpbmcSDCl3TsNegqZuhWaYcRoMYkv9JsrnkZR/zal/IjD61nHqvjbYsho+IQWas0JNQH9CpDPc8NRKKyA5t2lYQeQmZ/BBs5eBGo7WHsLofP0q/wQ6BbkGWmFWB8no/04VNcZzQ4H5MQv/Q2z+10hfsnTrlbCM3WK4QjJ0D6GBH9rn9l7Sp1dw2RyDzxhlIsvNPWekA7bW2gwpfXJNJE2AwxZnlTxyOkZ8PVx7YC0XposBd0LRR1rCd3qDvNUk7Kb5UzST/zuqfd7iTfST0fdA+/Lk43neR4m8nHCLxiil6OlAqfzJzAB4I+26OubzBiNvhrjthapNBQC3BzY+QhlU2x5v2zNxDftzU90DZoZ/j8UN6QdIMAL1P3i2pfp5Gho8QTURi/PC7kZ3WZkL6BZ4vgr+xsF0W7WahDmkNs2hnP2ZeU1fxcJfMDrfFNtnHs63OLHwkShreFJL3gzL6ZESiO29TlDDR9UMU9xWjE3Q+s3z/IKMFqFrAdlEb7KD4HAiKjFzAMuiG76UYYjQ6azp9+AcSKUTgI6q6Oy0F+UxSbyxC42MQqdZF5VfoMnY3AjWzWWtLtY9zSxcRgZRw0zoRgNQUq2ykRT/E5EgESByUmR/nsViONEQ0pHfrengdofPhEYAYVDWmXEkaAHoNF/URV+r+Lm+B7oa4knTd28zHjACObR2K+y9wnS4WRX8Xa5Uu4KDacRCG0M/KwG/Ki2P0zkEON0tRxIY27+iscWQIo4TvIgczbgxlmIhEvnxYfReF+0ktjyGE/jIneDfm6P76Xq3bYa4CWFcE21aRkJdbGrMHNsVO1dtNTutFnuG6x/OMv8H0CalmD+wWTXhuSSOF1UnPmApESwCJ/YIAOBrx2rAmysQ3hM9VSmawZVb6mSqOaFSlQZJa8NZBVylBw0wh4to5FOBc+8YSuEOG+aauruiXh8s7K0A+UpudfIf2jhd3Y0YAQ=="
+        },
+        {
+          "type": "text",
+          "text": "The ontology names six kinds of PlatformResource:\n\n1. **DataProduct** [[:DataProduct rdfs:subClassOf :PlatformResource]]\n2. **Dashboard** [[:Dashboard rdfs:subClassOf :PlatformResource]]\n3. **MLModel** [[:MLModel rdfs:subClassOf :PlatformResource]]\n4. **AnalyticalApplication** [[:AnalyticalApplication rdfs:subClassOf :PlatformResource]]\n5. **AIModel** [[:AIModel rdfs:subClassOf :PlatformResource]]\n6. **AIApplication** [[:AIApplication rdfs:subClassOf :PlatformResource]]\n\nEvery kind shares the rules set for PlatformResource:\n- It is made with at least one PlatformService [[:PlatformResource rdfs:subClassOf (:createdWith some :PlatformService)]].\n- Exactly one ProductTeam creates it [[:PlatformResource rdfs:subClassOf (:createdBy exactly 1 :ProductTeam)]].\n- Exactly one ProductTeam owns it [[:PlatformResource rdfs:subClassOf (:ownedBy exactly 1 :ProductTeam)]].\n- It is created in the LAB environment [[:PlatformResource rdfs:subClassOf (:createdIn value :LAB)]]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1071,
+        "cache_read_input_tokens": 2104,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1071,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 515,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 515,
+            "cache_read_input_tokens": 2104,
+            "cache_creation_input_tokens": 1071,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 1071,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 42
+        }
+      }
+    }
+  ]
+}

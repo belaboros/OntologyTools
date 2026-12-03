@@ -1,0 +1,43 @@
+{
+  "inferred": [
+    {
+      "triple": ":Colour rdfs:subClassOf {:red, :green}",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":Colour owl:equivalentClass {:red, :green}"
+      ]
+    },
+    {
+      "triple": "{:red, :green} rdfs:subClassOf :Colour",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":Colour owl:equivalentClass {:red, :green}"
+      ]
+    },
+    {
+      "triple": ":blue a {:red, :green}",
+      "rule": "cax-eqc1",
+      "premises": [
+        ":Colour owl:equivalentClass {:red, :green}",
+        ":blue a :Colour"
+      ]
+    },
+    {
+      "triple": "{:red, :green} owl:equivalentClass :Colour",
+      "rule": "scm-eqc2",
+      "premises": [
+        "{:red, :green} rdfs:subClassOf :Colour",
+        ":Colour rdfs:subClassOf {:red, :green}"
+      ]
+    }
+  ],
+  "clashes": [
+    {
+      "rule": "oo-clash",
+      "premises": [
+        ":blue a {:red, :green}",
+        "[] owl:distinctMembers (:red :green :blue)"
+      ]
+    }
+  ]
+}

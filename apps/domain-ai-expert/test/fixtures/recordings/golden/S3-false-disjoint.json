@@ -1,0 +1,178 @@
+{
+  "description": "golden S3-false-disjoint: A single promotion step can be both a LAB → DEV and a DEV → ACC promotion.",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01SjFeotFdWdM5KYnC8MnKVa",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "LAB_to_DEV",
+              "DEV_to_ACC",
+              "PromotionStep"
+            ],
+            "limit": 10
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2172,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2172,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 98,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 98,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2172,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2172,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01BAMiwAmZYyg4oPvP1qD5EF",
+          "name": "check_statement",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "parts": [
+              {
+                "text": "A single promotion step can be both a LAB → DEV and a DEV → ACC promotion.",
+                "given": [
+                  "_:s a :LAB_to_DEV"
+                ],
+                "claim": [
+                  "_:s a :DEV_to_ACC"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_018zRpsT6HQwa3W28MsM1Mar",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":LAB_to_DEV"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_0183LvpBJdyG4HEEvxzLtdq4",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":DEV_to_ACC"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 246,
+        "cache_read_input_tokens": 2172,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 246,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 233,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 233,
+            "cache_read_input_tokens": 2172,
+            "cache_creation_input_tokens": 246,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 246,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSrwcKEAgUGAI4AUIIdGhpbmtpbmcSDMqidFdN2NltCTsn2xoMBcVmmFwaiv0sDoNGIjD+U/sAXCANYHZMPg1ok8fVQxeEv2jY0yZXpu2YmcVv3NWma8mGLJbWuGgXZAvaJ/AqzAaHKUj7DTYbjI9vsnxl4nUDipszOLIinVD8VBEhbn/hhS0+n2oz1qiF28Lh9g5owATCWaADfoGl9/RS9dxtWaEYeQcsDK+v5RhCUYxmR9mq5YTZ3YaSWDzRhhcK7I5pWw7KRcwTZPbk1Zxpwc9F+gs6IQQCaeTb94fgUcWGX4LIxfc67hRz6MddxZOCOUUH9YrV9asxOzPLQQ89KYmtLm0datzwvHz86K/vN3zl6dg4srlScMKzhgf1mvsSo3W/ySUXer/JGwDd9kv6DyBSIbzO5IOv9o4i9MtOEIossrA8f/jX4AzvBLRMsuQNW4U5AHCizfEiMvDtiqnt7jW8lNgJffmco0uJ1AcKWmILmP2uijSxaRDx/7sVm+TtvuJSoeRnHWHGRA1JdxJwws2XORbF+l7I2Sf8kS7do/WhWZHy9WQIjbzUTK24A8YPWunuyBYURvrYq/ZlLHX5jSXdFmnjy7sGdy8tghJcIQMH/sNcCHuIJohPAnVrJi9VeiG6D2bU058d5vmOPJ32mxFKl/2I6SKUa8PSEPqjSqVMdVMVUgUFX83l5BJPiBA0/vGZWnHmYetVS9cDZ9JDkt7M5XLM5PtX1xj15YP0qgtAAYjQzSZ4uBPX+0FL7pKen88KYscrKlMOrpfNo4eRahoUcLiGVO6wA3tezHNOCvin8YL42HTp8jVcrTcHPBNjLBnqxNvZxMZQluPb40CSmUubhYn9fSvxQu9YQXhk2lXgILaiC+hMASeAYe0oYxrUD3HhdgDgdxsvJ9V6ldEkq5vOXO672hg/okOwAubTlnHPcBRK7YjPqEQNLewhUDv0lPChRYg9X9lVrR71tYtBxFHCnV5hsjWmhTH82dVBbl+RoWUV8GpvKqMrRtDwtIByLz82hljfpCL1EWH9ZpeIm1PkLXUub3tdrP5tHUxVfnMibcK5WQn+Y2UXtqDUBFfn/ax88S/9cQFTf4ZiVKOhTuE2tQN6DpF75wd+nUgWoUqHz0gLzdsm/Yir1JGKHstRxDJ0qQjZLDBt6qZ2FuV10WS153aQQlv/yN/HvRPhY8lbUqvQdNcu9xhNqbrNNK3dhPA/XzD+a97RRg1mm7kEbMutOq6jWTxpBkfeaB9qUGSHGAE="
+        },
+        {
+          "type": "text",
+          "text": "**Verdict: False.** The reasoner finds that a step that is both kinds of promotion contradicts the ontology.\n\n**Why:**\n- **The three promotion types can't overlap.** The ontology declares LAB → DEV, DEV → ACC and ACC → PRD as disjoint classes [[[] owl:members (:LAB_to_DEV :DEV_to_ACC :ACC_to_PRD)]]. When the reasoner tested a step that is both LAB → DEV and DEV → ACC, it hit a contradiction with this disjointness rule.\n- **Every promotion step is exactly one of the three.** Each promotion step must be LAB → DEV, DEV → ACC or ACC → PRD [[:LAB_to_DEV rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)]]. Because the three can't overlap, a step belongs to only one of them.\n\n**Edge cases:**\n- **Different start environments.** The two step types start from different places. A LAB → DEV step starts in LAB [[:LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)]], and a DEV → ACC step starts in DEV [[:DEV_to_ACC rdfs:subClassOf (:fromEnvironment value :DEV)]]. Even so, the verdict comes only from the disjointness rule. I can't see in the tool results whether a step is limited to one start environment, so this difference alone doesn't settle the question.\n- **Different approvals.** LAB → DEV needs only Approval1 [[:LAB_to_DEV rdfs:subClassOf (:requiresApproval only :Approval1)]], and DEV → ACC needs only Approval2 [[:DEV_to_ACC rdfs:subClassOf (:requiresApproval only :Approval2)]].\n- **They are linked as a sequence.** The two types are separate steps that follow each other: a LAB → DEV step can only be followed by a DEV → ACC step [[:LAB_to_DEV rdfs:subClassOf (:nextStep only :DEV_to_ACC)]].\n\nSo to move something from LAB to ACC, you model two separate steps: a LAB → DEV step whose next step is a DEV → ACC step."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2516,
+        "cache_read_input_tokens": 2418,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2516,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 873,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 873,
+            "cache_read_input_tokens": 2418,
+            "cache_creation_input_tokens": 2516,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2516,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 102
+        }
+      }
+    }
+  ]
+}

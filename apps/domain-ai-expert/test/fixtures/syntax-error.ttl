@@ -1,0 +1,7 @@
+@prefix : <http://example.org/t#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+:A a owl:Class .
+:B a owl:Class ;
+    :missing "unterminated .
+:C a owl:Class .

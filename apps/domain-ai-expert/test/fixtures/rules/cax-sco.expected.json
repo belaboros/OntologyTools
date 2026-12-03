@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":x a :B", "rule": "cax-sco", "premises": [":A rdfs:subClassOf :B", ":x a :A"] }
+] }

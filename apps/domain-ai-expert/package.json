@@ -1,0 +1,36 @@
+{
+  "name": "domain-ai-expert",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "vite build",
+    "prestart": "npm run build",
+    "start": "node src/server/main.ts",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test --project=chromium",
+    "eval": "node src/eval/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
+    "lint": "npm run typecheck && eslint --max-warnings=-1 . && cd ../.. && depcruise --config .dependency-cruiser.cjs apps/domain-ai-expert"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
+    "n3": "2.13.12",
+    "preact": "11.2.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@testing-library/preact": "3.2.6",
+    "@types/n3": "1.26.6",
+    "@types/node": "26.6.11",
+    "jsdom": "31.0.1",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

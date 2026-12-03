@@ -1,0 +1,42 @@
+@prefix : <http://example.org/status#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+:status a owl:AnnotationProperty .
+:level a owl:AnnotationProperty .
+
+:Pipeline a owl:Class ;
+    rdfs:label "Pipeline" ;
+    skos:definition "Moves data between systems." ;
+    :status :CONFIRMED ; :level 1 .
+
+:LegacyPipeline a owl:Class ;
+    rdfs:label "Legacy pipeline" ;
+    rdfs:subClassOf :Pipeline ;
+    skos:definition "An old pipeline that is no longer used." ;
+    :status :EXCLUDED ; :level 1 .
+
+:StreamingPipeline a owl:Class ;
+    rdfs:label "Streaming pipeline" ;
+    rdfs:subClassOf :Pipeline ;
+    skos:definition "A pipeline that moves data continuously." ;
+    :status :DRAFT ; :level 2 .
+
+:ImportedThing a owl:Class ;
+    rdfs:label "Imported thing" ;
+    :status :FROM_SOURCE_ONTOLOGY .
+
+:feeds a owl:ObjectProperty ;
+    rdfs:domain :Pipeline ;
+    :status :CONFIRMED .
+
+:BatchPipeline a owl:Class ;
+    rdfs:label "Batch pipeline" ;
+    rdfs:subClassOf :Pipeline ,
+        [ a owl:Restriction ; owl:onProperty :feeds ; owl:someValuesFrom :LegacyPipeline ] ;
+    :status :CONFIRMED ; :level 3 .
+
+:nightly a :BatchPipeline , :LegacyPipeline ;
+    rdfs:label "nightly" ;
+    :status :CONFIRMED .

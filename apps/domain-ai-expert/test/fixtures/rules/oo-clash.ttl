@@ -1,0 +1,8 @@
+@prefix : <http://example.org/r#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:Colour owl:equivalentClass [ a owl:Class ; owl:oneOf ( :red :green ) ] .
+[] a owl:AllDifferent ; owl:distinctMembers ( :red :green :blue ) .
+:blue a :Colour .

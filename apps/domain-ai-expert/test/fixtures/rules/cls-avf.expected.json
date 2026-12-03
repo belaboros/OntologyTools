@@ -1,0 +1,12 @@
+{
+  "inferred": [
+    {
+      "triple": ":y a :C",
+      "rule": "cls-avf",
+      "premises": [
+        ":x a (:p only :C)",
+        ":x :p :y"
+      ]
+    }
+  ]
+}

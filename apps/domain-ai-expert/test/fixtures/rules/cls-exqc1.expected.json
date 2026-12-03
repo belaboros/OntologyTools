@@ -1,0 +1,26 @@
+{
+  "inferred": [
+    {
+      "triple": ":y1 owl:sameAs :y2",
+      "rule": "cls-exqc1",
+      "premises": [
+        ":x a (:p exactly 1 :C)",
+        ":x :p :y1",
+        ":y1 a :C",
+        ":x :p :y2",
+        ":y2 a :C"
+      ]
+    },
+    {
+      "triple": ":y2 owl:sameAs :y1",
+      "rule": "cls-exqc1",
+      "premises": [
+        ":x a (:p exactly 1 :C)",
+        ":x :p :y2",
+        ":y2 a :C",
+        ":x :p :y1",
+        ":y1 a :C"
+      ]
+    }
+  ]
+}

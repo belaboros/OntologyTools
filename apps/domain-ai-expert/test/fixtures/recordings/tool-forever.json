@@ -1,0 +1,11 @@
+{
+  "description": "AC-6: a model that asks for a tool call on every step (hand-written).",
+  "loop": true,
+  "responses": [
+    {
+      "content": [{ "type": "tool_use", "id": "toolu_loop", "name": "search", "input": { "terms": ["promotion"], "limit": 3 } }],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 500, "output_tokens": 20 }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":x a :A", "rule": "prp-dom", "premises": [":p rdfs:domain :A", ":x :p :y"] }
+] }

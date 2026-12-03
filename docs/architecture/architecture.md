@@ -43,16 +43,18 @@ Arrows: an app **writes** a dataset it owns, a dataset is **read by** other apps
 flowchart LR
     subgraph apps [Applications]
         app_ontology_diagram_editor["<b>ontology-diagram-editor</b><br/><i>Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it.</i>"]
+        app_domain_ai_expert["<b>domain-ai-expert</b><br/><i>Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains.</i>"]
     end
     classDef app fill:#1f6feb,color:#fff,stroke:#1f6feb
     classDef lib fill:#eef,color:#333,stroke:#669
     classDef data fill:#fff4e5,color:#333,stroke:#c80
-    class app_ontology_diagram_editor app
+    class app_ontology_diagram_editor,app_domain_ai_expert app
 ```
 
 | App | Responsibility | Writes | Reads | Uses libraries | Docs |
 |-----|----------------|--------|-------|----------------|------|
 | **ontology-diagram-editor** | Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it. | — | — | — | [architecture](../../apps/ontology-diagram-editor/docs/architecture/architecture.md) · [specs](../../apps/ontology-diagram-editor/docs/specs/README.md) · [ADRs](../../apps/ontology-diagram-editor/docs/architecture/adr/README.md) |
+| **domain-ai-expert** | Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains. | — | — | — | [architecture](../../apps/domain-ai-expert/docs/architecture/architecture.md) · [specs](../../apps/domain-ai-expert/docs/specs/README.md) · [ADRs](../../apps/domain-ai-expert/docs/architecture/adr/README.md) |
 <!-- system-map:end -->
 
 ## 4. Rules that hold across all applications
@@ -72,6 +74,7 @@ Measured from the code by `/arch-metrics` at system level: edges between apps an
 ```mermaid
 flowchart LR
     ontology_diagram_editor["ontology-diagram-editor<br/>0·0·0"]
+    domain_ai_expert["domain-ai-expert<br/>0·0·0"]
 ```
 
 _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: boundary violation or cycle._

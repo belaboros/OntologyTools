@@ -1,0 +1,10 @@
+{
+  "$comment": "Node code: everything but the browser UI, and its tests. Node runs these .ts files directly (type stripping), so only erasable syntax is allowed.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "test/unit/**/*.ts", "test/support/**/*.ts"],
+  "exclude": ["src/ui/**", "test/unit/ui/**"]
+}

@@ -1,0 +1,14 @@
+@prefix : <http://example.org/levels#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+:level a owl:AnnotationProperty .
+
+:Environment a owl:Class ; rdfs:label "Environment" ; skos:definition "Where resources run." ; :level 1 .
+:Promotion a owl:Class ; rdfs:label "Promotion" ; skos:definition "Moving a resource to the next environment." ; :level 2 .
+:PromotionGate a owl:Class ; rdfs:label "Promotion gate" ; rdfs:subClassOf :Promotion ; skos:definition "A check before a promotion." ; :level 3 .
+:GateImplementation a owl:Class ; rdfs:label "Gate implementation" ; rdfs:subClassOf :PromotionGate ; :level 4 .
+:Sandbox a owl:Class ; rdfs:label "Sandbox environment" ; rdfs:subClassOf :Environment .
+:targets a owl:ObjectProperty ; rdfs:label "targets" ; rdfs:domain :Promotion ; rdfs:range :Environment ; :level 2 .
+:QuickPromotion a owl:Class ; rdfs:label "Quick promotion" ; rdfs:subClassOf :GateImplementation ; :level 1 .

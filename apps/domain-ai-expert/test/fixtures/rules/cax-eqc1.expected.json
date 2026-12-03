@@ -1,0 +1,34 @@
+{
+  "inferred": [
+    {
+      "triple": ":x a :B",
+      "rule": "cax-eqc1",
+      "premises": [
+        ":A owl:equivalentClass :B",
+        ":x a :A"
+      ]
+    },
+    {
+      "triple": ":A rdfs:subClassOf :B",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":A owl:equivalentClass :B"
+      ]
+    },
+    {
+      "triple": ":B rdfs:subClassOf :A",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":A owl:equivalentClass :B"
+      ]
+    },
+    {
+      "triple": ":B owl:equivalentClass :A",
+      "rule": "scm-eqc2",
+      "premises": [
+        ":B rdfs:subClassOf :A",
+        ":A rdfs:subClassOf :B"
+      ]
+    }
+  ]
+}

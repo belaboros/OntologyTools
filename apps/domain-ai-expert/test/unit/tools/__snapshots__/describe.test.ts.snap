@@ -1,0 +1,216 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`describe (FR-5, AC-5) > marks inferred superclasses with a chain for :LAB_to_DEV 1`] = `
+{
+  "definition": "Promotion of a PlatformResource from the LAB to the DEV environment.",
+  "element": ":LAB_to_DEV",
+  "incoming": [],
+  "instances": [],
+  "label": "promotion LAB → DEV",
+  "level": 2,
+  "properties": [],
+  "restrictions": [
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:toEnvironment value :DEV)",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:requiresApproval only :Approval1)",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:nextStep only :DEV_to_ACC)",
+    },
+    {
+      "chain": {
+        "from": [
+          ":LAB_to_DEV rdfs:subClassOf :PromotionStep",
+          ":PromotionStep rdfs:subClassOf (:promotes exactly 1 :PlatformResource)",
+        ],
+        "rule": "scm-sco",
+      },
+      "status": "inferred",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:promotes exactly 1 :PlatformResource)",
+      "unconfirmed": true,
+    },
+    {
+      "chain": {
+        "from": [
+          ":LAB_to_DEV rdfs:subClassOf :PromotionStep",
+          ":PromotionStep rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)",
+        ],
+        "rule": "scm-sco",
+      },
+      "status": "inferred",
+      "triple": ":LAB_to_DEV rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)",
+    },
+  ],
+  "subclasses": [],
+  "superclasses": [
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:subClassOf :PromotionStep",
+    },
+    {
+      "chain": {
+        "from": [
+          ":LAB_to_DEV rdfs:subClassOf :PromotionStep",
+          ":PromotionStep rdfs:subClassOf :ProcessStep",
+        ],
+        "rule": "scm-sco",
+      },
+      "status": "inferred",
+      "triple": ":LAB_to_DEV rdfs:subClassOf :ProcessStep",
+    },
+  ],
+  "triples": [
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV rdfs:label "promotion LAB → DEV"@en",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV skos:definition "Promotion of a PlatformResource from the LAB to the DEV environment."@en",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV :level "2"^^xsd:integer",
+    },
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV :status :CONFIRMED",
+    },
+  ],
+  "types": [
+    {
+      "status": "stated",
+      "triple": ":LAB_to_DEV a owl:Class",
+    },
+  ],
+}
+`;
+
+exports[`describe (FR-5, AC-5) > returns stated and inferred super- and subclasses, restrictions and properties of :PlatformResource 1`] = `
+{
+  "definition": "An analytical product resource created by a ProductTeam via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by a Product team, i.e. the users of the platform.",
+  "element": ":PlatformResource",
+  "incoming": [
+    {
+      "status": "stated",
+      "triple": ":allowsCreating rdfs:range :PlatformResource",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":createdBy rdfs:domain :PlatformResource",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":createdIn rdfs:domain :PlatformResource",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":promotes rdfs:range :PlatformResource",
+      "unconfirmed": true,
+    },
+  ],
+  "instances": [],
+  "label": "PlatformResource",
+  "level": 1,
+  "properties": [
+    {
+      "property": ":createdBy",
+      "range": ":ProductTeam",
+      "status": "stated",
+      "unconfirmed": true,
+    },
+    {
+      "property": ":createdIn",
+      "range": ":Environment",
+      "status": "stated",
+      "unconfirmed": true,
+    },
+  ],
+  "restrictions": [
+    {
+      "status": "stated",
+      "triple": ":PlatformResource rdfs:subClassOf (:createdWith some :PlatformService)",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource rdfs:subClassOf (:createdBy exactly 1 :ProductTeam)",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource rdfs:subClassOf (:ownedBy exactly 1 :ProductTeam)",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource rdfs:subClassOf (:createdIn value :LAB)",
+      "unconfirmed": true,
+    },
+  ],
+  "subclasses": [
+    {
+      "status": "stated",
+      "triple": ":DataProduct rdfs:subClassOf :PlatformResource",
+      "unconfirmed": true,
+    },
+    {
+      "status": "stated",
+      "triple": ":Dashboard rdfs:subClassOf :PlatformResource",
+    },
+    {
+      "status": "stated",
+      "triple": ":MLModel rdfs:subClassOf :PlatformResource",
+    },
+    {
+      "status": "stated",
+      "triple": ":AnalyticalApplication rdfs:subClassOf :PlatformResource",
+    },
+    {
+      "status": "stated",
+      "triple": ":AIModel rdfs:subClassOf :PlatformResource",
+    },
+    {
+      "status": "stated",
+      "triple": ":AIApplication rdfs:subClassOf :PlatformResource",
+    },
+  ],
+  "superclasses": [],
+  "triples": [
+    {
+      "status": "stated",
+      "triple": ":PlatformResource rdfs:label "PlatformResource"@en",
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource skos:definition "An analytical product resource created by a ProductTeam via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by a Product team, i.e. the users of the platform."@en",
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource :level "1"^^xsd:integer",
+    },
+    {
+      "status": "stated",
+      "triple": ":PlatformResource :status :CONFIRMED",
+    },
+  ],
+  "types": [
+    {
+      "status": "stated",
+      "triple": ":PlatformResource a owl:Class",
+    },
+  ],
+}
+`;

@@ -11,6 +11,17 @@
       "mayDependOn": [],
       "reads": [],
       "writes": []
+    },
+    {
+      "name": "domain-ai-expert",
+      "kind": "app",
+      "responsibility": "Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains.",
+      "paths": [
+        "apps/domain-ai-expert/**"
+      ],
+      "mayDependOn": [],
+      "reads": [],
+      "writes": []
     }
   ],
   "datasets": []

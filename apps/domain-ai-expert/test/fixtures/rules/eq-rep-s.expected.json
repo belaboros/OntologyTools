@@ -1,0 +1,19 @@
+{
+  "inferred": [
+    {
+      "triple": ":b owl:sameAs :a",
+      "rule": "eq-sym",
+      "premises": [
+        ":a owl:sameAs :b"
+      ]
+    },
+    {
+      "triple": ":b :p :c",
+      "rule": "eq-rep-s",
+      "premises": [
+        ":a owl:sameAs :b",
+        ":a :p :c"
+      ]
+    }
+  ]
+}

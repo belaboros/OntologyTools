@@ -1,0 +1,264 @@
+{
+  "description": "golden C2-alternative: We want to move our DataProduct from DEV straight to PRD. That is not allowed, so what is the allowed route instead?",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0195YbPaLuEhd6TRndyAiV12",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "DEV",
+              "PRD",
+              "promotion",
+              "DataProduct"
+            ],
+            "limit": 15
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2181,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2181,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 90,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 90,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2181,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2181,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_013BbHSKSGxRrq3o6UNmovp6",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":DEV_to_ACC"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01CEX9no2e1UqX1xKQsxYwco",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":ACC_to_PRD"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01MMa6nkTKasrFNnkQhZZxtZ",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":PromotionStep"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_015k1rhZRAV2hx7KgfoxLSFu",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":DataProduct"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 935,
+        "cache_read_input_tokens": 2181,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 208,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 208,
+            "cache_read_input_tokens": 2181,
+            "cache_creation_input_tokens": 935,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 935,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS1gcKEAgUGAI4AUIIdGhpbmtpbmcSDAZ/qr5oF0FYOiv3KhoMKfor9FZwWV1bMB8MIjB6MfYp5EObDZi05ehYOzTwKjAb0ueuiZIm+giLQ3GHtSiS3lejPhkat+OcsZOfYoAq8waph/DmCtO9RyOLD6EF1qHL1dzHExpohToHxEHP6jv9NzMzMUb6GB9aY1qQ2y9rKNOF4dBJJ8JWSe5lqtv+F/Syzx57BLk79tQEfhaAXKySjAFxS9iq6EDnbYqRZizjEzEixXrwNEXpOp0muyJy1xyu4cQzw2cLDZOBtOf9fRVbZQEnp25AA8MMzMkG9pI+oVRNHe+uSFimcyfkqRRbD4p12NO7uA1CLDMEonlwWVHZVCQVKrlXC2o3whAgn0y59kQXDK5JEkIch6K1NYBBRiaKse4fkMF6aJ2r+0+9ZJwI3pJgIWMQbpzq97F257S+Dbo6dFixBkDPtsZsi7yTzcJt5NckcL47v/vnu5u5NreyGiS8c0sEF9HP3Uo39caCs9D0a3GVWgrlrutMmqICLC7XBvzN46OVQB9WT3c5DjxZUPUrpmTJnwnA0KqNJ3MGzuYC4gwZccB9oRXhC4WH4ePeEsPhjEyN1lSdPJ8Rpb/ZaZ9QNl0BV+AB+hzkZCKJ/qYIj+F08kQe/RcZO9iRckhZhsBy/oiMGFFZI1lF/0pMFMoJKhtCqPP/KSk13HT9o4/H+AL41lYdauuqPNRF+Z4GT6/oK+Ik/Y/IBGCmn1f41zC2rYdzdEB7vrkwGllpNGnYa/4OPoYhz83Jgh39We38BOKSgO2oahQ8Q0bmHs9juOtDS5ltZLxcXD1jNi2owBfh4beZLrsMhYEPFwXISYADyUAmz6fgiiVGF35UZtz6I3AG7c8RjuyTdKjsydLeo8EugqbLnFj68507oJewHceOQTgNiec2YoRfxMcVWnpdEUTvHWln7edShUkccCahn/kel71vg+trOUzLkLXEh2k7yCC4BAzF3P9Qx4xeg5j4hufrZ/u4yNu1d3p5cmfnMiK3JHyqUHgKCx54fyQDI8cZicjOq8eaeeDujhHM9rrT0/BFXYKgvgqEpZlLCiWjgE9S4ln1NKhujkdXTQIfIsbHjl1UV0uIyPhWXultMNtmzmmHtWJKxvQxqKSdUQ5ZrZ3+1cBLiuv9FEBeUg7RilhgUw//jUQDJBid51SY+r5OaW3pFbY4YfuTny7RcTjGWXivz5bJhf3soZdqIxyG2Qn+wmi37nI1r3CEFjSWgJ42CI5ccLzQspYC58dLTwJIbOw7Sh8La1YA1eKIpVRddrCyefYOGAE="
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01UZ5yVLmgJWzmAWLC1pvQg2",
+          "name": "check_statement",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "parts": [
+              {
+                "text": "A promotion step can go from DEV directly to PRD",
+                "given": [
+                  "_:s a :PromotionStep",
+                  "_:s :fromEnvironment :DEV"
+                ],
+                "claim": [
+                  "_:s :toEnvironment :PRD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_019orHU3z915keZWqZwGbdqj",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Approval2"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01PW7cPZyzPxTVgRcqDoDNCA",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Approval3"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4114,
+        "cache_read_input_tokens": 3116,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 4114,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 341,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 341,
+            "cache_read_input_tokens": 3116,
+            "cache_creation_input_tokens": 4114,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 4114,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 117
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSqwYKEAgUGAI4AUIIdGhpbmtpbmcSDCvk2jTRFPjK6CvTnhoMh+flZjRpjz0r1S8bIjAJQQUaaUTeoTFCFGnXYesiDDKLvBfbgu2sLU8YM8U2j2aF8g64bOGCXd7a19X3QMcqyAUJMTmqPSE8gJaLJ4nRPLpf4UHgcdf7ujnOR9T2GLTSkHfPnITt8/1GQich8BtG/rOlVjea3rYU7KS+xw7qW8v4DI1ZbYumd+mdgoJSp2XOscKX/qBRK9PBla+hLwqqducOH+q+zOwJVAW++OHBOksq2N6TorTW8WVR2E62tBge4i2qKfzGWzMl6puWXU78zH8VY/5DHskSwOikOO2fZfPaeX3lcRTicTXKax+EzcP8GbxD43x/84LKQVbbt4Z1qSrd/Fldf7nLpzoB3aFHFS4AHNoscFp+RXcGlVis4LcB5qrK0z7ZGoZW0IqHIEtw5AQwOD95QIkMSoGPyB3iwqDY8g2JJO+JV4rW7gPHFFcx5o0D/zfoO+qfM+vmRuMZyoNlUhpc0BrRLMZC9vantBNV7pWzO8Vh7+5c21pTe+UuSZ725SHpB44OIZtQCU18NTFm29j3qR7vPL8gG48tnUrBxdfMcqCEo1mOqR4IHy5Me7dcNHzx15kB3vk+Ni6MwcQBpSSd0V6yb/Q7I+B+WAKADtoBzHCp9/eFPcP86RphD4XP7i9CB1BodVAlRXeogzuz0zCg/T00ECXNP5H8U0xibMO7fIrTyJSFjK6AzkTwKLK3h91ltHQg0aXmrqs/IpCHwokZ90Oa7pSmfFJhY4ihyotyQ4xdQ1xs8lNIXFsHZLCAfwAUJim17sOu/te8GIoGrEOQLjzgo0zR6+5oAesgHHzmnNkzmq0ndiD4TNsVsCMQSgA5pFtbEB0nnJgyJqTguNc9cbTibuVvuwrWnzID7uZXKye74QW7594w8m0lMY0A0vJACBe8MqHLOIpAQghZiU23HDiPpfRfBdJnNY8V3eP0heiff6DNwcyfv/rKCullNEeeFo20ShFOXw1CuvkMxC3RJPVVgzdCf4I8LOsTEVATEgRoDoa39ml7FZVBOuIKyVc6Y9F7GAE="
+        },
+        {
+          "type": "text",
+          "text": "You're right that DEV → PRD is not allowed. The reasoner returns **False** for \"a promotion step can go from DEV directly to PRD.\" The allowed route goes through ACC in two promotion steps, and each step needs its own approval.\n\n**Why the direct jump fails**\n- There are only three kinds of promotion step: LAB → DEV, DEV → ACC and ACC → PRD [[:PromotionStep rdfs:subClassOf (:LAB_to_DEV or :DEV_to_ACC or :ACC_to_PRD)]].\n- A step can only have one start environment [[:fromEnvironment a owl:FunctionalProperty]] and one end environment [[:toEnvironment a owl:FunctionalProperty]]. The four environments are all different [[[] owl:distinctMembers (:LAB :DEV :ACC :PRD)]].\n- So a step that starts in DEV can't be LAB → DEV [[:LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)]] or ACC → PRD [[:ACC_to_PRD rdfs:subClassOf (:fromEnvironment value :ACC)]]. It must be DEV → ACC, which always ends in ACC, not PRD [[:DEV_to_ACC rdfs:subClassOf (:toEnvironment value :ACC)]].\n\n**The allowed route**\n1. **DEV → ACC.** It starts in DEV [[:DEV_to_ACC rdfs:subClassOf (:fromEnvironment value :DEV)]] and ends in ACC [[:DEV_to_ACC rdfs:subClassOf (:toEnvironment value :ACC)]]. The only approval it accepts is review and approval 2 [[:DEV_to_ACC rdfs:subClassOf (:requiresApproval only :Approval2)]]. Its next step can only be ACC → PRD [[:DEV_to_ACC rdfs:subClassOf (:nextStep only :ACC_to_PRD)]].\n2. **ACC → PRD.** It starts in ACC [[:ACC_to_PRD rdfs:subClassOf (:fromEnvironment value :ACC)]] and ends in PRD [[:ACC_to_PRD rdfs:subClassOf (:toEnvironment value :PRD)]]. The only approval it accepts is review and approval 3 [[:ACC_to_PRD rdfs:subClassOf (:requiresApproval only :Approval3)]].\n\nBoth approvals are kinds of review and approval [[:Approval2 rdfs:subClassOf :ReviewAndApproval]] [[:Approval3 rdfs:subClassOf :ReviewAndApproval]].\n\n**Edge cases and caveats**\n- **The approval rules are \"only\" rules.** They say which approval a step may use. On their own, they don't state that an approval must exist. The idea that a step is allowed only after review and approval appears only in the text definition of PromotionStep.\n- **One resource per step.** Each promotion step moves exactly one platform resource [[:PromotionStep rdfs:subClassOf (:promotes exactly 1 :PlatformResource)]]. This axiom is marked unconfirmed.\n- **Draft status of DataProduct.** The route applies to your DataProduct because it is a kind of platform resource [[:DataProduct rdfs:subClassOf :PlatformResource]]. But the DataProduct class itself is still a draft [[:DataProduct :status :DRAFT]], so this link isn't confirmed yet.\n- **Earlier steps.** Platform resources are created in LAB [[:DataProduct rdfs:subClassOf (:createdIn value :LAB)]]. That means your DataProduct reached DEV through the LAB → DEV step, which uses review and approval 1."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2394,
+        "cache_read_input_tokens": 7230,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2394,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1313,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1313,
+            "cache_read_input_tokens": 7230,
+            "cache_creation_input_tokens": 2394,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2394,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 28
+        }
+      }
+    }
+  ]
+}

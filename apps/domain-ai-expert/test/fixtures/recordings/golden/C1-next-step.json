@@ -1,0 +1,179 @@
+{
+  "description": "golden C1-next-step: Our Dashboard has just been promoted from LAB to DEV. What is the next step, and what does it need first?",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Gzy47uKRGRe6DhbVEDMDdv",
+          "name": "search",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "terms": [
+              "Dashboard",
+              "LAB_to_DEV",
+              "DEV"
+            ],
+            "limit": 10
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2177,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2177,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 91,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 91,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2177,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2177,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01QjbQ3aVNCkhhBjrdrSRnsH",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":DEV_to_ACC"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01Ma2erFyTEMq6uufp3Pzhhv",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":LAB_to_DEV"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01PkrMUbxWL1b79846cDRXuF",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Approval2"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_016oBdTjviprME2U2sTg2Wvc",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":Dashboard"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 565,
+        "cache_read_input_tokens": 2177,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 565,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 206,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 206,
+            "cache_read_input_tokens": 2177,
+            "cache_creation_input_tokens": 565,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 565,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSswcKEAgUGAI4AUIIdGhpbmtpbmcSDJ63h19QCsMu9jKNaxoMWohMsjPM51sT1jL1IjBiJ8r+mNGQMgiQ68SiOhu4bpMpLvPu5+vLR4mxQPNEKZeAnjs0ZCcp6p/vDRQy8kUq0AaJUJo3zZCK46xVBmDt6UJS4PmuAiWuTtEYFYGvPRLKtQ6kEisOnbu2UmetJ5cg32WoY0PJBII+2N+VzMmisn6PWHlE3Kod6ut63+mw75N2sh8oE76JvaHO2FxPrG8F1g+2GX5/HU3c8wlkWbrkUqUxP5iQOvqp6YNV1U/6kTJd1pk+blHhrWi3g1GT8Hr/+G633ZvNV4JQCLoD8yuCcXQlR9I+ED8gENhMycCd0jVBrHDgtiDFO0DoVf75YN0WpHkpqze2pNpyNh/lfSyVyXA7E0WFYmcpqFSBKqeKw8j/iu7vRoH3TwF8MYbOlymtyxlHEMoSKPuAySPgswQwIbNam5uGA2GcU3Zo6DdN5D8nmKJLZZzTBQb1A8E2hg7UPJawzyGr2HEjDHKnURY9dK3oE8UX+0Adl/ub3H/nRIhzLVeZe2VQI8PNEzctX18KwTpoqrxnclZ/l73JXFjRMf01O0GIvgKFYQq3hIwcNXF+70uqnWyJrAOpsb1vWazOoHwY2NZXPbt9oQCaCgQ7KayiPO+tvgKXAYHlcQ/jNYRVh+zeo6C2Synvpg0/sK4Ds8BAY21Lp3CR0BpbQp1MoFkiCEC6pM2C+DOTuidKZSyTRns6r32cHeOGOr6nPYdCINwI8HcJ1UfzQ7ZgOn3s79+iH6JwtQrQp6Z1nv0lTcTjJRR7PSqb12Pr6+5XSrM+Fbwmqpuw8qYqs+LxgvxH8TCoaMnu92/vM+DIjW2759HPa4+4oWlKvctHdZt3qdFs3FK8bBg6W8/51LBCuGlnxq2jMkdtYID7aYjNCIXzBpU6poFTVPMj6BBQqfGKegymJfDeqJe3bOj1kmL9FKxAl55PsZsB3+rtjpv0mMkMAxDHKnalWnVfkOSmPIggMn+Lj3laJFEklEX60HcOT6nJBK+8UGJVvrzSDO9GzycF6Wj1ECDDigC7+D3oUZ46pmXqCifVb+bD0j4p/tKWcrn0XJgMfdu6AIz61de5f7IEnBDorIstPtcv3sr+MamEtZXAQr2zO7U681vYfsgOi1190nBQ7LDroWbQErgGImXP2TqoPuGwQVLZIQCqOVM4U/vx0fHXPVVRYof5s/nZluvikQ2vFabDsHfwtLuWtnbqlW/dnBgB"
+        },
+        {
+          "type": "text",
+          "text": "The next step is the **promotion from DEV to ACC**. Before the Dashboard can take it, it needs **review and approval 2 (DEV → ACC)**.\n\n**Why the Dashboard follows the promotion path**\n- A Dashboard is a PlatformResource [[:Dashboard rdfs:subClassOf :PlatformResource]].\n- The step it just finished, LAB → DEV, is a PromotionStep that goes from LAB to DEV [[:LAB_to_DEV rdfs:subClassOf :PromotionStep]] [[:LAB_to_DEV rdfs:subClassOf (:fromEnvironment value :LAB)]] [[:LAB_to_DEV rdfs:subClassOf (:toEnvironment value :DEV)]].\n\n**The next step**\n- After LAB → DEV, the next step can only be DEV → ACC [[:LAB_to_DEV rdfs:subClassOf (:nextStep only :DEV_to_ACC)]].\n- DEV → ACC moves the resource from DEV to ACC [[:DEV_to_ACC rdfs:subClassOf (:fromEnvironment value :DEV)]] [[:DEV_to_ACC rdfs:subClassOf (:toEnvironment value :ACC)]].\n\n**What it needs first**\n- Any approval that DEV → ACC requires must be Approval2 [[:DEV_to_ACC rdfs:subClassOf (:requiresApproval only :Approval2)]].\n- Approval2 is a ReviewAndApproval step [[:Approval2 rdfs:subClassOf :ReviewAndApproval]]. Its definition says a PlatformResource needs it before moving from DEV to ACC.\n- Approval1, which went with your step from LAB to DEV, is already behind you [[:LAB_to_DEV rdfs:subClassOf (:requiresApproval only :Approval1)]].\n\n**After that**\n- The step after DEV → ACC can only be ACC → PRD [[:DEV_to_ACC rdfs:subClassOf (:nextStep only :ACC_to_PRD)]].\n\n**Edge cases worth knowing**\n- **\"Only\" rules don't require anything to exist.** The `nextStep` and `requiresApproval` rules use `only`. In OWL, that only limits what kind of next step or approval is allowed. It does not say that one must exist. So the requirement to actually get Approval2 comes from its definition text, not from a formal rule on DEV → ACC.\n- **One resource per promotion.** Every PromotionStep promotes exactly one PlatformResource, so the DEV → ACC step would cover only your Dashboard [[:DEV_to_ACC rdfs:subClassOf (:promotes exactly 1 :PlatformResource)]]. This rule is inferred and marked as unconfirmed.\n- **Approval2 has no formal details.** The ontology gives it no restrictions of its own. It doesn't say who reviews or what gets checked."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3586,
+        "cache_read_input_tokens": 2742,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 3586,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1111,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 1111,
+            "cache_read_input_tokens": 2742,
+            "cache_creation_input_tokens": 3586,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 3586,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 109
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$comment": "Browser code (chat-ui and the API contract it shares with the server) and its tests.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "types": ["vite/client"]
+  },
+  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/api/**/*.ts", "test/unit/ui/**/*.ts", "test/unit/ui/**/*.tsx", "vite.config.ts"]
+}

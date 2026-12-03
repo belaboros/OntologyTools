@@ -1,0 +1,41 @@
+{
+  "inferred": [
+    {
+      "triple": ":x a (:p value :v)",
+      "rule": "cls-hv2",
+      "premises": [
+        ":x :p :v"
+      ]
+    },
+    {
+      "triple": ":R rdfs:subClassOf (:p value :v)",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":R owl:equivalentClass (:p value :v)"
+      ]
+    },
+    {
+      "triple": "(:p value :v) rdfs:subClassOf :R",
+      "rule": "scm-eqc1",
+      "premises": [
+        ":R owl:equivalentClass (:p value :v)"
+      ]
+    },
+    {
+      "triple": ":x a :R",
+      "rule": "cax-eqc2",
+      "premises": [
+        ":R owl:equivalentClass (:p value :v)",
+        ":x a (:p value :v)"
+      ]
+    },
+    {
+      "triple": "(:p value :v) owl:equivalentClass :R",
+      "rule": "scm-eqc2",
+      "premises": [
+        "(:p value :v) rdfs:subClassOf :R",
+        ":R rdfs:subClassOf (:p value :v)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+@prefix : <http://example.org/plain#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Pipeline a owl:Class ; rdfs:label "Pipeline" .
+:StreamingPipeline a owl:Class ; rdfs:label "Streaming pipeline" ; rdfs:subClassOf :Pipeline .
+:feeds a owl:ObjectProperty ; rdfs:domain :Pipeline .

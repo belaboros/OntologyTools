@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":y a :A", "rule": "prp-rng", "premises": [":p rdfs:range :A", ":x :p :y"] }
+] }

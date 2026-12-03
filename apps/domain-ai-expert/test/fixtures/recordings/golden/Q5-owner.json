@@ -1,0 +1,95 @@
+{
+  "description": "golden Q5-owner: Who owns a PlatformResource?",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01JVee9Zem8G2nG9pAKq8wAa",
+          "name": "describe",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "iri": ":PlatformResource"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 2101,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 2101,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 53,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 4,
+            "output_tokens": 53,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 2101,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2101,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        }
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSwQYKEAgUGAI4AUIIdGhpbmtpbmcSDIdwfu3v1MXhbgsZiRoMlDcWvdh6qGTtKE3MIjBGc84+WldXVLi0iOlxvXP7t8DhUHNgQrs0Qu1Z7rg1WoIVJ2rdGflNzl22EsBcUM4q3gVxWPgPIUndQmOT3W7SvzHNN78uE2XDoFW7Zp1y5MXaFAvJWBZbJCVPSuJo59DFgT8aPsfXf+6ktK+Y+f7mC5XDKJPcJf7yTJwAfEh3rwR/ym6bZFDlnXFeTMrH8fP94F7xHcJGczfU2YU6Ni2/rdIO8pG1HtBYpB4Zm6D05Ue0l2PxKydY50F5Il3+iDMsIRHNen5lD2Dp/uNQ74tPn+BBpEBSJok/93C9+W/X6CAlBXh0UMJBsbTn6miD6mMmqnoDHxcAOYV+SjDspXlCNKJ/xt25/35L7WOqZgYScDo4DVUdpCVgB2r4beTz6Msb9AsoMePhRmV2jroENKfA86M1n6hhNqw+a8/c3Cn9rcaEqaajzv4qzYMV7DhFjJQ6I2Mym9k2QAeL7r2mTiqCok4YFwgwliTdzuHdocaY+d3g5JRJfm3l4KU3Qau9eOrn6KBbQow8Exj27jjGh5hHO2Ptb5TykESocmYM4Ia62SbgGBJC2XlMSQRQJALLNIZFCLMw07be3wXktRzEUV94yZ+6oyKUpaz+V1TAgdc006sPFLpVLfYqRti/pfbliSfaJiIAeZydde76rcSUNsXvkPvH+9j/Ij+0o4EPo9Mj1OOEc0oeB+xhcE4zMOS6dFZnrwzszXMF1H5k5bndanlUSHnZbSyhzYRyfS7dGExgWqQkJ4MxiTMbTjXC9bsQ+53QxujiaTbd4S15MLew0CjgTih/rFVms42RnZHdOU4mnTyu/zr1lmXLebe43Pg01lHDmbjU6dyrh7ldOKfBzgblpKhgvA17+4Z46hIfSMtW0AjVwhEu8dLLUvlNMXua7MavY6iVP6HJbhxm8QpDcRL/mKem2+4FSV+pb0zbZfw49c2UWY/4lgEwX+KPAwI8zdJtmdkhDwJqndlA30Y6FjBz+HZBKZZEF3sHXfbaMS5YXABFp6VgmIHRWs7Wtm0vgsBRUvamZt8CJV+Iye+2LLcZ5RgB"
+        },
+        {
+          "type": "text",
+          "text": "A PlatformResource is owned by exactly one ProductTeam [[:PlatformResource rdfs:subClassOf (:ownedBy exactly 1 :ProductTeam)]]. The ontology also says it is created by exactly one ProductTeam [[:PlatformResource rdfs:subClassOf (:createdBy exactly 1 :ProductTeam)]]. That team builds it with at least one PlatformService [[:PlatformResource rdfs:subClassOf (:createdWith some :PlatformService)]].\n\nThe ontology's definition adds that the platform hosts these resources, but they belong to the product teams, who are the platform's users. The platform itself doesn't own them.\n\nThe same rule applies to every kind of PlatformResource, for example Dashboard [[:Dashboard rdfs:subClassOf :PlatformResource]] and MLModel [[:MLModel rdfs:subClassOf :PlatformResource]]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1071,
+        "cache_read_input_tokens": 2101,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 1071,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 381,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 381,
+            "cache_read_input_tokens": 2101,
+            "cache_creation_input_tokens": 1071,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 1071,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "type": "message",
+            "model": null
+          }
+        ],
+        "output_tokens_details": {
+          "thinking_tokens": 69
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "inferred": [
+    {
+      "triple": ":b owl:sameAs :a",
+      "rule": "eq-sym",
+      "premises": [
+        ":a owl:sameAs :b"
+      ]
+    }
+  ],
+  "clashes": [
+    {
+      "rule": "eq-diff3",
+      "premises": [
+        "[] owl:distinctMembers (:a :b :c)",
+        ":a owl:sameAs :b"
+      ]
+    }
+  ]
+}

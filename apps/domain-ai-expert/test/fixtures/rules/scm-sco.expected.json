@@ -1,0 +1,3 @@
+{ "inferred": [
+  { "triple": ":A rdfs:subClassOf :C", "rule": "scm-sco", "premises": [":A rdfs:subClassOf :B", ":B rdfs:subClassOf :C"] }
+] }
