@@ -1,4 +1,4 @@
-// Fitting a route to its boxes after an edit (spec 0007 FR-6, FR-10; ADR-0011). The interior points
+// Fitting a route to its boxes after an edit (spec 0007 FR-6, FR-10; ADR-1011). The interior points
 // of a route are the bends the user placed (or auto-layout made); an edit that moves or resizes a box
 // keeps them and recomputes only the two ends. Only when that gives no clean route is the edge
 // routed anew with routeBetween.

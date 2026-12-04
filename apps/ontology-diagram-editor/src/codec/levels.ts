@@ -1,4 +1,4 @@
-// The layout of one visibility level (spec 0002 FR-8, FR-9, ADR-0004): its own file merged against
+// The layout of one visibility level (spec 0002 FR-8, FR-9, ADR-1004): its own file merged against
 // the level's visible graph; else derived from the nearest higher, then nearest lower level that
 // has a valid file (only the entries of visible elements are kept, the rest is placed around them);
 // else an auto-layout of the visible elements only.

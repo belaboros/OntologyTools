@@ -8,11 +8,11 @@
 There are four deliverables. Only the third one touches an app.
 
 1. **The model.** In `acme-analytical-platform-v3.owl.ttl`, the section `Departments and LAB budgets` (the uncommitted first version) is replaced with the model of FR-2 … FR-9 (Turtle below). The two restrictions on `:PlatformTeam` and `:ProductTeam`, which today sit inside those classes' blocks, move into the new section as separate `rdfs:subClassOf` statements. The user's new LAB/DEV/ACC/PRD definitions stay as they are. Only `:LAB` gets its new scope note. The rest of the file is not touched.
-2. **The structural check (FR-10).** `tools/ontology/check-departments.mjs` follows the pattern of `check-promotion-steps.mjs` (ADR-0020). It parses v3 with N3.js, runs one function per AC-1 … AC-9, prints `PASS AC-n` or `FAIL AC-n: …`, and exits 0 only when every check passes. Its `node:test` suite runs it on v3 and on the three altered copies of AC-10.
+2. **The structural check (FR-10).** `tools/ontology/check-departments.mjs` follows the pattern of `check-promotion-steps.mjs` (ADR-1020). It parses v3 with N3.js, runs one function per AC-1 … AC-9, prints `PASS AC-n` or `FAIL AC-n: …`, and exits 0 only when every check passes. Its `node:test` suite runs it on v3 and on the three altered copies of AC-10.
 3. **The eval options (FR-13) and an offline mode for FR-12.** The domain-ai-expert eval command gets `--golden <file>`, `--ontology <file>`, `--pass-rate <percent>` and `--offline`. The command-line parsing moves from `main.ts` into a pure, unit-tested `cli.ts`. `report()` takes the pass rate as a parameter. A new `references.ts` holds the check that `golden-schema.test.ts` does today for the committed set: every required or forbidden IRI exists, and each reference hypothesis gives its expected verdict. `--offline` runs that check and exits 0 or 1 without a key or a network call. Without the new options, everything behaves as today.
 4. **The UAT (FR-11, FR-12).** `data/ontology-acme-analytical-platform/UAT/uat-0010-departments-and-lab-budget.yaml` (golden format) and a `README.md` sit beside v3. `tools/ontology/uat-0010.test.mjs` starts `node apps/domain-ai-expert/src/eval/main.ts --offline --golden … --ontology …` as a child process, on v3 and on an altered copy without the two `AllDisjointClasses` axioms.
 
-**Why the UAT runs through the app's command (root [ADR-0022](../../architecture/adr/0022-uat-sets-beside-the-ontology-run-through-the-app-command.md)).** The spec left open how the app gets the UAT and ontology paths. The app gets them from its caller, as `npm start <file.ttl>` already does. The repo tooling in `tools/ontology/` knows the `data/` paths and starts the app as a process. So no app hard-codes a `data/` path, no tool imports app code, and the folder does not have to become a dataset.
+**Why the UAT runs through the app's command (root [ADR-1022](../../architecture/adr/1022-uat-sets-beside-the-ontology-run-through-the-app-command.md)).** The spec left open how the app gets the UAT and ontology paths. The app gets them from its caller, as `npm start <file.ttl>` already does. The repo tooling in `tools/ontology/` knows the `data/` paths and starts the app as a process. So no app hard-codes a `data/` path, no tool imports app code, and the folder does not have to become a dataset.
 
 **A reasoner finding during planning (idea Q19).** With the model exactly as first specified, two of the four required UAT statements came out Unknown, not False. "Exactly 1 ProductDepartment" (qualified cardinality) does not let an OWL 2 RL reasoner infer that the one department *is* a ProductDepartment. For the budget it is not even entailed, because `:budgetOf` is not functional. The spec now adds `owl:allValuesFrom :ProductDepartment` on `:ProductTeam`/`:belongsToDepartment` and on `:CollectiveLabBudget`/`:budgetOf`. A scratch run of the app's reasoner on the target model confirmed the effect:
 
@@ -174,10 +174,10 @@ The `:LAB` scope note changes to name the ProductDepartment and its quarterly bu
 
 ## Alternatives considered
 - **How the reasoner gets the department's kind** (idea Q19): add a functional `:budgetOf` plus a custom rule (functional p + qualified exactly 1 ⇒ filler typed). That would be an app change, which the spec rules out. Expecting Unknown in the UAT would not prove what the user asked for. → `allValuesFrom`, which is within OWL 2 RL (rule cls-avf).
-- **Where the FR-12 test lives** (ADR-0022): a Vitest test inside the app that reads `data/…` would hard-code a shared path in the app. A `tools/` test that imports the app's reasoner would cross an app boundary. Registering the folder as a dataset with a contract would be heavy for a hand-edited file. → a `tools/` test that starts the app's eval command with paths.
+- **Where the FR-12 test lives** (ADR-1022): a Vitest test inside the app that reads `data/…` would hard-code a shared path in the app. A `tools/` test that imports the app's reasoner would cross an app boundary. Registering the folder as a dataset with a contract would be heavy for a hand-edited file. → a `tools/` test that starts the app's eval command with paths.
 - **How to check "all other statements are kept" (AC-1).** Comparing with `git show` breaks in shallow CI clones, and HEAD moves once this change is committed. Pinning a SHA-256 would forbid hand edits. → a committed baseline list of the subject IRIs of v3 as of commit `689b1f0` (`tools/ontology/fixtures/acme-v3-subjects-689b1f0.json`). The check requires each of them to still be a subject. For LAB/DEV/ACC/PRD it requires a definition that differs from the old placeholder `"The <X> environment of the AcmeAnalyticalPlatform."`. That proves the user's edit is kept without pinning its words (idea 0005 Q18).
 - **The pass-rule option**: `--require-all` (a flag) vs `--pass-rate <percent>`. → `--pass-rate`, because it is one general option, and the UAT README uses `--pass-rate 100`.
-- **One check script vs extending `check-promotion-steps.mjs`**: that script targets v4 (spec 0005). → a separate `check-departments.mjs` that shares `turtle.mjs`. ADR-0020's follow-up (move `turtle.mjs` into a library once a second check appears) is now due, but it is deferred, see "Out of scope".
+- **One check script vs extending `check-promotion-steps.mjs`**: that script targets v4 (spec 0005). → a separate `check-departments.mjs` that shares `turtle.mjs`. ADR-1020's follow-up (move `turtle.mjs` into a library once a second check appears) is now due, but it is deferred, see "Out of scope".
 
 ## Components and files
 | Path | New/changed | Responsibility |
@@ -246,7 +246,7 @@ The exact wording and requiredIris are fixed in T6. The table above is the minim
 
 ## Architecture impact
 - **System level** (root `docs/architecture/components.json`, then `tools/monorepo/system-map.sh`):
-  - apps / libraries / datasets added: none. `data/ontology-acme-analytical-platform/UAT/` is committed data, not a registered dataset (ADR-0022).
+  - apps / libraries / datasets added: none. `data/ontology-acme-analytical-platform/UAT/` is committed data, not a registered dataset (ADR-1022).
   - new `reads` / `writes` / `mayDependOn` edges: none. The app gets file paths from its caller.
   - dataset contract changes: none.
   - base environment variables added or changed: none.
@@ -254,7 +254,7 @@ The exact wording and requiredIris are fixed in T6. The table above is the minim
 - **App level** (`apps/domain-ai-expert/docs/architecture/components.json` and `architecture.md`):
 - **Components added/changed:** `golden-eval` (new files `cli.ts` and `references.ts`). Its responsibility becomes: *"Runs a golden set through a session against a real or replayed model client and scores each item, or checks its references with the reasoner alone."* No new component.
 - **New dependencies between components:** `golden-eval → evidence-tools`, `golden-eval → reasoner`, `golden-eval → ontology-graph`. All three are more stable than golden-eval and are already below `session`, so there is no cycle.
-- **ADRs:** root [ADR-0022](../../architecture/adr/0022-uat-sets-beside-the-ontology-run-through-the-app-command.md) (proposed; accepted with this plan). No app ADR: the reasoner and its rules do not change.
+- **ADRs:** root [ADR-1022](../../architecture/adr/1022-uat-sets-beside-the-ontology-run-through-the-app-command.md) (proposed; accepted with this plan). No app ADR: the reasoner and its rules do not change.
 - **App environment variables:** none.
 - **New languages:** none (TypeScript, `.mjs` and YAML are registered).
 
@@ -285,6 +285,6 @@ All of these also run in `npm test` at the root, and `npm run lint` and `npm run
 - **The diagram editor's layout files for v3 (`*.L1–L4.json`)** do not place the new nodes. → Non-goal. The editor places unknown nodes itself, and L1/L2 are unchanged.
 
 ## Out of scope for this plan
-- Moving `tools/ontology/turtle.mjs` into a library (ADR-0020 follow-up). This is the second check that uses it, but it still has a single user family (`tools/ontology/`).
+- Moving `tools/ontology/turtle.mjs` into a library (ADR-1020 follow-up). This is the second check that uses it, but it still has a single user family (`tools/ontology/`).
 - Recording the live UAT run as replay fixtures. The user may add `--record` later, as for the golden set.
 - Any reasoner change, any diagram-editor change, any new ontology version.

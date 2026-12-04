@@ -171,24 +171,24 @@ let's potpone this.
 
 ### 2026-11-30 · plan · Q15
 **Asked by:** Claude
-**Q:** [plan · plan approval] Approve plan 0005 (docs/specs/0005-environment-promotion-steps/plan.md + tasks.md)? Summary: v4 = byte copy of v3 + the :environmentOf label fix + `, :Environment` on LAB/DEV/ACC/PRD + one appended 'Productionization' section (all wording is in the plan). The check is tools/ontology/check-promotion-steps.mjs (N3.js, one function per AC-1…AC-8, PASS/FAIL lines), run as `npm run check:promotion-steps`. It compares blank nodes by structural signature for AC-2. Its node:test suite (AC-9) joins root `npm test` and skips when v4 is missing, because the data folder is git-ignored and absent in CI. n3 becomes a root devDependency. There is a new root ADR-0020 for this tooling choice. No app or components.json changes.
+**Q:** [plan · plan approval] Approve plan 0005 (docs/specs/0005-environment-promotion-steps/plan.md + tasks.md)? Summary: v4 = byte copy of v3 + the :environmentOf label fix + `, :Environment` on LAB/DEV/ACC/PRD + one appended 'Productionization' section (all wording is in the plan). The check is tools/ontology/check-promotion-steps.mjs (N3.js, one function per AC-1…AC-8, PASS/FAIL lines), run as `npm run check:promotion-steps`. It compares blank nodes by structural signature for AC-2. Its node:test suite (AC-9) joins root `npm test` and skips when v4 is missing, because the data folder is git-ignored and absent in CI. n3 becomes a root devDependency. There is a new root ADR-1020 for this tooling choice. No app or components.json changes.
 **Options offered:** Approve; Change something
 **A:** Approve
 **Effect:** Plan 0005 approved; idea set to `planned`.
 
 ### 2026-11-30 · review · Q16
 **Asked by:** Claude
-**Q:** [review-spec · fix decision] The review found that data/ontology-acme-analytical-platform/ is only untracked, not git-ignored (ADR-0016: data is committed by default; Q13 only said the user commits it later), while ADR-0020, plan 0005, tools/ontology/README.md and the test's skip message call it "git-ignored", and a commit-everything step would publish the folder. How should this be resolved?
+**Q:** [review-spec · fix decision] The review found that data/ontology-acme-analytical-platform/ is only untracked, not git-ignored (ADR-0016: data is committed by default; Q13 only said the user commits it later), while ADR-1020, plan 0005, tools/ontology/README.md and the test's skip message call it "git-ignored", and a commit-everything step would publish the folder. How should this be resolved?
 **Options offered:** Ignore it for now (Recommended); Leave it untracked; Commit it now
 **A:** Ignore it for now
-**Effect:** `/data/ontology-acme-analytical-platform/` added to the shared-data section of the root `.gitignore`, with a comment naming Q13 and Q16; the user removes the line when committing the folder. The "git-ignored" wording in ADR-0020, the plan, the README and the test is now true and stays unchanged.
+**Effect:** `/data/ontology-acme-analytical-platform/` added to the shared-data section of the root `.gitignore`, with a comment naming Q13 and Q16; the user removes the line when committing the folder. The "git-ignored" wording in ADR-1020, the plan, the README and the test is now true and stays unchanged.
 
 ### 2026-11-30 · review · Q17
 **Asked by:** Claude
-**Q:** [review-spec · fix decision] ADR-0020 was written and accepted in this session and never committed. If its "git-ignored" wording needs correcting, should it be edited in place or superseded by ADR-0021 (root rule 5)?
-**Options offered:** Edit it in place (Recommended); Supersede with ADR-0021
+**Q:** [review-spec · fix decision] ADR-1020 was written and accepted in this session and never committed. If its "git-ignored" wording needs correcting, should it be edited in place or superseded by ADR-1021 (root rule 5)?
+**Options offered:** Edit it in place (Recommended); Supersede with ADR-1021
 **A:** Edit it in place
-**Effect:** No edit needed after Q16, because the wording is now true. ADR-0020 stays as written.
+**Effect:** No edit needed after Q16, because the wording is now true. ADR-1020 stays as written.
 
 ### 2026-12-01 · follow-up · Q18
 **Asked by:** Claude
@@ -226,7 +226,7 @@ let's potpone this.
 
 ### 2026-12-03 · follow-up · Q23
 **Asked by:** Claude
-**Q:** [Claude] The v3 ontology file is not tracked yet, so committing the synonym labels commits the whole v3 file; the working tree also holds other uncommitted work (domain-ai-expert app, ADR-0021, idea 0008, architecture docs, sessions, v3 L1–L4 JSON). You're on main. What should the commit include?
+**Q:** [Claude] The v3 ontology file is not tracked yet, so committing the synonym labels commits the whole v3 file; the working tree also holds other uncommitted work (domain-ai-expert app, ADR-1021, idea 0008, architecture docs, sessions, v3 L1–L4 JSON). You're on main. What should the commit include?
 **Options offered:** v3 .ttl only (Recommended); v3 .ttl + its L1–L4 JSON; Everything
 **A:** Everything
 **Effect:** All working-tree changes committed together.

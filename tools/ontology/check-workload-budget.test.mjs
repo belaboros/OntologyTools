@@ -1,4 +1,4 @@
-// Tests of the spec 0011 check (AC-9, ADR-0020). The ACME folder is committed (ADR-0022), so a missing v3
+// Tests of the spec 0011 check (AC-9, ADR-1020). The ACME folder is committed (ADR-1022), so a missing v3
 // is a failure here, not a reason to skip.
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";

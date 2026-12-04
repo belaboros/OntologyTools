@@ -1,4 +1,4 @@
-// Tests of the spec 0005 check (AC-9, ADR-0020). The ontology files are git-ignored (idea Q13), so the
+// Tests of the spec 0005 check (AC-9, ADR-1020). The ontology files are git-ignored (idea Q13), so the
 // suite skips when v4 is absent (CI, fresh clones) instead of failing.
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -15,7 +15,7 @@ const V4 = path.join(ROOT, "data/ontology-acme-analytical-platform/acme-analytic
 const ACME = "http://analytical.platform.acme.org#";
 const { namedNode, quad } = N3.DataFactory;
 
-const skip = fs.existsSync(V4) ? false : `${path.relative(ROOT, V4)} is absent (git-ignored data, ADR-0020)`;
+const skip = fs.existsSync(V4) ? false : `${path.relative(ROOT, V4)} is absent (git-ignored data, ADR-1020)`;
 
 /** Runs the check CLI and returns its exit code and combined output. */
 function runCheck(args) {

@@ -1,5 +1,5 @@
 // Simple routes between two boxes in the guide's line shape (plan: routeBetween; spec 0007 FR-6,
-// ADR-0011), and route normalisation. Orthogonal routes use 1 to 3 axis-parallel segments; straight
+// ADR-1011), and route normalisation. Orthogonal routes use 1 to 3 axis-parallel segments; straight
 // routes are one segment on the line between the box centres (straight.ts). Lane step and loop
 // clearance come from the guide (FR-7).
 import type { Box, Point } from "../model/index.ts";

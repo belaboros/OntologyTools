@@ -1,4 +1,4 @@
-// Public, browser-safe entry point of design-guide (plan 0007, ADR-0010): the guide's types and small
+// Public, browser-safe entry point of design-guide (plan 0007, ADR-1010): the guide's types and small
 // pure helpers. Imports only types from schema.ts, so neither `zod` nor `yaml` reaches the browser.
 import type { EdgeKind, LineShape, NodeKind } from "../model/index.ts";
 import type { DesignGuide } from "./schema.ts";

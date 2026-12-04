@@ -17,5 +17,6 @@ export default defineConfig({
     root: ".",
     include: ["test/unit/**/*.test.ts", "test/unit/**/*.test.tsx"],
     passWithNoTests: true,
+    setupFiles: ["test/support/settle-effects.ts"], // spec 0012 FR-7
   },
 });

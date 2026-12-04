@@ -1,6 +1,6 @@
 # tools/ontology
 
-Checks that an ontology file says what its spec asks for (ADR-0020). Each check is a plain Node script, run from the repo root, with no build step. It parses Turtle with N3.js (a root devDependency).
+Checks that an ontology file says what its spec asks for (ADR-1020). Each check is a plain Node script, run from the repo root, with no build step. It parses Turtle with N3.js (a root devDependency).
 
 | Script | What it checks | Run |
 |--------|----------------|-----|
@@ -17,8 +17,8 @@ Each check prints one `PASS AC-n` or `FAIL AC-n: …` line per acceptance criter
 
 `npm run test:tools` (also part of `npm test`) runs `tools/**/*.test.mjs` with `node:test`. The test of `check-promotion-steps` runs the check on v4 and on altered copies of it (AC-9). `acme-v5.test.mjs` checks that `acme-analytical-platform-v5.owl.ttl` parses and holds the `drawAs` declaration and annotations of spec [0006](../../apps/ontology-diagram-editor/docs/specs/0006-draw-containers-from-annotation/spec.md) FR-14 (AC-14). It pins nothing else, so the ontology files can be edited by hand (idea 0006 Q30).
 
-The test of `check-departments` runs the check on v3 and on three altered copies of it (spec 0010, AC-10). `uat-0010.test.mjs` runs the UAT set of spec 0010 ([data/ontology-acme-analytical-platform/UAT/](../../data/ontology-acme-analytical-platform/UAT/README.md)) through the domain-ai-expert eval command with `--offline`: the app's reasoner checks every item's IRIs and reference verdicts on v3, with no API key and no network call (AC-11, AC-12, ADR-0022).
+The test of `check-departments` runs the check on v3 and on three altered copies of it (spec 0010, AC-10). `uat-0010.test.mjs` runs the UAT set of spec 0010 ([data/ontology-acme-analytical-platform/UAT/](../../data/ontology-acme-analytical-platform/UAT/README.md)) through the domain-ai-expert eval command with `--offline`: the app's reasoner checks every item's IRIs and reference verdicts on v3, with no API key and no network call (AC-11, AC-12, ADR-1022).
 
 The test of `check-workload-budget` runs the check on v3 and on three altered copies of it (spec 0011, AC-9). `uat-0011.test.mjs` runs the UAT set of spec 0011 the same way (AC-10, AC-11), and a temporary golden file that checks the reasoner infers `:FundedPlatformResource` from a stated WorkloadBudget (AC-5).
 
-`data/ontology-acme-analytical-platform/` is now committed (ADR-0016, ADR-0022), so the v3 suites run in CI and fail, rather than skip, when a file is missing. The suites of files that are still absent from git (v4 for `check-promotion-steps`, v5 for `acme-v5.test.mjs`) are **skipped** with a message naming the missing file.
+`data/ontology-acme-analytical-platform/` is now committed (ADR-0016, ADR-1022), so the v3 suites run in CI and fail, rather than skip, when a file is missing. The suites of files that are still absent from git (v4 for `check-promotion-steps`, v5 for `acme-v5.test.mjs`) are **skipped** with a message naming the missing file.

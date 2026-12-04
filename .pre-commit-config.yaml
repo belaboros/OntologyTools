@@ -45,11 +45,19 @@ repos:
         pass_filenames: false
         files: ^(docs/architecture/|apps/|libs/)
 
-  # js-ts quality gate (ADR-0019): ESLint (complexity 10/15, depth, params, security), boundaries
-  # and cycles from both components.json levels (dependency-cruiser), type checks, unit tests and
-  # the dependency audit. Needs `npm install` at the repo root.
+  # js-ts quality gate (ADR-1019; one gate for local and CI, template ADR-0019): ESLint (complexity
+  # 10/15, depth, params, security), boundaries and cycles from both components.json levels
+  # (dependency-cruiser), type checks, unit tests, the repo-tooling tests and the dependency audit.
+  # js-ts-tools runs first: without `npm ci` (or with node_modules older than the lockfile) it stops
+  # the commit with the install command instead of "command not found".
   - repo: local
     hooks:
+      - id: js-ts-tools
+        name: js-ts tools installed (npm ci)
+        entry: tools/quality/require-tools.sh --install "npm ci" --lock package-lock.json --stamp node_modules/.package-lock.json node_modules/.bin/eslint node_modules/.bin/depcruise node_modules/.bin/tsc node_modules/.bin/vitest
+        language: script
+        pass_filenames: false
+        files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs|ttl)$|^eslint\.config\.mjs$|components\.json$|tsconfig.*\.json$|package(-lock)?\.json$|^(tools|data)/
       - id: js-ts-eslint
         name: js-ts lint (ESLint)
         entry: npm run --silent lint:eslint
@@ -70,10 +78,16 @@ repos:
         files: \.(ts|tsx|mts|cts)$|tsconfig.*\.json$
       - id: js-ts-test
         name: js-ts unit tests (every workspace)
-        entry: npm run --silent test
+        entry: npm run --silent test:workspaces
         language: system
         pass_filenames: false
         files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs|ttl)$|package(-lock)?\.json$
+      - id: js-ts-test-tools
+        name: repo-tooling tests (ontology checks, offline UAT; node --test)
+        entry: npm run --silent test:tools
+        language: system
+        pass_filenames: false
+        files: ^(tools|data)/|package(-lock)?\.json$
       - id: js-ts-audit
         name: js-ts dependency audit (npm audit, high and above)
         entry: npm audit --audit-level=high

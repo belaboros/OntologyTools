@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks acme-analytical-platform-v3.owl.ttl against spec 0011 (docs/specs/0011-workload-budget),
-// one function per acceptance criterion AC-1 … AC-8 (ADR-0020). It checks structure, IRIs, levels, status
+// one function per acceptance criterion AC-1 … AC-8 (ADR-1020). It checks structure, IRIs, levels, status
 // and that the scope notes exist, never the wording of labels, definitions or scope notes (FR-10).
 // Usage: node tools/ontology/check-workload-budget.mjs [--v3 <file>]
 // Exit codes: 0 all checks pass, 1 a check failed, 2 usage error.

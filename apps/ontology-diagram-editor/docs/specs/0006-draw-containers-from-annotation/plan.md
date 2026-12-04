@@ -8,11 +8,11 @@
 Frames run through the existing pipeline. No component is added, and no new dependency between components.
 
 1. **ontology-reader** reads `drawAs` and marks candidate edges: `frameLink: true` on assertion, property, some/only and type edges (FR-1 – FR-4). It also gives each individual node the labels of its types, which a frame needs for its second line. It decides no frames.
-2. **diagram-model**: `visibleGraph(graph, level)` resolves the visible candidates into a **frame tree** (FR-5, FR-7). It drops the accepted links from `edges` and returns `frames` beside `nodes` and `edges`. Every consumer already calls it, so drawing, layout, selection, saving and copying see the same frames ([ADR-0008](../../architecture/adr/0008-frames-in-the-visible-graph-and-the-layout.md)).
-3. **The owner's box is the frame.** The box stays in `Layout.nodes` under the owner's key. A new optional `Layout.frames` (sorted keys) marks which boxes are frames. Routes, snapping, rubberbands, the viewport and export keep working on one box map. The layout file gets format v2 with a separate `frames` object, and v1 still opens ([ADR-0007](../../architecture/adr/0007-layout-file-format-v2-with-frames.md)).
+2. **diagram-model**: `visibleGraph(graph, level)` resolves the visible candidates into a **frame tree** (FR-5, FR-7). It drops the accepted links from `edges` and returns `frames` beside `nodes` and `edges`. Every consumer already calls it, so drawing, layout, selection, saving and copying see the same frames ([ADR-1008](../../architecture/adr/1008-frames-in-the-visible-graph-and-the-layout.md)).
+3. **The owner's box is the frame.** The box stays in `Layout.nodes` under the owner's key. A new optional `Layout.frames` (sorted keys) marks which boxes are frames. Routes, snapping, rubberbands, the viewport and export keep working on one box map. The layout file gets format v2 with a separate `frames` object, and v1 still opens ([ADR-1007](../../architecture/adr/1007-layout-file-format-v2-with-frames.md)).
 4. **layout-editing** gets a `frames.ts` module. A **frame context** holds the tree plus each frame's label width, which the caller measures. With it, `moveNodes` moves a frame's descendants along and grows the ancestors of a moved member. `growFrames` keeps members inside, and `resizeFrame` clamps to the minimum box. All three stay pure `Layout → Layout`.
 5. **auto-layout** lays frames out as ELK compound nodes (`INCLUDE_CHILDREN`, root coordinates). `placeNew` puts a new member inside its frame and fits new frames around their members.
-6. **diagram-view** draws frames behind edges and nodes. The border band and label take pointer events and the interior lets them through to the canvas (changed 2026-12-01 by ADR-0009, idea Q31: the whole frame takes pointer events). A selected frame shows 8 resize handles, a new `resize` gesture.
+6. **diagram-view** draws frames behind edges and nodes. The border band and label take pointer events and the interior lets them through to the canvas (changed 2026-12-01 by ADR-1009, idea Q31: the whole frame takes pointer events). A selected frame shows 8 resize handles, a new `resize` gesture.
 7. **drawio-export** writes frames as draw.io container cells, with members as children at relative positions.
 
 ### Decisions the spec left to the plan
@@ -25,7 +25,7 @@ Frames run through the existing pipeline. No component is added, and no new depe
 | Resize handles | 8 squares of 8 screen px (corners and side midpoints), white fill, `#2563eb` border, matching resize cursors; no grid snapping while resizing |
 | Frame style | rounded rectangle `rx = 8`, fill `#eff6ff`, border `#3b82f6` 1.5 px (selected: `#2563eb` 2.5 px as other shapes), name `#0f172a`, type line `#475569` |
 | Second label line | an individual's named types other than `owl:NamedIndividual`/`owl:Thing`, by label, sorted, joined with ", " (`individual` if none); a class or an external node: `class` |
-| Layout file version | 2 ([ADR-0007](../../architecture/adr/0007-layout-file-format-v2-with-frames.md)) |
+| Layout file version | 2 ([ADR-1007](../../architecture/adr/1007-layout-file-format-v2-with-frames.md)) |
 
 ### Rules made precise
 - **Valid `drawAs` value**: object is a literal of datatype `xsd:string` (a plain literal; no language tag) whose lexical form is exactly `container` or `container-and-domain`. A property with both has `container-and-domain`.
@@ -35,7 +35,7 @@ Frames run through the existing pipeline. No component is added, and no new depe
 
 ## Alternatives considered
 - **Resolve frames in the reader, once per graph**: rejected. Frames depend on the level (FR-7), and FR-5 over hidden links would give memberships that the level doesn't show.
-- **Keep frame boxes in a separate `Layout.frames: Record<key, Box>`**: rejected. Every box lookup (routes, moves, snapping, hit tests, viewport, export) would need to look in two maps. A key list marks frames without that (ADR-0007).
+- **Keep frame boxes in a separate `Layout.frames: Record<key, Box>`**: rejected. Every box lookup (routes, moves, snapping, hit tests, viewport, export) would need to look in two maps. A key list marks frames without that (ADR-1007).
 - **No kind marker in the layout at all; the graph tells which boxes are frames**: rejected. When `drawAs` changes, or a v1 file opens, a node-sized box would be read as a frame (or the other way round) instead of being placed as new.
 - **Bottom-up auto-layout** (each frame's content first, then the frame as one node), or **flat layout and wrap frames afterwards**: rejected. The first ignores edges that cross frames and needs much more code; the second makes frames overlap (fails AC-8).
 - **A separate frame element beside the owner's node**: rejected by idea Q8 (the frame replaces the node).
@@ -44,7 +44,7 @@ Frames run through the existing pipeline. No component is added, and no new depe
 ## Components and files
 | Path | New/changed | Responsibility |
 |------|-------------|----------------|
-| `data/ontology-acme-analytical-platform/acme-analytical-platform-v5.owl.ttl` | new (git-ignored, ADR-0020) | v4 + `:drawAs` declaration + two annotations (FR-14) |
+| `data/ontology-acme-analytical-platform/acme-analytical-platform-v5.owl.ttl` | new (git-ignored, ADR-1020) | v4 + `:drawAs` declaration + two annotations (FR-14) |
 | `apps/ontology-diagram-editor/test/fixtures/acme-v5.owl.ttl` | new | Frozen copy of v5 (as of 2026-11-30) for unit and e2e tests (precedent: `acme-v3.owl.ttl`); not kept in sync with v5 (idea Q30) |
 | `tools/ontology/acme-v5.test.mjs` | new | AC-14: v5 parses and holds the FR-14 `:drawAs` declaration and annotations; skips when the data is absent |
 | `src/model/graph.ts` | changed | `DiagramEdge.frameLink?: true`; `DiagramNode.types?: string[]` |
@@ -66,7 +66,7 @@ Frames run through the existing pipeline. No component is added, and no new depe
 | `src/ui/diagram/gesture-start.ts`, `gestures.ts`, `keys.ts` | changed | `resize` press/gesture; moves and nudges pass the frame context; snapping ignores a moved frame's own descendants |
 | `src/drawio/convert.ts`, `styles.ts` | changed | Container cells, relative child geometry, `FRAME_STYLE` |
 | Tests (see Verification map) | new/changed | — |
-| `docs/architecture/components.json`, `architecture.md`, `adr/` | changed | Responsibilities, flows, ADR-0007/0008 |
+| `docs/architecture/components.json`, `architecture.md`, `adr/` | changed | Responsibilities, flows, ADR-1007/1008 |
 
 ## Data and interfaces
 ```ts
@@ -90,7 +90,7 @@ resizeFrame(layout, ctx, { key, handle: "n"|"ne"|"e"|"se"|"s"|"sw"|"w"|"nw", dx,
 type PressTarget = … | { kind: "resize"; key: string; handle: Handle }
 type Gesture     = … | { kind: "resize"; key: string; handle: Handle; click: SelectionAction }
 ```
-Layout file v2: see [ADR-0007](../../architecture/adr/0007-layout-file-format-v2-with-frames.md).
+Layout file v2: see [ADR-1007](../../architecture/adr/1007-layout-file-format-v2-with-frames.md).
 
 ELK options added for compound graphs: root `elk.hierarchyHandling: INCLUDE_CHILDREN`, `elk.json.shapeCoords: ROOT`, `elk.json.edgeCoords: ROOT`. Each frame gets `elk.padding: [top=16,left=16,bottom=56,right=16]`, `elk.nodeSize.constraints: MINIMUM_SIZE` and `elk.nodeSize.minimum: (w, h)`. Edges are all declared at the root. Both options exist in the pinned elkjs 0.12.2.
 
@@ -108,15 +108,15 @@ Draw.io frame style (`FRAME_STYLE`): `rounded=1;absoluteArcSize=1;arcSize=16;con
   - ontology-reader: "… with each element's level **and display hints**"
   - layout-editing: "Applies orthogonality-preserving edits to a layout: node, group, **frame**, segment and label moves, **frame resizes**, and simple orthogonal routes"
   - auto-layout: "… for a whole graph **with nested frames** …"
-  - document-codec: unchanged wording (format v2 per ADR-0007)
+  - document-codec: unchanged wording (format v2 per ADR-1007)
   - diagram-view: "… click and rubberband selection, group moves …, **frame resizing** …"
   - drawio-export: "… into draw.io graph-model XML, **frames as containers**"
 - **New dependencies between components:** none. All new calls follow existing edges: diagram-view → layout-editing (frame context, `resizeFrame`), auto-layout → layout-editing (`growFrames`), document-codec → auto-layout, drawio-export → diagram-model (`FrameTree`).
 - **Architecture docs:** the components table and `components.json` responsibilities as above; the "Drag a selection" flow gets frame moves, member growth and the resize gesture; "Reflects" gets plan 0006; a short "Frames" paragraph under Key runtime flows covers drawAs → candidates → `visibleGraph` → tree.
-- **ADRs:** [ontology-diagram-editor/ADR-0007](../../architecture/adr/0007-layout-file-format-v2-with-frames.md) (layout file v2; supersedes ADR-0004), [ontology-diagram-editor/ADR-0008](../../architecture/adr/0008-frames-in-the-visible-graph-and-the-layout.md) (frames in `visibleGraph`, owner box as frame, ELK compound nodes). Both accepted with this plan (Q27).
+- **ADRs:** [ontology-diagram-editor/ADR-1007](../../architecture/adr/1007-layout-file-format-v2-with-frames.md) (layout file v2; supersedes ADR-1004), [ontology-diagram-editor/ADR-1008](../../architecture/adr/1008-frames-in-the-visible-graph-and-the-layout.md) (frames in `visibleGraph`, owner box as frame, ELK compound nodes). Both accepted with this plan (Q27).
 - **App environment variables:** none
 - **New languages:** none
-- **App `CLAUDE.md`:** the rule "writes only `…L1.json` … `L4.json` (ADR-0004)" cites ADR-0007 too; commands are unchanged.
+- **App `CLAUDE.md`:** the rule "writes only `…L1.json` … `L4.json` (ADR-1004)" cites ADR-1007 too; commands are unchanged.
 
 ## Verification map
 Unit tests: `npm test -w apps/ontology-diagram-editor`; e2e: `npm run e2e -w apps/ontology-diagram-editor`. Paths are relative to `apps/ontology-diagram-editor/` unless they start with `tools/`.

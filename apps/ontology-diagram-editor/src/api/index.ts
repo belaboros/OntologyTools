@@ -16,7 +16,7 @@ export interface SessionInfo {
   root: string;
   /** File given on the command line, relative to the start folder. */
   initialFile?: string;
-  /** The design guide the server checked at start-up (spec 0007 FR-1, ADR-0010). */
+  /** The design guide the server checked at start-up (spec 0007 FR-1, ADR-1010). */
   guide: DesignGuide;
 }
 
@@ -38,7 +38,7 @@ export interface FileResponse {
   mtimeMs: number;
 }
 
-/** A visibility level; each has its own layout file (spec 0002 FR-7, ADR-0004). */
+/** A visibility level; each has its own layout file (spec 0002 FR-7, ADR-1004). */
 export type LayoutLevel = 1 | 2 | 3 | 4;
 
 /** GET /api/layout?path=<rel.ttl>&level=<1-4> (404 when that level has no layout file) */
@@ -58,7 +58,7 @@ export interface ErrorResponse {
 /** Server-sent event names of GET /api/watch?path=<rel.ttl>. */
 export type WatchEvent = "changed" | "deleted";
 
-/** `x.owl.ttl` + level n -> `x.owl.ttl.L<n>.json` (ADR-0004). The legacy `x.owl.layout.json` has no path. */
+/** `x.owl.ttl` + level n -> `x.owl.ttl.L<n>.json` (ADR-1004). The legacy `x.owl.layout.json` has no path. */
 export function layoutPathFor(ttlPath: string, level: LayoutLevel): string {
   return `${ttlPath}.L${level}.json`;
 }

@@ -7,6 +7,7 @@ import { readOntology } from "../../../src/reader/index.ts";
 import { largeOntology, type LargeOptions } from "../../fixtures/generate-large.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { budget } from "../../support/perf-budget.ts";
 
 const measure = (text: string) => text.length * 7;
 
@@ -43,13 +44,13 @@ describe("autoLayout (FR-10)", () => {
     expect(elements).toBeGreaterThanOrEqual(200);
     const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     const elapsed = performance.now() - started;
-    expect(elapsed).toBeLessThan(3000);
+    expect(elapsed).toBeLessThan(budget(3000)); // spec 0001 FR-10; ×PERF_BUDGET_FACTOR in CI (ADR-1023)
     expect(Object.keys(layout.nodes).sort()).toEqual(graph.nodes.map((n) => n.key).sort());
     expect(Object.keys(layout.edges).sort()).toEqual(graph.edges.map((e) => e.key).sort());
     expect(overlappingPairs(layout.nodes)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
     expect(graph.edges.filter((e) => e.kind === "value")).toHaveLength(options.hasValue ?? 0);
-  });
+  }, budget(5000));
 
   it("AC-9: value edge gets a valid orthogonal route, no overlaps", async () => {
     const graph = read(readFileSync(new URL("../../fixtures/has-value.owl.ttl", import.meta.url), "utf8"));
@@ -92,7 +93,7 @@ describe("autoLayout (FR-10)", () => {
     expect(moved).not.toEqual(first);
     const again = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     expect(again).toEqual(first);
-  });
+  }, budget(5000));
 
   it("an empty graph gives an empty layout", async () => {
     expect(await autoLayout({ nodes: [], edges: [] }, { guide: ORTHOGONAL, measure })).toEqual({ nodes: {}, edges: {} });

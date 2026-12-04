@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every UAT set under data/<ontology-*>/UAT/ through the domain-ai-expert eval command (ADR-0022) and
+# Runs every UAT set under data/<ontology-*>/UAT/ through the domain-ai-expert eval command (ADR-1022) and
 # prints, per UAT, how many questions passed and failed out of the total.
 #
 # Usage: ./20_run_all_UAT.sh [--offline]

@@ -1,4 +1,4 @@
-// The model-client port (domain-ai-expert/ADR-0004): one streaming Messages API request in, text deltas
+// The model-client port (domain-ai-expert/ADR-1004): one streaming Messages API request in, text deltas
 // and the final message out. Every failure is a ModelError, so callers never see SDK error classes.
 import type Anthropic from "@anthropic-ai/sdk";
 

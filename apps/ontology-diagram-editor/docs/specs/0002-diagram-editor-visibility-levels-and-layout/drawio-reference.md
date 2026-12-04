@@ -1,6 +1,6 @@
 # draw.io interaction reference for spec 0002
 
-- **Reference:** draw.io web app **v32.7.7** (GitHub `jgraph/drawio`, tag `v32.7.7`, released 2026-11-25; the current release on 2026-11-30), default settings, macOS, Chrome. Spec 0002 FR-22, Q24; [ontology-diagram-editor/ADR-0005](../../architecture/adr/0005-drawio-interaction-parity-by-reimplementation.md).
+- **Reference:** draw.io web app **v32.7.7** (GitHub `jgraph/drawio`, tag `v32.7.7`, released 2026-11-25; the current release on 2026-11-30), default settings, macOS, Chrome. Spec 0002 FR-22, Q24; [ontology-diagram-editor/ADR-1005](../../architecture/adr/1005-drawio-interaction-parity-by-reimplementation.md).
 - **Status:** drafted 2026-11-30 from the v32.7.7 source and **accepted as drafted 2026-11-30** (task T1, idea Q35): the rows were not replayed by hand in draw.io; the two rows first marked *unverified* were settled from the source. A later mismatch with draw.io v32.7.7 is a bug: correct the row and the app.
 - **Source abbreviations** (paths under `src/main/webapp/`): G = `js/grapheditor/Graph.js`, UI = `js/grapheditor/EditorUi.js`, E = `js/grapheditor/Editor.js`, mxG = `mxgraph/src/view/mxGraph.js`, GH = `mxgraph/src/handler/mxGraphHandler.js`, RB = `mxgraph/src/handler/mxRubberband.js`, GU = `mxgraph/src/util/mxGuide.js`. Line numbers are approximate.
 - **Toggle modifier:** in draw.io, "toggle" means Cmd (macOS) or Ctrl (others) **or Shift** (G:1393, mxG:9181). Below, "Shift/Cmd" means either.

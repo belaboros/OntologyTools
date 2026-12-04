@@ -1,6 +1,6 @@
 // Markdown text to an mdast syntax tree (CommonMark plus GFM tables), with caller-marked ranges kept as
 // slots: each range becomes U+E000, its slot number, U+E001. Markdown gives those private-use characters
-// no meaning, so a slot survives wherever it sits (plan 0009, ADR-0005).
+// no meaning, so a slot survives wherever it sits (plan 0009, ADR-1005).
 import type { Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";

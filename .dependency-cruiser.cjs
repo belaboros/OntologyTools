@@ -1,4 +1,4 @@
-// Boundary and cycle rules for js-ts (ADR-0019), built when this file loads from the
+// Boundary and cycle rules for js-ts (ADR-1019), built when this file loads from the
 // components.json files at both levels (ADR-0010, ADR-0011, ADR-0015), so they can never drift:
 //   system level: no app -> other app, no library -> app, a unit -> only the libraries in its
 //                 mayDependOn and only through their `public` entry points;

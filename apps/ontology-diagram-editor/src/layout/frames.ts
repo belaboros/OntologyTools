@@ -1,4 +1,4 @@
-// Frame-aware layout edits (spec 0006 FR-9, FR-10; ADR-0008). A frame's box is its owner's entry in
+// Frame-aware layout edits (spec 0006 FR-9, FR-10; ADR-1008). A frame's box is its owner's entry in
 // `Layout.nodes`. A frame context holds the frame tree and each frame's label width, measured by
 // the caller (layout-editing never measures text), and the design guide's frame values (padding,
 // label band, empty size; spec 0007 FR-2). Every function is a pure Layout -> Layout edit:

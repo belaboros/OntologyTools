@@ -1,4 +1,4 @@
-// Copy for draw.io (spec 0003 FR-4, FR-5, FR-9, FR-15, FR-16; ADR-0006): what to copy (session),
+// Copy for draw.io (spec 0003 FR-4, FR-5, FR-9, FR-15, FR-16; ADR-1006): what to copy (session),
 // the draw.io XML (drawio-export), one writeText, and the message to show. The XML is built and
 // writeText is called before any await, so the browser still sees the click or key press.
 import type { DesignGuide } from "../../guide/index.ts";

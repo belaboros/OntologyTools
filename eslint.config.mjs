@@ -1,4 +1,4 @@
-// Repo-wide ESLint config for js-ts (ADR-0019). Thresholds come from docs/architecture/metrics/README.md
+// Repo-wide ESLint config for js-ts (ADR-1019). Thresholds come from docs/architecture/metrics/README.md
 // (CC: warn above 10, fail above 15); changing them needs an ADR.
 import js from "@eslint/js";
 import security from "eslint-plugin-security";
@@ -41,7 +41,7 @@ export default tseslint.config(
   },
   {
     // TypeScript types the keys of arrays and records, so detect-object-injection would flag every
-    // typed index (noise that hides real warnings); it stays on for plain JavaScript (ADR-0019).
+    // typed index (noise that hides real warnings); it stays on for plain JavaScript (ADR-1019).
     files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
     rules: { "security/detect-object-injection": "off" },
   },

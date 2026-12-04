@@ -1,6 +1,6 @@
 # draw.io paste reference for spec 0003
 
-- **Reference:** draw.io **desktop app v32.7.4 for macOS** (GitHub `jgraph/drawio-desktop`, release `v32.7.4`, 2026-11-17, marked *Latest* on 2026-11-30), default settings. It bundles the draw.io web app source of tag `jgraph/drawio` `v32.7.4`. Spec 0003 "Reference draw.io version"; [ontology-diagram-editor/ADR-0006](../../architecture/adr/0006-copy-for-drawio-as-generated-graph-model-xml.md).
+- **Reference:** draw.io **desktop app v32.7.4 for macOS** (GitHub `jgraph/drawio-desktop`, release `v32.7.4`, 2026-11-17, marked *Latest* on 2026-11-30), default settings. It bundles the draw.io web app source of tag `jgraph/drawio` `v32.7.4`. Spec 0003 "Reference draw.io version"; [ontology-diagram-editor/ADR-1006](../../architecture/adr/1006-copy-for-drawio-as-generated-graph-model-xml.md).
 - **Status:** drafted 2026-11-30 by `/plan` from the v32.7.4 source and from exports with the v32.7.4 command line (see "Checked with the CLI"). Not yet pasted by hand: that is the manual check at the end (task T13). A later mismatch with v32.7.4 is a bug: correct this file and the code.
 - **Source abbreviations** (paths under `src/main/webapp/js/`): DUI = `diagramly/EditorUi.js`, UI = `grapheditor/EditorUi.js`. Line numbers are approximate.
 

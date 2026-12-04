@@ -123,7 +123,7 @@ test("AC-10: adding :level 1 on disk draws and routes the edge, nodes unmoved, '
   await expect(nodeLocator(page, `${H}LAB`)).toBeVisible();
 });
 
-test("AC-15: .ttl sha256 unchanged; layout file format and its current version (2 since spec 0006, ADR-0007)", async ({ page, app, root }) => {
+test("AC-15: .ttl sha256 unchanged; layout file format and its current version (2 since spec 0006, ADR-1007)", async ({ page, app, root }) => {
   const ttl = join(root, FILE);
   const hash = sha256(ttl);
   await openWithCli(page, app, FILE);

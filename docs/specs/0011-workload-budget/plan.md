@@ -8,8 +8,8 @@
 There are four deliverables. None touches an app.
 
 1. **The model.** `acme-analytical-platform-v3.owl.ttl` is edited in place. A new section `Workload budgets` goes at the end of the file, after `:validTo`. It holds every new element, plus the new restrictions on `:LAB_to_DEV`, `:DEV_to_ACC`, `:ACC_to_PRD` and `:Approval1` as separate `rdfs:subClassOf` statements, so the blocks of the steps and approvals, and the user's uncommitted labels and definitions, are not touched. Five existing statements change, in place: the definition of `:Budget`, the scopeNotes of `:LAB` and `:CollectiveLabBudget`, and the domain and definition of `:validFrom` and `:validTo`. The Turtle is below.
-2. **The structural check (FR-10).** `tools/ontology/check-workload-budget.mjs` checks AC-1 … AC-8 against v3. It prints `PASS AC-n` or `FAIL AC-n: …` and exits 0 only when every check passes (the ADR-0020 pattern, as `check-departments.mjs`). The generic helpers of `check-departments.mjs` (prefixes, term helpers, triple and restriction matchers, the PASS/FAIL runner) move into a new shared module `tools/ontology/acme-check.mjs`, so the two checks do not duplicate about 150 lines. `check-departments.mjs` then gets the FR-4 change: `:validFrom` and `:validTo` have the domain `:Budget`, and its "no amount" check accepts `:paysForResource`, as FR-10 asks.
-3. **The UAT (FR-11, FR-12).** `UAT/uat-0011-workload-budget.yaml` (golden format, `# ontology:` first line), a row and its commands in `UAT/README.md`, and `tools/ontology/uat-0011.test.mjs`. As for 0010, the test starts the domain-ai-expert eval command with `--offline` (root ADR-0022). The helpers both UAT tests need (run offline, split a UAT file into items) move into `tools/ontology/uat-offline.mjs`. `20_run_all_UAT.sh` picks up the new file by itself.
+2. **The structural check (FR-10).** `tools/ontology/check-workload-budget.mjs` checks AC-1 … AC-8 against v3. It prints `PASS AC-n` or `FAIL AC-n: …` and exits 0 only when every check passes (the ADR-1020 pattern, as `check-departments.mjs`). The generic helpers of `check-departments.mjs` (prefixes, term helpers, triple and restriction matchers, the PASS/FAIL runner) move into a new shared module `tools/ontology/acme-check.mjs`, so the two checks do not duplicate about 150 lines. `check-departments.mjs` then gets the FR-4 change: `:validFrom` and `:validTo` have the domain `:Budget`, and its "no amount" check accepts `:paysForResource`, as FR-10 asks.
+3. **The UAT (FR-11, FR-12).** `UAT/uat-0011-workload-budget.yaml` (golden format, `# ontology:` first line), a row and its commands in `UAT/README.md`, and `tools/ontology/uat-0011.test.mjs`. As for 0010, the test starts the domain-ai-expert eval command with `--offline` (root ADR-1022). The helpers both UAT tests need (run offline, split a UAT file into items) move into `tools/ontology/uat-offline.mjs`. `20_run_all_UAT.sh` picks up the new file by itself.
 4. **Docs.** `tools/ontology/README.md`, the root `CLAUDE.md` Conventions, the root `package.json` script `check:workload-budget`, and a dated note on FR-7 of spec 0010 that FR-4 here supersedes its domain of `:validFrom` / `:validTo`.
 
 **Reasoner findings during planning (idea Q22).** The spec first defined `:FundedPlatformResource` ≡ `:PlatformResource` ⊓ (`:hasWorkloadBudget` some `:WorkloadBudget`). The domain-ai-expert reasoner has no intersection rules (cls-int1, cls-int2), so a scratch run of the app's `--offline` check on a draft of the model gave Unknown for every inference through that class. The spec now uses the restriction form: ⊑ `:PlatformResource` and ≡ (`:hasWorkloadBudget` some `:WorkloadBudget`). This is the same class, because `:hasWorkloadBudget` links only PlatformResources (the inverse of `:paysForResource`, whose range is `:PlatformResource`). The scratch run on the draft (`given` → `claim`):
@@ -172,14 +172,14 @@ The statements' `requiredIris` are the IRIs of their reference (for S5: `:LAB_to
 
 ## Architecture impact
 - **System level** (root `docs/architecture/components.json`, then `tools/monorepo/system-map.sh`):
-  - apps / libraries / datasets added: none. `UAT/` stays committed data, not a registered dataset (ADR-0022).
+  - apps / libraries / datasets added: none. `UAT/` stays committed data, not a registered dataset (ADR-1022).
   - new `reads` / `writes` / `mayDependOn` edges: none.
   - dataset contract changes: none.
   - base environment variables added or changed: none.
   - `system-map.sh` is run to confirm that nothing changed.
 - **App level:** no app is changed. The domain-ai-expert is used only through its existing `--offline` and live eval command.
-- **Components added/changed:** none. `tools/` is repo tooling, not a component (ADR-0020). `npm run lint:deps` checks the new imports for cycles: `check-*.mjs → acme-check.mjs → turtle.mjs`, and `uat-*.test.mjs → uat-offline.mjs`.
-- **ADRs:** none. The model choices are data decisions recorded in the spec and the idea's Q&A log (Q22, Q23). The new shared modules follow ADR-0020 ("sharing helpers through `tools/ontology/`").
+- **Components added/changed:** none. `tools/` is repo tooling, not a component (ADR-1020). `npm run lint:deps` checks the new imports for cycles: `check-*.mjs → acme-check.mjs → turtle.mjs`, and `uat-*.test.mjs → uat-offline.mjs`.
+- **ADRs:** none. The model choices are data decisions recorded in the spec and the idea's Q&A log (Q22, Q23). The new shared modules follow ADR-1020 ("sharing helpers through `tools/ontology/`").
 - **App environment variables:** none.
 - **New languages:** none (`.mjs`, Turtle and YAML are registered).
 
@@ -209,6 +209,6 @@ All of these also run in `npm test` at the root, and `npm run lint` and `npm run
 - **Diagram layout files (`*.L1–L4.json`)** do not place the new nodes. → Out of scope, as in spec 0010. The editor places unknown nodes itself.
 
 ## Out of scope for this plan
-- Moving `tools/ontology/turtle.mjs` and `acme-check.mjs` into a library (ADR-0020's follow-up, deferred again). Every user is still in `tools/ontology/`, and no app or library needs them. If an app ever does, record the move with `/adr`.
+- Moving `tools/ontology/turtle.mjs` and `acme-check.mjs` into a library (ADR-1020's follow-up, deferred again). Every user is still in `tools/ontology/`, and no app or library needs them. If an app ever does, record the move with `/adr`.
 - Intersection rules in the domain-ai-expert reasoner (idea Q22).
 - Recording the live UAT run as replay fixtures, changes to the diagram editor or the layout files, and a new ontology version.

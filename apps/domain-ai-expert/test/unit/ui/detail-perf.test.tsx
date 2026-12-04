@@ -5,6 +5,7 @@ import type { AnswerEvent, CitationDto } from "../../../src/api/index.ts";
 import { Answer } from "../../../src/ui/components/Answer.tsx";
 import { DetailContext } from "../../../src/ui/detail.ts";
 import type { DetailLevel } from "../../../src/ui/settings.ts";
+import { budget } from "../../support/perf-budget.ts";
 
 afterEach(cleanup);
 
@@ -52,6 +53,6 @@ describe("detail level performance (spec 0009, AC-21)", () => {
       times.push(performance.now() - t0);
     }
     expect(screen.getAllByTestId("chip")[0]!.querySelector(".chip-triple")).toBeTruthy();
-    expect(Math.max(...times)).toBeLessThan(100);
+    expect(Math.max(...times)).toBeLessThan(budget(100)); // ×PERF_BUDGET_FACTOR in CI (ADR-1023)
   });
 });

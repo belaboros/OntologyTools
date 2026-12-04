@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Merge/render step of /arch-metrics (ADR-0019), language-independent.
+// Merge/render step of /arch-metrics (ADR-1019), language-independent.
 // Usage: node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...
 // Merges the collectors' snapshots of one level (sums per component, unions edges, recomputes I,
 // cycles, SDP and the result), then writes <metrics-dir>/history/<date>.json, <metrics-dir>/latest.md

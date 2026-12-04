@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks acme-analytical-platform-v3.owl.ttl against spec 0010 (docs/specs/0010-departments-and-lab-budget),
-// one function per acceptance criterion AC-1 … AC-9 (ADR-0020). It checks structure, IRIs, the two synonyms
+// one function per acceptance criterion AC-1 … AC-9 (ADR-1020). It checks structure, IRIs, the two synonyms
 // and that the scope notes exist, never the wording of labels, definitions or scope notes (FR-10).
 // Spec 0011 FR-4 supersedes spec 0010 FR-7 on the domain of :validFrom and :validTo (now :Budget), and spec 0011
 // FR-2 adds :paysForResource on budgets, so AC-7 checks those (docs/specs/0011-workload-budget).

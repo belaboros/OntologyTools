@@ -1,5 +1,5 @@
 # Test guide: variant-b with orthogonal lines (spec 0007 FR-6).
-# Design guide "variant-b" (spec 0007, plan 0007, ADR-0010).
+# Design guide "variant-b" (spec 0007, plan 0007, ADR-1010).
 #
 # Variant B of docs/research/02_ProductionizationProcessAlternatives: pill-shaped individuals with
 # their name and type on two lines, square classes, light fills, and straight lines in the colour of

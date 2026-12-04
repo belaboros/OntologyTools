@@ -1,4 +1,4 @@
-// Builds dependency-cruiser `forbidden` rules from the components.json files (ADR-0019).
+// Builds dependency-cruiser `forbidden` rules from the components.json files (ADR-1019).
 // Shared by .dependency-cruiser.cjs and the metrics collector, so both read the same boundaries.
 const fs = require("node:fs");
 const path = require("node:path");

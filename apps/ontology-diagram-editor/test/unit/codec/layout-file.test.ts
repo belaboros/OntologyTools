@@ -15,7 +15,7 @@ const layout: Layout = {
   },
 };
 
-describe("layout file (FR-15, AC-26; v2 per spec 0006 ADR-0007)", () => {
+describe("layout file (FR-15, AC-26; v2 per spec 0006 ADR-1007)", () => {
   const text = serializeLayout(layout);
 
   it("has format, version, IRI keys", () => {

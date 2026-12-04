@@ -1,9 +1,9 @@
-// Merge a saved (or in-memory) layout with a possibly changed graph (FR-18, ADR-0003): keep what
+// Merge a saved (or in-memory) layout with a possibly changed graph (FR-18, ADR-1003): keep what
 // still exists, resize boxes to the design guide's size for their text (spec 0007 FR-10), fit the
 // kept routes to their boxes keeping their bend points,
 // place new elements without moving others, and count what is new and what was removed. An entry is
 // kept only if its kind still matches (a frame box for a frame, a plain box for a shape; spec 0006
-// FR-12, ADR-0007); otherwise it counts as removed and the element is placed as new. Frames are
+// FR-12, ADR-1007); otherwise it counts as removed and the element is placed as new. Frames are
 // never resized to their label.
 import { EMPTY_FRAME_TREE, type DiagramGraph, type FrameTree, type Layout } from "../model/index.ts";
 import type { DesignGuide } from "../guide/index.ts";

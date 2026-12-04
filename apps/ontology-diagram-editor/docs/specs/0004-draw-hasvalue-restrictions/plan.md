@@ -18,7 +18,7 @@ A marked hasValue restriction becomes one more **edge kind, `value`**, made by t
 3. **Look** (FR-5): the edge gets class `edge-value` and the open arrow, like `edge-some` / `edge-only`, neither of which has its own CSS rule, so screen and SVG export look the same with no style change. The draw.io style table gets `value: ""` (common connector style only, like `some` / `only`); `satisfies Record<EdgeKind, string>` makes the compiler demand it.
 4. **Details panel** (`app-shell`): a new section **"hasValue restrictions"** lists the element's `valueRestrictions`: `<property label> value <value label>` and either `Level N (name)` (marked) or `Not drawn. Add a level value to this restriction (e.g. :level 1) to draw it.` (unmarked) (FR-10, AC-12). When a `value` edge is selected, the panel shows, above the restricted element's details, a short list: Property, Value, Restricted element, Restriction level (FR-8, AC-9).
 
-**Layout file**: hasValue edges are keyed like every edge, `<kind> <subject> <predicate> <object>` (ADR-0003/ADR-0004). The kind is the first part of the key, so `value S P O` can never collide with `assertion S P O` or `property S P O` (edge case "assertion and hasValue with the same triple"). The key grammar, the file structure and `LAYOUT_VERSION` (1) do not change; a new kind value is a new key, not a new format (AC-15).
+**Layout file**: hasValue edges are keyed like every edge, `<kind> <subject> <predicate> <object>` (ADR-1003/ADR-1004). The kind is the first part of the key, so `value S P O` can never collide with `assertion S P O` or `property S P O` (edge case "assertion and hasValue with the same triple"). The key grammar, the file structure and `LAYOUT_VERSION` (1) do not change; a new kind value is a new key, not a new format (AC-15).
 
 **Determinism**: the edge key and level use only IRIs and literal values, never blank-node ids, and the min-merge is order-independent; edges are already sorted by key, and `valueRestrictions` are sorted by (property, value) (AC-13).
 
@@ -102,7 +102,7 @@ export function handleHasValue(build: Build, subject: string, restriction: Term)
 ## Architecture impact
 - **System level:** none. No app, library or dataset added; no `reads`/`writes`/`mayDependOn` edges; no contract change; no base env variable. `tools/monorepo/system-map.sh` stays green.
 - **App level:** `components.json` and `architecture.md` unchanged. No component added; responsibilities stay true as written (ontology-reader "reads Turtle text into the drawable graph with each element's level, its element details …"; drawio-export, app-shell unchanged in scope). No new dependency between components.
-- **ADRs:** none. The layout key grammar of ADR-0003/ADR-0004 already has an open `<kind>` part; a new kind value is not a format change, so no version bump and no ADR (app rule on `document-codec`). The marker and filter design is a spec decision (Q6) recorded in the spec.
+- **ADRs:** none. The layout key grammar of ADR-1003/ADR-1004 already has an open `<kind>` part; a new kind value is not a format change, so no version bump and no ADR (app rule on `document-codec`). The marker and filter design is a spec decision (Q6) recorded in the spec.
 - **App environment variables:** none.
 - **New languages:** none.
 - **Earlier specs:** pointers to this spec added next to spec 0001 FR-6 / AC-6 and spec 0003 FR-13 (done with this plan).

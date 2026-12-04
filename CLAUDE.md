@@ -25,11 +25,11 @@ Two levels (ADR-0011): the root describes the **system**, `apps/<app>/` describe
 | [docs/templates/](docs/templates/) | Templates for ideas, specs, plans, tasks and ADRs (both levels) |
 | [tools/env/with-env.sh](tools/env/with-env.sh) | Runs a command with the layered environment of an app |
 | [tools/monorepo/](tools/monorepo/) | `new.sh` (scaffold apps, libraries, datasets) and `system-map.sh` (check rules, render the system map) |
-| [tools/quality/](tools/quality/) | Language registry and quality-gate hooks |
-| [.pre-commit-config.yaml](.pre-commit-config.yaml), [.github/workflows/security.yml](.github/workflows/security.yml) | Security and quality checks, run locally and in CI (ADR-0008) |
+| [tools/quality/](tools/quality/) | Language registry, quality-gate hooks and the tools guard (`require-tools.sh`, ADR-0019) |
+| [.pre-commit-config.yaml](.pre-commit-config.yaml), [.github/workflows/security.yml](.github/workflows/security.yml) | Security and quality checks, run locally and in CI (ADR-0008). The pre-commit config is the one gate for every language; CI runs it in the `Pre-commit hooks (all files)` job (ADR-0019) |
 | [tools/bootstrap-github.sh](tools/bootstrap-github.sh) | Applies branch protection and GitHub security settings (ADR-0009) |
 | [tools/git/protect-main-branch.sh](tools/git/protect-main-branch.sh) | Hook that blocks deleting the `main` branch (ADR-0017) |
-| [tools/sessions/](tools/sessions/) | `save-session.sh`, run by `/save-claude-chat-session [name]` and the `SessionEnd` hook; saves each session once (ADR-0014) |
+| [tools/sessions/](tools/sessions/) | `save-session.sh`, run by the `SessionEnd` hook, which asks whether to save; save on demand with `/bb-session-tools:save-chat-history [name]` (ADR-0014, ADR-0018) |
 
 ## How we work: specification-driven development
 
@@ -43,10 +43,10 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
       ──/review-spec──▶ independent check + metrics snapshot
 ```
 
-- `NNNN` is shared: idea `0003` becomes spec `0003-*`, wherever it lives. Root ADRs and each app's ADRs have their own numbering.
+- `NNNN` is shared: idea `0003` becomes spec `0003-*`, wherever it lives. ADRs `0001`–`0999` come from the template (only `copier update` changes them); the project's own ADRs, root and each app, are numbered separately from `1000` up (ADR-0020).
 - **Scope** of an idea is `system` (several apps, libraries, shared data, repo tooling) or one app. `/spec` decides it with the user and records it in the idea and the spec.
 - Run each stage in a **fresh session** (`/clear`), so the files carry the context instead of the chat history.
-- Other skills: `/scaffold` creates an app, library or dataset; `/adr` records a decision; `/arch-metrics` computes and stores metrics; `/add-language` sets up the quality gate for a new programming language; `/commit-push-merge-feature-branch [message]` commits everything, pushes, merges the feature branch into `main` through a PR once its checks pass, and deletes the branch (ADR-0017).
+- Other skills: `/scaffold` creates an app, library or dataset; `/adr` records a decision; `/arch-metrics` computes and stores metrics; `/add-language` sets up the quality gate for a new programming language; `/bb-git-workflow:commit-push-pr-merge [message]` (from the bb-git-workflow plugin) commits everything, pushes, merges the feature branch into `main` through a PR once its checks pass, and deletes the branch (ADR-0017).
 
 ## Rules
 
@@ -64,20 +64,22 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
 
 ## Conventions
 
-- After cloning: `brew install gitleaks pre-commit jq && pre-commit install`, then `cp .env.example .env` and fill it in. Check an app's environment: `tools/env/with-env.sh <app> --check`. Run every check: `pre-commit run --all-files`.
+- After cloning: `brew install gitleaks pre-commit jq && pre-commit install`, plus the install command of each registered language (below), then `cp .env.example .env` and fill it in. Check an app's environment: `tools/env/with-env.sh <app> --check`. Run every check: `pre-commit run --all-files`.
 - GitHub protection (once, after the first push): `tools/bootstrap-github.sh`.
 - This project was generated from [sdd-template-for-monorepo-with-claude](https://github.com/belaboros/sdd-template-for-monorepo-with-claude). Pull template improvements with `copier update --trust` on a clean branch, and review the diff. Never edit `.copier-answers.yml` by hand.
 - Names of apps, libraries and datasets are kebab-case. Dates are absolute (`YYYY-MM-DD`). Diagrams are Mermaid in Markdown (ADR-0004).
 - Tech stack, build, test, lint and metrics commands: repo-wide ones below, per-app ones in `apps/<app>/CLAUDE.md`.
-- **js-ts** (TypeScript/JavaScript, ADR-0019): npm workspaces (`apps/*`, `libs/*`), one root `package-lock.json`. Run from the repo root:
-  - Install: `npm install`
+- **js-ts** (TypeScript/JavaScript, ADR-1019): npm workspaces (`apps/*`, `libs/*`), one root `package-lock.json`. Run from the repo root:
+  - Install: `npm ci` (the `js-ts-tools` pre-commit hook stops a commit with this command when the tools are missing or older than `package-lock.json`)
+  - The gate is `.pre-commit-config.yaml`; CI runs it in the `Pre-commit hooks (all files)` job of `security.yml`, with Node set up (template ADR-0019, spec 0012)
   - Lint + complexity (ESLint; CC warn > 10, fail > 15): `npm run lint:eslint`
   - Boundaries + cycles (dependency-cruiser, rules built from both `components.json` levels): `npm run lint:deps`
-  - Both: `npm run lint` · Type check every workspace: `npm run typecheck` · Unit tests of every workspace: `npm test`
+  - Both: `npm run lint` · Type check every workspace: `npm run typecheck` · Unit tests of every workspace: `npm run test:workspaces` · Everything (workspaces, then `test:tools`, even if the first fails): `npm test`
   - Dependency audit: `npm run audit`
   - Metrics for one level: `node tools/quality/js-ts/metrics.mjs <components.json>`; merge and render: `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...`
-  - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-0020)
+  - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-1020)
+  - Speed limits in unit tests: write them as `budget(ms)` from the app's `test/support/perf-budget.ts`; CI multiplies them by `PERF_BUDGET_FACTOR` (ADR-1023)
   - Check the ACME ontology v4 against spec 0005: `npm run check:promotion-steps [-- --v4 <file>]` (plan 0005)
-  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-0022)
+  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-1022)
   - Check the ACME ontology v3 against spec 0011 (WorkloadBudget): `npm run check:workload-budget [-- --v3 <file>]` (plan 0011). Its UAT set is in the same folder
   - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.

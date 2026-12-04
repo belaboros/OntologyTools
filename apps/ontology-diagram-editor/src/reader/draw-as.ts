@@ -2,7 +2,7 @@
 // local name is `drawAs`, with a plain string literal value (xsd:string, no language tag) that is
 // exactly `container` or `container-and-domain`. It marks frame-link candidates (`frameLink`) on
 // assertion, property and type edges here, and on some/only edges in restrictions.ts. The reader
-// decides no frames; visibleGraph does (ADR-0008).
+// decides no frames; visibleGraph does (ADR-1008).
 import type { Literal as N3Literal } from "n3";
 import type { DiagramEdge } from "../model/index.ts";
 import type { Build } from "./build.ts";

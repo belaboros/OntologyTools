@@ -1,4 +1,4 @@
-// check_statement (FR-11, domain-ai-expert/ADR-0003): turns the model's parts in the notation into
+// check_statement (FR-11, domain-ai-expert/ADR-1003): turns the model's parts in the notation into
 // hypothesis triples and returns the reasoner's verdicts. The model only splits and phrases; it never
 // decides a verdict.
 import { canonicalExpr, canonicalTerm, FRESH_PREFIX, isBlank, parseTriple, type Expr, type Triple } from "../graph/index.ts";

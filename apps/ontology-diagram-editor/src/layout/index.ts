@@ -1,5 +1,5 @@
 // Public entry point of layout-editing: Layout -> Layout edits that keep every route valid for the
-// guide's line shape (node, group, frame, segment and label moves, frame resizes; ADR-0011), and
+// guide's line shape (node, group, frame, segment and label moves, frame resizes; ADR-1011), and
 // simple straight or orthogonal routes.
 export { loopRoute, normaliseRoute, routeBetween } from "./route.ts";
 export { straightRoute } from "./straight.ts";

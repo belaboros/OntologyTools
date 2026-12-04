@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// js-ts metrics collector (ADR-0019). Usage: node tools/quality/js-ts/metrics.mjs <components.json>
+// js-ts metrics collector (ADR-1019). Usage: node tools/quality/js-ts/metrics.mjs <components.json>
 // Prints the snapshot JSON of docs/architecture/metrics/README.md for that level: the root file gives
 // the system level (apps and libraries), apps/<app>/docs/architecture/components.json the app level.
 import { execFileSync } from "node:child_process";
