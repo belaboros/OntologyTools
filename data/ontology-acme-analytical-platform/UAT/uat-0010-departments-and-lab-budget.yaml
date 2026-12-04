@@ -59,7 +59,7 @@
   requiredIris: [":PlatformDepartment", ":CollectiveLabBudget"]
 - id: S4-product-team-in-product-department
   kind: statement
-  input: A ProductTeam belongs to a ProductDepartment.
+  input: The Department that a ProductTeam belongs to is a ProductDepartment.
   expect: { overall: "True", parts: ["True"] }
   reference:
     - given: ["_:t a :ProductTeam", "_:t :belongsToDepartment _:d"]

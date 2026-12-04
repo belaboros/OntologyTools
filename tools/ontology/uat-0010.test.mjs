@@ -25,7 +25,7 @@ const STATEMENTS = [
   { id: "S1-platform-team-is-product-team", input: "A PlatformTeam is a ProductTeam.", overall: "False" },
   { id: "S2-product-team-in-analytical", input: "A ProductTeam can belong to the AnalyticalDepartment.", overall: "False" },
   { id: "S3-platform-department-lab-budget", input: "A PlatformDepartment can hold a CollectiveLabBudget.", overall: "False" },
-  { id: "S4-product-team-in-product-department", input: "A ProductTeam belongs to a ProductDepartment.", overall: "True" },
+  { id: "S4-product-team-in-product-department", input: "The Department that a ProductTeam belongs to is a ProductDepartment.", overall: "True" },
 ];
 
 describe("UAT 0010 offline (AC-11, AC-12)", () => {

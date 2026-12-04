@@ -9,19 +9,12 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ROOT, baselineSubjectsKept, exactObjects, iri, listIsExactly, missingRestrictions, missingTriples,
-  restrictionLevelFailures, runChecks, short,
+  ROOT, baselineSubjectsKept, disjointGroup, exactObjects, iri, missingRestrictions, missingTriples,
+  restrictionLevelFailures, runChecks, short, unionSuperClass,
 } from "./acme-check.mjs";
 
 /** The named subjects of v3 at commit 689b1f0, before spec 0010 (plan 0010, AC-1). */
 const BASELINE = path.join(ROOT, "tools/ontology/fixtures/acme-v3-subjects-689b1f0.json");
-
-/** Checks that one owl:AllDisjointClasses has exactly the `members`. */
-function disjointGroup(store, members) {
-  const groups = store.getSubjects(iri("rdf:type"), iri("owl:AllDisjointClasses"), null);
-  const found = groups.some((g) => store.getObjects(g, iri("owl:members"), null).some((l) => listIsExactly(store, l, members)));
-  return found ? [] : [`no owl:AllDisjointClasses with exactly the members ( ${members.join(" ")} )`];
-}
 
 /**
  * The restrictions of spec 0010: the class they restrict, the property, the other triples of the
@@ -58,13 +51,6 @@ function userDefinitionsKept(store) {
 function checkKeptAc1(ctx) {
   if (!ctx.v3) return ctx.loadErrors;
   return [...baselineSubjectsKept(ctx.v3, BASELINE, "the first version"), ...userDefinitionsKept(ctx.v3)];
-}
-
-/** Checks that `cls` has a super-class whose owl:unionOf is exactly `members`. */
-function unionSuperClass(store, cls, members) {
-  const supers = store.getObjects(iri(cls), iri("rdfs:subClassOf"), null).filter((s) => s.termType === "BlankNode");
-  const found = supers.some((s) => store.getObjects(s, iri("owl:unionOf"), null).some((l) => listIsExactly(store, l, members)));
-  return found ? [] : [`${cls} is not a sub-class of an owl:unionOf ( ${members.join(" ")} )`];
 }
 
 /** AC-2 (FR-2): Team, its two disjoint kinds, and the covering axiom. */

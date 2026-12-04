@@ -20,3 +20,4 @@ This table indexes **every** spec, at both levels.
 | [0010](0010-departments-and-lab-budget/spec.md) | Departments, team membership and the CollectiveLabBudget in the ACME ontology | system | implemented; [plan](0010-departments-and-lab-budget/plan.md) implemented |
 | [0011](0011-workload-budget/spec.md) | WorkloadBudget: per-period budget to run PlatformResources in DEV, ACC and PRD (and optionally LAB) | system | approved; [plan](0011-workload-budget/plan.md) approved |
 | [0012](0012-fix-ci-pre-commit-job/spec.md) | One green, enforced quality gate: the CI pre-commit job runs every js-ts check | system | implemented (reviewed 2026-12-04); [plan](0012-fix-ci-pre-commit-job/plan.md) done |
+| [0013](0013-personal-engineer-budget/spec.md) | PersonalEngineerBudget: a per-person LAB budget for self-education and experimentation | system | implemented; [plan](0013-personal-engineer-budget/plan.md) approved |

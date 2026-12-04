@@ -82,4 +82,5 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
   - Check the ACME ontology v4 against spec 0005: `npm run check:promotion-steps [-- --v4 <file>]` (plan 0005)
   - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-1022)
   - Check the ACME ontology v3 against spec 0011 (WorkloadBudget): `npm run check:workload-budget [-- --v3 <file>]` (plan 0011). Its UAT set is in the same folder
+  - Check the ACME ontology v3 against spec 0013 (PersonalEngineerBudget): `npm run check:personal-engineer-budget [-- --v3 <file>]` (plan 0013). Its UAT set is in the same folder
   - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.
