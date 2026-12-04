@@ -66,7 +66,7 @@
 # Generic ownership relation (reused by PlatformService and PlatformResource)
 :ownedBy a owl:ObjectProperty ;
     rdfs:label "owned by"@en ;
-    skos:definition "The team that is accountable for an element."@en ;
+    skos:definition "Who is accountable for an element: a team, or, for a PersonalPlatformResource, the Engineer who created it."@en ;
     owl:inverseOf :owns ;
     :level 1 ;
     :status :DRAFT .
@@ -105,9 +105,9 @@
 
 :createdBy a owl:ObjectProperty ;
     rdfs:label "created by"@en ;
-    skos:definition "The ProductTeam that created a PlatformResource."@en ;
+    skos:definition "Who created a PlatformResource: a ProductTeam for a TeamPlatformResource, an Engineer for a PersonalPlatformResource."@en ;
     rdfs:domain :PlatformResource ;
-    rdfs:range :ProductTeam ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( :ProductTeam :Engineer ) ] ;
     owl:inverseOf :creates ;
     :level 1 ;
     :status :DRAFT .
@@ -169,21 +169,11 @@
 
 :PlatformResource a owl:Class ;
     rdfs:label "PlatformResource"@en ;
-    skos:definition "An analytical product resource created by a ProductTeam via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by a Product team, i.e. the users of the platform."@en ;
+    skos:definition "An analytical product resource created via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by its users. Every PlatformResource is either a TeamPlatformResource, created and owned by one ProductTeam, or a PersonalPlatformResource, created and owned by one Engineer; never both."@en ;
     # 3. Every PlatformResource is created via one or more PlatformServices
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty :createdWith ;
           owl:someValuesFrom :PlatformService ] ,
-        # 5. Every PlatformResource is created by and owned by a ProductTeam
-        #    (exactly one: a PlatformResource cannot be owned by multiple ProductTeams)
-        [ a owl:Restriction ;
-          owl:onProperty :createdBy ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-          owl:onClass :ProductTeam ] ,
-        [ a owl:Restriction ;
-          owl:onProperty :ownedBy ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-          owl:onClass :ProductTeam ] ,
         # 6. Every PlatformResource is created in the LAB environment
         [ a owl:Restriction ;
           owl:onProperty :createdIn ;
@@ -250,7 +240,7 @@
     rdfs:label "LAB"@en ;
     # Synonym: "experimentation" names using LAB to create/use PlatformResources (not a separate concept)
     skos:altLabel "experimentation"@en ;
-    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived. These rules apply to the PlatformResources in LAB that are not paid by a WorkloadBudget. A PlatformResource that has a WorkloadBudget, for example because it needs more than the CollectiveLabBudget allows, is paid only from its WorkloadBudget in LAB: it keeps running when the CollectiveLabBudget is at 0, and it stops when its WorkloadBudget runs out."@en ;
+    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived. These rules apply to the PlatformResources in LAB that are not paid by a WorkloadBudget. A PlatformResource that has a WorkloadBudget, for example because it needs more than the CollectiveLabBudget allows, is paid only from its WorkloadBudget in LAB: it keeps running when the CollectiveLabBudget is at 0, and it stops when its WorkloadBudget runs out. PersonalPlatformResources are not paid by the CollectiveLabBudget either: the PersonalEngineerBudget of the Engineer who owns one pays for it, so it keeps running when the CollectiveLabBudget is at 0 and stops when that PersonalEngineerBudget runs out."@en ;
     skos:definition "The LAB environment can be used for experimentation and fast prototyping. This is the environment where new PlatformResources are created either manually or by automation. ProductTeams and individual developers can use it as long as there is a positive balance provided by their department."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
@@ -522,7 +512,7 @@
 # Budgets. Instances are created periodically in operational systems and are not part of this ontology.
 :Budget a owl:Class ;
     rdfs:label "Budget"@en ;
-    skos:definition "Money a Department provides to pay for its teams' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. There are two: CollectiveLabBudget, which a ProductDepartment shares among its ProductTeams to pay for experimentation in LAB, and WorkloadBudget, which pays for running PlatformResources in DEV, ACC and PRD, and in LAB too. More kinds may follow, and any kind of Department may hold them."@en ;
+    skos:definition "Money a Department provides to pay for its teams' or its engineers' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. There are three: CollectiveLabBudget, which a ProductDepartment shares among its ProductTeams to pay for experimentation in LAB; WorkloadBudget, which pays for running PlatformResources in DEV, ACC and PRD, and in LAB too; and PersonalEngineerBudget, which any kind of Department may give to one of its Engineers to pay for that Engineer's own PersonalPlatformResources in LAB. More kinds may follow, and any kind of Department may hold them."@en ;
     :level 3 ; :status :CONFIRMED .
 
 :hasBudget a owl:ObjectProperty ;
@@ -557,7 +547,7 @@
     rdfs:label "CollectiveLabBudget"@en ;
     skos:altLabel "collective LAB budget"@en , "LAB budget"@en ;
     skos:definition "A quarterly Budget of one ProductDepartment, shared by all its ProductTeams, that pays for their use of the LAB environment (experimentation)."@en ;
-    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. It pays for the PlatformResources in LAB that are not paid by a WorkloadBudget: a PlatformResource that has a WorkloadBudget is paid only from that, in LAB too. A ProductTeam can experiment in LAB with PlatformResources that are not paid by a WorkloadBudget only while the CollectiveLabBudget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB with such PlatformResources. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB that are not paid by a WorkloadBudget are stopped and archived, and the department can no longer use them."@en ;
+    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. It pays for the PlatformResources in LAB that are not paid by a WorkloadBudget: a PlatformResource that has a WorkloadBudget is paid only from that, in LAB too. A ProductTeam can experiment in LAB with PlatformResources that are not paid by a WorkloadBudget only while the CollectiveLabBudget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB with such PlatformResources. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB that are not paid by a WorkloadBudget are stopped and archived, and the department can no longer use them. The CollectiveLabBudget never pays for PersonalPlatformResources: only the PersonalEngineerBudget of the Engineer who owns one pays for it."@en ;
     :level 3 ; :status :CONFIRMED .
 
 :validFrom a owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -610,7 +600,7 @@
     rdfs:subClassOf :PlatformResource ;
     owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] ;
     rdfs:label "FundedPlatformResource"@en ;
-    skos:definition "A PlatformResource that has a WorkloadBudget. Only FundedPlatformResources are promoted from LAB to DEV, from DEV to ACC and from ACC to PRD."@en ;
+    skos:definition "A TeamPlatformResource that has a WorkloadBudget. Only FundedPlatformResources are promoted from LAB to DEV, from DEV to ACC and from ACC to PRD, so a PersonalPlatformResource is never promoted."@en ;
     :level 3 ; :status :CONFIRMED .
 
 :LAB_to_DEV rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
@@ -625,3 +615,113 @@
     :level 3 ; :status :CONFIRMED .
 
 :Approval1 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :approvesWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] .
+
+#############################################################
+#############  Engineers and personal budgets   #############
+#############################################################
+# Spec 0013. Concepts and generic rules only: no engineers, budget instances, amounts, balances or periods.
+# Enforcement (stopping and deleting resources, labels on resources) is policy and automation outside the ontology.
+
+# Engineers: people in teams; never a Team.
+:Engineer a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty :worksInDepartment ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Department ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :memberOf ; owl:someValuesFrom :Team ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "Engineer"@en ;
+    skos:definition "A person at ACME who works with the AcmeAnalyticalPlatform. An Engineer works in exactly one Department and is a member of one or more Teams, of any kind."@en ;
+    skos:scopeNote "Every Team an Engineer is a member of belongs to the Engineer's own Department. The Department may give the Engineer a PersonalEngineerBudget, with which the Engineer creates PersonalPlatformResources in LAB, whatever the kind of their Teams."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Engineer :Team ) .
+
+:worksInDepartment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "works in department"@en ;
+    skos:definition "The one Department an Engineer works in."@en ;
+    rdfs:domain :Engineer ; rdfs:range :Department ;
+    owl:inverseOf :hasEngineer ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasEngineer a owl:ObjectProperty ;
+    rdfs:label "has engineer"@en ;
+    skos:definition "An Engineer who works in the Department."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of"@en ;
+    skos:definition "A Team the Engineer is a member of. An Engineer is a member of one or more Teams."@en ;
+    rdfs:domain :Engineer ; rdfs:range :Team ;
+    owl:inverseOf :hasMember ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasMember a owl:ObjectProperty ;
+    rdfs:label "has member"@en ;
+    skos:definition "An Engineer who is a member of the Team."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# PlatformResource splits into two disjoint kinds that cover it (spec 0013 FR-3, idea Q17).
+:TeamPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ,
+        [ a owl:Restriction ; owl:onProperty :createdBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductTeam ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductTeam ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "TeamPlatformResource"@en ;
+    skos:definition "A PlatformResource created by and owned by exactly one ProductTeam. Only TeamPlatformResources can be promoted out of LAB, and only once they have a WorkloadBudget (FundedPlatformResource)."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PersonalPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ,
+        [ a owl:Restriction ; owl:onProperty :createdBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paidByPersonalEngineerBudget ; owl:someValuesFrom :PersonalEngineerBudget ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "PersonalPlatformResource"@en ;
+    skos:definition "A PlatformResource that one Engineer creates and owns in LAB for self-education and experimentation, paid by that Engineer's PersonalEngineerBudget."@en ;
+    skos:scopeNote "It is created and owned by the same Engineer, who may be a member of any kind of Team, a PlatformTeam too. It stays in LAB and is never promoted: it can have no WorkloadBudget, so it is never a FundedPlatformResource. It is paid only from the PersonalEngineerBudget of the Engineer who owns it, never from the CollectiveLabBudget or a WorkloadBudget, and it carries labels or properties that identify that budget. It is not shared with other Engineers and is not handed over to a team: a ProductTeam that wants to use it copies its source code into a new TeamPlatformResource."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PlatformResource rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :TeamPlatformResource :PersonalPlatformResource ) ] .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :TeamPlatformResource :PersonalPlatformResource ) .
+
+# Only team resources are promoted (spec 0013 FR-3).
+:FundedPlatformResource rdfs:subClassOf :TeamPlatformResource .
+
+# The personal budget.
+:PersonalEngineerBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Department ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :allocatedTo ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :LAB ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "PersonalEngineerBudget"@en ;
+    skos:altLabel "LearningBudget"@en ;
+    skos:definition "A Budget that a Department gives to one of its Engineers, for one period, to learn and try new features of the platform in LAB on their own. It pays only for that Engineer's PersonalPlatformResources."@en ;
+    skos:scopeNote "Any kind of Department may give PersonalEngineerBudgets to its own Engineers. It is optional: the Department decides which Engineers get one and how much. It is for self-education and experimentation in LAB only. An Engineer has at most one PersonalEngineerBudget per period, typically a quarter; the Department may choose another period (validFrom, validTo). It pays only for the PersonalPlatformResources of the Engineer it is allocated to, and they are paid only from it, never from the CollectiveLabBudget or a WorkloadBudget. Those resources carry labels or properties that identify the budget. A balance of 0 is a hard stop: the PersonalPlatformResources it pays for are stopped at once; they start again if the Department tops the budget up, and they are deleted at the end of the period unless the Engineer has a PersonalEngineerBudget for the next period. When the Engineer leaves the Department, or gets no PersonalEngineerBudget for the next period, their PersonalPlatformResources are deleted."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# The kinds of Budget are disjoint (spec 0013 FR-6, idea Q34).
+[] a owl:AllDisjointClasses ;
+    owl:members ( :CollectiveLabBudget :WorkloadBudget :PersonalEngineerBudget ) .
+
+:allocatedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "allocated to"@en ;
+    skos:definition "The one Engineer a PersonalEngineerBudget is for."@en ;
+    rdfs:domain :PersonalEngineerBudget ; rdfs:range :Engineer ;
+    owl:inverseOf :hasPersonalEngineerBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasPersonalEngineerBudget a owl:ObjectProperty ;
+    rdfs:label "has personal engineer budget"@en ;
+    skos:definition "A PersonalEngineerBudget of the Engineer. An Engineer has at most one per period, so it can have several over time."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForPersonalResource a owl:ObjectProperty ;
+    rdfs:label "pays for personal resource"@en ;
+    skos:definition "A PersonalPlatformResource that the PersonalEngineerBudget pays for. One PersonalEngineerBudget may pay for several."@en ;
+    rdfs:domain :PersonalEngineerBudget ; rdfs:range :PersonalPlatformResource ;
+    owl:inverseOf :paidByPersonalEngineerBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:paidByPersonalEngineerBudget a owl:ObjectProperty ;
+    rdfs:label "paid by personal engineer budget"@en ;
+    skos:definition "The PersonalEngineerBudget that pays for the PersonalPlatformResource. It has one per period, so it can have several over its life."@en ;
+    :level 3 ; :status :CONFIRMED .

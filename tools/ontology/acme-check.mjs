@@ -1,4 +1,5 @@
-// Building blocks shared by the ACME ontology checks (check-departments.mjs, check-workload-budget.mjs; ADR-1020):
+// Building blocks shared by the ACME ontology checks (check-departments.mjs, check-workload-budget.mjs,
+// check-personal-engineer-budget.mjs; ADR-1020):
 // prefixes and term helpers, triple and restriction matchers, and the runner that prints PASS/FAIL lines.
 import fs from "node:fs";
 import path from "node:path";
@@ -119,6 +120,42 @@ export function restrictionLevelFailures(store, list) {
     if (r.status !== undefined && !allHave(store, nodes, ":status", r.status)) failures.push(`${showRestriction(r)} does not have :status ${r.status}`);
     return failures;
   });
+}
+
+/** Checks that one owl:AllDisjointClasses has exactly the `members`. */
+export function disjointGroup(store, members) {
+  const groups = store.getSubjects(iri("rdf:type"), iri("owl:AllDisjointClasses"), null);
+  const found = groups.some((g) => store.getObjects(g, iri("owl:members"), null).some((l) => listIsExactly(store, l, members)));
+  return found ? [] : [`no owl:AllDisjointClasses with exactly the members ( ${members.join(" ")} )`];
+}
+
+/** Checks that `cls` has a super-class whose owl:unionOf is exactly `members`. */
+export function unionSuperClass(store, cls, members) {
+  const supers = store.getObjects(iri(cls), iri("rdfs:subClassOf"), null).filter((s) => s.termType === "BlankNode");
+  const found = supers.some((s) => store.getObjects(s, iri("owl:unionOf"), null).some((l) => listIsExactly(store, l, members)));
+  return found ? [] : [`${cls} is not a sub-class of an owl:unionOf ( ${members.join(" ")} )`];
+}
+
+/** `s` has exactly one `p`. */
+export function exactlyOne(store, s, p) {
+  const n = store.countQuads(iri(s), iri(p), null, null);
+  return n === 1 ? [] : [`${s} has ${n} ${p} (expected exactly 1)`];
+}
+
+const UPPER_BOUNDS = ["owl:cardinality", "owl:maxCardinality", "owl:qualifiedCardinality", "owl:maxQualifiedCardinality"];
+
+/** No restriction on `prop` has an upper cardinality bound. */
+export function noUpperBound(store, prop) {
+  const nodes = store.getSubjects(iri("owl:onProperty"), iri(prop), null);
+  const bounded = nodes.filter((n) => UPPER_BOUNDS.some((p) => store.countQuads(n, iri(p), null, null) > 0));
+  return bounded.length ? [`a restriction on ${prop} has an upper cardinality bound`] : [];
+}
+
+/** `prop` is neither functional nor inverse functional. */
+export function notFunctional(store, prop) {
+  return ["owl:FunctionalProperty", "owl:InverseFunctionalProperty"]
+    .filter((t) => store.has(N3.DataFactory.quad(iri(prop), iri("rdf:type"), iri(t))))
+    .map((t) => `${prop} is ${t}`);
 }
 
 /** Parses `--v3 <file>`; throws a usage message on anything else. */

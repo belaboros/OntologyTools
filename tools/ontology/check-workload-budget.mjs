@@ -8,8 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import N3 from "n3";
 import {
-  ROOT, baselineSubjectsKept, exactObjects, iri, missingRestrictions, missingTriples, restrictionLevelFailures,
-  runChecks, short,
+  ROOT, baselineSubjectsKept, exactObjects, exactlyOne, iri, missingRestrictions, missingTriples, noUpperBound,
+  notFunctional, restrictionLevelFailures, runChecks, short,
 } from "./acme-check.mjs";
 
 /** The named subjects of v3 at commit 5ac9568, before spec 0011 (plan 0011, AC-1). */
@@ -38,12 +38,6 @@ const RESTRICTIONS = [
 ];
 
 const restrictionsOf = (store, ac) => missingRestrictions(store, RESTRICTIONS.filter((r) => r.ac === ac));
-
-/** `s` has exactly one `p`. */
-function exactlyOne(store, s, p) {
-  const n = store.countQuads(iri(s), iri(p), null, null);
-  return n === 1 ? [] : [`${s} has ${n} ${p} (expected exactly 1)`];
-}
 
 /** Each of the seven IRIs has one label and one definition, and the definition is not its old placeholder. */
 function userEditsKept(store) {
@@ -77,22 +71,6 @@ function checkWorkloadBudgetAc2({ v3 }) {
     ...typed,
     ...budgetProperties(v3),
   ];
-}
-
-const UPPER_BOUNDS = ["owl:cardinality", "owl:maxCardinality", "owl:qualifiedCardinality", "owl:maxQualifiedCardinality"];
-
-/** No restriction on `prop` has an upper cardinality bound. */
-function noUpperBound(store, prop) {
-  const nodes = store.getSubjects(iri("owl:onProperty"), iri(prop), null);
-  const bounded = nodes.filter((n) => UPPER_BOUNDS.some((p) => store.countQuads(n, iri(p), null, null) > 0));
-  return bounded.length ? [`a restriction on ${prop} has an upper cardinality bound`] : [];
-}
-
-/** `prop` is neither functional nor inverse functional. */
-function notFunctional(store, prop) {
-  return ["owl:FunctionalProperty", "owl:InverseFunctionalProperty"]
-    .filter((t) => store.has(N3.DataFactory.quad(iri(prop), iri("rdf:type"), iri(t))))
-    .map((t) => `${prop} is ${t}`);
 }
 
 /** AC-3 (FR-3): paysForResource with its inverse hasWorkloadBudget, neither functional nor bounded. */

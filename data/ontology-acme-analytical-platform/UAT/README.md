@@ -13,6 +13,7 @@ Each UAT file names the ontology it runs against on its first line: `# ontology:
 |------|------|----------|
 | [uat-0010-departments-and-lab-budget.yaml](uat-0010-departments-and-lab-budget.yaml) | [0010](../../../docs/specs/0010-departments-and-lab-budget/spec.md): departments, team membership, the CollectiveLabBudget | [acme-analytical-platform-v3.owl.ttl](../acme-analytical-platform-v3.owl.ttl) |
 | [uat-0011-workload-budget.yaml](uat-0011-workload-budget.yaml) | [0011](../../../docs/specs/0011-workload-budget/spec.md): the WorkloadBudget, funded PlatformResources, Approval1 | [acme-analytical-platform-v3.owl.ttl](../acme-analytical-platform-v3.owl.ttl) |
+| [uat-0013-personal-engineer-budget.yaml](uat-0013-personal-engineer-budget.yaml) | [0013](../../../docs/specs/0013-personal-engineer-budget/spec.md): engineers, the PersonalEngineerBudget (LearningBudget), team and personal PlatformResources | [acme-analytical-platform-v3.owl.ttl](../acme-analytical-platform-v3.owl.ttl) |
 
 ## Offline check (free, part of `npm test`)
 
@@ -25,9 +26,12 @@ node apps/domain-ai-expert/src/eval/main.ts --offline \
 node apps/domain-ai-expert/src/eval/main.ts --offline \
   --golden data/ontology-acme-analytical-platform/UAT/uat-0011-workload-budget.yaml \
   --ontology data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl
+node apps/domain-ai-expert/src/eval/main.ts --offline \
+  --golden data/ontology-acme-analytical-platform/UAT/uat-0013-personal-engineer-budget.yaml \
+  --ontology data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl
 ```
 
-`npm test` runs the same checks through [tools/ontology/uat-0010.test.mjs](../../../tools/ontology/uat-0010.test.mjs) and [tools/ontology/uat-0011.test.mjs](../../../tools/ontology/uat-0011.test.mjs). Exit code: 0 when every item passes, 1 otherwise (including a file that cannot be read or parsed).
+`npm test` runs the same checks through [tools/ontology/uat-0010.test.mjs](../../../tools/ontology/uat-0010.test.mjs), [tools/ontology/uat-0011.test.mjs](../../../tools/ontology/uat-0011.test.mjs) and [tools/ontology/uat-0013.test.mjs](../../../tools/ontology/uat-0013.test.mjs). Exit code: 0 when every item passes, 1 otherwise (including a file that cannot be read or parsed).
 
 ## Live run against Claude (costs money, on demand)
 
@@ -36,6 +40,7 @@ This is the acceptance step. It asks Claude every item through the domain-ai-exp
 ```sh
 tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- --golden data/ontology-acme-analytical-platform/UAT/uat-0010-departments-and-lab-budget.yaml --ontology data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl --pass-rate 100
 tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- --golden data/ontology-acme-analytical-platform/UAT/uat-0011-workload-budget.yaml --ontology data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl --pass-rate 100
+tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- --golden data/ontology-acme-analytical-platform/UAT/uat-0013-personal-engineer-budget.yaml --ontology data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl --pass-rate 100
 ```
 
 | Exit code | Meaning |
@@ -45,4 +50,4 @@ tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert 
 | 2 | `ANTHROPIC_API_KEY` is not set |
 | 64 | Bad command line |
 
-Claude's answers vary from run to run. If one item fails, run it again on its own before you change the model. Add `--only <id>` to the command above, for example `--only S3` or `--only Q2-how-budget-works` (0010), or `--only S5` (0011). Keep the pass rule at 100 %.
+Claude's answers vary from run to run. If one item fails, run it again on its own before you change the model. Add `--only <id>` to the command above, for example `--only S3` or `--only Q2-how-budget-works` (0010), `--only S5` (0011), or `--only S4` (0013). Keep the pass rule at 100 %.

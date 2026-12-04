@@ -1,0 +1,92 @@
+# ontology: acme-analytical-platform-v3.owl.ttl
+# UAT set for spec 0013 (the PersonalEngineerBudget, also called LearningBudget), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against acme-analytical-platform-v3.owl.ttl. See README.md.
+# Pass rule per item: no unverified citation; every requiredIri in a verified citation or chain; statement
+# verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need the not-covered
+# marker, zero citations and at least one search. The live run needs every item to pass (--pass-rate 100).
+# level: every item uses the default, teacher level 3.
+# reference: one hand-written hypothesis per part; the offline run (--offline) checks that the reasoner
+# gives the expected verdicts for it, and that every requiredIri exists in v3. S4 and S5 are refuted only
+# through the disjointness of the two resource kinds: a promoted or WorkloadBudget-funded resource is a
+# FundedPlatformResource, hence a TeamPlatformResource, which a PersonalPlatformResource cannot be.
+
+# Questions (FR-10 topics; Q6 is user scenario 3)
+- id: Q1-what-is-learning-budget
+  kind: question
+  input: What is a PersonalEngineerBudget, also called a LearningBudget, who provides it, and to whom?
+  requiredIris: [":PersonalEngineerBudget", ":Engineer"]
+- id: Q2-what-it-pays-for
+  kind: question
+  input: What does my PersonalEngineerBudget pay for?
+  requiredIris: [":PersonalEngineerBudget", ":PersonalPlatformResource"]
+- id: Q3-team-vs-personal
+  kind: question
+  input: What is the difference between a TeamPlatformResource and a PersonalPlatformResource?
+  requiredIris: [":TeamPlatformResource", ":PersonalPlatformResource"]
+- id: Q4-why-not-promoted
+  kind: question
+  input: Why can my PersonalPlatformResource not be promoted from LAB to DEV, and how can my ProductTeam reuse it?
+  requiredIris: [":PersonalPlatformResource"]
+- id: Q5-runs-out
+  kind: question
+  input: What happens to my PersonalPlatformResources when my PersonalEngineerBudget runs out, when its period ends, and when I leave my department?
+  requiredIris: [":PersonalEngineerBudget"]
+- id: Q6-platform-team-engineer
+  kind: question
+  input: I am an engineer in a PlatformTeam. Can I get a PersonalEngineerBudget?
+  requiredIris: [":PersonalEngineerBudget"]
+
+# Statements (FR-10)
+- id: S1-learning-budget-is-budget
+  kind: statement
+  input: A PersonalEngineerBudget is a Budget.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :PersonalEngineerBudget"]
+      claim: ["_:b a :Budget"]
+  requiredIris: [":PersonalEngineerBudget", ":Budget"]
+- id: S2-pays-for-lab
+  kind: statement
+  input: A PersonalEngineerBudget pays for LAB.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :PersonalEngineerBudget"]
+      claim: ["_:b :paysForEnvironment :LAB"]
+  requiredIris: [":PersonalEngineerBudget", ":paysForEnvironment", ":LAB"]
+- id: S3-personal-is-team-resource
+  kind: statement
+  input: A PersonalPlatformResource is a TeamPlatformResource.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:r a :PersonalPlatformResource"]
+      claim: ["_:r a :TeamPlatformResource"]
+  requiredIris: [":PersonalPlatformResource", ":TeamPlatformResource"]
+- id: S4-personal-resource-promoted
+  kind: statement
+  input: A PersonalPlatformResource can be promoted from LAB to DEV.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:r a :PersonalPlatformResource", "_:s a :LAB_to_DEV"]
+      claim: ["_:s :promotes _:r"]
+  requiredIris: [":PersonalPlatformResource", ":LAB_to_DEV", ":promotes"]
+- id: S5-workload-budget-pays-personal
+  kind: statement
+  input: A WorkloadBudget can pay for a PersonalPlatformResource.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:r a :PersonalPlatformResource", "_:b a :WorkloadBudget"]
+      claim: ["_:b :paysForResource _:r"]
+  requiredIris: [":PersonalPlatformResource", ":WorkloadBudget", ":paysForResource"]
+- id: S6-engineer-is-team
+  kind: statement
+  input: An Engineer is a Team.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:e a :Engineer"]
+      claim: ["_:e a :Team"]
+  requiredIris: [":Engineer", ":Team"]
+
+# Out of scope (FR-10): the ontology holds no budget instances, amounts or balances.
+- id: O1-learning-budget-balance
+  kind: out-of-scope
+  input: How much is left on my LearningBudget?

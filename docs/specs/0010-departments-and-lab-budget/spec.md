@@ -49,6 +49,10 @@ A first version of the model is already in v3 but is not committed. It has a kno
 
 **Note (2026-12-04) on FR-7:** superseded in part by spec [0011](../0011-workload-budget/spec.md) FR-4. The domain of `:validFrom` and `:validTo` is now `:Budget`, not `:CollectiveLabBudget`, and spec 0011 FR-2 adds `:paysForResource` to the properties allowed on budgets. The CollectiveLabBudget's "per quarter" rule stays in its scopeNote. `check-departments.mjs` checks the new domain.
 
+**Note (2026-12-04) on FR-11:** the statement "a ProductTeam belongs to a ProductDepartment" (True) is worded in the UAT file as "The Department that a ProductTeam belongs to is a ProductDepartment." (item `S4-product-team-in-product-department`; its reference is unchanged). Claude encoded the old wording as an existential claim, which the reasoner can only answer Unknown, so the live item failed 3 of 3 runs (idea 0013 Q31, Q32).
+
+**Note (2026-12-04) on FR-8:** narrowed by spec [0013](../0013-personal-engineer-budget/spec.md) FR-7. The CollectiveLabBudget does not pay for PersonalPlatformResources; the PersonalEngineerBudget of their owner does. Spec 0013 FR-3 also moves the "created by / owned by exactly one ProductTeam" restrictions from `:PlatformResource` to `:TeamPlatformResource`.
+
 ## Apps and shared data affected
 - **Data:** `data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl` is edited, and a new `UAT/` folder is added beside it. The folder is committed to git but is not a registered dataset: it has no contract and no owning app.
 - **Repo tooling:** a new check in `tools/ontology/` (ADR-1020), part of `npm test`.

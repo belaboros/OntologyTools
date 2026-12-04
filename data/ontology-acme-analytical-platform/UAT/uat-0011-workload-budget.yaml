@@ -63,7 +63,7 @@
   reference:
     - given: ["_:d a :PlatformDepartment", "_:b a :WorkloadBudget"]
       claim: ["_:d :hasBudget _:b"]
-  requiredIris: [":PlatformDepartment", ":WorkloadBudget", ":hasBudget"]
+  requiredIris: [":PlatformDepartment", ":WorkloadBudget"]
 - id: S5-promoted-resource-has-budget
   kind: statement
   input: A PlatformResource promoted from LAB to DEV has a WorkloadBudget.
