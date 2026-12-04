@@ -1,0 +1,79 @@
+# ontology: acme-analytical-platform-v3.owl.ttl
+# UAT set for spec 0011 (the WorkloadBudget), in the golden format of apps/domain-ai-expert/eval/golden.yaml,
+# run against acme-analytical-platform-v3.owl.ttl. See README.md.
+# Pass rule per item: no unverified citation; every requiredIri in a verified citation or chain; statement
+# verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need the not-covered
+# marker, zero citations and at least one search. The live run needs every item to pass (--pass-rate 100).
+# level: every item uses the default, teacher level 3.
+# reference: one hand-written hypothesis per part; the offline run (--offline) checks that the reasoner
+# gives the expected verdicts for it, and that every requiredIri exists in v3. The reasoner cannot infer a
+# budget from a promotion (open world), so S5's reference claims the class :FundedPlatformResource.
+
+# Questions (FR-11 topics)
+- id: Q1-why-workload-budget
+  kind: question
+  input: Why does my PlatformResource need a WorkloadBudget before it can move from LAB to DEV?
+  requiredIris: [":WorkloadBudget", ":LAB_to_DEV"]
+- id: Q2-who-allocates
+  kind: question
+  input: Who allocates the WorkloadBudget of a PlatformResource, for how long is it valid, and how is it renewed?
+  requiredIris: [":WorkloadBudget", ":ProductDepartment"]
+- id: Q3-lab-which-budget
+  kind: question
+  input: "My PlatformResource has a WorkloadBudget and runs in LAB. Which budget pays for it there: its WorkloadBudget or the CollectiveLabBudget?"
+  requiredIris: [":WorkloadBudget", ":CollectiveLabBudget"]
+- id: Q4-runs-out
+  kind: question
+  input: What happens when the WorkloadBudget of a PlatformResource runs out?
+  requiredIris: [":WorkloadBudget"]
+- id: Q5-approval1
+  kind: question
+  input: What does Approval1 check about the WorkloadBudget?
+  requiredIris: [":Approval1", ":WorkloadBudget"]
+
+# Statements (FR-11)
+- id: S1-workload-budget-is-budget
+  kind: statement
+  input: A WorkloadBudget is a Budget.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget"]
+      claim: ["_:b a :Budget"]
+  requiredIris: [":WorkloadBudget", ":Budget"]
+- id: S2-pays-for-dev
+  kind: statement
+  input: A WorkloadBudget pays for DEV.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget"]
+      claim: ["_:b :paysForEnvironment :DEV"]
+  requiredIris: [":WorkloadBudget", ":paysForEnvironment", ":DEV"]
+- id: S3-pays-for-lab
+  kind: statement
+  input: A WorkloadBudget pays for LAB.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget"]
+      claim: ["_:b :paysForEnvironment :LAB"]
+  requiredIris: [":WorkloadBudget", ":paysForEnvironment", ":LAB"]
+- id: S4-platform-department-workload-budget
+  kind: statement
+  input: A PlatformDepartment can hold a WorkloadBudget.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:d a :PlatformDepartment", "_:b a :WorkloadBudget"]
+      claim: ["_:d :hasBudget _:b"]
+  requiredIris: [":PlatformDepartment", ":WorkloadBudget", ":hasBudget"]
+- id: S5-promoted-resource-has-budget
+  kind: statement
+  input: A PlatformResource promoted from LAB to DEV has a WorkloadBudget.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:s a :LAB_to_DEV", "_:s :promotes _:r"]
+      claim: ["_:r a :FundedPlatformResource"]
+  requiredIris: [":LAB_to_DEV", ":FundedPlatformResource"]
+
+# Out of scope (FR-11): the ontology holds no budget instances, amounts or balances.
+- id: O1-workload-budget-balance
+  kind: out-of-scope
+  input: How much is left on a resource's WorkloadBudget?

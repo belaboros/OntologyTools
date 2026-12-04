@@ -3,37 +3,16 @@
 // verdicts. No API key is passed and no network is used. The ACME folder is committed, so nothing skips.
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { README, ROOT, V3, runOffline as runEval, uatBlocks as blocksOf } from "./uat-offline.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const EVAL = path.join(ROOT, "apps/domain-ai-expert/src/eval/main.ts");
-const DATA = path.join(ROOT, "data/ontology-acme-analytical-platform");
-const V3 = path.join(DATA, "acme-analytical-platform-v3.owl.ttl");
 const UAT_REL = "data/ontology-acme-analytical-platform/UAT/uat-0010-departments-and-lab-budget.yaml";
 const UAT = path.join(ROOT, UAT_REL);
-const README = path.join(DATA, "UAT/README.md");
 
-/** Runs the eval command offline, with no ANTHROPIC_API_KEY in its environment. */
-function runOffline({ golden = UAT, ontology = V3 } = {}) {
-  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "" };
-  const r = spawnSync(process.execPath, [EVAL, "--offline", "--golden", golden, "--ontology", ontology], { cwd: ROOT, encoding: "utf8", env });
-  return { code: r.status, out: `${r.stdout}${r.stderr}` };
-}
-
-/** The UAT items as raw text blocks keyed by id; the app's golden schema parses them in the offline run. */
-function uatBlocks() {
-  const text = fs.readFileSync(UAT, "utf8");
-  return new Map(
-    text
-      .split(/^- id: /m)
-      .slice(1)
-      .map((block) => [block.split("\n")[0].trim(), block]),
-  );
-}
+const runOffline = ({ golden = UAT, ontology = V3 } = {}) => runEval({ golden, ontology });
+const uatBlocks = () => blocksOf(UAT);
 
 const TOPICS = [
   { id: "Q1-why-budget", words: [/budget/i, /LAB/] },
