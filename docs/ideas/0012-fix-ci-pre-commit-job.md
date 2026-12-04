@@ -148,3 +148,10 @@ The smoke test, the generated project's hooks and the template's own hooks all p
 **Options offered:** Approve · Change something
 **A:** Approve.
 **Effect:** plan approved; idea set to planned; implementing in this session (Q9).
+
+### 2026-12-04 · implement · Q15
+**Asked by:** Claude
+**Q:** [implement · deviation] Spec 0012 AC-10 says ADR-1019 must no longer name quality.yml, but ADR-1019 is accepted, and rule 5 says accepted ADRs are never edited, only their status line. Its body still names the `quality` job. May I correct AC-10 to: 'CLAUDE.md names no quality.yml; ADR-1019's status line marks its CI job superseded by template ADR-0019; its body stays unchanged'?
+**Options offered:** Correct AC-10 (recommended) · Supersede ADR-1019 with a new ADR
+**A:** Correct AC-10.
+**Effect:** spec AC-10, the plan's verification map and T10's check updated.

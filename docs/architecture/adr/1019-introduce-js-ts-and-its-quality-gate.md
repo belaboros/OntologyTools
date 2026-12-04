@@ -1,6 +1,6 @@
 # ADR-1019: Introduce TypeScript/JavaScript and its quality gate
 
-- **Status:** accepted
+- **Status:** accepted; its CI job (`quality.yml`, the "GitHub Actions job `quality`" in Hooks) is superseded by template [ADR-0019](0019-one-ci-gate-for-every-language.md)
 - **Scope:** system
 - **Date:** 2026-11-29
 - **Related:** ADR-0005, ADR-0006, ADR-0008, ADR-0010, ADR-1018; spec [0001](../../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) (plan Q18: TypeScript end-to-end)

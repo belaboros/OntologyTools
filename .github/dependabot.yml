@@ -18,6 +18,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint accepts TypeScript < 6.1 only (2026-12-04); a major bump breaks npm ci.
+      # Drop this rule once typescript-eslint supports the next major (spec 0012, FR-8).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       npm-dev:
         dependency-type: development

@@ -11,7 +11,14 @@ case "$file" in
   *) exit 0 ;;
 esac
 [ -f "$file" ] || exit 0
-[ -x "$root/node_modules/.bin/eslint" ] || { echo "js-ts lint skipped: run 'npm install' at the repo root" >&2; exit 0; }
+case "$file" in
+  "$root"/*) ;;
+  /*) exit 0 ;;   # outside the project: no ESLint config applies there (spec 0012, FR-4)
+esac
+if [ ! -x "$root/node_modules/.bin/eslint" ]; then
+  echo "ESLint is not installed, so $file was not linted. Run 'npm ci' at the repo root, then continue." >&2
+  exit 2   # never pass silently (template ADR-0019)
+fi
 
 cd "$root" || exit 0
 if ! out=$("$root/node_modules/.bin/eslint" --no-warn-ignored --max-warnings=-1 "$file" 2>&1); then

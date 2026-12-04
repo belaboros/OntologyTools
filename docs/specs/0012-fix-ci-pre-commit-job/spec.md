@@ -3,7 +3,7 @@
 - **Status:** approved
 - **Scope:** system
 - **Idea:** [0012-fix-ci-pre-commit-job](../../ideas/0012-fix-ci-pre-commit-job.md)
-- **Last updated:** 2026-12-04
+- **Last updated:** 2026-12-04 (AC-10 corrected, idea Q15)
 
 ## Problem
 `main` has had red CI since 2026-12-03, and nothing stops a red change from reaching it:
@@ -67,7 +67,7 @@ The template (`sdd-template-for-monorepo-with-claude`, ADR-0019 and ADR-0020) no
 - [ ] AC-7 (FR-7): Given the domain-ai-expert workspace, when `npm test -w domain-ai-expert` runs, then it exits 0 and its output has no "Unhandled Errors" section, locally and in CI.
 - [ ] AC-8 (FR-8): Given `.github/dependabot.yml`, when the test reads it, then the npm entry ignores `version-update:semver-major` for `typescript`; PR #1 is closed.
 - [ ] AC-9 (FR-9): Given this change's PR, when its checks finish, then *Secret scan (full history)* and *Pre-commit hooks (all files)* pass. After `tools/bootstrap-github.sh`, `gh api repos/belaboros/OntologyTools/branches/main/protection` lists exactly those two required checks, with `enforce_admins` on.
-- [ ] AC-10 (FR-10): `CLAUDE.md` and ADR-1019 no longer name `quality.yml`; ADR-1019's status line points to template ADR-0019 for CI; `pre-commit run --all-files` passes locally.
+- [ ] AC-10 (FR-10): `CLAUDE.md` names no `quality.yml` and describes the gate in the pre-commit job; ADR-1019's status line marks its CI job superseded by template ADR-0019 (its accepted body stays unchanged, rule 5); `pre-commit run --all-files` passes locally.
 
 ## Edge cases and failure modes
 - **Runner much slower than the factor allows:** a speed test still fails in CI. That is a real signal (a regression of several times), not noise; rerun once, then investigate.

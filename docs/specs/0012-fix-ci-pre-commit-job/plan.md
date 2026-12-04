@@ -67,7 +67,7 @@ The template (ADR-0019, pulled in by `copier update` at `05bcb7c`) already suppl
 | AC-7 | `npm test -w domain-ai-expert` exits 0 without "Unhandled Errors", locally and in the PR's CI log |
 | AC-8 | `gate.test.mjs` › "dependabot ignores typescript majors" + `gh pr view 1 --json state` → CLOSED |
 | AC-9 | `gh pr checks <PR>` (both green); after the bootstrap, `gh api repos/belaboros/OntologyTools/branches/main/protection` |
-| AC-10 | `git grep quality.yml -- CLAUDE.md docs/architecture` is empty; ADR-1019's status line; `pre-commit run --all-files` |
+| AC-10 | `git grep quality.yml -- CLAUDE.md` is empty; ADR-1019's status line names ADR-0019; `pre-commit run --all-files` |
 
 ## Risks and mitigations
 - **Factor 3 is still too tight on a slow runner** → today's worst case is 1.44× (4.3 s against 3 s). If it fails anyway, the log shows the measured time; raise the factor in one place, with ADR-1023 updated by a new ADR.
