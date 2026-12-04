@@ -16,4 +16,10 @@ Tick a box only once its check passes.
 - [x] T9 · [system] `dependabot.yml` ignore rule for TypeScript majors — covers AC-8 — check: `gate.test.mjs` AC-8 case green
 - [x] T10 · [system] Root ADR-1023 (speed limits scale by a CI factor) with `/adr`; ADR-1019 status line; ADR index; `CLAUDE.md` js-ts conventions (`test:workspaces`, the guard, `PERF_BUDGET_FACTOR`) — covers AC-10 — check: `git grep quality.yml -- CLAUDE.md` empty; `pre-commit run --all-files`
 - [x] T11 · [system] Full gate: `npm run lint && npm run typecheck && npm test && npm audit --audit-level=high`; `tools/monorepo/system-map.sh --check` — covers AC-1–AC-8, AC-10 — check: all exit 0
-- [ ] T12 · [system] Commit, push, open the PR; watch both checks; merge; close Dependabot PR #1 with a comment; run `tools/bootstrap-github.sh`; read back the protection — covers AC-7 (CI), AC-8, AC-9 — check: `gh pr checks`, `gh pr view 1 --json state`, `gh api repos/belaboros/OntologyTools/branches/main/protection`
+- [x] T12 · [system] Commit, push, open the PR; watch both checks; merge; close Dependabot PR #1 with a comment; run `tools/bootstrap-github.sh`; read back the protection — covers AC-7 (CI), AC-8, AC-9 — check: `gh pr checks`, `gh pr view 1 --json state`, `gh api repos/belaboros/OntologyTools/branches/main/protection`
+
+Follow-ups from `/review-spec` (idea Q16):
+
+- [x] T13 · [system] Test the stale-stamp branch of `require-tools.sh` (lockfile newer than the install) — covers AC-3 — check: `gate.test.mjs` › "require-tools fails with npm ci when package-lock.json is newer than the install"
+- [x] T14 · [system] `lint-edited-file.sh` compares real paths (`pwd -P`), so a symlinked spelling of the project or file path still counts as inside — covers AC-4 — check: `lint-edited-file.test.mjs` › "treats a project file reached through a symlinked path as inside the project"
+- [x] T15 · [system] Spec FR-6 wording: the timeouts are vitest's 5 s default, scaled (as in the plan and ADR-1023) — check: spec FR-6

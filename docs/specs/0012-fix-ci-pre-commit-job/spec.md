@@ -1,9 +1,9 @@
 # Spec 0012 · One green, enforced quality gate: the CI pre-commit job runs every js-ts check
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system
 - **Idea:** [0012-fix-ci-pre-commit-job](../../ideas/0012-fix-ci-pre-commit-job.md)
-- **Last updated:** 2026-12-04 (AC-10 corrected, idea Q15)
+- **Last updated:** 2026-12-04 (AC-10 corrected, idea Q15; FR-6 wording, idea Q16)
 
 ## Problem
 `main` has had red CI since 2026-12-03, and nothing stops a red change from reaching it:
@@ -40,7 +40,7 @@ The template (`sdd-template-for-monorepo-with-claude`, ADR-0019 and ADR-0020) no
 | FR-3  | The first js-ts pre-commit hook, `js-ts-tools`, uses `tools/quality/require-tools.sh`. It fails with the install command `npm ci` when `eslint`, `depcruise`, `tsc` or `vitest` is missing from `node_modules/.bin`, or when `package-lock.json` is newer than the last install. | must |
 | FR-4  | The Claude `PostToolUse` lint hook exits 2, naming `npm ci`, when ESLint is not installed. It does nothing for files outside the repo. | must |
 | FR-5  | The repo-tooling tests (`test:tools`: ontology checks and the offline UAT) run as their own pre-commit hook, and the root `npm test` runs them even when a workspace test fails. The overall result still fails if either part fails. | must |
-| FR-6  | Speed limits in unit tests stay as specified when run locally. In CI they are multiplied by a factor that the CI job sets. This applies to the limits in `full-layout.test.ts` (3 s, including the timeout of the "auto-layout after moves" test) and `detail-perf.test.tsx` (100 ms). | must |
+| FR-6  | Speed limits in unit tests stay as specified when run locally. In CI they are multiplied by a factor that the CI job sets. This applies to the limits in `full-layout.test.ts` (3 s) and `detail-perf.test.tsx` (100 ms), and to the timeouts of the `full-layout.test.ts` tests (vitest's 5 s default, scaled the same way). | must |
 | FR-7  | The domain-ai-expert unit tests finish without unhandled errors (no `window is not defined` after the test environment is torn down). | must |
 | FR-8  | Dependabot ignores major updates of `typescript` until `typescript-eslint` accepts the new major. Dependabot PR #1 is closed with a comment that says why. | should |
 | FR-9  | Branch protection on `main` is applied with `tools/bootstrap-github.sh` as it is (required checks *Secret scan (full history)* and *Pre-commit hooks (all files)*, admins included), once both checks are green on this change's PR. | must |
@@ -58,16 +58,16 @@ The template (`sdd-template-for-monorepo-with-claude`, ADR-0019 and ADR-0020) no
 - **Security:** actions stay SHA-pinned with read-only permissions; `npm ci --ignore-scripts`; zizmor keeps passing.
 
 ## Acceptance criteria
-- [ ] AC-1 (FR-1): Given `security.yml`, when a repo-tooling test reads it, then the pre-commit job has a pinned `actions/setup-node` step with `cache: npm` and an `npm ci --ignore-scripts` step before `Run hooks`, and its `SKIP` is exactly `gitleaks-system`.
-- [ ] AC-2 (FR-2): Given the repo, when the repo-tooling test runs, then `.github/workflows/quality.yml` does not exist, and `.pre-commit-config.yaml` has hooks running `lint:eslint`, `lint:deps`, `typecheck`, `test`, `test:tools` and `npm audit --audit-level=high`.
-- [ ] AC-3 (FR-3): Given `.pre-commit-config.yaml`, when the test reads it, then the first hook of the js-ts block is `js-ts-tools`, which calls `tools/quality/require-tools.sh` with `--install "npm ci"`, the lockfile, `node_modules/.package-lock.json` and the four tools, with a `files:` pattern covering every other js-ts hook's. Given a copy of the repo without `node_modules`, when `require-tools.sh` runs with those arguments, then it exits 1 and prints `npm ci`.
-- [ ] AC-4 (FR-4): Given a project directory without `node_modules/.bin/eslint`, when the lint hook gets a `.ts` file in it, then it exits 2 and prints `npm ci`. Given a `.mjs` file outside the project directory, when the lint hook runs, then it exits 0 and prints nothing.
-- [ ] AC-5 (FR-5): Given a workspace test script that fails, when the root `npm test` runs, then `test:tools` still runs and the command exits non-zero. Given that all tests pass, then it exits 0. `.pre-commit-config.yaml` has a separate `js-ts-test-tools` hook.
-- [ ] AC-6 (FR-6): Given no CI factor, when the speed tests run, then their limits are 3000 ms and 100 ms. Given the factor the CI job sets, then the limits are multiplied by it. The pre-commit job in `security.yml` sets the factor.
-- [ ] AC-7 (FR-7): Given the domain-ai-expert workspace, when `npm test -w domain-ai-expert` runs, then it exits 0 and its output has no "Unhandled Errors" section, locally and in CI.
-- [ ] AC-8 (FR-8): Given `.github/dependabot.yml`, when the test reads it, then the npm entry ignores `version-update:semver-major` for `typescript`; PR #1 is closed.
-- [ ] AC-9 (FR-9): Given this change's PR, when its checks finish, then *Secret scan (full history)* and *Pre-commit hooks (all files)* pass. After `tools/bootstrap-github.sh`, `gh api repos/belaboros/OntologyTools/branches/main/protection` lists exactly those two required checks, with `enforce_admins` on.
-- [ ] AC-10 (FR-10): `CLAUDE.md` names no `quality.yml` and describes the gate in the pre-commit job; ADR-1019's status line marks its CI job superseded by template ADR-0019 (its accepted body stays unchanged, rule 5); `pre-commit run --all-files` passes locally.
+- [x] AC-1 (FR-1): Given `security.yml`, when a repo-tooling test reads it, then the pre-commit job has a pinned `actions/setup-node` step with `cache: npm` and an `npm ci --ignore-scripts` step before `Run hooks`, and its `SKIP` is exactly `gitleaks-system`.
+- [x] AC-2 (FR-2): Given the repo, when the repo-tooling test runs, then `.github/workflows/quality.yml` does not exist, and `.pre-commit-config.yaml` has hooks running `lint:eslint`, `lint:deps`, `typecheck`, `test`, `test:tools` and `npm audit --audit-level=high`.
+- [x] AC-3 (FR-3): Given `.pre-commit-config.yaml`, when the test reads it, then the first hook of the js-ts block is `js-ts-tools`, which calls `tools/quality/require-tools.sh` with `--install "npm ci"`, the lockfile, `node_modules/.package-lock.json` and the four tools, with a `files:` pattern covering every other js-ts hook's. Given a copy of the repo without `node_modules`, when `require-tools.sh` runs with those arguments, then it exits 1 and prints `npm ci`.
+- [x] AC-4 (FR-4): Given a project directory without `node_modules/.bin/eslint`, when the lint hook gets a `.ts` file in it, then it exits 2 and prints `npm ci`. Given a `.mjs` file outside the project directory, when the lint hook runs, then it exits 0 and prints nothing.
+- [x] AC-5 (FR-5): Given a workspace test script that fails, when the root `npm test` runs, then `test:tools` still runs and the command exits non-zero. Given that all tests pass, then it exits 0. `.pre-commit-config.yaml` has a separate `js-ts-test-tools` hook.
+- [x] AC-6 (FR-6): Given no CI factor, when the speed tests run, then their limits are 3000 ms and 100 ms. Given the factor the CI job sets, then the limits are multiplied by it. The pre-commit job in `security.yml` sets the factor.
+- [x] AC-7 (FR-7): Given the domain-ai-expert workspace, when `npm test -w domain-ai-expert` runs, then it exits 0 and its output has no "Unhandled Errors" section, locally and in CI.
+- [x] AC-8 (FR-8): Given `.github/dependabot.yml`, when the test reads it, then the npm entry ignores `version-update:semver-major` for `typescript`; PR #1 is closed.
+- [x] AC-9 (FR-9): Given this change's PR, when its checks finish, then *Secret scan (full history)* and *Pre-commit hooks (all files)* pass. After `tools/bootstrap-github.sh`, `gh api repos/belaboros/OntologyTools/branches/main/protection` lists exactly those two required checks, with `enforce_admins` on.
+- [x] AC-10 (FR-10): `CLAUDE.md` names no `quality.yml` and describes the gate in the pre-commit job; ADR-1019's status line marks its CI job superseded by template ADR-0019 (its accepted body stays unchanged, rule 5); `pre-commit run --all-files` passes locally.
 
 ## Edge cases and failure modes
 - **Runner much slower than the factor allows:** a speed test still fails in CI. That is a real signal (a regression of several times), not noise; rerun once, then investigate.
