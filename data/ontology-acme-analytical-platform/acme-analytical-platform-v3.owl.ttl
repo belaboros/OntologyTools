@@ -250,7 +250,7 @@
     rdfs:label "LAB"@en ;
     # Synonym: "experimentation" names using LAB to create/use PlatformResources (not a separate concept)
     skos:altLabel "experimentation"@en ;
-    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived."@en ;
+    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived. These rules apply to the PlatformResources in LAB that are not paid by a WorkloadBudget. A PlatformResource that has a WorkloadBudget, for example because it needs more than the CollectiveLabBudget allows, is paid only from its WorkloadBudget in LAB: it keeps running when the CollectiveLabBudget is at 0, and it stops when its WorkloadBudget runs out."@en ;
     skos:definition "The LAB environment can be used for experimentation and fast prototyping. This is the environment where new PlatformResources are created either manually or by automation. ProductTeams and individual developers can use it as long as there is a positive balance provided by their department."@en ;
     :environmentOf :AcmeAnalyticalPlatform ;
     :level 1 ;
@@ -412,20 +412,20 @@
 
 :Approval1 a owl:Class ;
     rdfs:subClassOf :ReviewAndApproval ;
-    rdfs:label "review and approval 1 (LAB → DEV)"@en ;
-    skos:definition "The review and approval a PlatformResource needs before it moves from LAB to DEV."@en ;
+    rdfs:label "review and WL approval 1 (LAB → DEV)"@en ;
+    skos:definition "The review and workload approval validates the business value, architectural fitness, engineering (like cost- and performance-efficiency), security aspects and requested WorkloadBudget of an an initiative. A WorkloadBudget is neccessary to deploy any PlatformResource to upper environments: DEV, ACC and PRD. Re-approval is neccessary if case of major changes in those areas."@en ;
     :level 2 ; :status :CONFIRMED .
 
 :Approval2 a owl:Class ;
     rdfs:subClassOf :ReviewAndApproval ;
     rdfs:label "review and approval 2 (DEV → ACC)"@en ;
-    skos:definition "The review and approval a PlatformResource needs before it moves from DEV to ACC."@en ;
+    skos:definition "During the second review the ProductTeam has to proof that their application complies with the architectural, engineering and security policies designated during the first approval round."@en ;
     :level 2 ; :status :CONFIRMED .
 
 :Approval3 a owl:Class ;
     rdfs:subClassOf :ReviewAndApproval ;
     rdfs:label "review and approval 3 (ACC → PRD)"@en ;
-    skos:definition "The review and approval a PlatformResource needs before it moves from ACC to PRD."@en ;
+    skos:definition "During the final review, the ProductTeam proofs that their PlatformResource is ready for the production-like load based on the score-cards, operational dashboards, excution logs, performace-, load-, capacity-tests, ..."@en ;
     :level 2 ; :status :CONFIRMED .
 
 [] a owl:AllDisjointClasses ;
@@ -522,7 +522,7 @@
 # Budgets. Instances are created periodically in operational systems and are not part of this ontology.
 :Budget a owl:Class ;
     rdfs:label "Budget"@en ;
-    skos:definition "Money a Department provides to pay for its teams' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. Today there is one: CollectiveLabBudget, which pays for the LAB environment. More kinds will follow, and any kind of Department may hold them."@en ;
+    skos:definition "Money a Department provides to pay for its teams' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. There are two: CollectiveLabBudget, which a ProductDepartment shares among its ProductTeams to pay for experimentation in LAB, and WorkloadBudget, which pays for running PlatformResources in DEV, ACC and PRD, and in LAB too. More kinds may follow, and any kind of Department may hold them."@en ;
     :level 3 ; :status :CONFIRMED .
 
 :hasBudget a owl:ObjectProperty ;
@@ -557,17 +557,71 @@
     rdfs:label "CollectiveLabBudget"@en ;
     skos:altLabel "collective LAB budget"@en , "LAB budget"@en ;
     skos:definition "A quarterly Budget of one ProductDepartment, shared by all its ProductTeams, that pays for their use of the LAB environment (experimentation)."@en ;
-    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. A ProductTeam can experiment in LAB only while that budget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB are stopped and archived, and the department can no longer use them."@en ;
+    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. It pays for the PlatformResources in LAB that are not paid by a WorkloadBudget: a PlatformResource that has a WorkloadBudget is paid only from that, in LAB too. A ProductTeam can experiment in LAB with PlatformResources that are not paid by a WorkloadBudget only while the CollectiveLabBudget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB with such PlatformResources. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB that are not paid by a WorkloadBudget are stopped and archived, and the department can no longer use them."@en ;
     :level 3 ; :status :CONFIRMED .
 
 :validFrom a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "valid from"@en ;
-    skos:definition "The first day a CollectiveLabBudget can be spent: the first day of its quarter."@en ;
-    rdfs:domain :CollectiveLabBudget ; rdfs:range xsd:date ;
+    skos:definition "The first day a Budget can be spent. A CollectiveLabBudget starts on the first day of its quarter; a WorkloadBudget on the first day of the period its ProductDepartment chose."@en ;
+    rdfs:domain :Budget ; rdfs:range xsd:date ;
     :level 3 ; :status :CONFIRMED .
 
 :validTo a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "valid to"@en ;
-    skos:definition "The last day a CollectiveLabBudget can be spent: the last day of its quarter."@en ;
-    rdfs:domain :CollectiveLabBudget ; rdfs:range xsd:date ;
+    skos:definition "The last day a Budget can be spent. A CollectiveLabBudget ends on the last day of its quarter; a WorkloadBudget on the last day of the period its ProductDepartment chose."@en ;
+    rdfs:domain :Budget ; rdfs:range xsd:date ;
     :level 3 ; :status :CONFIRMED .
+
+#############################################################
+#############          Workload budgets         #############
+#############################################################
+# Spec 0011. Concepts and generic rules only: no budget instances, amounts, balances or periods.
+# Enforcement (stopping resources, FinOps warnings) is policy and automation outside the ontology.
+
+:WorkloadBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:allValuesFrom :ProductDepartment ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForResource ; owl:someValuesFrom :PlatformResource ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :LAB ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :DEV ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :ACC ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :PRD ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "WorkloadBudget"@en ;
+    skos:altLabel "workload budget"@en ;
+    skos:definition "A Budget of one ProductDepartment that pays, for one period, for running one or more PlatformResources of its ProductTeams in every environment: DEV, ACC, PRD and LAB. A PlatformResource needs one to be promoted out of LAB and to keep running in DEV, ACC and PRD."@en ;
+    skos:scopeNote "The ProductDepartment allocates a new WorkloadBudget for each period, typically a quarter; it may choose a shorter or longer period (validFrom, validTo). Approval1 validates the WorkloadBudget a PlatformResource requests before it leaves LAB. The budgets of later periods are the ProductDepartment's call and need no new Approval1, unless there are major changes. When the costs of running a PlatformResource change, its owning ProductTeam requests an adjustment of the budget. The PlatformResources a WorkloadBudget pays for are owned by ProductTeams of the same ProductDepartment. A PlatformResource has at most one WorkloadBudget per period. A PlatformResource can run in DEV, ACC or PRD only while it has a WorkloadBudget for the current period. In LAB, a PlatformResource that has a WorkloadBudget is paid only from it, not from the CollectiveLabBudget. A balance of 0 is a hard stop in every environment: policy and automation stop the PlatformResources it pays for, after FinOps monitoring has warned several times."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForResource a owl:ObjectProperty ;
+    rdfs:label "pays for resource"@en ;
+    skos:definition "A PlatformResource whose running the WorkloadBudget pays for. One WorkloadBudget may pay for several PlatformResources."@en ;
+    rdfs:domain :WorkloadBudget ; rdfs:range :PlatformResource ;
+    owl:inverseOf :hasWorkloadBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasWorkloadBudget a owl:ObjectProperty ;
+    rdfs:label "has workload budget"@en ;
+    skos:definition "A WorkloadBudget that pays for running the PlatformResource. A PlatformResource has at most one WorkloadBudget per period, so it can have several over its life."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# Funded resources: only they are promoted (spec 0011 FR-5, idea Q22: restriction form, not an intersection).
+:FundedPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "FundedPlatformResource"@en ;
+    skos:definition "A PlatformResource that has a WorkloadBudget. Only FundedPlatformResources are promoted from LAB to DEV, from DEV to ACC and from ACC to PRD."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:LAB_to_DEV rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+:DEV_to_ACC rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+:ACC_to_PRD rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+
+# Approval1 validates the requested WorkloadBudget (the user's Approval1 definition).
+:approvesWorkloadBudget a owl:ObjectProperty ;
+    rdfs:label "approves workload budget"@en ;
+    skos:definition "The WorkloadBudget that a review and approval validates. Approval1 approves the WorkloadBudget a PlatformResource requests before it moves from LAB to DEV."@en ;
+    rdfs:domain :ReviewAndApproval ; rdfs:range :WorkloadBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:Approval1 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :approvesWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] .

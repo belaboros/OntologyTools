@@ -47,6 +47,8 @@ A first version of the model is already in v3 but is not committed. It has a kno
 | FR-12 | **UAT, automated (no API).** A test run by `npm test` parses the UAT file with the golden schema. It checks that every `requiredIris` entry exists in v3. With the domain-ai-expert reasoner on v3, it checks that every statement's reference hypothesis gives the expected verdict. It never calls Claude. | must |
 | FR-13 | **UAT, live (on demand).** `npm run eval -w apps/domain-ai-expert` accepts options that name another golden file, another ontology file and the pass rule. Without the options it behaves exactly as today (committed golden set, fixture, ≥ 90 %). The UAT README gives the one command that runs the UAT live against v3 through `tools/env/with-env.sh domain-ai-expert`. That run exits 0 only when every item passes (Q17), 1 otherwise, and 2 without `ANTHROPIC_API_KEY`. | must |
 
+**Note (2026-12-04) on FR-7:** superseded in part by spec [0011](../0011-workload-budget/spec.md) FR-4. The domain of `:validFrom` and `:validTo` is now `:Budget`, not `:CollectiveLabBudget`, and spec 0011 FR-2 adds `:paysForResource` to the properties allowed on budgets. The CollectiveLabBudget's "per quarter" rule stays in its scopeNote. `check-departments.mjs` checks the new domain.
+
 ## Apps and shared data affected
 - **Data:** `data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl` is edited, and a new `UAT/` folder is added beside it. The folder is committed to git but is not a registered dataset: it has no contract and no owning app.
 - **Repo tooling:** a new check in `tools/ontology/` (ADR-0020), part of `npm test`.

@@ -20,7 +20,8 @@
     "metrics": "node tools/quality/js-ts/metrics.mjs",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "check:promotion-steps": "node tools/ontology/check-promotion-steps.mjs",
-    "check:departments": "node tools/ontology/check-departments.mjs"
+    "check:departments": "node tools/ontology/check-departments.mjs",
+    "check:workload-budget": "node tools/ontology/check-workload-budget.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
