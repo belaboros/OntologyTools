@@ -8,7 +8,7 @@
 
 ## 1. Purpose and scope
 
-OntologyTools is a set of small local utilities for people who write OWL ontologies by hand. The first app, [ontology-diagram-editor](../../apps/ontology-diagram-editor/docs/architecture/architecture.md), shows a Turtle ontology as an editable diagram next to its source and saves the layout beside it (ADR-0018). Apps run on the user's own machine. They share neither code nor data yet: no libraries and no shared datasets. The monorepo deliberately contains no hosted services and no ontology editing in the apps so far.
+OntologyTools is a set of small local utilities for people who write OWL ontologies by hand. The first app, [ontology-diagram-editor](../../apps/ontology-diagram-editor/docs/architecture/architecture.md), shows a Turtle ontology as an editable diagram next to its source and saves the layout beside it (ADR-1018). Apps run on the user's own machine. They share neither code nor data yet: no libraries and no shared datasets. The monorepo deliberately contains no hosted services and no ontology editing in the apps so far.
 
 ## 2. System context
 

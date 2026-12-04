@@ -2,7 +2,7 @@
 // with both ends in the set are translated unchanged (label offsets are relative to the route, so
 // labels move with them). Edges with one end in the set keep that end attached: orthogonal, the end
 // point moves with the box and the bend next to it slides along; straight, the bends stay and the
-// ends are refitted (spec 0007, ADR-0011). If that gives no clean route, fitRoute re-routes the
+// ends are refitted (spec 0007, ADR-1011). If that gives no clean route, fitRoute re-routes the
 // edge. Every other edge and box stays as it is.
 import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
 import { growFrames, withDescendants, type FrameContext } from "./frames.ts";

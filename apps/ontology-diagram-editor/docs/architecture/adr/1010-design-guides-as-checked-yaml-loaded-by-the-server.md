@@ -1,4 +1,4 @@
-# ADR-0010: Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod`
+# ADR-1010: Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod`
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
@@ -6,7 +6,7 @@
 - **Related:** spec 0007 (FR-1, FR-8), idea 0007 (Q1, Q8, Q13), [plan 0007](../../specs/0007-diagram-design-guides/plan.md)
 
 ## Context
-The diagram's look (colours, fonts, sizes, arrowheads, spacing) is written as literals in five places: the canvas CSS, the arrowhead markers, the auto-layout box sizes, the frame margins, and a separate copy for the draw.io export, which has already drifted. Spec 0007 moves every one of these values into one design guide file in YAML (idea Q1). Both the canvas and the draw.io export read it, and later there will be several guides to pick from (idea Q8). A broken guide must stop the start with the file, the key and the reason (FR-8). The app does all ontology work in the browser and keeps the server thin (ADR-0001).
+The diagram's look (colours, fonts, sizes, arrowheads, spacing) is written as literals in five places: the canvas CSS, the arrowhead markers, the auto-layout box sizes, the frame margins, and a separate copy for the draw.io export, which has already drifted. Spec 0007 moves every one of these values into one design guide file in YAML (idea Q1). Both the canvas and the draw.io export read it, and later there will be several guides to pick from (idea Q8). A broken guide must stop the start with the file, the key and the reason (FR-8). The app does all ontology work in the browser and keeps the server thin (ADR-1001).
 
 ## Decision
 We will:

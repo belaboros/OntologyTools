@@ -6,7 +6,7 @@ Each task is small enough for one focused session, leaves the repo in a working 
 Tick a box only once its check passes.
 No app is touched, so tasks carry no app prefix.
 
-- [x] T1 · Record root ADR-0020 with `/adr`: ontology checks are Node `.mjs` scripts in `tools/ontology/`, tested with `node:test`; `n3` becomes a root devDependency; root `npm test` also runs `tools/**/*.test.mjs`; tests skip when their git-ignored data is absent. Update the root ADR index — covers: (architecture) — check: ADR file exists, is listed in `docs/architecture/adr/README.md`, and is linked from plan.md
+- [x] T1 · Record root ADR-1020 with `/adr`: ontology checks are Node `.mjs` scripts in `tools/ontology/`, tested with `node:test`; `n3` becomes a root devDependency; root `npm test` also runs `tools/**/*.test.mjs`; tests skip when their git-ignored data is absent. Update the root ADR index — covers: (architecture) — check: ADR file exists, is listed in `docs/architecture/adr/README.md`, and is linked from plan.md
 - [x] T2 · Root `package.json`: add `n3@2.13.12` to devDependencies; add scripts `check:promotion-steps` (`node tools/ontology/check-promotion-steps.mjs`) and `test:tools` (`node --test "tools/**/*.test.mjs"`); change `test` to `npm test --workspaces --if-present && npm run test:tools`. Run `npm install` — covers: AC-9 (plumbing) — check: `npm ls n3` shows one 2.13.12; `npm test` passes (no tool tests yet)
 - [x] T3 · Test first: write `tools/ontology/check-promotion-steps.test.mjs` with the five cases from the plan (v4 passes; no `:requiresApproval` → `FAIL AC-5`; extra `:nextStep` → `FAIL AC-7`; changed `:level` → `FAIL AC-8`; missing file → non-zero and the file is named), and the skip when v4 is absent — covers: AC-9 — check: `npm run test:tools` runs and fails (RED: the script does not exist yet)
 - [x] T4 · `tools/ontology/turtle.mjs`: `loadTurtle(file)` → store, or an error with file and line; `sha256(file)`; blank-node signature and triple-set helpers. Add `tools/ontology/README.md` — covers: AC-1, AC-2 (helpers) — check: `npm run lint:eslint` and `npm run lint:deps` are clean for `tools/ontology/`
@@ -18,7 +18,7 @@ No app is touched, so tasks carry no app prefix.
 
 ## Follow-ups from /review-spec (2026-11-30)
 
-- [x] F1 · The data folder was untracked, not git-ignored, contrary to ADR-0020, the plan, the README and the test (Q16) — fix: `/data/ontology-acme-analytical-platform/` in root `.gitignore` — check: `git check-ignore` matches v4; `tools/monorepo/system-map.sh --check` ok
+- [x] F1 · The data folder was untracked, not git-ignored, contrary to ADR-1020, the plan, the README and the test (Q16) — fix: `/data/ontology-acme-analytical-platform/` in root `.gitignore` — check: `git check-ignore` matches v4; `tools/monorepo/system-map.sh --check` ok
 - [x] F2 · The missing-file test was skipped with the rest of the suite although it needs no data — fix: own `describe`, runs everywhere — check: with v4 moved away, `npm run test:tools` runs 1 test and it passes
 - [x] F3 · README usage line for both options was wrong — fix: `npm run check:promotion-steps [-- [--v4 <file>] [--v3 <file>]]` — check: running with both options exits 0
 - [x] F4 · AC-7 missed a cardinality restriction on `[ owl:inverseOf :nextStep ]` — fix: `checkNoCardinality` also follows inverses — check: a copy of v4 with such a restriction gives `FAIL AC-7 … cardinality restriction`

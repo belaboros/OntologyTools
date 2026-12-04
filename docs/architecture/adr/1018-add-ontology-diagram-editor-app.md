@@ -1,4 +1,4 @@
-# ADR-0018: Add the ontology-diagram-editor app
+# ADR-1018: Add the ontology-diagram-editor app
 
 - **Status:** accepted
 - **Scope:** system

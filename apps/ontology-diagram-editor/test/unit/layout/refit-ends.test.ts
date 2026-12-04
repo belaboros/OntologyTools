@@ -1,4 +1,4 @@
-// Spec 0007 FR-6, FR-10 (ADR-0011): refitting a route's ends keeps its bend points.
+// Spec 0007 FR-6, FR-10 (ADR-1011): refitting a route's ends keeps its bend points.
 import { describe, expect, it } from "vitest";
 import { isValidRoute, type Box, type Point } from "../../../src/model/index.ts";
 import { fitRoute, refitEnds } from "../../../src/layout/index.ts";

@@ -1,4 +1,4 @@
-// Verdicts of hypothesis triples (FR-11, domain-ai-expert/ADR-0003). A part has `given` triples (which
+// Verdicts of hypothesis triples (FR-11, domain-ai-expert/ADR-1003). A part has `given` triples (which
 // set up fresh individuals `_:fresh.<name>`) and `claim` triples. Per part:
 //   True    - the claims are in the closure of ontology + given, and that closure adds no clash;
 //   False   - ontology + given + claims produces a clash the ontology alone does not have;

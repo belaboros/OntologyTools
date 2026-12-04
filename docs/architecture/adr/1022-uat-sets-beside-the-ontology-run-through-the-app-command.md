@@ -1,21 +1,21 @@
-# ADR-0022: Keep ontology UAT sets beside the ontology, and run them through the app's eval command with paths from the caller
+# ADR-1022: Keep ontology UAT sets beside the ontology, and run them through the app's eval command with paths from the caller
 
 - **Status:** accepted
 - **Scope:** system
 - **Date:** 2026-12-03
-- **Related:** idea [0010](../../ideas/0010-departments-and-lab-budget.md) (Q15–Q17, Q19); spec and plan [0010](../../specs/0010-departments-and-lab-budget/plan.md); ADR-0010, ADR-0013, ADR-0016, ADR-0020, ADR-0021
+- **Related:** idea [0010](../../ideas/0010-departments-and-lab-budget.md) (Q15–Q17, Q19); spec and plan [0010](../../specs/0010-departments-and-lab-budget/plan.md); ADR-0010, ADR-0013, ADR-0016, ADR-1020, ADR-1021
 
 ## Context
 Spec 0010 adds a UAT set (questions, statements with expected verdicts, required IRIs) for the ACME ontology in `data/ontology-acme-analytical-platform/UAT/`. It has to run in two ways. In `npm test` it runs free and offline: the domain-ai-expert reasoner checks every reference hypothesis on v3. On demand it runs live against Claude through `npm run eval -w apps/domain-ai-expert`.
 
-`data/ontology-acme-analytical-platform/` is not a registered dataset. It has no contract and no owning app, and it is now committed (ADR-0016). The diagram editor writes layout files beside the ontologies, and both apps read any `.ttl` whose path the user gives them (`npm start <file.ttl>`). Rule 6 and ADR-0013 say that an app reads shared data only through a dataset contract. The reasoner that has to check the UAT lives inside the app (domain-ai-expert/ADR-0001), and tools must not import app code.
+`data/ontology-acme-analytical-platform/` is not a registered dataset. It has no contract and no owning app, and it is now committed (ADR-0016). The diagram editor writes layout files beside the ontologies, and both apps read any `.ttl` whose path the user gives them (`npm start <file.ttl>`). Rule 6 and ADR-0013 say that an app reads shared data only through a dataset contract. The reasoner that has to check the UAT lives inside the app (domain-ai-expert/ADR-1001), and tools must not import app code.
 
 ## Decision
 We will:
 1. Keep an ontology's UAT set **beside the ontology**, in `data/<folder>/UAT/`, in the domain-ai-expert golden format. It is committed with the ontology and is not a registered dataset.
 2. Never hard-code a `data/` path in an app. The domain-ai-expert eval command **gets every file from its caller**: `--golden <file>`, `--ontology <file>` and `--pass-rate <percent>`. It also gets an `--offline` mode that checks a golden file against an ontology with the reasoner only. That mode needs no API key and makes no network call. This is the same pattern as `npm start <file.ttl>`.
-3. Wire data to the app in **repo tooling**. A `node:test` suite in `tools/ontology/` (ADR-0020) starts the app's eval command **as a child process** with the data paths. It never imports app code. `dependency-cruiser` keeps checking that `tools/` imports no app.
-4. Make suites on committed ontology data **fail, not skip**, when the file is missing (ADR-0020 point 4 still applies to git-ignored data).
+3. Wire data to the app in **repo tooling**. A `node:test` suite in `tools/ontology/` (ADR-1020) starts the app's eval command **as a child process** with the data paths. It never imports app code. `dependency-cruiser` keeps checking that `tools/` imports no app.
+4. Make suites on committed ontology data **fail, not skip**, when the file is missing (ADR-1020 point 4 still applies to git-ignored data).
 
 ## Alternatives considered
 | Option | Pros | Cons | Why not chosen |

@@ -252,10 +252,10 @@ Points left for `/spec`: whether "ProductDepartment" and "non-platform departmen
 
 ### 2026-12-03 · plan · Q20
 **Asked by:** Claude
-**Q:** **[plan · approval]** Do you approve plan 0010 (docs/specs/0010-departments-and-lab-budget/plan.md and tasks.md)? In short: v3 gets the agreed model plus the two 'only' restrictions from Q19. tools/ontology/check-departments.mjs checks AC-1–AC-9. domain-ai-expert's eval gains --golden, --ontology, --pass-rate and an --offline reasoner-only mode, all with paths from the caller and none hard-coded (new root ADR-0022). The UAT YAML and its README go in data/…/UAT/. A tools test runs the UAT offline in npm test. There are 9 tasks.
+**Q:** **[plan · approval]** Do you approve plan 0010 (docs/specs/0010-departments-and-lab-budget/plan.md and tasks.md)? In short: v3 gets the agreed model plus the two 'only' restrictions from Q19. tools/ontology/check-departments.mjs checks AC-1–AC-9. domain-ai-expert's eval gains --golden, --ontology, --pass-rate and an --offline reasoner-only mode, all with paths from the caller and none hard-coded (new root ADR-1022). The UAT YAML and its README go in data/…/UAT/. A tools test runs the UAT offline in npm test. There are 9 tasks.
 **Options offered:** Approve · Changes needed
 **A:** "Approve"
-**Effect:** Plan 0010 approved; idea status `planned`; ADR-0022 stays `proposed` until T8; both indexes updated.
+**Effect:** Plan 0010 approved; idea status `planned`; ADR-1022 stays `proposed` until T8; both indexes updated.
 
 ### 2026-12-03 · implement · Q21
 **Asked by:** Claude

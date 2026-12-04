@@ -1,9 +1,9 @@
-# ADR-0005: Render the model's Markdown from a syntax tree into Preact elements, never as HTML
+# ADR-1005: Render the model's Markdown from a syntax tree into Preact elements, never as HTML
 
 - **Status:** accepted
 - **Scope:** app `domain-ai-expert`
 - **Date:** 2026-12-03
-- **Related:** spec [0009](../../specs/0009-readable-answers-and-reasoning-detail/spec.md) (FR-1, FR-2, security NFR), plan [0009](../../specs/0009-readable-answers-and-reasoning-detail/plan.md), idea [0009](../../../../../docs/ideas/0009-readable-answers-and-reasoning-detail.md) (Q2), [ADR-0002](0002-inline-triple-citations-verified-on-the-server.md) (inline citations)
+- **Related:** spec [0009](../../specs/0009-readable-answers-and-reasoning-detail/spec.md) (FR-1, FR-2, security NFR), plan [0009](../../specs/0009-readable-answers-and-reasoning-detail/plan.md), idea [0009](../../../../../docs/ideas/0009-readable-answers-and-reasoning-detail.md) (Q2), [ADR-1002](1002-inline-triple-citations-verified-on-the-server.md) (inline citations)
 
 ## Context
 Claude writes its answers in Markdown, and until spec 0009 the chat showed that text raw, with literal `**`, `#` and `-`. The answer must now render as Markdown (CommonMark plus tables), also while it streams.
@@ -11,7 +11,7 @@ Claude writes its answers in Markdown, and until spec 0009 the chat showed that 
 Two things make this more than "pick a Markdown library":
 
 1. **The text is untrusted.** It comes from a model that read an ontology file, and either could contain `<script>`, `<img onerror=…>` or `javascript:` links. Rendering must never run script or inject markup.
-2. **Citations are live components inside the text.** Each `[[subject predicate object]]` citation (ADR-0002) becomes a Preact chip with click handlers, local state (expanded or not) and a detail level from context, and it can sit anywhere: in a paragraph, a list item, a table cell, inside emphasis. The server gives each citation's character range in the raw text.
+2. **Citations are live components inside the text.** Each `[[subject predicate object]]` citation (ADR-1002) becomes a Preact chip with click handlers, local state (expanded or not) and a detail level from context, and it can sit anywhere: in a paragraph, a list item, a table cell, inside emphasis. The server gives each citation's character range in the raw text.
 
 Most Markdown libraries produce an HTML string. Putting that string into the page needs `innerHTML` plus a sanitiser, and the chips then have to be mounted into placeholders after every render, which fights Preact's own rendering during streaming.
 

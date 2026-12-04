@@ -1,4 +1,4 @@
-# ADR-0002: Cite evidence as inline triples that the server verifies
+# ADR-1002: Cite evidence as inline triples that the server verifies
 
 - **Status:** accepted
 - **Scope:** app `domain-ai-expert`

@@ -1,17 +1,17 @@
-# ADR-0007: Store frame boxes in a `frames` section of layout file format v2, and still read v1
+# ADR-1007: Store frame boxes in a `frames` section of layout file format v2, and still read v1
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-30
-- **Related:** spec 0006 (FR-12, AC-12), plan 0006; [ADR-0008](0008-frames-in-the-visible-graph-and-the-layout.md); restates and, once accepted, supersedes [ADR-0004](0004-layout-file-per-visibility-level.md)
+- **Related:** spec 0006 (FR-12, AC-12), plan 0006; [ADR-1008](1008-frames-in-the-visible-graph-and-the-layout.md); restates and, once accepted, supersedes [ADR-1004](1004-layout-file-per-visibility-level.md)
 
 ## Context
-The editor saves one layout file per visibility level, `<name>.owl.ttl.L<n>.json` (ADR-0004), in format v1: `nodes` maps each shape's IRI to its box, `edges` maps each edge key to its route. Spec 0006 draws some elements as **frames**: a rounded rectangle around the shapes that belong to it, with its own position and a size the user can change. A frame is keyed by its owner's IRI, the same key the owner had as a plain shape.
+The editor saves one layout file per visibility level, `<name>.owl.ttl.L<n>.json` (ADR-1004), in format v1: `nodes` maps each shape's IRI to its box, `edges` maps each edge key to its route. Spec 0006 draws some elements as **frames**: a rounded rectangle around the shapes that belong to it, with its own position and a size the user can change. A frame is keyed by its owner's IRI, the same key the owner had as a plain shape.
 
 So one IRI can be a 120 × 32 node box at one moment and a 400 × 200 frame box the next: when the author adds or removes `drawAs` in the Turtle, when the user opens an older file, or when the same element is a frame at level 3 and a plain shape at level 2. If the file did not say which kind of box an entry is, the editor would take a node box as a frame (a frame squeezed to node size around members that lie outside it) or the other way round (a shape blown up to frame size). Spec 0006 asks for a new format version, for files of the current version to keep opening, and for frames missing from a file to be placed as new elements.
 
 ## Decision
-We will keep everything ADR-0004 decided (one file per level, server-computed paths, derivation from the nearest level, atomic per-level saving, merging by key) and change only the content:
+We will keep everything ADR-1004 decided (one file per level, server-computed paths, derivation from the nearest level, atomic per-level saving, merging by key) and change only the content:
 
 - **Format v2:** `{ "format": "ontology-diagram-editor/layout", "version": 2, "nodes": { <IRI>: {x, y, w, h} }, "frames": { <owner IRI>: {x, y, w, h} }, "edges": { <edge key>: { points, label? } } }`. `nodes` holds only plain shapes and `frames` only frame boxes. `frames` is always written, as `{}` when there are none. Sorted keys, integer coordinates, 2-space indent, trailing newline, as in v1.
 - **Reading:** `parseLayout` accepts version 1 (read as v2 with no frames) and version 2. Any other version, an unknown format, invalid JSON or invalid entries are reported for the level and ignored, as before.
@@ -30,4 +30,4 @@ We will keep everything ADR-0004 decided (one file per level, server-computed pa
 ## Consequences
 - **Positive:** old files keep opening; a change of `drawAs` merges like any other change (n new, m removed); the file says plainly which boxes are frames.
 - **Negative / trade-offs:** an owner that switches kind loses its old position (placed as new); a v2 file can't be read by a pre-0006 editor (it reports "unknown version 2" and auto-lays out that level).
-- **Follow-up:** `document-codec` (`LAYOUT_VERSION = 2`, `parseLayout`, `serializeLayout`, baseline, derive, merge), `diagram-model` (`Layout.frames`), the app `architecture.md` and `components.json` (responsibility of document-codec), app ADR index. When accepted, ADR-0004's status becomes "superseded by ADR-0007". Tests in `test/unit/codec/layout-file.test.ts`, `levels.test.ts` and `merge.test.ts`.
+- **Follow-up:** `document-codec` (`LAYOUT_VERSION = 2`, `parseLayout`, `serializeLayout`, baseline, derive, merge), `diagram-model` (`Layout.frames`), the app `architecture.md` and `components.json` (responsibility of document-codec), app ADR index. When accepted, ADR-1004's status becomes "superseded by ADR-1007". Tests in `test/unit/codec/layout-file.test.ts`, `levels.test.ts` and `merge.test.ts`.

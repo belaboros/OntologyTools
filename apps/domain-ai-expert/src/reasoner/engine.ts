@@ -1,4 +1,4 @@
-// The forward-chaining engine (domain-ai-expert/ADR-0001). Triples are processed from a FIFO agenda;
+// The forward-chaining engine (domain-ai-expert/ADR-1001). Triples are processed from a FIFO agenda;
 // each popped triple fires every rule in RULES order, joined against everything added so far. That is
 // complete (every pair of premises meets when the later one is popped) and deterministic. Each inferred
 // triple keeps the first derivation found; its premises were all added before it, so chains are acyclic.

@@ -1,4 +1,4 @@
-// Layout file format v2 (ADR-0003, ADR-0007): sorted keys at every level, integer coordinates,
+// Layout file format v2 (ADR-1003, ADR-1007): sorted keys at every level, integer coordinates,
 // 2-space indent, points written inline, trailing newline, so an unchanged layout gives identical
 // bytes. `nodes` holds plain shapes and `frames` frame boxes (spec 0006); in memory both are in
 // `Layout.nodes` and `Layout.frames` lists the frame keys. Version 1 files (no frames) still read.
@@ -6,7 +6,7 @@ import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
 
 export const LAYOUT_FORMAT = "ontology-diagram-editor/layout";
 export const LAYOUT_VERSION = 2;
-/** Versions parseLayout reads: v1 is read as v2 without frames (ADR-0007). */
+/** Versions parseLayout reads: v1 is read as v2 without frames (ADR-1007). */
 const READABLE_VERSIONS: readonly unknown[] = [1, 2];
 
 type Json = number | string | Json[] | { [key: string]: Json };
@@ -102,7 +102,7 @@ export function parseLayout(text: string): ParsedLayout {
   return withFrames(nodes, frames, edges);
 }
 
-/** Puts frame boxes into `nodes` and lists their keys in `frames` (ADR-0007). */
+/** Puts frame boxes into `nodes` and lists their keys in `frames` (ADR-1007). */
 function withFrames(nodes: Record<string, Box>, frames: Record<string, Box>, edges: Record<string, EdgeRoute>): ParsedLayout {
   const frameKeys = Object.keys(frames).sort();
   if (frameKeys.some((k) => k in nodes)) return { ok: false, problem: "The layout file has a key in both nodes and frames." };

@@ -1,4 +1,4 @@
-// Building blocks shared by the ACME ontology checks (check-departments.mjs, check-workload-budget.mjs; ADR-0020):
+// Building blocks shared by the ACME ontology checks (check-departments.mjs, check-workload-budget.mjs; ADR-1020):
 // prefixes and term helpers, triple and restriction matchers, and the runner that prints PASS/FAIL lines.
 import fs from "node:fs";
 import path from "node:path";

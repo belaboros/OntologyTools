@@ -1,4 +1,4 @@
-// Atomic file write (NFR reliability, ADR-0003): write a temp file in the same folder, fsync it,
+// Atomic file write (NFR reliability, ADR-1003): write a temp file in the same folder, fsync it,
 // then rename it over the target. A crash or error at any point leaves the old file or the new
 // one, never a partial file; the temp file is removed on failure.
 import { randomBytes } from "node:crypto";

@@ -4,7 +4,7 @@
 
 export type Point = [number, number];
 
-/** How edges are drawn (spec 0007 FR-6, ADR-0011): one straight segment per pair of points, or orthogonal. */
+/** How edges are drawn (spec 0007 FR-6, ADR-1011): one straight segment per pair of points, or orthogonal. */
 export type LineShape = "straight" | "orthogonal";
 
 export const LINE_SHAPES: readonly LineShape[] = ["straight", "orthogonal"];
@@ -31,7 +31,7 @@ export interface EdgeRoute {
 export interface Layout {
   nodes: Record<string, Box>;
   edges: Record<string, EdgeRoute>;
-  /** Sorted keys of the boxes in `nodes` that are frames (spec 0006, ADR-0007). Absent: none. */
+  /** Sorted keys of the boxes in `nodes` that are frames (spec 0006, ADR-1007). Absent: none. */
   frames?: string[];
 }
 
@@ -71,7 +71,7 @@ export function hasNoZeroSegment(points: readonly Point[]): boolean {
 }
 
 /**
- * The route invariant (ADR-0011): at least two integer points, no zero-length segment, the first
+ * The route invariant (ADR-1011): at least two integer points, no zero-length segment, the first
  * point on the source box border and the last on the target box border; with `orthogonal` every
  * segment is also horizontal or vertical, with `straight` segments may be diagonal.
  */

@@ -1,6 +1,6 @@
 name: quality
 
-# js-ts quality gate (ADR-0019): lint + complexity, boundaries + cycles, type checks, unit tests,
+# js-ts quality gate (ADR-1019): lint + complexity, boundaries + cycles, type checks, unit tests,
 # dependency audit. Runs next to security.yml.
 on:
   push:

@@ -21,7 +21,7 @@ This file adds to the root `CLAUDE.md`; everything there applies here too. Purpo
 
 ## Commands
 
-Tech stack (plan 0001, ADR-0001/0002): TypeScript; Node.js server with built-in `http`; browser UI in Preact bundled by Vite; N3.js (Turtle), ELK.js (layout); Vitest (unit, component) and Playwright (e2e). These commands work once T1–T2 of plan 0001 are done.
+Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in `http`; browser UI in Preact bundled by Vite; N3.js (Turtle), ELK.js (layout); Vitest (unit, component) and Playwright (e2e). These commands work once T1–T2 of plan 0001 are done.
 
 | What | Command (from the repo root) |
 |------|------------------------------|
@@ -33,8 +33,8 @@ Tech stack (plan 0001, ADR-0001/0002): TypeScript; Node.js server with built-in 
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:
-- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-0004; format v2 with frames, ADR-0007) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
-- Every layout edit is a pure `Layout → Layout` function in `layout-editing`; routes must satisfy `isValidRoute` for the guide's line shape (ADR-0011).
-- Visual values come only from the design guide (`design-guides/*.yaml`, checked by `src/guide/schema.ts`; ADR-0010), passed as a parameter, never kept in a global; `test/unit/guide/no-hard-coded-style.test.ts` enforces it. The browser imports only `src/guide/index.ts`; `src/guide/load.ts` is Node-only.
-- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-0003, ADR-0004, ADR-0007).
-- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides frames (ADR-0008); no other module reads `frameLink`.
+- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-1004; format v2 with frames, ADR-1007) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
+- Every layout edit is a pure `Layout → Layout` function in `layout-editing`; routes must satisfy `isValidRoute` for the guide's line shape (ADR-1011).
+- Visual values come only from the design guide (`design-guides/*.yaml`, checked by `src/guide/schema.ts`; ADR-1010), passed as a parameter, never kept in a global; `test/unit/guide/no-hard-coded-style.test.ts` enforces it. The browser imports only `src/guide/index.ts`; `src/guide/load.ts` is Node-only.
+- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-1003, ADR-1004, ADR-1007).
+- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides frames (ADR-1008); no other module reads `frameLink`.

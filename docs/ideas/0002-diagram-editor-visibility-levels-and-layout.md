@@ -259,10 +259,10 @@ Append one entry per question, oldest first. Never delete entries.
 
 ### 2026-11-30 · plan · Q33
 **Asked by:** Claude
-**Q:** [plan · plan approval] Plan 0002 drafted (plan.md, tasks.md with 23 tasks, drawio-reference.md): reader computes levels and one `visibleGraph` filter feeds everything; per-level session state; all four `<name>.owl.ttl.L<n>.json` read on open, missing levels derived (higher, then lower, else auto-layout), each unsaved level saved separately; ADR-0004 (file per level, schema v1, supersedes ADR-0003); ADR-0005 (draw.io v32.7.7 re-implemented in diagram-view, 44 recorded scenarios + 8 excepted gestures replayed by e2e; T1 confirms the table in draw.io first); spec corrected per Q30–Q32; no new components, dependencies, env variables or system changes. Approve?
+**Q:** [plan · plan approval] Plan 0002 drafted (plan.md, tasks.md with 23 tasks, drawio-reference.md): reader computes levels and one `visibleGraph` filter feeds everything; per-level session state; all four `<name>.owl.ttl.L<n>.json` read on open, missing levels derived (higher, then lower, else auto-layout), each unsaved level saved separately; ADR-1004 (file per level, schema v1, supersedes ADR-1003); ADR-1005 (draw.io v32.7.7 re-implemented in diagram-view, 44 recorded scenarios + 8 excepted gestures replayed by e2e; T1 confirms the table in draw.io first); spec corrected per Q30–Q32; no new components, dependencies, env variables or system changes. Approve?
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan 0002 approved; app ADR-0004 and ADR-0005 accepted, ADR-0003 superseded by ADR-0004; idea set to planned; indexes updated.
+**Effect:** Plan 0002 approved; app ADR-1004 and ADR-1005 accepted, ADR-1003 superseded by ADR-1004; idea set to planned; indexes updated.
 
 ### 2026-11-30 · implement · Q34
 **Asked by:** Claude

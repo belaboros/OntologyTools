@@ -3,7 +3,7 @@
 // guide (spec 0007 FR-4, FR-7). With orthogonal lines any route that does not survive the conversion
 // is replaced by routeBetween; with straight lines ELK's node positions are kept and every edge gets
 // a straight route with the default label offset (FR-6), so every route satisfies the invariant. Frames (spec 0006
-// FR-8, ADR-0008) are ELK compound nodes with their members as children, in root coordinates; if
+// FR-8, ADR-1008) are ELK compound nodes with their members as children, in root coordinates; if
 // ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { DesignGuide, TextMeasurer } from "../guide/index.ts";

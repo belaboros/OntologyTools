@@ -147,10 +147,10 @@ Append one entry per question, oldest first. Never delete entries.
 
 ### 2026-12-01 · plan · Q15
 **Asked by:** Claude
-**Q:** [plan · plan approval] Do you approve plan 0007 (apps/ontology-diagram-editor/docs/specs/0007-diagram-design-guides/plan.md, 23 tasks)? In short: a new design-guide component that the server loads and checks at start-up with the yaml and zod packages; it exits with code 78 and prints file: key: reason on errors (ADR-0010). The guide reaches the browser through /api/session and is passed explicitly to drawing, layout and draw.io export. The route invariant follows lineShape, and edits refit route ends so saved bend points stay (ADR-0011). Includes one spec change: a fourth guide group, `canvas`, for grid, selection, rubberband and alignment-guide colours, because AC-2 bans hex colours in src/ui/diagram. The spec's Readability line gets updated to match.
+**Q:** [plan · plan approval] Do you approve plan 0007 (apps/ontology-diagram-editor/docs/specs/0007-diagram-design-guides/plan.md, 23 tasks)? In short: a new design-guide component that the server loads and checks at start-up with the yaml and zod packages; it exits with code 78 and prints file: key: reason on errors (ADR-1010). The guide reaches the browser through /api/session and is passed explicitly to drawing, layout and draw.io export. The route invariant follows lineShape, and edits refit route ends so saved bend points stay (ADR-1011). Includes one spec change: a fourth guide group, `canvas`, for grid, selection, rubberband and alignment-guide colours, because AC-2 bans hex colours in src/ui/diagram. The spec's Readability line gets updated to match.
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan 0007 approved; app ADR-0010 and ADR-0011 accepted; spec NFR "Readability" now names four groups (`canvas` added, FR-11 lives there); idea set to planned. Next: /implement 0007.
+**Effect:** Plan 0007 approved; app ADR-1010 and ADR-1011 accepted; spec NFR "Readability" now names four groups (`canvas` added, FR-11 lives there); idea set to planned. Next: /implement 0007.
 
 ### 2026-12-01 · implement · Q16
 **Asked by:** Claude

@@ -109,7 +109,7 @@ Zooming, panning, dragging (moving shapes, edge segments and labels), and select
 - **Datasets:** none. The app still reads `.ttl` files under its start folder and now writes `<name>.owl.ttl.L1.json` … `L4.json` next to them; these are app-owned files, not shared datasets. No contract changes.
 - **Libraries:** none.
 - **Base env variables:** none. Pane widths live in browser storage; no new configuration.
-- **Within the app:** the layout file naming and per-level content change the format owned by `document-codec`, so `/plan` needs an app ADR superseding [ontology-diagram-editor/ADR-0003](../../architecture/adr/0003-layout-file-format-v1.md). Spec 0001 FR-15 (file name), FR-17 (unsaved per level) and FR-23 (canvas drag pans) are changed by FR-7, FR-10/FR-11 and FR-13/FR-18 here.
+- **Within the app:** the layout file naming and per-level content change the format owned by `document-codec`, so `/plan` needs an app ADR superseding [ontology-diagram-editor/ADR-1003](../../architecture/adr/1003-layout-file-format-v1.md). Spec 0001 FR-15 (file name), FR-17 (unsaved per level) and FR-23 (canvas drag pans) are changed by FR-7, FR-10/FR-11 and FR-13/FR-18 here.
 
 ## Non-functional requirements
 - **Size and speed:** as spec 0001 (up to ~200 drawn elements). Switching levels shows the new level within 1 s; auto-layout of a level within 3 s; dragging a selection of up to 50 shapes stays smooth.

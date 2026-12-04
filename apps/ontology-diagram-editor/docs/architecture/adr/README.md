@@ -1,19 +1,19 @@
 # ontology-diagram-editor · Architecture Decision Records
 
-Decisions that concern only the ontology-diagram-editor app. They are numbered on their own and cited as `ontology-diagram-editor/ADR-NNNN`. Anything another app can see (shared datasets and contracts, shared code, base environment variables, repo tooling) is a [root ADR](../../../../../docs/architecture/adr/README.md) instead (ADR-0011).
+Decisions that concern only the ontology-diagram-editor app. They are numbered on their own and cited as `ontology-diagram-editor/ADR-NNNN`. Anything another app can see (shared datasets and contracts, shared code, base environment variables, repo tooling) is a [root ADR](../../../../../docs/architecture/adr/README.md) instead (ADR-1011).
 
 Create one with `/adr --app ontology-diagram-editor <decision>`, from [the template](../../../../../docs/templates/adr.md).
 
 | ADR | Decision | Status | Date |
 |-----|----------|--------|------|
-| [0001](0001-thin-local-server-browser-does-the-work.md) | Use a thin local Node server and do all ontology work in a TypeScript browser app | accepted | 2026-11-29 |
-| [0002](0002-own-svg-renderer-and-layout-model-with-elk.md) | Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts | accepted | 2026-11-29 |
-| [0003](0003-layout-file-format-v1.md) | Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI | superseded by [0004](0004-layout-file-per-visibility-level.md) | 2026-11-29 |
-| [0004](0004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | superseded by [0007](0007-layout-file-format-v2-with-frames.md) | 2026-11-30 |
-| [0005](0005-drawio-interaction-parity-by-reimplementation.md) | Match draw.io v32.7.7 interaction by re-implementing it in diagram-view, checked by recorded scenarios | accepted | 2026-11-30 |
-| [0006](0006-copy-for-drawio-as-generated-graph-model-xml.md) | Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API | accepted | 2026-11-30 |
-| [0007](0007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | accepted | 2026-11-30 |
-| [0008](0008-frames-in-the-visible-graph-and-the-layout.md) | Resolve frames in `visibleGraph`, draw the owner's box as the frame, and lay frames out as ELK compound nodes | accepted | 2026-11-30 |
-| [0009](0009-whole-frame-takes-pointer-events.md) | Let the whole frame take pointer events, as a draw.io container (supersedes ADR-0008's hit-testing point) | accepted | 2026-12-01 |
-| [0010](0010-design-guides-as-checked-yaml-loaded-by-the-server.md) | Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod` | accepted | 2026-12-01 |
-| [0011](0011-line-shape-in-the-route-invariant.md) | Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing | accepted | 2026-12-01 |
+| [1001](1001-thin-local-server-browser-does-the-work.md) | Use a thin local Node server and do all ontology work in a TypeScript browser app | accepted | 2026-11-29 |
+| [1002](1002-own-svg-renderer-and-layout-model-with-elk.md) | Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts | accepted | 2026-11-29 |
+| [1003](1003-layout-file-format-v1.md) | Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI | superseded by [1004](1004-layout-file-per-visibility-level.md) | 2026-11-29 |
+| [1004](1004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | superseded by [1007](1007-layout-file-format-v2-with-frames.md) | 2026-11-30 |
+| [1005](1005-drawio-interaction-parity-by-reimplementation.md) | Match draw.io v32.7.7 interaction by re-implementing it in diagram-view, checked by recorded scenarios | accepted | 2026-11-30 |
+| [1006](1006-copy-for-drawio-as-generated-graph-model-xml.md) | Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API | accepted | 2026-11-30 |
+| [1007](1007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | accepted | 2026-11-30 |
+| [1008](1008-frames-in-the-visible-graph-and-the-layout.md) | Resolve frames in `visibleGraph`, draw the owner's box as the frame, and lay frames out as ELK compound nodes | accepted | 2026-11-30 |
+| [1009](1009-whole-frame-takes-pointer-events.md) | Let the whole frame take pointer events, as a draw.io container (supersedes ADR-1008's hit-testing point) | accepted | 2026-12-01 |
+| [1010](1010-design-guides-as-checked-yaml-loaded-by-the-server.md) | Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod` | accepted | 2026-12-01 |
+| [1011](1011-line-shape-in-the-route-invariant.md) | Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing | accepted | 2026-12-01 |

@@ -5,7 +5,7 @@
       "name": "js-ts",
       "extensions": ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"],
       "added": "2026-11-29",
-      "adr": "docs/architecture/adr/0019-introduce-js-ts-and-its-quality-gate.md",
+      "adr": "docs/architecture/adr/1019-introduce-js-ts-and-its-quality-gate.md",
       "lint": "npm run lint",
       "metrics": "node tools/quality/js-ts/metrics.mjs <components.json>"
     }

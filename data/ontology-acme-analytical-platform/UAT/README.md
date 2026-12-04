@@ -1,6 +1,6 @@
 # UAT sets for the ACME ontology
 
-User acceptance tests for changes to the ACME analytical platform ontology. Each file is a set of questions and statements, with the answers the domain-ai-expert must give about the ontology. The files use the golden format of [apps/domain-ai-expert/eval/golden.yaml](../../../apps/domain-ai-expert/eval/golden.yaml). They are run through the app's eval command, which gets the file paths from the caller (root [ADR-0022](../../../docs/architecture/adr/0022-uat-sets-beside-the-ontology-run-through-the-app-command.md)). This folder is committed, but it is not a registered dataset.
+User acceptance tests for changes to the ACME analytical platform ontology. Each file is a set of questions and statements, with the answers the domain-ai-expert must give about the ontology. The files use the golden format of [apps/domain-ai-expert/eval/golden.yaml](../../../apps/domain-ai-expert/eval/golden.yaml). They are run through the app's eval command, which gets the file paths from the caller (root [ADR-1022](../../../docs/architecture/adr/1022-uat-sets-beside-the-ontology-run-through-the-app-command.md)). This folder is committed, but it is not a registered dataset.
 
 Each UAT file names the ontology it runs against on its first line: `# ontology: <file.owl.ttl>`, a file in the folder above `UAT/`. To run every UAT set under `data/*/UAT/` and get a summary per set (questions passed, failed and total), run from the repo root:
 

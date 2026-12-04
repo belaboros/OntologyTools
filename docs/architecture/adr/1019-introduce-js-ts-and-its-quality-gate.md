@@ -1,9 +1,9 @@
-# ADR-0019: Introduce TypeScript/JavaScript and its quality gate
+# ADR-1019: Introduce TypeScript/JavaScript and its quality gate
 
 - **Status:** accepted
 - **Scope:** system
 - **Date:** 2026-11-29
-- **Related:** ADR-0005, ADR-0006, ADR-0008, ADR-0010, ADR-0018; spec [0001](../../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) (plan Q18: TypeScript end-to-end)
+- **Related:** ADR-0005, ADR-0006, ADR-0008, ADR-0010, ADR-1018; spec [0001](../../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) (plan Q18: TypeScript end-to-end)
 
 ## Context
 Plan 0001 builds the first app, `ontology-diagram-editor`, in TypeScript: a Node.js server and a browser UI. ADR-0006 says no code in a language may be written until the language has a quality gate: complexity limits, boundary rules generated from the `components.json` files at both levels, a metrics collector for `/arch-metrics`, hooks from the editor to CI, and (ADR-0008) security checks. The gate is repo-wide, so every later app or library in TypeScript or JavaScript uses the same setup (ADR-0010).

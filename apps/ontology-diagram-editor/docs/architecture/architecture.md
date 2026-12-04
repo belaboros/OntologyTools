@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
 - **Last updated:** 2026-12-01
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-0005](adr/0005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-0006](adr/0006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames from `drawAs`, layout file v2 per [ADR-0007](adr/0007-layout-file-format-v2-with-frames.md) and [ADR-0008](adr/0008-frames-in-the-visible-graph-and-the-layout.md)), and of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-0011](adr/0011-line-shape-in-the-route-invariant.md))
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames from `drawAs`, layout file v2 per [ADR-1007](adr/1007-layout-file-format-v2-with-frames.md) and [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), and of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -42,7 +42,7 @@ No shared datasets and no libraries ([root components.json](../../../../docs/arc
 
 ## 3. Components
 
-An arrow `A --> B` means "A depends on B". No cycles. Each component's public entry point is `src/<folder>/index.ts`; design-guide has a second one, `src/guide/load.ts`, for Node only ([ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md)).
+An arrow `A --> B` means "A depends on B". No cycles. Each component's public entry point is `src/<folder>/index.ts`; design-guide has a second one, `src/guide/load.ts`, for Node only ([ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md)).
 
 ```mermaid
 flowchart TB
@@ -150,7 +150,7 @@ _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: bounda
 
 ### Design guide
 
-Every visual value (shapes, text, colours, lines, spacing, canvas chrome) comes from one YAML design guide ([spec 0007](../specs/0007-diagram-design-guides/spec.md), [ADR-0010](adr/0010-design-guides-as-checked-yaml-loaded-by-the-server.md)). The server loads and checks it once, before it listens; the browser gets the checked guide with the session and passes it, or the part a component needs, as a parameter. No module keeps it in a global. `src/guide/index.ts` holds only types and pure helpers, so `yaml` and `zod` never reach the browser bundle.
+Every visual value (shapes, text, colours, lines, spacing, canvas chrome) comes from one YAML design guide ([spec 0007](../specs/0007-diagram-design-guides/spec.md), [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md)). The server loads and checks it once, before it listens; the browser gets the checked guide with the session and passes it, or the part a component needs, as a parameter. No module keeps it in a global. `src/guide/index.ts` holds only types and pure helpers, so `yaml` and `zod` never reach the browser bundle.
 
 ```mermaid
 sequenceDiagram
@@ -171,11 +171,11 @@ sequenceDiagram
     Sh->>Sh: load options { guide, measure } for session, codec and auto-layout; DiagramView guide={guide}; toDrawio(part, guide)
 ```
 
-Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, frame values). With `straight` lines a route's ends follow the box centres and its bend points stay; with `orthogonal` every segment is horizontal or vertical, as before ([ADR-0011](adr/0011-line-shape-in-the-route-invariant.md)).
+Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, frame values). With `straight` lines a route's ends follow the box centres and its bend points stay; with `orthogonal` every segment is horizontal or vertical, as before ([ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)).
 
 ### Frames
 
-An ontology author marks links with the annotation `drawAs` (spec 0006). ontology-reader only marks the candidate edges (`frameLink`); `visibleGraph(graph, level)` in diagram-model resolves the candidates visible at the level into a frame tree (one parent per node, no cycles, outer frames first) and leaves the accepted links out of `edges` ([ADR-0008](adr/0008-frames-in-the-visible-graph-and-the-layout.md)). Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (frame or plain shape) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers. A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames` and saved in the layout file's `frames` object ([ADR-0007](adr/0007-layout-file-format-v2-with-frames.md)).
+An ontology author marks links with the annotation `drawAs` (spec 0006). ontology-reader only marks the candidate edges (`frameLink`); `visibleGraph(graph, level)` in diagram-model resolves the candidates visible at the level into a frame tree (one parent per node, no cycles, outer frames first) and leaves the accepted links out of `edges` ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (frame or plain shape) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers. A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames` and saved in the layout file's `frames` object ([ADR-1007](adr/1007-layout-file-format-v2-with-frames.md)).
 
 ```mermaid
 flowchart LR
@@ -253,7 +253,7 @@ sequenceDiagram
     participant L as layout-editing
     participant Sh as app-shell
     participant Se as session
-    U->>V: press on a shape or anywhere on a frame (Shift adds it, Cmd/Ctrl only toggles, Alt starts a rubberband, Space/right button pans; a frame takes presses like a node, ADR-0009)
+    U->>V: press on a shape or anywhere on a frame (Shift adds it, Cmd/Ctrl only toggles, Alt starts a rubberband, Space/right button pans; a frame takes presses like a node, ADR-1009)
     V->>V: startGesture: move the selection, or select the shape alone first; a selected frame's handle starts a resize
     loop every pointer move beyond 4 px
         V->>V: snapMove: grid, alignment and equal-spacing guides against the other drawn shapes, a moved frame's members excluded (Alt: off, Shift: one axis)

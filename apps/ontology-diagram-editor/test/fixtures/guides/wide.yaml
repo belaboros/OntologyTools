@@ -1,5 +1,5 @@
 # Test guide (spec 0007 AC-6, AC-8): other arrowhead size, line width and spacing.
-# Design guide "variant-b" (spec 0007, plan 0007, ADR-0010).
+# Design guide "variant-b" (spec 0007, plan 0007, ADR-1010).
 #
 # Variant B of docs/research/02_ProductionizationProcessAlternatives: pill-shaped individuals with
 # their name and type on two lines, square classes, light fills, and straight lines in the colour of

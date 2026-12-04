@@ -1,4 +1,4 @@
-// The markers an answer carries (domain-ai-expert/ADR-0002): `[[s p o]]` citations and the final
+// The markers an answer carries (domain-ai-expert/ADR-1002): `[[s p o]]` citations and the final
 // `[[not-covered: <what is missing>]]` marker (FR-10).
 export interface CitationMarker {
   raw: string;

@@ -1,4 +1,4 @@
-// Straight routes (spec 0007 FR-6, AC-7; ADR-0011): a single segment between the two box borders on
+// Straight routes (spec 0007 FR-6, AC-7; ADR-1011): a single segment between the two box borders on
 // the line joining the box centres, moved sideways by the lane offset for parallel edges. An end has
 // one coordinate exactly on the side it crosses and the other rounded, so it is an integer point on
 // the border within 1 px of the centre line.

@@ -29,7 +29,7 @@ Context:
 - In chat Claude wrote the annotation as `:drawAs "container"`; the idea above says `:drawsAs`. The spec settles the name.
 - Today the editor has no frames or groups: the graph is flat ([graph.ts](../../apps/ontology-diagram-editor/src/model/graph.ts)) and ELK lays it out flat. The precedent for an annotation the editor reads is `level`, matched by local name in any namespace ([levels.ts](../../apps/ontology-diagram-editor/src/reader/levels.ts)).
 - An annotation is better than the convention "every sub-property of `:hasPart` is a frame", because `:AcmeAnalyticalPlatform :hasPart :LAB , :DEV , :ACC , :PRD` would then also become a frame.
-- Components Claude listed as affected: diagram-model, ontology-reader, `visibleGraph`, layout model and document-codec (format version bump and app ADR, ADR-0003/0004), layout-editing, auto-layout (ELK compound nodes), diagram-view, drawio-export (draw.io containers).
+- Components Claude listed as affected: diagram-model, ontology-reader, `visibleGraph`, layout model and document-codec (format version bump and app ADR, ADR-1003/1004), layout-editing, auto-layout (ELK compound nodes), diagram-view, drawio-export (draw.io containers).
 - Open point raised: what belongs inside the frame. Only the `hasStep` targets are members; in the picture the approvals sit inside too.
 
 Diagrams of variants A–D: [docs/research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md](../research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md).
@@ -231,10 +231,10 @@ Append one entry per question, oldest first. Never delete entries.
 
 ### 2026-11-30 · plan · Q27
 **Asked by:** Claude
-**Q:** [plan · plan approval] Do you approve plan 0006? Summary: no new components and no new dependencies. The reader marks drawAs candidate edges; visibleGraph resolves them into a frame tree (FR-5, FR-7). The owner's box in Layout.nodes is the frame, and Layout.frames marks it. Layout file v2 gets a separate `frames` object and v1 still opens (ADR-0007). layout-editing gets frames.ts (move with descendants, grow ancestors, resize clamp). ELK lays frames out as compound nodes (ADR-0008). The view draws frames behind edges and nodes, with a 10 px border hit band and 8 resize handles. draw.io copies frames as containers. Padding is 16 px with a 40 px label band; an empty frame is 160×96. 14 tasks, starting with the v5 file and the AC-14 test. Accepting this also accepts ADR-0007 and ADR-0008.
+**Q:** [plan · plan approval] Do you approve plan 0006? Summary: no new components and no new dependencies. The reader marks drawAs candidate edges; visibleGraph resolves them into a frame tree (FR-5, FR-7). The owner's box in Layout.nodes is the frame, and Layout.frames marks it. Layout file v2 gets a separate `frames` object and v1 still opens (ADR-1007). layout-editing gets frames.ts (move with descendants, grow ancestors, resize clamp). ELK lays frames out as compound nodes (ADR-1008). The view draws frames behind edges and nodes, with a 10 px border hit band and 8 resize handles. draw.io copies frames as containers. Padding is 16 px with a 40 px label band; an empty frame is 160×96. 14 tasks, starting with the v5 file and the AC-14 test. Accepting this also accepts ADR-1007 and ADR-1008.
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan 0006 approved; app ADR-0007 and ADR-0008 accepted; ADR-0004 superseded by ADR-0007; idea set to planned; indexes updated.
+**Effect:** Plan 0006 approved; app ADR-1007 and ADR-1008 accepted; ADR-1004 superseded by ADR-1007; idea set to planned; indexes updated.
 
 ### 2026-12-01 · review · Q28
 **Asked by:** Claude
@@ -263,4 +263,4 @@ Append one entry per question, oldest first. Never delete entries.
 **Q:** [Claude] Spec 0006 FR-11 makes a frame's empty interior act like empty canvas, which causes both bugs the user reported (Bug-1: a tap inside a frame does not select it, unlike draw.io; Bug-2: a selected frame cannot be dragged from inside, while a selected node can). How should the interior behave?
 **Options offered:** Like draw.io (Recommended): a click inside selects the frame, a drag from inside moves it with its members, Alt+drag starts a rubberband · Select only, no drag · Keep as specified
 **A:** Like draw.io.
-**Effect:** FR-11 and AC-11 changed: the whole frame (border, interior, name) takes presses like a node; a press on a member or a nested frame goes to that shape; Alt+drag from inside starts a rubberband, as on a node. App ADR superseding ADR-0008's hit-testing point.
+**Effect:** FR-11 and AC-11 changed: the whole frame (border, interior, name) takes presses like a node; a press on a member or a nested frame goes to that shape; Alt+drag from inside starts a rubberband, as on a node. App ADR superseding ADR-1008's hit-testing point.

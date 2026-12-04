@@ -20,7 +20,7 @@ describe("isOnBorder", () => {
   });
 });
 
-describe("isValidRoute with straight lines (spec 0007 FR-6, ADR-0011)", () => {
+describe("isValidRoute with straight lines (spec 0007 FR-6, ADR-1011)", () => {
   it("straight allows diagonal segments", () => {
     expect(isValidRoute([[100, 40], [200, 200]], a, b, "straight")).toBe(true);
     expect(isValidRoute([[100, 40], [150, 120], [200, 200]], a, b, "straight")).toBe(true);

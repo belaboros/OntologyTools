@@ -1,4 +1,4 @@
-// The design guide values that layout edits need (spec 0007 FR-2, FR-6, FR-7; ADR-0011): the line
+// The design guide values that layout edits need (spec 0007 FR-2, FR-6, FR-7; ADR-1011): the line
 // shape, the router's lane step and loop gap, and the frame geometry. Taken from the guide by the
 // caller and passed in, so every edit stays a pure function of its arguments.
 import type { DesignGuide, LabelLineFont } from "../guide/index.ts";

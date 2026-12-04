@@ -1,4 +1,4 @@
-// Frames (spec 0006 FR-5, FR-7; ADR-0008): resolves the frame-link candidates visible at a level
+// Frames (spec 0006 FR-5, FR-7; ADR-1008): resolves the frame-link candidates visible at a level
 // into a frame tree. Only `visibleGraph` calls `frameTree`; everything else reads its result.
 import type { DiagramEdge, DiagramNode, Level } from "./graph.ts";
 

@@ -45,7 +45,7 @@ repos:
         pass_filenames: false
         files: ^(docs/architecture/|apps/|libs/)
 
-  # js-ts quality gate (ADR-0019): ESLint (complexity 10/15, depth, params, security), boundaries
+  # js-ts quality gate (ADR-1019): ESLint (complexity 10/15, depth, params, security), boundaries
   # and cycles from both components.json levels (dependency-cruiser), type checks, unit tests and
   # the dependency audit. Needs `npm install` at the repo root.
   - repo: local

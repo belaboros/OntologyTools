@@ -23,8 +23,8 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [0015](0015-libraries-in-libs-folder.md) | Keep libraries and dataset contracts in `libs/` | accepted | 2026-11-20 |
 | [0016](0016-commit-or-ignore-each-data-folder.md) | Decide per dataset whether `data/<dataset>/` is committed or git-ignored | accepted | 2026-11-20 |
 | [0017](0017-finish-feature-branches-with-one-command.md) | Finish a feature branch with one command, and never delete `main` | accepted | 2026-11-20 |
-| [0018](0018-add-ontology-diagram-editor-app.md) | Add the ontology-diagram-editor app | accepted | 2026-11-29 |
-| [0019](0019-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-11-29 |
-| [0020](0020-ontology-checks-as-node-scripts-in-tools.md) | Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test` | accepted | 2026-11-30 |
-| [0021](0021-add-domain-ai-expert-app.md) | Add the domain-ai-expert app | accepted | 2026-12-03 |
-| [0022](0022-uat-sets-beside-the-ontology-run-through-the-app-command.md) | Keep ontology UAT sets beside the ontology, and run them through the app's eval command with paths from the caller | accepted | 2026-12-03 |
+| [1018](1018-add-ontology-diagram-editor-app.md) | Add the ontology-diagram-editor app | accepted | 2026-11-29 |
+| [1019](1019-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-11-29 |
+| [1020](1020-ontology-checks-as-node-scripts-in-tools.md) | Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test` | accepted | 2026-11-30 |
+| [1021](1021-add-domain-ai-expert-app.md) | Add the domain-ai-expert app | accepted | 2026-12-03 |
+| [1022](1022-uat-sets-beside-the-ontology-run-through-the-app-command.md) | Keep ontology UAT sets beside the ontology, and run them through the app's eval command with paths from the caller | accepted | 2026-12-03 |

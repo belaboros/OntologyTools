@@ -1,4 +1,4 @@
-// A small, deterministic XML writer for draw.io's graph model (spec 0003 FR-9, ADR-0006): elements
+// A small, deterministic XML writer for draw.io's graph model (spec 0003 FR-9, ADR-1006): elements
 // and attributes come out in the order given, attribute values are escaped, nothing is indented.
 
 export interface XmlElement {

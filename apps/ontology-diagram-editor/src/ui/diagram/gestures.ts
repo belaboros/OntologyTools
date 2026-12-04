@@ -26,7 +26,7 @@ export interface GestureOptions {
   mac: boolean;
   /** Frames of the shown graph (spec 0006): moves take members along and grow enclosing frames. */
   frames?: FrameContext | undefined;
-  /** The guide's line shape and router values (spec 0007, ADR-0011). */
+  /** The guide's line shape and router values (spec 0007, ADR-1011). */
   rules: RouteRules;
   /** The guide's grid step for snapping (spec 0007 FR-7). */
   grid: number;

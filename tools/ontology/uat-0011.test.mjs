@@ -1,4 +1,4 @@
-// The UAT of spec 0011 without Claude (AC-5 reasoner part, AC-10, AC-11, ADR-0022): starts the domain-ai-expert
+// The UAT of spec 0011 without Claude (AC-5 reasoner part, AC-10, AC-11, ADR-1022): starts the domain-ai-expert
 // eval command with --offline and the UAT and ontology paths, so the app's reasoner checks every item's IRIs and
 // reference verdicts. No API key is passed and no network is used. The ACME folder is committed, so nothing skips.
 import { after, before, describe, it } from "node:test";

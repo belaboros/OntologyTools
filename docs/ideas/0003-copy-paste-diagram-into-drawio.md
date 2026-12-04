@@ -108,7 +108,7 @@ Append one entry per question, oldest first. Never delete entries.
 
 ### 2026-11-30 · plan · Q13
 **Asked by:** Claude
-**Q:** [plan · plan approval] Do you approve plan 0003 (plan.md, tasks.md, drawio-paste-reference.md, ADR-0006)? In short: target draw.io desktop 32.7.4 (latest); clipboard gets plain-text <mxGraphModel> XML via navigator.clipboard.writeText; new pure component drawio-export (src/drawio/), selection rules in session, button + Cmd/Ctrl+C in diagram-view/app-shell; orthogonal connectors with fixed ends and waypoints (verified exact with the draw.io CLI); an edge's `level` data = the lowest level at which it is drawn (max of its two ends and its own level); 13 tasks, AC-8 via the draw.io CLI (skipped where draw.io isn't installed), AC-17 manual in Chrome and Safari.
+**Q:** [plan · plan approval] Do you approve plan 0003 (plan.md, tasks.md, drawio-paste-reference.md, ADR-1006)? In short: target draw.io desktop 32.7.4 (latest); clipboard gets plain-text <mxGraphModel> XML via navigator.clipboard.writeText; new pure component drawio-export (src/drawio/), selection rules in session, button + Cmd/Ctrl+C in diagram-view/app-shell; orthogonal connectors with fixed ends and waypoints (verified exact with the draw.io CLI); an edge's `level` data = the lowest level at which it is drawn (max of its two ends and its own level); 13 tasks, AC-8 via the draw.io CLI (skipped where draw.io isn't installed), AC-17 manual in Chrome and Safari.
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan 0003 set to `approved`; ontology-diagram-editor/ADR-0006 set to `accepted`; idea set to `planned`; ideas and specs indexes updated.
+**Effect:** Plan 0003 set to `approved`; ontology-diagram-editor/ADR-1006 set to `accepted`; idea set to `planned`; ideas and specs indexes updated.

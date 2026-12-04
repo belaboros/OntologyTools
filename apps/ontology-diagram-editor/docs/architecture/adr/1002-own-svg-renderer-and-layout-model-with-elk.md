@@ -1,9 +1,9 @@
-# ADR-0002: Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts
+# ADR-1002: Own the layout model and SVG renderer; use ELK.js only to compute auto-layouts
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-29
-- **Related:** spec 0001 (FR-10 – FR-16, FR-23, FR-24), idea 0001 Q7, Q10, Q16, Q19; ADR-0001
+- **Related:** spec 0001 (FR-10 – FR-16, FR-23, FR-24), idea 0001 Q7, Q10, Q16, Q19; ADR-1001
 
 ## Context
 Users auto-layout the diagram, then drag nodes, orthogonal edge segments and edge labels, undo any of it, save it, and must get exactly the same picture back. Diagram libraries (JointJS, maxGraph, React Flow) provide dragging, but keep their own model and routing, which we would have to map to and from our layout file and bend to the spec's orthogonal-segment and label-anchor rules. Auto-layout with orthogonal routing and label placement is hard to write well.

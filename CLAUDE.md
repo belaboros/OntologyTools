@@ -69,15 +69,15 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
 - This project was generated from [sdd-template-for-monorepo-with-claude](https://github.com/belaboros/sdd-template-for-monorepo-with-claude). Pull template improvements with `copier update --trust` on a clean branch, and review the diff. Never edit `.copier-answers.yml` by hand.
 - Names of apps, libraries and datasets are kebab-case. Dates are absolute (`YYYY-MM-DD`). Diagrams are Mermaid in Markdown (ADR-0004).
 - Tech stack, build, test, lint and metrics commands: repo-wide ones below, per-app ones in `apps/<app>/CLAUDE.md`.
-- **js-ts** (TypeScript/JavaScript, ADR-0019): npm workspaces (`apps/*`, `libs/*`), one root `package-lock.json`. Run from the repo root:
+- **js-ts** (TypeScript/JavaScript, ADR-1019): npm workspaces (`apps/*`, `libs/*`), one root `package-lock.json`. Run from the repo root:
   - Install: `npm install`
   - Lint + complexity (ESLint; CC warn > 10, fail > 15): `npm run lint:eslint`
   - Boundaries + cycles (dependency-cruiser, rules built from both `components.json` levels): `npm run lint:deps`
   - Both: `npm run lint` · Type check every workspace: `npm run typecheck` · Unit tests of every workspace: `npm test`
   - Dependency audit: `npm run audit`
   - Metrics for one level: `node tools/quality/js-ts/metrics.mjs <components.json>`; merge and render: `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...`
-  - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-0020)
+  - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-1020)
   - Check the ACME ontology v4 against spec 0005: `npm run check:promotion-steps [-- --v4 <file>]` (plan 0005)
-  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-0022)
+  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-1022)
   - Check the ACME ontology v3 against spec 0011 (WorkloadBudget): `npm run check:workload-budget [-- --v3 <file>]` (plan 0011). Its UAT set is in the same folder
   - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.

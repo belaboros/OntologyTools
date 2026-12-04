@@ -11,7 +11,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # js-ts dependencies of every npm workspace (one root lockfile, ADR-0019).
+  # js-ts dependencies of every npm workspace (one root lockfile, ADR-1019).
   - package-ecosystem: npm
     directory: /
     schedule:

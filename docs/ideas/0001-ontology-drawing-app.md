@@ -157,28 +157,28 @@ Append one entry per question, oldest first. Never delete entries.
 **Q:** [plan · tech stack] The repo has no language yet, so the first task will be /add-language. Which stack should ontology-diagram-editor use?
 **Options offered:** TypeScript end-to-end (Recommended) · Python server + TS browser UI · Python + desktop-ish UI
 **A:** TypeScript end-to-end (Recommended)
-**Effect:** Node.js server + browser UI, both TypeScript; N3.js for Turtle, ELK.js for layout. T1 of the plan is `/add-language js-ts`. Recorded in ontology-diagram-editor/ADR-0001.
+**Effect:** Node.js server + browser UI, both TypeScript; N3.js for Turtle, ELK.js for layout. T1 of the plan is `/add-language js-ts`. Recorded in ontology-diagram-editor/ADR-1001.
 
 ### 2026-11-29 · plan · Q19
 **Asked by:** Claude
 **Q:** [plan · diagram rendering] How should the diagram be drawn and edited in the browser?
 **Options offered:** Own SVG renderer + ELK (Recommended) · JointJS core + ELK · maxGraph + ELK
 **A:** Own SVG renderer + ELK (Recommended)
-**Effect:** The app owns its layout model and renders it to SVG with Preact; drag, segment drag, label drag, undo, zoom/pan are written in the app. Recorded in ontology-diagram-editor/ADR-0001 and ADR-0002.
+**Effect:** The app owns its layout model and renders it to SVG with Preact; drag, segment drag, label drag, undo, zoom/pan are written in the app. Recorded in ontology-diagram-editor/ADR-1001 and ADR-1002.
 
 ### 2026-11-29 · plan · Q20
 **Asked by:** Claude
 **Q:** [plan · scaffold] The new app needs scaffolding (apps/ontology-diagram-editor, registered in components.json), and the spec then moves into the app folder. When?
 **Options offered:** Now, during /plan (Recommended) · As task T1 of /implement
 **A:** Now, during /plan (Recommended)
-**Effect:** App scaffolded with `tools/monorepo/new.sh app ontology-diagram-editor`; spec folder moved to `apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/`; root ADR-0018 records the new app.
+**Effect:** App scaffolded with `tools/monorepo/new.sh app ontology-diagram-editor`; spec folder moved to `apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/`; root ADR-1018 records the new app.
 
 ### 2026-11-29 · plan · Q21
 **Asked by:** Claude
-**Q:** [plan · plan approval] Do you approve plan 0001 as written in apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/plan.md and tasks.md? It uses TypeScript end-to-end with a thin 127.0.0.1 Node server; Preact, N3.js and ELK.js in the browser; 11 app components (max Ce 4, no cycles); a sorted-key layout file v1; and 28 tasks starting with /add-language js-ts. Approving also accepts root ADR-0018 and app ADRs 0001–0003.
+**Q:** [plan · plan approval] Do you approve plan 0001 as written in apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/plan.md and tasks.md? It uses TypeScript end-to-end with a thin 127.0.0.1 Node server; Preact, N3.js and ELK.js in the browser; 11 app components (max Ce 4, no cycles); a sorted-key layout file v1; and 28 tasks starting with /add-language js-ts. Approving also accepts root ADR-1018 and app ADRs 0001–0003.
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan set to `approved`; root ADR-0018 and ontology-diagram-editor/ADR-0001–0003 set to `accepted`; idea set to `planned`; ideas and specs indexes updated.
+**Effect:** Plan set to `approved`; root ADR-1018 and ontology-diagram-editor/ADR-1001–1003 set to `accepted`; idea set to `planned`; ideas and specs indexes updated.
 
 ### 2026-11-30 · implement · Q22
 **Asked by:** Claude

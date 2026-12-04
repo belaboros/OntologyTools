@@ -1,5 +1,5 @@
 // An mdast tree rendered straight to Preact elements: nothing becomes an HTML string, so model text cannot
-// inject markup (ADR-0005). Raw HTML shows as text, only http(s) and mailto links are kept, images show
+// inject markup (ADR-1005). Raw HTML shows as text, only http(s) and mailto links are kept, images show
 // their alt text, and every slot sentinel in text is replaced by the caller's renderSlot(n).
 import { Fragment, type ComponentChild, type VNode } from "preact";
 import { useMemo } from "preact/hooks";

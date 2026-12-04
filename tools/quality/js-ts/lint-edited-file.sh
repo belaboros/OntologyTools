@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code PostToolUse hook (ADR-0019): lints a js-ts file right after Claude writes or edits it,
+# Claude Code PostToolUse hook (ADR-1019): lints a js-ts file right after Claude writes or edits it,
 # and exits 2 with the findings so Claude fixes them straight away. Other files pass through.
 set -uo pipefail
 

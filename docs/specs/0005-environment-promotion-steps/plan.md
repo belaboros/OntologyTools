@@ -125,7 +125,7 @@ The check is a script in `tools/`, not part of an app or a library, because noth
 | `tools/ontology/README.md` | new | What the ontology checks are, how to run them, and why the test skips without the data |
 | `package.json` (root) | changed | Declares `n3` (2.13.12, the version the editor already pins) as a root devDependency, so `tools/` does not rely on hoisting. Adds the `check:promotion-steps` and `test:tools` scripts and makes `test` run both workspaces and tools |
 | `CLAUDE.md` (root) | changed | Conventions: the two new commands |
-| `docs/architecture/adr/0020-ontology-checks-as-node-scripts-in-tools.md` | new | Root ADR for the decision above |
+| `docs/architecture/adr/1020-ontology-checks-as-node-scripts-in-tools.md` | new | Root ADR for the decision above |
 
 ## Data and interfaces
 **CLI.**
@@ -168,7 +168,7 @@ then a summary line. The exit codes are 0 when all pass, 1 when a check fails, a
 - **App level:** no app is touched.
 - **Components added/changed:** none at either level. New repo tooling folder `tools/ontology/`.
 - **New dependencies between components:** none. `tools/ontology/*.mjs` depends only on `n3` and Node built-ins, and `npm run lint:deps` keeps checking `tools` for cycles.
-- **ADRs:** root [ADR-0020 · Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test`](../../architecture/adr/0020-ontology-checks-as-node-scripts-in-tools.md), recorded in T1 with `/adr`. It covers the location, the root `n3` devDependency, `npm test` also running `tools/**/*.test.mjs`, and tests that skip when their git-ignored data is absent. It is a root ADR because it changes repo tooling and the root `npm test`.
+- **ADRs:** root [ADR-1020 · Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test`](../../architecture/adr/1020-ontology-checks-as-node-scripts-in-tools.md), recorded in T1 with `/adr`. It covers the location, the root `n3` devDependency, `npm test` also running `tools/**/*.test.mjs`, and tests that skip when their git-ignored data is absent. It is a root ADR because it changes repo tooling and the root `npm test`.
 - **App environment variables:** none.
 - **New languages:** none (js-ts is registered).
 

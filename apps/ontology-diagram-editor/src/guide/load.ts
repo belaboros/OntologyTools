@@ -1,4 +1,4 @@
-// Node-only entry point of design-guide (spec 0007 FR-8, plan 0007 "Errors", ADR-0010): reads a guide
+// Node-only entry point of design-guide (spec 0007 FR-8, plan 0007 "Errors", ADR-1010): reads a guide
 // file, parses its YAML and checks it against the schema. Every problem comes back as
 // { file, key, reason }, so the start-up message can name all three.
 import { readFileSync } from "node:fs";

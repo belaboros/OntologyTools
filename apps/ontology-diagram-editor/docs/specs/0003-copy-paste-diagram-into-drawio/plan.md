@@ -4,7 +4,7 @@
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-11-30
 - **Reference:** [drawio-paste-reference.md](drawio-paste-reference.md) (draw.io desktop v32.7.4: version, clipboard format, cell and style mapping, manual check)
-- **ADR:** [ontology-diagram-editor/ADR-0006](../../architecture/adr/0006-copy-for-drawio-as-generated-graph-model-xml.md)
+- **ADR:** [ontology-diagram-editor/ADR-1006](../../architecture/adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)
 
 ## Approach
 Copying is three small steps, each in the component that already owns its data:
@@ -16,7 +16,7 @@ Copying is three small steps, each in the component that already owns its data:
 Why this design: everything the paste needs (kinds, IRIs, exact routes and label offsets) is already in the graph and layout model, so a pure conversion is exact, deterministic and testable in Node without a DOM. The format and mapping were checked on 2026-11-30 against the draw.io v32.7.4 source and its command line (see the reference). No new dependency.
 
 ## Alternatives considered
-- **Conversion inside diagram-view** (next to Export SVG): diagram-view would get a second reason to change; the conversion needs no DOM. Rejected for cohesion (ADR-0006).
+- **Conversion inside diagram-view** (next to Export SVG): diagram-view would get a second reason to change; the conversion needs no DOM. Rejected for cohesion (ADR-1006).
 - **Convert the rendered SVG**: loses kinds and IRIs, needs a DOM, parses paths back into routes. Rejected.
 - **maxGraph as a dependency** to encode the model: large dependency for a small XML writer. Rejected.
 - **`copy` event / `execCommand('copy')`** instead of `navigator.clipboard.writeText`: two code paths (button vs shortcut) and a deprecated API; the app always runs on `127.0.0.1`, a secure context, where `writeText` works from a click or keydown in Chrome and Safari. Rejected.
@@ -81,7 +81,7 @@ export function copyForDrawio(state: SessionState, clipboard: Pick<Clipboard, "w
   - **app-shell**: responsibility mentions the Copy for draw.io command and notices.
 - **New dependencies between components:** app-shell → drawio-export. Acyclic; drawio-export depends only on components below it (diagram-model, layout-editing).
 - **Diagrams:** component flowchart gets `drawio-export`; new runtime flow "Copy for draw.io" (user → app-shell → session.partToCopy → drawio-export.toDrawioXml → Clipboard API → notice); context diagram gets "System clipboard → draw.io desktop app".
-- **ADRs:** [ontology-diagram-editor/ADR-0006](../../architecture/adr/0006-copy-for-drawio-as-generated-graph-model-xml.md) (proposed; accepted with this plan).
+- **ADRs:** [ontology-diagram-editor/ADR-1006](../../architecture/adr/1006-copy-for-drawio-as-generated-graph-model-xml.md) (proposed; accepted with this plan).
 - **App environment variables:** none.
 - **New languages:** none (TypeScript only).
 

@@ -1,9 +1,9 @@
-# ADR-0020: Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test`
+# ADR-1020: Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test`
 
 - **Status:** accepted
 - **Scope:** system
 - **Date:** 2026-11-30
-- **Related:** idea [0005](../../ideas/0005-environment-promotion-steps.md) (Q12, Q13, Q15); spec and plan [0005](../../specs/0005-environment-promotion-steps/plan.md); ADR-0010, ADR-0015, ADR-0016, ADR-0019
+- **Related:** idea [0005](../../ideas/0005-environment-promotion-steps.md) (Q12, Q13, Q15); spec and plan [0005](../../specs/0005-environment-promotion-steps/plan.md); ADR-0010, ADR-0015, ADR-0016, ADR-1019
 
 ## Context
 Spec 0005 adds a new version (v4) of the ACME analytical platform ontology, a Turtle file in `data/ontology-acme-analytical-platform/`. That folder is not a registered dataset: it has no contract and no owning app, and it is git-ignored until its owner decides to commit it (ADR-0016, idea Q13). The spec asks for one command that checks the file: that every new class, property and individual is there, that nothing from v3 was lost, and that the stated order of the steps agrees with a property chain. The check needs a Turtle parser (N3.js, chosen in Q12) and has to be tested itself (AC-9).

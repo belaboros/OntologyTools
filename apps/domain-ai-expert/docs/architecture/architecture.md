@@ -1,7 +1,7 @@
 # domain-ai-expert · Architecture
 
 - **Last updated:** 2026-12-03
-- **Reflects:** the code built from [plan 0008](../specs/0008-domain-ai-expert/plan.md) (tasks T1–T26; [ADR-0001](adr/0001-own-rule-reasoner-with-provenance.md)–[ADR-0004](adr/0004-server-side-session-thin-chat-view.md), root [ADR-0021](../../../../docs/architecture/adr/0021-add-domain-ai-expert-app.md)) and [plan 0009](../specs/0009-readable-answers-and-reasoning-detail/plan.md) (readable answers, detail levels, three-column view; [ADR-0005](adr/0005-markdown-rendered-from-a-syntax-tree.md))
+- **Reflects:** the code built from [plan 0008](../specs/0008-domain-ai-expert/plan.md) (tasks T1–T26; [ADR-1001](adr/1001-own-rule-reasoner-with-provenance.md)–[ADR-1004](adr/1004-server-side-session-thin-chat-view.md), root [ADR-1021](../../../../docs/architecture/adr/1021-add-domain-ai-expert-app.md)) and [plan 0009](../specs/0009-readable-answers-and-reasoning-detail/plan.md) (readable answers, detail levels, three-column view; [ADR-1005](adr/1005-markdown-rendered-from-a-syntax-tree.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -11,7 +11,7 @@
 
 Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains.
 
-The browser shows a loaded session in three columns filling the window: options on the left (file summary, session controls, teacher level, show technical, citation detail level, legend), the conversation in the middle, and the details of a clicked element on the right. Answers render as Markdown, built from a syntax tree and never as HTML ([ADR-0005](adr/0005-markdown-rendered-from-a-syntax-tree.md)); each citation shows at the chosen detail level (a coloured marker, the triple on one line, or the full triple with its status, badges and chain), and a turn's tool calls fold into a grey steps chip. View settings stay in the browser's localStorage ([spec 0009](../specs/0009-readable-answers-and-reasoning-detail/spec.md)).
+The browser shows a loaded session in three columns filling the window: options on the left (file summary, session controls, teacher level, show technical, citation detail level, legend), the conversation in the middle, and the details of a clicked element on the right. Answers render as Markdown, built from a syntax tree and never as HTML ([ADR-1005](adr/1005-markdown-rendered-from-a-syntax-tree.md)); each citation shows at the chosen detail level (a coloured marker, the triple on one line, or the full triple with its status, badges and chain), and a turn's tool calls fold into a grey steps chip. View settings stay in the browser's localStorage ([spec 0009](../specs/0009-readable-answers-and-reasoning-detail/spec.md)).
 
 It does not use manuals or vector search, do full OWL 2 DL reasoning, open several files per session, follow `owl:imports`, keep conversations between restarts, write the ontology, or answer from general knowledge ([spec 0008](../specs/0008-domain-ai-expert/spec.md) non-goals).
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks acme-analytical-platform-v4.owl.ttl against spec 0005 (docs/specs/0005-environment-promotion-steps),
-// one function per acceptance criterion AC-1 … AC-7 (ADR-0020).
+// one function per acceptance criterion AC-1 … AC-7 (ADR-1020).
 // Usage: node tools/ontology/check-promotion-steps.mjs [--v4 <file>] [--v3 <file>]
 // Exit codes: 0 all checks pass, 1 a check failed, 2 usage error.
 import path from "node:path";

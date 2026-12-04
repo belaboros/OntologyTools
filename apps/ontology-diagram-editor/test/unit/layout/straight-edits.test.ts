@@ -1,4 +1,4 @@
-// Spec 0007 FR-6, FR-10, idea Q12 (ADR-0011): layout edits with straight lines.
+// Spec 0007 FR-6, FR-10, idea Q12 (ADR-1011): layout edits with straight lines.
 import { describe, expect, it } from "vitest";
 import { edgeKey, isValidRoute, type Layout, type Point } from "../../../src/model/index.ts";
 import { moveNode, moveNodes, moveSegment } from "../../../src/layout/index.ts";

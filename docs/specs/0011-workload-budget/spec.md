@@ -47,7 +47,7 @@ The ACME analytical platform ontology ([acme-analytical-platform-v3.owl.ttl](../
 | FR-12 | **UAT, automated and live.** As in spec 0010: a test run by `npm test` parses the UAT file, checks every required IRI exists in v3, and checks each statement's reference hypothesis gives its expected verdict with the domain-ai-expert reasoner, with no network call. The live run uses the existing eval command and `20_run_all_UAT.sh` with a 100 % pass rule. The UAT set of spec 0010 still passes, offline and live. | must |
 
 ## Apps and shared data affected
-- **Data:** `data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl` is edited; a UAT file and a README row are added in `UAT/` (committed, not a registered dataset; ADR-0022).
+- **Data:** `data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl` is edited; a UAT file and a README row are added in `UAT/` (committed, not a registered dataset; ADR-1022).
 - **Repo tooling:** a new check in `tools/ontology/` and a `check:workload-budget` script in the root `package.json`; the spec 0010 check is adapted (FR-10).
 - **Spec 0010:** FR-4 here changes what 0010's FR-7 says about the domain of `:validFrom` / `:validTo`. `/plan` records that 0010's FR-7 is superseded on that point.
 - **Not affected:** the apps (domain-ai-expert is only used through its existing eval command), libraries, contracts and base environment variables.

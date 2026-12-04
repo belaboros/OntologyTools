@@ -5,7 +5,7 @@
 Each task is small enough for one focused session, leaves the repo in a working state, and names how it is checked.
 Tick a box only once its check passes. Write the test first (red), then the code (green). Every task also passes `npm run lint` and `npm run typecheck`.
 
-The app was scaffolded and registered during `/plan` (Q22); root ADR-0021 and app ADRs 0001–0004 were written with the plan.
+The app was scaffolded and registered during `/plan` (Q22); root ADR-1021 and app ADRs 0001–0004 were written with the plan.
 
 ## Setup
 - [x] T1 · App package: `package.json` (pinned `@anthropic-ai/sdk`, `n3`, `preact`, `zod`, `yaml`; dev deps at the versions already in the root lockfile), `tsconfig.json` (browser) + `tsconfig.server.json` (Node) + `tsconfig.e2e.json`, `vite.config.ts` (UI → `dist/ui`), `playwright.config.ts` (Chromium), one `index.ts` per component folder from `components.json`, scripts `build`, `start`, `test`, `e2e`, `eval`, `typecheck`, `lint`; copy ACME v2 to `test/fixtures/acme-v2.owl.ttl`; `.env.example` with the `DOMAIN_EXPERT_*` keys — covers none directly — check: `npm install && npm run build -w apps/domain-ai-expert && npm test -w apps/domain-ai-expert` (empty suite passes), `npm run lint:deps` clean, `tools/env/with-env.sh domain-ai-expert --check`

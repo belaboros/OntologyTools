@@ -1,6 +1,6 @@
 // Spec 0006 AC-14 (FR-14): ACME v5 parses and holds the `drawAs` declaration and its two "container"
 // annotations. The ontology files are edited by hand, so nothing pins their bytes or their other triples
-// (idea 0006 Q30). They are git-ignored (ADR-0020, idea 0005 Q13), so the suite skips when v5 is absent.
+// (idea 0006 Q30). They are git-ignored (ADR-1020, idea 0005 Q13), so the suite skips when v5 is absent.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -19,7 +19,7 @@ const OWL = "http://www.w3.org/2002/07/owl#";
 const XSD = "http://www.w3.org/2001/XMLSchema#";
 const SKOS = "http://www.w3.org/2004/02/skos/core#";
 
-const skip = fs.existsSync(V5) ? false : `${path.relative(ROOT, V5)} is absent (git-ignored data, ADR-0020)`;
+const skip = fs.existsSync(V5) ? false : `${path.relative(ROOT, V5)} is absent (git-ignored data, ADR-1020)`;
 
 const has = (store, s, p, o) => store.getQuads(s, p, o, null).length > 0;
 

@@ -1,9 +1,9 @@
-# ADR-0003: Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI
+# ADR-1003: Store layouts as sorted-key `<name>.layout.json` (format v1) and merge them by IRI
 
-- **Status:** superseded by [ADR-0004](0004-layout-file-per-visibility-level.md)
+- **Status:** superseded by [ADR-1004](1004-layout-file-per-visibility-level.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-29
-- **Related:** spec 0001 (FR-15 – FR-19, NFR reliability), idea 0001 Q5, Q6, Q13; ADR-0002
+- **Related:** spec 0001 (FR-15 – FR-19, NFR reliability), idea 0001 Q5, Q6, Q13; ADR-1002
 
 ## Context
 The layout is saved next to the ontology (Q5), committed to git with it, and must survive small changes to the ontology (Q6). Saving must be atomic and the file must diff well. The user may edit the `.ttl` in another editor while the app is open.

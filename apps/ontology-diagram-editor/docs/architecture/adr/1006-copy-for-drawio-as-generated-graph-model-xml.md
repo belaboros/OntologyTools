@@ -1,12 +1,12 @@
-# ADR-0006: Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API
+# ADR-1006: Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-30
-- **Related:** spec 0003 (FR-9 – FR-14, FR-16), idea 0003 Q4, Q5, Q8; plan 0003; [drawio-paste-reference.md](../../specs/0003-copy-paste-diagram-into-drawio/drawio-paste-reference.md); [ADR-0002](0002-own-svg-renderer-and-layout-model-with-elk.md), [ADR-0005](0005-drawio-interaction-parity-by-reimplementation.md)
+- **Related:** spec 0003 (FR-9 – FR-14, FR-16), idea 0003 Q4, Q5, Q8; plan 0003; [drawio-paste-reference.md](../../specs/0003-copy-paste-diagram-into-drawio/drawio-paste-reference.md); [ADR-1002](1002-own-svg-renderer-and-layout-model-with-elk.md), [ADR-1005](1005-drawio-interaction-parity-by-reimplementation.md)
 
 ## Context
-Spec 0003 asks that the picture in the editor can be copied and pasted into the draw.io desktop app as native, editable shapes and connectors, with the exact layout, a similar look, and the ontology IRIs as draw.io data. The editor has its own layout model and SVG renderer (ADR-0002); draw.io uses the mxGraph model. Something has to translate one into the other, and something has to put the result on the system clipboard in a form draw.io's paste handler accepts. The editor runs in Chrome and Safari on localhost; nothing may leave the machine. The existing SVG export (spec 0001 FR-24) pastes into draw.io only as one picture.
+Spec 0003 asks that the picture in the editor can be copied and pasted into the draw.io desktop app as native, editable shapes and connectors, with the exact layout, a similar look, and the ontology IRIs as draw.io data. The editor has its own layout model and SVG renderer (ADR-1002); draw.io uses the mxGraph model. Something has to translate one into the other, and something has to put the result on the system clipboard in a form draw.io's paste handler accepts. The editor runs in Chrome and Safari on localhost; nothing may leave the machine. The existing SVG export (spec 0001 FR-24) pastes into draw.io only as one picture.
 
 ## Decision
 - **Format:** we write the copied part as the XML text of one `<mxGraphModel>` (draw.io's own clipboard format: what its native-clipboard copy writes and its paste handler accepts), for the draw.io desktop app v32.7.4. Each shape is an `<object>` vertex with the data properties `iri`, `kind`, `level`; each edge an `<object>` connector with `source`/`target` set, fixed exit/entry points, the inner route points as waypoints and `edgeStyle=orthogonalEdgeStyle`; an edge label is a child `edgeLabel` cell. The exact mapping lives in `drawio-paste-reference.md`.

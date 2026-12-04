@@ -1,4 +1,4 @@
-// Plan 0007 risk "bundle size", ADR-0010: the browser never loads `yaml` or `zod`. Builds the UI
+// Plan 0007 risk "bundle size", ADR-1010: the browser never loads `yaml` or `zod`. Builds the UI
 // into a temporary folder and searches the output for code of either package.
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

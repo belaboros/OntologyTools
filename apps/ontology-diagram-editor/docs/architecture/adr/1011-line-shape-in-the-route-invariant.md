@@ -1,9 +1,9 @@
-# ADR-0011: Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing
+# ADR-1011: Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-01
-- **Related:** spec 0007 (FR-6, FR-10, AC-7, AC-11), spec 0001 (orthogonal routes), idea 0007 (Q7, Q9, Q12), [plan 0007](../../specs/0007-diagram-design-guides/plan.md), [ADR-0010](0010-design-guides-as-checked-yaml-loaded-by-the-server.md)
+- **Related:** spec 0007 (FR-6, FR-10, AC-7, AC-11), spec 0001 (orthogonal routes), idea 0007 (Q7, Q9, Q12), [plan 0007](../../specs/0007-diagram-design-guides/plan.md), [ADR-1010](1010-design-guides-as-checked-yaml-loaded-by-the-server.md)
 
 ## Context
 Every route is orthogonal today. `isValidRoute` checks this, and every layout edit keeps it true. Spec 0007 adds `lineShape: straight | orthogonal`, and Variant B uses `straight`: one segment between the box borders on the line between the centres, or straight segments through bend points the user placed. Saved layouts must keep their positions and bend points while box sizes change (FR-10), and the layout file format must not change. The layout file stores no marker that tells a user's bend apart from one ELK made.

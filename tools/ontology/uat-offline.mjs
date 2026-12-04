@@ -1,4 +1,4 @@
-// Helpers for the offline UAT tests (uat-0010.test.mjs, uat-0011.test.mjs; ADR-0022): run the domain-ai-expert
+// Helpers for the offline UAT tests (uat-0010.test.mjs, uat-0011.test.mjs; ADR-1022): run the domain-ai-expert
 // eval command with --offline and no API key, and split a UAT file into its items.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

@@ -51,7 +51,7 @@ A first version of the model is already in v3 but is not committed. It has a kno
 
 ## Apps and shared data affected
 - **Data:** `data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl` is edited, and a new `UAT/` folder is added beside it. The folder is committed to git but is not a registered dataset: it has no contract and no owning app.
-- **Repo tooling:** a new check in `tools/ontology/` (ADR-0020), part of `npm test`.
+- **Repo tooling:** a new check in `tools/ontology/` (ADR-1020), part of `npm test`.
 - **App `domain-ai-expert`:** the eval command gains options for the golden file, the ontology file and the pass rule (FR-13), and a test runs the UAT with the reasoner (FR-12). Its behaviour at runtime and in the chat does not change. The FR-12 test reads a file in `data/`. Per rule 6 and ADR-0013, `/plan` decides whether the app only gets that path from the caller (as `npm start <file.ttl>` already does) or whether the folder has to become a registered dataset (a root ADR).
 - **Not affected:** the diagram editor, libraries, contracts and base environment variables. Nothing new goes into `.env.example`.
 
@@ -96,4 +96,4 @@ A first version of the model is already in v3 but is not committed. It has a kno
 - **Live UAT (the user's acceptance step, T9):** the command from the [UAT README](../../../data/ontology-acme-analytical-platform/UAT/README.md) ran against v3 with `claude-opus-5-5` at effort `medium`. All 10 items passed (100.0 %, threshold 100 %, exit 0), at an estimated cost of $0.4179. Approved by the user (idea Q21).
 - **Fixed after the review:** a live run now names an unreadable golden or ontology file and exits 1, as the offline run does (tested in `no-key.test.ts`). The FR-7 "no amount" check now also covers properties with domain `:Budget`. `--offline --pass-rate` now always warns that the pass rate is ignored.
 - **Known gap (low):** the pass rule is tested through `report(results, passRate)` (`pass-rule.test.ts`) and `parseEvalArgs` (`cli.test.ts`), not end to end through the eval process. Reading the code is the only proof that `main.ts` passes `plan.passRate` to `report`. The live run above exercised it.
-- **Architecture:** `system-map.sh --check` reports ok. System metrics: `pass`, no change in the violations. domain-ai-expert metrics: `warn`, with the same single SDP finding (session → expert-agent) as before this spec. golden-eval's Ce goes from 3 to 6, and the three new edges match its `mayDependOn`. The highest CC stays at 10. No new environment variables. Root ADR-0022 is accepted.
+- **Architecture:** `system-map.sh --check` reports ok. System metrics: `pass`, no change in the violations. domain-ai-expert metrics: `warn`, with the same single SDP finding (session → expert-agent) as before this spec. golden-eval's Ce goes from 3 to 6, and the three new edges match its `mayDependOn`. The highest CC stays at 10. No new environment variables. Root ADR-1022 is accepted.

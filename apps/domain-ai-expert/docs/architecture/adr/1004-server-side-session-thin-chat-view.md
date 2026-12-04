@@ -1,9 +1,9 @@
-# ADR-0004: Keep the session and the model calls on the server; the browser is a thin chat view
+# ADR-1004: Keep the session and the model calls on the server; the browser is a thin chat view
 
 - **Status:** accepted
 - **Scope:** app `domain-ai-expert`
 - **Date:** 2026-12-03
-- **Related:** spec [0008](../../specs/0008-domain-ai-expert/spec.md), plan [0008](../../specs/0008-domain-ai-expert/plan.md), idea [0008](../../../../../docs/ideas/0008-domain-ai-expert.md) (Q4, Q15), ontology-diagram-editor/ADR-0001 (the opposite choice, for a different reason)
+- **Related:** spec [0008](../../specs/0008-domain-ai-expert/spec.md), plan [0008](../../specs/0008-domain-ai-expert/plan.md), idea [0008](../../../../../docs/ideas/0008-domain-ai-expert.md) (Q4, Q15), ontology-diagram-editor/ADR-1001 (the opposite choice, for a different reason)
 
 ## Context
 The API key must never reach the browser (privacy NFR, AC-21). The tool loop needs the parsed ontology and the reasoner at every step. Deterministic tests must never call the live API.

@@ -1,4 +1,4 @@
-// The design guide schema (spec 0007 FR-2 - FR-8, plan 0007 "Guide file", ADR-0010). Every key is
+// The design guide schema (spec 0007 FR-2 - FR-8, plan 0007 "Guide file", ADR-1010). Every key is
 // required and unknown keys are errors. The TypeScript types are inferred from this schema, so the
 // schema is the one source of both. Node only: the browser imports the types, never this module's code.
 import { z } from "zod";

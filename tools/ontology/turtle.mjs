@@ -1,4 +1,4 @@
-// Helpers for ontology checks (ADR-0020): load a Turtle file into an N3 store, hash a file, and compare
+// Helpers for ontology checks (ADR-1020): load a Turtle file into an N3 store, hash a file, and compare
 // triples across files, including triples with blank nodes, which are matched by structure, not label.
 import crypto from "node:crypto";
 import fs from "node:fs";

@@ -1,7 +1,7 @@
 {
   "name": "ontology-tools",
   "private": true,
-  "description": "Monorepo root: workspaces and the repo-wide js-ts quality gate (ADR-0019).",
+  "description": "Monorepo root: workspaces and the repo-wide js-ts quality gate (ADR-1019).",
   "type": "module",
   "engines": {
     "node": ">=22"

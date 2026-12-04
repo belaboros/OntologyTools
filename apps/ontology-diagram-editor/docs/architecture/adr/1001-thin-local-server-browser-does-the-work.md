@@ -1,9 +1,9 @@
-# ADR-0001: Use a thin local Node server and do all ontology work in a TypeScript browser app
+# ADR-1001: Use a thin local Node server and do all ontology work in a TypeScript browser app
 
 - **Status:** accepted
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-29
-- **Related:** spec 0001 (FR-1, FR-2, FR-15, FR-19, NFR security), idea 0001 Q4, Q9, Q18; root ADR-0018
+- **Related:** spec 0001 (FR-1, FR-2, FR-15, FR-19, NFR security), idea 0001 Q4, Q9, Q18; root ADR-1018
 
 ## Context
 The app runs on one computer with its UI in a browser (Q4). A browser page cannot learn a file's real path, write next to it, or watch it for changes, so a local server is required (Q9). Everything else (parsing Turtle, extracting the diagram, layout, editing) could run either on the server or in the browser. The spec also requires that nothing leaves localhost and that only files under a start folder are served.

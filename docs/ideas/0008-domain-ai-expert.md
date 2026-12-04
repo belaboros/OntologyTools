@@ -195,28 +195,28 @@ Append one entry per question, oldest first. Never delete entries.
 **Q:** [plan · design choice] Which reasoner should compute RDFS + OWL 2 RL entailments with a chain for each one (FR-3, FR-8), including the covering-axiom rule? For ACME's DEV→PRD check it also needs FunctionalProperty and AllDifferent.
 **Options offered:** Own TS rule engine (Recommended) · EYE-JS (eyereasoner) · N3.js built-in Reasoner
 **A:** Own TS rule engine (Recommended)
-**Effect:** App ADR domain-ai-expert/ADR-0001: a forward-chaining rule engine in TypeScript with provenance per inferred triple; FunctionalProperty, AllDifferent/differentFrom and max-1 cardinality rules added to the FR-3 rule list (allowed by its "at least").
+**Effect:** App ADR domain-ai-expert/ADR-1001: a forward-chaining rule engine in TypeScript with provenance per inferred triple; FunctionalProperty, AllDifferent/differentFrom and max-1 cardinality rules added to the FR-3 rule list (allowed by its "at least").
 
 ### 2026-12-03 · plan · Q24
 **Asked by:** Claude
 **Q:** [plan · design choice] How should the app get its ontology file? The spec leaves open whether data/ontology-acme-analytical-platform becomes a registered dataset with a contract.
 **Options offered:** User-chosen file (Recommended) · Register a dataset
 **A:** User-chosen file (Recommended)
-**Effect:** No dataset and no `reads` edge (as ADR-0018); recorded in root ADR-0021. The golden set runs on a committed fixture copy inside the app.
+**Effect:** No dataset and no `reads` edge (as ADR-1018); recorded in root ADR-1021. The golden set runs on a committed fixture copy inside the app.
 
 ### 2026-12-03 · plan · Q25
 **Asked by:** Claude
 **Q:** [plan · design choice] Who decides a statement's True / False / Unknown verdict (FR-11)?
 **Options offered:** Reasoner decides (Recommended) · Claude decides from evidence
 **A:** Reasoner decides (Recommended)
-**Effect:** App ADR domain-ai-expert/ADR-0002: a `check_statement` tool runs the reasoner over ontology + hypothesis triples; the UI shows the tool's verdicts, Claude explains them.
+**Effect:** App ADR domain-ai-expert/ADR-1002: a `check_statement` tool runs the reasoner over ontology + hypothesis triples; the UI shows the tool's verdicts, Claude explains them.
 
 ### 2026-12-03 · plan · Q26
 **Asked by:** Claude
-**Q:** [plan · approval] Approve plan 0008? Summary: TypeScript app using the diagram editor's stack plus @anthropic-ai/sdk. Our own rule reasoner with one recorded derivation per inferred triple and the covering-axiom rule (DEV→PRD comes out False through FunctionalProperty + AllDifferent). Four tools (search, describe, neighbours, check_statement) in a manual streaming tool loop capped at 10 calls. Claude cites inline as [[s p o]] and the server marks each citation stated, inferred or unverified. Verdicts come from the reasoner. Session runs on the server, the browser is a thin SSE chat view. Golden eval command (live API, ≥90%). 26 tasks, root ADR-0021 + app ADRs 0001–0004.
+**Q:** [plan · approval] Approve plan 0008? Summary: TypeScript app using the diagram editor's stack plus @anthropic-ai/sdk. Our own rule reasoner with one recorded derivation per inferred triple and the covering-axiom rule (DEV→PRD comes out False through FunctionalProperty + AllDifferent). Four tools (search, describe, neighbours, check_statement) in a manual streaming tool loop capped at 10 calls. Claude cites inline as [[s p o]] and the server marks each citation stated, inferred or unverified. Verdicts come from the reasoner. Session runs on the server, the browser is a thin SSE chat view. Golden eval command (live API, ≥90%). 26 tasks, root ADR-1021 + app ADRs 0001–0004.
 **Options offered:** Approve · Changes needed
 **A:** Approve
-**Effect:** Plan 0008 approved; root ADR-0021 and domain-ai-expert/ADR-0001–0004 accepted; idea status planned; ideas and specs indexes updated.
+**Effect:** Plan 0008 approved; root ADR-1021 and domain-ai-expert/ADR-1001–1004 accepted; idea status planned; ideas and specs indexes updated.
 
 ### 2026-12-03 · implement · Q27
 **Asked by:** Claude

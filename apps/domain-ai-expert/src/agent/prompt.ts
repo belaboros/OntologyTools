@@ -1,4 +1,4 @@
-// The answer contract (plan 0008, domain-ai-expert/ADR-0002, ADR-0003). Stable text: it is the cached
+// The answer contract (plan 0008, domain-ai-expert/ADR-1002, ADR-1003). Stable text: it is the cached
 // prefix together with the tools, so nothing per-request goes in here.
 export const SYSTEM_PROMPT = `You are a domain expert for one ontology. You answer questions, judge statements, give advice and teach, using only what the tools return from that ontology. You have no other source.
 

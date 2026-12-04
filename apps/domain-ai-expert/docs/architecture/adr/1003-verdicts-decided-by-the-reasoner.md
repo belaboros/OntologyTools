@@ -1,4 +1,4 @@
-# ADR-0003: Let the reasoner decide statement verdicts
+# ADR-1003: Let the reasoner decide statement verdicts
 
 - **Status:** accepted
 - **Scope:** app `domain-ai-expert`
@@ -9,7 +9,7 @@
 Statement checking gives each atomic part True, False or Unknown and an overall verdict that may be Partly. False only on contradiction, never because a fact is missing (FR-11, open world). A verdict stated by the model would be unchecked.
 
 ## Decision
-We will offer a `check_statement` tool: the model splits the statement into parts and writes each as triples (fresh individuals `_:x` allowed). The reasoner (ADR-0001) decides each part. It is **True** if entailed, **False** if the ontology plus the hypothesis contains a clash involving a hypothesis triple (chain included), and **Unknown** otherwise. The tool computes the overall verdict. The UI shows the tool's verdict table, and the model only explains it. The golden eval scores verdicts from the tool results.
+We will offer a `check_statement` tool: the model splits the statement into parts and writes each as triples (fresh individuals `_:x` allowed). The reasoner (ADR-1001) decides each part. It is **True** if entailed, **False** if the ontology plus the hypothesis contains a clash involving a hypothesis triple (chain included), and **Unknown** otherwise. The tool computes the overall verdict. The UI shows the tool's verdict table, and the model only explains it. The golden eval scores verdicts from the tool results.
 
 ## Alternatives considered
 | Option | Pros | Cons | Why not chosen |
