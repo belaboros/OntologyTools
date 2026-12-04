@@ -88,6 +88,28 @@ describe("missing tools fail loudly (spec 0012, AC-3)", () => {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /npm ci/);
   });
+
+  it("require-tools fails with npm ci when package-lock.json is newer than the install", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gate-"));
+    const bin = path.join(dir, "node_modules/.bin");
+    fs.mkdirSync(bin, { recursive: true });
+    for (const t of JS_TOOLS) fs.writeFileSync(path.join(bin, t), "#!/bin/sh\n", { mode: 0o755 });
+    const stamp = path.join(dir, "node_modules/.package-lock.json");
+    const lock = path.join(dir, "package-lock.json");
+    fs.writeFileSync(stamp, "{}");
+    fs.writeFileSync(lock, "{}");
+    const args = ["--install", "npm ci", "--lock", "package-lock.json", "--stamp", "node_modules/.package-lock.json",
+      ...JS_TOOLS.map((t) => `node_modules/.bin/${t}`)];
+    const guard = () => spawnSync(path.join(ROOT, "tools/quality/require-tools.sh"), args, { cwd: dir, encoding: "utf8" });
+    fs.utimesSync(lock, new Date(1000e3), new Date(1000e3));
+    fs.utimesSync(stamp, new Date(2000e3), new Date(2000e3));
+    assert.equal(guard().status, 0, "install newer than the lockfile passes");
+    fs.utimesSync(lock, new Date(3000e3), new Date(3000e3));
+    const r = guard();
+    fs.rmSync(dir, { recursive: true, force: true });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /older than package-lock\.json[\s\S]*npm ci/);
+  });
 });
 
 describe("tools tests always run (spec 0012, AC-5)", () => {

@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { budget } from "./test/support/perf-budget.ts";
 
 // UI build -> dist/ui (served by src/server). Unit tests run in Node; UI tests opt into jsdom
 // with a `// @vitest-environment jsdom` comment at the top of the test file.
@@ -18,5 +19,6 @@ export default defineConfig({
     root: ".",
     include: ["test/unit/**/*.test.ts", "test/unit/**/*.test.tsx"],
     passWithNoTests: true,
+    testTimeout: budget(5000), // vitest default, ×PERF_BUDGET_FACTOR in CI (ADR-1023)
   },
 });

@@ -1,6 +1,6 @@
 # Plan 0012 · One green, enforced quality gate: the CI pre-commit job runs every js-ts check
 
-- **Status:** approved
+- **Status:** done
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-04
 

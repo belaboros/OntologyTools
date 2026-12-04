@@ -43,6 +43,15 @@ describe("lint-edited-file.sh (spec 0012, AC-4)", () => {
     assert.equal(err, "");
   });
 
+  it("treats a project file reached through a symlinked path as inside the project", () => {
+    const link = path.join(tmp, "link");
+    fs.symlinkSync(path.join(tmp, "project"), link);
+    // Project dir given by its real path, the file through the symlink: ESLint is missing there, so
+    // an inside file must get exit 2; a file wrongly seen as outside would exit 0.
+    const { code } = hook(fs.realpathSync(path.join(tmp, "project")), path.join(link, "src/a.ts"));
+    assert.equal(code, 2);
+  });
+
   it("still lints a clean file inside the project with exit 0", () => {
     assert.equal(hook(ROOT, path.join(ROOT, "tools/quality/gate.test.mjs")).code, 0);
   });

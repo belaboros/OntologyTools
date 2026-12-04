@@ -1,6 +1,6 @@
 # 0012 · Fix the CI pre-commit job (js-ts hooks find no tools)
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system (repo tooling, CI; test files of ontology-diagram-editor and domain-ai-expert)
 - **Captured:** 2026-12-04
 - **Spec:** [spec 0012](../specs/0012-fix-ci-pre-commit-job/spec.md)
@@ -155,3 +155,17 @@ The smoke test, the generated project's hooks and the template's own hooks all p
 **Options offered:** Correct AC-10 (recommended) · Supersede ADR-1019 with a new ADR
 **A:** Correct AC-10.
 **Effect:** spec AC-10, the plan's verification map and T10's check updated.
+
+### 2026-12-04 · review · Q16
+**Asked by:** Claude
+**Q:** [review-spec · follow-up] The independent review passes all 10 ACs (AC-10 after `npm ci`; the guard was right, the merge changed package-lock.json). It found 3 small issues: (1) the 'lockfile newer than the install' branch of require-tools.sh has no test here; (2) lint-edited-file.sh treats an in-repo file reached through a symlinked path as outside and skips it; (3) spec FR-6 says the timeouts are '3 s', but the code and plan use budget(5000). How should I handle them?
+**Options offered:** Fix all 3 now (recommended) · Log as follow-up tasks · Only fix the spec wording
+**A:** Fix all 3 now.
+**Effect:** T13–T15 added and done in the review PR; spec FR-6 wording aligned with the approved plan; then spec implemented, idea done.
+
+### 2026-12-04 · review · Q17
+**Asked by:** Claude
+**Q:** [review-spec · deviation] The first PR under branch protection (#5) failed: a third heavy test in full-layout.test.ts ('uses integer coordinates everywhere') hit vitest's 5 s default timeout on the CI runner (5.4 s). Instead of scaling the timeout per test, I set vitest's default timeout of both apps to budget(5000), so 15 s in CI and 5 s locally. May I widen spec FR-6 to 'and the default test timeout of both apps (vitest's 5 s, scaled the same way)'?
+**Options offered:** Widen FR-6 (recommended) · Per-test only
+**A:** Widen FR-6.
+**Effect:** FR-6 widened; T16 added; `testTimeout: budget(5000)` in both apps' vite.config.ts; CLAUDE.md updated.

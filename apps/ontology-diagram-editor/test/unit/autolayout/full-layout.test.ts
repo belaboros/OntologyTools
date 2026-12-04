@@ -50,7 +50,7 @@ describe("autoLayout (FR-10)", () => {
     expect(overlappingPairs(layout.nodes)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
     expect(graph.edges.filter((e) => e.kind === "value")).toHaveLength(options.hasValue ?? 0);
-  }, budget(5000));
+  });
 
   it("AC-9: value edge gets a valid orthogonal route, no overlaps", async () => {
     const graph = read(readFileSync(new URL("../../fixtures/has-value.owl.ttl", import.meta.url), "utf8"));
@@ -93,7 +93,7 @@ describe("autoLayout (FR-10)", () => {
     expect(moved).not.toEqual(first);
     const again = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     expect(again).toEqual(first);
-  }, budget(5000));
+  });
 
   it("an empty graph gives an empty layout", async () => {
     expect(await autoLayout({ nodes: [], edges: [] }, { guide: ORTHOGONAL, measure })).toEqual({ nodes: {}, edges: {} });

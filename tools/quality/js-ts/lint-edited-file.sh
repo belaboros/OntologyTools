@@ -11,9 +11,12 @@ case "$file" in
   *) exit 0 ;;
 esac
 [ -f "$file" ] || exit 0
-case "$file" in
-  "$root"/*) ;;
-  /*) exit 0 ;;   # outside the project: no ESLint config applies there (spec 0012, FR-4)
+# Compare real paths, so a symlinked spelling of either (/tmp vs /private/tmp) doesn't matter.
+real_root=$(cd "$root" 2>/dev/null && pwd -P) || exit 0
+real_file="$(cd "$(dirname "$file")" 2>/dev/null && pwd -P)/$(basename "$file")" || exit 0
+case "$real_file" in
+  "$real_root"/*) ;;
+  *) exit 0 ;;   # outside the project: no ESLint config applies there (spec 0012, FR-4)
 esac
 if [ ! -x "$root/node_modules/.bin/eslint" ]; then
   echo "ESLint is not installed, so $file was not linted. Run 'npm ci' at the repo root, then continue." >&2
