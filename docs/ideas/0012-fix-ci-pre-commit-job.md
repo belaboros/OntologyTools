@@ -1,9 +1,9 @@
 # 0012 · Fix the CI pre-commit job (js-ts hooks find no tools)
 
-- **Status:** captured
-- **Scope:** TBD (likely `system`: repo tooling, CI)
+- **Status:** in-progress
+- **Scope:** system (repo tooling, CI; test files of ontology-diagram-editor and domain-ai-expert)
 - **Captured:** 2026-12-04
-- **Spec:** _none yet_
+- **Spec:** [spec 0012](../specs/0012-fix-ci-pre-commit-job/spec.md)
 
 ## Original idea
 
@@ -113,3 +113,38 @@ The smoke test, the generated project's hooks and the template's own hooks all p
 **Options offered:** In this session (recommended): write spec and plan here, ask for approval of each, then implement · Fresh sessions: do steps 1–2 now and stop
 **A:** In this session.
 **Effect:** the steps run in this session: renumber the ADRs, `copier update`, then spec 0012 → plan 0012 → implement.
+
+### 2026-12-04 · spec · Q10
+**Asked by:** Claude
+**Q:** [spec · clarifying question] CI is still red on flaky tests: the speed limits in full-layout.test.ts (3 s, 5 s timeout) and detail-perf.test.tsx (100 ms), plus the 'window is not defined' teardown error in domain-ai-expert. Once branch protection is on, they block every PR. Where do they go?
+**Options offered:** In spec 0012 (recommended): limits scaled by a CI factor, not removed; fix the teardown leak; an app ADR per app · Separate idea · Quarantine for now (skip when CI=true) plus a separate idea
+**A:** In spec 0012.
+**Effect:** FR for speed budgets with a CI factor and for the teardown error; one app ADR per app for the changed thresholds.
+
+### 2026-12-04 · spec · Q11
+**Asked by:** Claude
+**Q:** [spec · clarifying question] Branch protection (tools/bootstrap-github.sh) sets enforce_admins: true and requires a PR. You couldn't push or merge into main directly anymore, even as the owner (the PR #3 merge 78ef6f6 was a direct push). Apply it as is?
+**Options offered:** Apply as is (recommended) · Without enforce_admins (project ADR changing ADR-0009) · Not now
+**A:** Apply as is.
+**Effect:** FR: branch protection applied with the template's settings, once the gate is green.
+
+### 2026-12-04 · spec · Q12
+**Asked by:** Claude
+**Q:** [spec · clarifying question] Two small extras found on the way. Which go into spec 0012? (multi-select)
+**Options offered:** Dependabot ignore TS 7 (close PR #1) · Lint hook skips files outside the repo · test:tools always runs (own pre-commit hook)
+**A:** All three.
+**Effect:** three more FRs in spec 0012.
+
+### 2026-12-04 · spec · Q13
+**Asked by:** Claude
+**Q:** [spec · approval] Do you approve spec 0012 (docs/specs/0012-fix-ci-pre-commit-job/spec.md)? Scope: system (repo tooling, CI, test files of both apps). Goals: one gate run the same locally and in CI, CI green, merges into main blocked when red, missing tools fail loudly. Must-haves FR-1–FR-7, FR-9, FR-10; should: FR-8. Open questions: none.
+**Options offered:** Approve · Change something
+**A:** Approve.
+**Effect:** spec 0012 approved; idea set to specified; indexes updated. Next: /plan 0012 (in this session, Q9).
+
+### 2026-12-04 · plan · Q14
+**Asked by:** Claude
+**Q:** [plan · plan approval] Do you approve plan 0012 (12 tasks)? Node in the CI pre-commit job and quality.yml deleted; js-ts-tools guard first; test:tools as its own hook; lint hook fixes; speed limits via budget(ms) × PERF_BUDGET_FACTOR (3 in CI, timeouts too); teardown error fixed in tests only; Dependabot ignores TS majors; node:test config checks. Change from Q10: one root ADR-1023 for the speed factor instead of an app ADR per app (rule 5). After merge: bootstrap-github.sh.
+**Options offered:** Approve · Change something
+**A:** Approve.
+**Effect:** plan approved; idea set to planned; implementing in this session (Q9).
