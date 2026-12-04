@@ -4,6 +4,7 @@
 - **Scope:** system (repo tooling, CI; test files of ontology-diagram-editor and domain-ai-expert)
 - **Captured:** 2026-12-04
 - **Spec:** [spec 0012](../specs/0012-fix-ci-pre-commit-job/spec.md)
+- **Research:** [Deterministic checks inventory, 2026-12-04](../research/04_DeterministicChecks/deterministic-checks-2026-12-04.md) (the Q2 answer, saved)
 
 ## Original idea
 
