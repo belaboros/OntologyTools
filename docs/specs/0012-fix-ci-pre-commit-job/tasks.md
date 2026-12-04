@@ -23,3 +23,4 @@ Follow-ups from `/review-spec` (idea Q16):
 - [x] T13 · [system] Test the stale-stamp branch of `require-tools.sh` (lockfile newer than the install) — covers AC-3 — check: `gate.test.mjs` › "require-tools fails with npm ci when package-lock.json is newer than the install"
 - [x] T14 · [system] `lint-edited-file.sh` compares real paths (`pwd -P`), so a symlinked spelling of the project or file path still counts as inside — covers AC-4 — check: `lint-edited-file.test.mjs` › "treats a project file reached through a symlinked path as inside the project"
 - [x] T15 · [system] Spec FR-6 wording: the timeouts are vitest's 5 s default, scaled (as in the plan and ADR-1023) — check: spec FR-6
+- [x] T16 · [both apps] `testTimeout: budget(5000)` in each `vite.config.ts` instead of per-test timeouts (idea Q17; PR #5 CI hit the 5 s default) — covers AC-6 — check: `npm run test:workspaces` with and without `PERF_BUDGET_FACTOR=3`; PR #5 checks green

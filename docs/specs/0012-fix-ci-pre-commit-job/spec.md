@@ -3,7 +3,7 @@
 - **Status:** implemented
 - **Scope:** system
 - **Idea:** [0012-fix-ci-pre-commit-job](../../ideas/0012-fix-ci-pre-commit-job.md)
-- **Last updated:** 2026-12-04 (AC-10 corrected, idea Q15; FR-6 wording, idea Q16)
+- **Last updated:** 2026-12-04 (AC-10 corrected, idea Q15; FR-6 wording, idea Q16; FR-6 timeouts widened, idea Q17)
 
 ## Problem
 `main` has had red CI since 2026-12-03, and nothing stops a red change from reaching it:
@@ -40,7 +40,7 @@ The template (`sdd-template-for-monorepo-with-claude`, ADR-0019 and ADR-0020) no
 | FR-3  | The first js-ts pre-commit hook, `js-ts-tools`, uses `tools/quality/require-tools.sh`. It fails with the install command `npm ci` when `eslint`, `depcruise`, `tsc` or `vitest` is missing from `node_modules/.bin`, or when `package-lock.json` is newer than the last install. | must |
 | FR-4  | The Claude `PostToolUse` lint hook exits 2, naming `npm ci`, when ESLint is not installed. It does nothing for files outside the repo. | must |
 | FR-5  | The repo-tooling tests (`test:tools`: ontology checks and the offline UAT) run as their own pre-commit hook, and the root `npm test` runs them even when a workspace test fails. The overall result still fails if either part fails. | must |
-| FR-6  | Speed limits in unit tests stay as specified when run locally. In CI they are multiplied by a factor that the CI job sets. This applies to the limits in `full-layout.test.ts` (3 s) and `detail-perf.test.tsx` (100 ms), and to the timeouts of the `full-layout.test.ts` tests (vitest's 5 s default, scaled the same way). | must |
+| FR-6  | Speed limits in unit tests stay as specified when run locally. In CI they are multiplied by a factor that the CI job sets. This applies to the limits in `full-layout.test.ts` (3 s) and `detail-perf.test.tsx` (100 ms), and to the default test timeout of both apps (vitest's 5 s, scaled the same way). | must |
 | FR-7  | The domain-ai-expert unit tests finish without unhandled errors (no `window is not defined` after the test environment is torn down). | must |
 | FR-8  | Dependabot ignores major updates of `typescript` until `typescript-eslint` accepts the new major. Dependabot PR #1 is closed with a comment that says why. | should |
 | FR-9  | Branch protection on `main` is applied with `tools/bootstrap-github.sh` as it is (required checks *Secret scan (full history)* and *Pre-commit hooks (all files)*, admins included), once both checks are green on this change's PR. | must |
