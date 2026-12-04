@@ -1,6 +1,6 @@
 # ontology-diagram-editor · Architecture Decision Records
 
-Decisions that concern only the ontology-diagram-editor app. They are numbered on their own and cited as `ontology-diagram-editor/ADR-NNNN`. Anything another app can see (shared datasets and contracts, shared code, base environment variables, repo tooling) is a [root ADR](../../../../../docs/architecture/adr/README.md) instead (ADR-1011).
+Decisions that concern only the ontology-diagram-editor app. They are numbered on their own, from `1000` up (ADR-0020), and cited as `ontology-diagram-editor/ADR-NNNN`. Anything another app can see (shared datasets and contracts, shared code, base environment variables, repo tooling) is a [root ADR](../../../../../docs/architecture/adr/README.md) instead (ADR-1011).
 
 Create one with `/adr --app ontology-diagram-editor <decision>`, from [the template](../../../../../docs/templates/adr.md).
 

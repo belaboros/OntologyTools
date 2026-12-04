@@ -1,5 +1,5 @@
 # Written by Copier; do not edit by hand. Used by `copier update`.
-_commit: bcf5851
+_commit: 05bcb7c
 _src_path: gh:belaboros/sdd-template-for-monorepo-with-claude
 copyright_holder: belaboros
 description: Small utilities to work with ontologies.
