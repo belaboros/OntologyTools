@@ -20,6 +20,7 @@ export default tseslint.config(
       "**/test-results/**",
       "docs/**",
       "data/**",
+      ".claude/**", // template reference files to copy from, not project code (ADR-0021)
     ],
   },
   js.configs.recommended,
