@@ -7,6 +7,8 @@ import type { WatchEvent } from "../../api/index.ts";
 import {
   applyEdit,
   autoLayoutSession,
+  convertToFrame,
+  convertToShape,
   rebaseAutoLayout,
   rebaseShowLevel,
   currentLayout,
@@ -21,6 +23,7 @@ import {
   saveFailed,
   select,
   selectFromSource,
+  setMember,
   showLevel,
   undo,
   unsavedLevels,
@@ -29,6 +32,7 @@ import {
   type Level,
   type LevelFiles,
   type LoadOptions,
+  type MemberChoice,
   type SessionState,
   type Selection,
 } from "../../session/index.ts";
@@ -196,8 +200,10 @@ export function useEditor(options: EditorOptions) {
       setViewport((vp) => zoomAt(vp, factor, [pane.w / 2, pane.h / 2]));
     },
     edit: (fn: (layout: Layout) => Layout) => update((s) => applyEdit(s, fn)),
-    undo: () => update(undo),
-    redo: () => update(redo),
+    convertFrame: (key: string, toFrame: boolean) => update((s) => (toFrame ? convertToFrame : convertToShape)(s, key, opts.current.load)),
+    setMember: (choice: MemberChoice) => update((s) => setMember(s, choice, opts.current.load)),
+    undo: () => update((s) => undo(s, opts.current.load)),
+    redo: () => update((s) => redo(s, opts.current.load)),
     // Async commands apply their result to the state at the time they finish, so edits made
     // meanwhile are kept (review T25).
     autoLayout: async () => {
@@ -210,7 +216,7 @@ export function useEditor(options: EditorOptions) {
       const before = current.current;
       if (!before) return;
       const shown = await showLevel(before, level, opts.current.load);
-      if (current.current) setSession(rebaseShowLevel(current.current, shown));
+      if (current.current) setSession(rebaseShowLevel(current.current, shown, opts.current.load));
     },
     select: (selection: Selection | undefined) => update((s) => select(s, selection)),
     selectAndCenter: (key: string) => {

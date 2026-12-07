@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { frameLook, type DesignGuide } from "../../../src/guide/index.ts";
+import { V5_FRAMES } from "../../support/frames.ts";
 import { edgeKey, visibleGraph, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { toDrawio } from "../../../src/drawio/index.ts";
@@ -15,7 +16,7 @@ import { readModel, styleMap, valueLines } from "./helpers.ts";
 async function exported(guide: DesignGuide) {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures/acme-v5.owl.ttl"), "utf8"));
   if (!read.ok) throw new Error(read.error.message);
-  const graph = visibleGraph(read.graph, 2);
+  const graph = visibleGraph(read.graph, 2, V5_FRAMES);
   const layout = await autoLayout(graph, { guide, measure: measureText });
   const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, guide);
   return { graph, model: readModel(xml) };

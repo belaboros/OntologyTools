@@ -66,7 +66,7 @@ describe("levels in the session (FR-2, FR-9 - FR-11)", () => {
     expect(moved2).not.toEqual(start2);
     s = await showLevel(s, 1, options);
     expect(unsavedLevels(s)).toEqual([1, 2]);
-    s = undo(s);
+    s = undo(s, options);
     expect(currentLayout(s)).toEqual(start1);
     s = await showLevel(s, 2, options);
     expect(currentLayout(s)).toEqual(moved2);
@@ -136,11 +136,11 @@ describe("async commands keep edits made meanwhile (review T25)", () => {
     const pending = autoLayoutSession(start, options);
     const edited = applyEdit(start, (l) => moveNode(l, key, 40, 0, RULES));
     const laidOut = rebaseAutoLayout(edited, start, await pending);
-    expect(levelState(laidOut)!.history.past.at(-1)).toEqual(currentLayout(edited));
-    expect(currentLayout(undo(laidOut)).nodes[key]).toEqual(currentLayout(edited).nodes[key]);
+    expect(levelState(laidOut)!.history.past.at(-1)!.layout).toEqual(currentLayout(edited));
+    expect(currentLayout(undo(laidOut, options)).nodes[key]).toEqual(currentLayout(edited).nodes[key]);
     // A level switch starts, an edit at level 1 arrives before it finishes: level 1 keeps it, level 2 is shown.
     const switching = showLevel(start, 2, options);
-    const shown = rebaseShowLevel(edited, await switching);
+    const shown = rebaseShowLevel(edited, await switching, options);
     expect(shown.level).toBe(2);
     expect(shown.levels[1]!.layout.nodes[key]).toEqual(currentLayout(edited).nodes[key]);
     expect(isUnsaved(shown, 1)).toBe(true);
@@ -149,7 +149,7 @@ describe("async commands keep edits made meanwhile (review T25)", () => {
   it("a result for another file is dropped", async () => {
     const start = await open();
     const other = { ...(await open()), path: "other.owl.ttl" };
-    expect(rebaseShowLevel(other, await showLevel(start, 2, options))).toBe(other);
+    expect(rebaseShowLevel(other, await showLevel(start, 2, options), options)).toBe(other);
     expect(rebaseAutoLayout(other, start, await autoLayoutSession(start, options))).toBe(other);
   });
 });

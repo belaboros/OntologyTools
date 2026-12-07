@@ -25,7 +25,7 @@ html, body, #app { height: 100%; margin: 0; }
 .banners .banner { padding: 6px 12px; border-bottom: 1px solid var(--line); background: #eff6ff; }
 .banners .banner-parse-error, .banners .banner-save-failed, .banners .banner-error { background: #fef2f2; color: #991b1b; }
 .banners .banner-info { background: #f0fdf4; color: #166534; }
-.banners .banner-deleted, .banners .banner-layout-ignored { background: #fffbeb; color: #92400e; }
+.banners .banner-deleted, .banners .banner-layout-ignored, .banners .banner-frame-conflict { background: #fffbeb; color: #92400e; }
 .banners button { border: none; background: none; cursor: pointer; float: right; }
 
 .workspace { flex: 1; display: grid; grid-template-columns: 38% 6px minmax(0, 1fr) 6px 300px; min-height: 0; }
@@ -62,6 +62,11 @@ html, body, #app { height: 100%; margin: 0; }
 .details dd { margin: 0; word-break: break-word; }
 .details ul { padding-left: 16px; margin: 0; }
 .details .undrawn-property { cursor: pointer; color: var(--accent); }
+.details .frame-members { list-style: none; padding: 0; margin-top: 8px; }
+.details .frame-members li { padding: 2px 0; }
+.details .frame-members label { display: flex; gap: 6px; align-items: baseline; }
+.details .frame-reason { display: block; margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.details .frame-members .frame-reason { margin: 0 0 0 22px; }
 .details code { font-size: 11.5px; word-break: break-word; }
 
 .file-browser { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); z-index: 10; width: min(560px, 90vw); max-height: 70vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15); }

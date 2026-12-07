@@ -68,4 +68,28 @@ describe("saving levels (FR-11)", () => {
     expect(container.querySelector(".unsaved.current")).toBeNull();
     expect(container.querySelector(".unsaved")!.textContent).toMatch(/L2 unsaved/);
   });
+
+  it("AC-10 Save writes levels 2 and 3", async () => {
+    const [resource, dashboard] = [`${NS}PlatformResource`, `${NS}Dashboard`];
+    const { container } = await startApp(server, confirmFn);
+    const selectShape = async (key: string) => {
+      const node = container.querySelector(`g.node[data-key="${key}"], g.frame[data-key="${key}"] rect.frame-label-hit`)!;
+      fireEvent.pointerDown(node, { button: 0, clientX: 10, clientY: 10 });
+      fireEvent.pointerUp(window, { clientX: 10, clientY: 10 });
+      await waitFor(() => expect(container.querySelector(".details > div > .iri")?.textContent).toBe(key));
+    };
+    chooseLevel(container, 2);
+    await waitFor(() => expect(levelSelect(container).value).toBe("2"));
+    await selectShape(resource);
+    fireEvent.click(button(container, "Convert to frame"));
+    await waitFor(() => expect(button(container, "Convert to shape")).toBeDefined());
+    fireEvent.click(container.querySelector(`.frame-members li[data-key="${dashboard}"] input`)!);
+    await waitFor(() => expect(container.querySelector<HTMLInputElement>(`.frame-members li[data-key="${dashboard}"] input`)!.checked).toBe(true));
+    fireEvent.click(button(container, "Save"));
+    await waitFor(() => expect(container.querySelector(".unsaved")).toBeNull());
+    expect(server.saves.map(([, , level]) => level).sort()).toEqual([2, 3, 4]);
+    const saved = (level: number) => JSON.parse(server.layouts.get(`acme-v2.owl.ttl.L${level}.json`)!).frames[resource];
+    expect(saved(2)).toMatchObject({ made: true, members: [dashboard] });
+    expect(saved(3)).toEqual({ x: expect.any(Number), y: expect.any(Number), w: expect.any(Number), h: expect.any(Number) });
+  });
 });

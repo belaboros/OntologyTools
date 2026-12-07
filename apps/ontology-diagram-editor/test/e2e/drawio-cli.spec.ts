@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
+import { expect, openV5AtLevel2, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
 
 const DRAWIO = "/Applications/draw.io.app/Contents/MacOS/draw.io";
 
@@ -36,9 +36,7 @@ test("renders a copy with frames", async ({ page, app, root, browserName }) => {
   test.skip(!existsSync(DRAWIO), `draw.io desktop is not installed at ${DRAWIO}`);
   test.setTimeout(90_000);
   await useClipboard(page, browserName);
-  await openWithCli(page, app, "acme-v5.owl.ttl");
-  await page.locator("select.level").selectOption("2");
-  await expect(page.locator("g.frame")).toHaveCount(2);
+  await openV5AtLevel2(page, app, root);
   await page.getByRole("button", { name: "Copy for draw.io" }).click();
   await expect(page.locator(".banner-info")).toContainText("for draw.io");
   const xml = await readClipboard(page);

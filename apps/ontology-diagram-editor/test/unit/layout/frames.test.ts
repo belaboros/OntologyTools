@@ -18,6 +18,7 @@ import {
   resizeFrame,
   type FrameHandle,
 } from "../../../src/layout/index.ts";
+import { choicesOf } from "../../support/frames.ts";
 import { RULES } from "../../support/guide.ts";
 
 const P = RULES.frame.padding;
@@ -30,9 +31,8 @@ const link = (source: string, target: string): DiagramEdge => ({
   predicate: "has",
   label: "has",
   definedBy: source,
-  frameLink: true,
 });
-const plain = (source: string, target: string): DiagramEdge => ({ ...link(source, target), key: edgeKey("assertion", source, "p", target), predicate: "p", frameLink: undefined as never });
+const plain = (source: string, target: string): DiagramEdge => ({ ...link(source, target), key: edgeKey("assertion", source, "p", target), predicate: "p" });
 
 // outer ⊃ inner ⊃ {m}; outer ⊃ {n}; x is a non-member lying inside outer; y is outside and linked to inner.
 const graph = visibleGraph(
@@ -41,6 +41,7 @@ const graph = visibleGraph(
     edges: [link("outer", "inner"), link("inner", "m"), link("outer", "n"), { ...plain("inner", "y") }],
   },
   4,
+  choicesOf(1, { outer: ["inner", "n"], inner: ["m"] }),
 );
 const ctx = frameContext(graph, (text) => text.length * 8, RULES);
 const yEdge = edgeKey("assertion", "inner", "p", "y");
@@ -79,7 +80,7 @@ describe("minFrameBox", () => {
   });
 
   it("an empty frame has the default size at its position", () => {
-    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8, RULES);
+    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [] }, 4, choicesOf(1, { e: [] })), (t) => t.length * 8, RULES);
     const l: Layout = { nodes: { e: { x: 5, y: 6, w: 10, h: 10 } }, edges: {}, frames: ["e"] };
     expect(minFrameBox(l, empty, "e")).toEqual({ x: 5, y: 6, w: Math.max(RULES.frame.empty.w, empty.labelWidth("e") + 24), h: RULES.frame.empty.h });
   });
@@ -145,7 +146,7 @@ describe("resizeFrame (FR-10, AC-10)", () => {
   });
 
   it("an empty frame keeps its default minimum size", () => {
-    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), (t) => t.length * 8, RULES);
+    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [] }, 4, choicesOf(1, { e: [] })), (t) => t.length * 8, RULES);
     const l: Layout = { nodes: { e: { x: 0, y: 0, w: 300, h: 200 } }, edges: {}, frames: ["e"] };
     const shrunk = resizeFrame(l, empty, { key: "e", handle: "nw", dx: 1000, dy: 1000 }).nodes.e!;
     expect(shrunk).toEqual({ x: 300 - RULES.frame.empty.w, y: 200 - RULES.frame.empty.h, w: RULES.frame.empty.w, h: RULES.frame.empty.h });
@@ -172,7 +173,7 @@ describe("frame values from the design guide (spec 0007 FR-2)", () => {
     const custom = { ...RULES, frame: { ...RULES.frame, padding: 5, labelMargin: 100, empty: { w: 300, h: 50 } } };
     const c = frameContext(graph, () => 10, custom);
     expect(minFrameBox(layout, c, "inner")).toMatchObject({ x: 35, y: 35, w: 110 });
-    const emptyCtx = frameContext(visibleGraph({ nodes: [node("e")], edges: [{ ...link("e", "gone") }] }, 4), () => 10, custom);
+    const emptyCtx = frameContext(visibleGraph({ nodes: [node("e")], edges: [] }, 4, choicesOf(1, { e: [] })), () => 10, custom);
     const l: Layout = { nodes: { e: { x: 5, y: 6, w: 10, h: 10 } }, edges: {}, frames: ["e"] };
     expect(minFrameBox(l, emptyCtx, "e")).toEqual({ x: 5, y: 6, w: 300, h: 50 });
   });

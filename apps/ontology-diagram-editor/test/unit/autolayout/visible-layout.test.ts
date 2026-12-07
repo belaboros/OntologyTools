@@ -54,7 +54,7 @@ describe("auto-layout of the visible graph (FR-12)", () => {
     state = await showLevel(state, 4, options);
     expect(serializeLayout(currentLayout(state))).toBe(l4);
     state = await showLevel(state, 1, options);
-    state = undo(state);
+    state = undo(state, options);
     expect(currentLayout(state)).toEqual(before);
     expect(levelState(state, 1)!.history.past).toHaveLength(0);
   }, 30_000);

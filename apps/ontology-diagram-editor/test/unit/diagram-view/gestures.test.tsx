@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { choicesOf } from "../../support/frames.ts";
 import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { labelPosition, moveLabel, moveNode, moveNodes, moveSegment, routeBetween } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
@@ -184,8 +185,8 @@ describe("frame gestures (spec 0006 FR-9, FR-11)", () => {
   const M = "http://x#M";
   const X = "http://x#X";
   const fnodes: DiagramNode[] = [F, M, X].map((k) => ({ key: k, kind: "individual", label: k.slice(-1), iri: k, level: 1 }));
-  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F, frameLink: true };
-  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4);
+  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F };
+  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4, choicesOf(1, { [F]: [M] }));
   const flayout: Layout = {
     nodes: { [F]: { x: 0, y: 0, w: 400, h: 300 }, [M]: { x: 40, y: 40, w: 80, h: 32 }, [X]: { x: 200, y: 100, w: 80, h: 32 } },
     edges: {},
@@ -263,8 +264,8 @@ describe("resizing frames (spec 0006 FR-10)", () => {
   const F = "http://x#F";
   const M = "http://x#M";
   const fnodes: DiagramNode[] = [F, M].map((k) => ({ key: k, kind: "individual", label: k.slice(-1), iri: k, level: 1 }));
-  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F, frameLink: true };
-  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4);
+  const link: DiagramEdge = { key: edgeKey("assertion", F, "http://x#has", M), kind: "assertion", source: F, target: M, predicate: "http://x#has", label: "has", definedBy: F };
+  const graph = visibleGraph({ nodes: fnodes, edges: [link] }, 4, choicesOf(1, { [F]: [M] }));
   const flayout: Layout = { nodes: { [F]: { x: 0, y: 0, w: 400, h: 300 }, [M]: { x: 40, y: 40, w: 80, h: 32 } }, edges: {}, frames: [F] };
 
   function frameSetup(selection: Parameters<typeof DiagramView>[0]["selection"]) {

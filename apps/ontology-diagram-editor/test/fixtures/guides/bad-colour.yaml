@@ -50,7 +50,7 @@ shapes:
     text:
       - { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#1b2330" }
 
-  # Containers drawn from drawAs-annotated links (spec 0006).
+  # Containers: shapes the user converted to a frame (specs 0006 and 0019).
   frame:
     outline: { kind: rect, cornerRadius: 6 }
     padding: 16                                   # space between the frame border and its members

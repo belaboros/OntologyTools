@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isValidRoute, type Box, type Layout } from "../../../src/model/index.ts";
+import { choicesOf } from "../../support/frames.ts";
 import { levelLayout, load, mergeLayout, reload, serializeLayout } from "../../../src/codec/index.ts";
 import { layoutRules, moveLabel, moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
@@ -88,40 +89,39 @@ describe("merge (FR-18)", () => {
 });
 
 describe("merge with frames (spec 0006 FR-12)", () => {
+  const FRAME_C = choicesOf(1, { [`${NS}C`]: [] });
   const base = `@prefix : <${NS}> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-:drawAs a owl:AnnotationProperty .
 :level a owl:AnnotationProperty .
 :C a owl:Class ; :level 1 .
 :D a owl:Class ; :level 1 .
 :x a owl:NamedIndividual , :C ; :level 3 .
 `;
 
-  it("drawAs added on reload: owner placed as frame, reported 1 new 1 removed", async () => {
-    const before = readOntology(base);
-    const after = readOntology(base.replace(":C a owl:Class ; :level 1 .", ':C a owl:Class ; :level 1 ; :drawAs "container" .'));
-    if (!before.ok || !after.ok) throw new Error("parse");
+  it("an element that became a frame elsewhere: placed as a frame, reported 1 new 1 removed", async () => {
+    const read = readOntology(base);
+    if (!read.ok) throw new Error("parse");
     const kept = (await load(base, undefined, { guide: ORTHOGONAL, measure })) as { layout: import("../../../src/model/index.ts").Layout };
     const { visibleGraph } = await import("../../../src/model/index.ts");
     const level1 = { ...kept.layout, nodes: { [`${NS}C`]: kept.layout.nodes[`${NS}C`]!, [`${NS}D`]: kept.layout.nodes[`${NS}D`]! }, edges: {} };
-    const merged = mergeLayout(visibleGraph(after.graph, 1), level1, { guide: ORTHOGONAL, measure });
+    const merged = mergeLayout(visibleGraph(read.graph, 1, FRAME_C), level1, { guide: ORTHOGONAL, measure });
     expect(merged).toMatchObject({ added: 1, removed: 1 });
     expect(merged.layout.frames).toEqual([`${NS}C`]);
     expect(merged.layout.nodes[`${NS}D`]).toEqual(level1.nodes[`${NS}D`]);
     expect(merged.layout.nodes[`${NS}C`]).toMatchObject({ w: RULES.frame.empty.w, h: RULES.frame.empty.h });
     // And back: the frame entry is dropped and C is placed as a plain shape again.
-    const back = mergeLayout(visibleGraph(before.graph, 1), merged.layout, { guide: ORTHOGONAL, measure });
+    const back = mergeLayout(visibleGraph(read.graph, 1), merged.layout, { guide: ORTHOGONAL, measure });
     expect(back).toMatchObject({ added: 1, removed: 1 });
     expect(back.layout.frames).toBeUndefined();
     expect(back.layout.nodes[`${NS}C`]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
   });
 
   it("frames are never resized to their label like plain shapes", async () => {
-    const after = readOntology(base.replace(":C a owl:Class ; :level 1 .", ':C a owl:Class ; :level 1 ; :drawAs "container" .'));
-    if (!after.ok) throw new Error("parse");
+    const read = readOntology(base);
+    if (!read.ok) throw new Error("parse");
     const { visibleGraph } = await import("../../../src/model/index.ts");
     const layout = { nodes: { [`${NS}C`]: { x: 0, y: 0, w: 400, h: 300 }, [`${NS}D`]: { x: 500, y: 0, w: 64, h: 32 } }, edges: {}, frames: [`${NS}C`] };
-    const merged = mergeLayout(visibleGraph(after.graph, 1), layout, { guide: ORTHOGONAL, measure });
+    const merged = mergeLayout(visibleGraph(read.graph, 1, FRAME_C), layout, { guide: ORTHOGONAL, measure });
     expect(merged.layout.nodes[`${NS}C`]).toEqual(layout.nodes[`${NS}C`]);
     expect(merged).toMatchObject({ added: 0, removed: 0 });
   });
@@ -161,7 +161,7 @@ describe("layouts saved before spec 0007 (FR-10, AC-11)", () => {
     expect(points.slice(1, -1)).toEqual([[50, 100], [350, 100]]);
     expect(isValidRoute(points, layout.nodes[B]!, layout.nodes[A]!, guide.lines.lineShape)).toBe(true);
     expect(JSON.parse(serializeLayout(layout)).version).toBe(JSON.parse(text).version);
-    expect(JSON.parse(text).version).toBe(2);
+    expect(JSON.parse(text).version).toBe(3);
   });
 });
 

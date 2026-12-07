@@ -1,12 +1,12 @@
 {
   "date": "2026-12-07",
-  "commit": "0a62f8d763639537d5f6f6697afd2c86cd7073aa",
+  "commit": "487264c8c3123c54424d79d36b94aada9f5ee688",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 946,
-    "ccAvg": 2.51,
+    "count": 1085,
+    "ccAvg": 2.49,
     "ccMax": 10,
     "overWarn": []
   },
@@ -16,11 +16,11 @@
       "ca": 9,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 1.6,
-      "abstractness": 0.77,
-      "distance": 0.23,
+      "relationalCohesion": 2.29,
+      "abstractness": 0.71,
+      "distance": 0.29,
       "externalDeps": [],
-      "modules": 5
+      "modules": 7
     },
     {
       "name": "design-guide",
@@ -42,12 +42,12 @@
       "ce": 1,
       "instability": 0.5,
       "relationalCohesion": 3.05,
-      "abstractness": 0.71,
-      "distance": 0.21,
+      "abstractness": 0.75,
+      "distance": 0.25,
       "externalDeps": [
         "n3"
       ],
-      "modules": 20
+      "modules": 19
     },
     {
       "name": "layout-editing",
@@ -65,13 +65,13 @@
       "ca": 2,
       "ce": 3,
       "instability": 0.6,
-      "relationalCohesion": 1.25,
-      "abstractness": 0.75,
-      "distance": 0.35,
+      "relationalCohesion": 1.86,
+      "abstractness": 0.67,
+      "distance": 0.27,
       "externalDeps": [
         "elkjs"
       ],
-      "modules": 4
+      "modules": 7
     },
     {
       "name": "document-codec",
@@ -79,8 +79,8 @@
       "ce": 4,
       "instability": 0.8,
       "relationalCohesion": 2,
-      "abstractness": 0.5,
-      "distance": 0.3,
+      "abstractness": 0.57,
+      "distance": 0.37,
       "externalDeps": [],
       "modules": 5
     },
@@ -89,11 +89,11 @@
       "ca": 1,
       "ce": 3,
       "instability": 0.75,
-      "relationalCohesion": 1.75,
-      "abstractness": 0.63,
-      "distance": 0.38,
+      "relationalCohesion": 2.7,
+      "abstractness": 0.78,
+      "distance": 0.53,
       "externalDeps": [],
-      "modules": 4
+      "modules": 10
     },
     {
       "name": "diagram-view",
@@ -101,8 +101,8 @@
       "ce": 3,
       "instability": 0.75,
       "relationalCohesion": 1.94,
-      "abstractness": 0.64,
-      "distance": 0.39,
+      "abstractness": 0.65,
+      "distance": 0.4,
       "externalDeps": [
         "elkjs",
         "preact"
@@ -138,13 +138,13 @@
       "ca": 0,
       "ce": 6,
       "instability": 1,
-      "relationalCohesion": 1.55,
-      "abstractness": 0.75,
-      "distance": 0.75,
+      "relationalCohesion": 1.5,
+      "abstractness": 0.76,
+      "distance": 0.76,
       "externalDeps": [
         "preact"
       ],
-      "modules": 11
+      "modules": 12
     },
     {
       "name": "api-contract",
@@ -188,12 +188,12 @@
     {
       "from": "auto-layout",
       "to": "layout-editing",
-      "count": 3
+      "count": 6
     },
     {
       "from": "auto-layout",
       "to": "diagram-model",
-      "count": 3
+      "count": 6
     },
     {
       "from": "layout-editing",
@@ -213,7 +213,7 @@
     {
       "from": "ontology-reader",
       "to": "diagram-model",
-      "count": 10
+      "count": 8
     },
     {
       "from": "document-codec",
@@ -257,18 +257,18 @@
     },
     {
       "from": "session",
-      "to": "diagram-model",
-      "count": 5
-    },
-    {
-      "from": "session",
       "to": "auto-layout",
-      "count": 1
+      "count": 2
     },
     {
       "from": "session",
       "to": "document-codec",
-      "count": 2
+      "count": 7
+    },
+    {
+      "from": "session",
+      "to": "diagram-model",
+      "count": 10
     },
     {
       "from": "diagram-view",
@@ -298,7 +298,7 @@
     {
       "from": "app-shell",
       "to": "session",
-      "count": 5
+      "count": 6
     },
     {
       "from": "app-shell",

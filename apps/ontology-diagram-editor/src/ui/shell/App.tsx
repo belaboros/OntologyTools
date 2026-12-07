@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { svgNameFor, type SessionInfo } from "../../api/index.ts";
 import type { DesignGuide } from "../../guide/index.ts";
-import { canRedo, canUndo, currentLayout, levelLabel, unsavedLevels, visibleGraph, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
+import { canRedo, canUndo, currentLayout, framePanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
 import { DiagramView, downloadSvg, exportSvg, type DiagramSelection } from "../diagram/index.ts";
 import { SourceView } from "../source/index.ts";
 import type { ApiClient } from "./api-client.ts";
@@ -105,7 +105,7 @@ function DiagramPane({ editor, session, svg, look }: { editor: Editor; session: 
   const selection: DiagramSelection = sel?.kind === "nodes" || sel?.kind === "edge" ? sel : undefined;
   return (
     <DiagramView
-      graph={visibleGraph(session.graph, session.level)}
+      graph={visibleAt(session)}
       emptyMessage={`Nothing to draw at level ${levelLabel(session.level)}. Choose a higher level to see more.`}
       layout={currentLayout(session)}
       guide={look.guide}
@@ -129,6 +129,13 @@ interface WorkspaceProps {
   look: Look;
 }
 
+function Details({ editor, session }: { editor: Editor; session: SessionState }) {
+  if (!session.graph) return null;
+  const panel = framePanel(session);
+  const frame = panel && { panel, onConvert: editor.convertFrame, onMember: editor.setMember };
+  return <DetailsPanel graph={session.graph} selection={session.selection} onSelect={(s: Selection) => editor.select(s)} frame={frame} />;
+}
+
 function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {
   const main = useRef<HTMLElement>(null);
   const panes = usePaneWidths(main);
@@ -145,7 +152,7 @@ function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {
       </div>
       <Splitter side="details" width={details} onResize={(w) => panes.resize("details", w)} onToggle={() => panes.toggle("details")} />
       <div class="pane pane-details">
-        {session.graph ? <DetailsPanel graph={session.graph} selection={session.selection} onSelect={(s: Selection) => editor.select(s)} /> : null}
+        <Details editor={editor} session={session} />
       </div>
     </main>
   );

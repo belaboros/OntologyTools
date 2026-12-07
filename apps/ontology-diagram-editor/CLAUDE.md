@@ -33,9 +33,11 @@ Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in 
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:
-- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-1004; format v2 with frames, ADR-1007) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
+- The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-1004; format v3 with the user's frame choices, ADR-1012; v1 and v2 are still read) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
 - Every layout edit is a pure `Layout → Layout` function in `layout-editing`; routes must satisfy `isValidRoute` for the guide's line shape (ADR-1011).
 - Visual values come only from the design guide (`design-guides/*.yaml`, checked by `src/guide/schema.ts`; ADR-1010), passed as a parameter, never kept in a global; `test/unit/guide/no-hard-coded-style.test.ts` enforces it. The browser imports only `src/guide/index.ts`; `src/guide/load.ts` is Node-only.
-- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-1003, ADR-1004, ADR-1007).
-- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides frames (ADR-1008); no other module reads `frameLink`.
+- The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-1004, ADR-1012).
+- Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level, choices)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides what is drawn as a frame (ADR-1008, ADR-1013).
+- Frames come only from the user's choices (`FrameChoices` per level, spec 0019), never from the ontology; `drawAs` has no effect. Choices must go through `settleFrames` before anything uses them, and a frame command changes the shown and every more detailed level in one undo step (ADR-1013). Tests give a graph its frames with `choicesOf` from `test/support/frames.ts`.
 - `test/support/print-arrows.ts <file.ttl> <property IRI>` prints the arrows of one property at each level as JSON. `tools/ontology/uses-platform-service.test.mjs` starts it as a child process (spec 0017), so keep its arguments and output stable.
+- `test/support/print-frames.ts <file.ttl>` prints the frames of a file and its layout files at each level as JSON. `tools/ontology/acme-frames.test.mjs` starts it as a child process (spec 0019), so the same holds for it.

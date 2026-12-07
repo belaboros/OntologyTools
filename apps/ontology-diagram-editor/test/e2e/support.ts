@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
+import { v5Level2File } from "../support/frames.ts";
 import { largeOntology } from "../fixtures/generate-large.ts";
 
 const FIXTURES = fileURLToPath(new URL("../fixtures", import.meta.url));
@@ -98,6 +99,21 @@ export async function openWithCli(page: Page, app: (args?: string[]) => Promise<
   await page.goto(running.url);
   await expect(page.locator("svg.diagram g.node").first()).toBeVisible();
   return running;
+}
+
+/**
+ * Opens acme-v5 at level 2 with its two frames, auto-laid out (spec 0019: frames come from the layout
+ * file, so a level 2 file that only makes the frames is written first).
+ */
+export async function openV5AtLevel2(page: Page, app: (args?: string[]) => Promise<RunningApp>, root: string): Promise<void> {
+  writeFileSync(join(root, "acme-v5.owl.ttl.L2.json"), v5Level2File());
+  await openWithCli(page, app, "acme-v5.owl.ttl");
+  await page.locator("select.level").selectOption("2");
+  await expect(page.locator("g.frame")).toHaveCount(2);
+  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+  // The report of the placed shapes would take room from the diagram.
+  await page.locator(".banner-merge").getByRole("button", { name: "Dismiss" }).click();
 }
 
 /** Bounding box of a locator, failing the test if it is not rendered. */

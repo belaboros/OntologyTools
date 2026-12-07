@@ -1,10 +1,9 @@
 // Turtle text -> drawable graph with details and source ranges, or a parse error (FR-4 - FR-9,
-// FR-21, FR-22), element levels (spec 0002 FR-1) and drawAs frame-link candidates (spec 0006). Each extraction step lives in its own module.
+// FR-21, FR-22) and element levels (spec 0002 FR-1). Each extraction step lives in its own module.
 import type { DiagramGraph } from "../model/index.ts";
 import { addExternalNodes, startBuild } from "./build.ts";
 import { addClasses } from "./classes.ts";
 import { collectDetails } from "./details.ts";
-import { markFrameLinks } from "./draw-as.ts";
 import { addIndividuals } from "./individuals.ts";
 import { addPropertyEdges } from "./properties.ts";
 import { addClassRestrictions } from "./restrictions.ts";
@@ -27,7 +26,6 @@ export function readOntology(text: string): ReadResult {
   addClassRestrictions(build);
   addIndividuals(build);
   addExternalNodes(build);
-  markFrameLinks(build);
   const levels = collectLevels(build);
   applyLevels(build, levels);
   const { details, ontology } = collectDetails(build);

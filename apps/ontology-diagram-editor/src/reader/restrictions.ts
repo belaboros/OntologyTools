@@ -1,13 +1,12 @@
 // owl:someValuesFrom / owl:allValuesFrom restrictions with a named property and a named filler
 // become `<property label> some|only` edges (FR-6). Every other restriction or blank-node class
 // expression stays undrawn and is shown in the details of the element it belongs to, except
-// hasValue edge candidates (spec 0004), which has-value.ts records and may draw. A some/only
-// restriction may also carry `drawAs`; with `container` its edge is a frame-link candidate (spec 0006 FR-3).
+// hasValue edge candidates (spec 0004), which has-value.ts records and may draw. The old display hint
+// `drawAs` on a some/only restriction has no effect, but does not keep it undrawn (spec 0019 FR-14).
 import type { Term } from "n3";
-import { edgeKey } from "../model/index.ts";
 import { addEdge, type Build } from "./build.ts";
-import { drawAsValues, isDrawAsPredicate } from "./draw-as.ts";
 import { handleHasValue } from "./has-value.ts";
+import { localName } from "./levels.ts";
 import { isBlank, isIri, termId } from "./triples.ts";
 import { termText } from "./turtle.ts";
 import { V } from "./vocab.ts";
@@ -28,7 +27,7 @@ function drawRestriction(build: Build, subject: string, restriction: Term): bool
   const id = termId(restriction);
   const about = build.index.about(id);
   const allowed = new Set<string>([V.type, V.onProperty, V.someValuesFrom, V.allValuesFrom]);
-  if (about.some((q) => !allowed.has(q.predicate.value) && !isDrawAsPredicate(q.predicate.value))) return false;
+  if (about.some((q) => !allowed.has(q.predicate.value) && localName(q.predicate.value) !== "drawAs")) return false;
   const property = build.index.objects(id, V.onProperty);
   const fillers = QUANTIFIERS.flatMap((q) => build.index.objects(id, q.predicate).map((filler) => ({ q, filler })));
   if (property.length !== 1 || !isIri(property[0]!) || fillers.length !== 1) return false;
@@ -43,14 +42,7 @@ function drawRestriction(build: Build, subject: string, restriction: Term): bool
     label: `${build.namer.label(predicate)} ${q.word}`,
     definedBy: subject,
   });
-  if (drawAsValues(build, id).has("container")) markEdge(build, edgeKey(q.kind, subject, predicate, filler.value));
   return true;
-}
-
-/** Two restrictions with the same edge key: the edge is a candidate when any of them has `container`. */
-function markEdge(build: Build, key: string): void {
-  const edge = build.edges.get(key);
-  if (edge) build.edges.set(key, { ...edge, frameLink: true });
 }
 
 /** Handles a blank-node class expression attached to `subject` (via subClassOf or rdf:type). */

@@ -8,6 +8,7 @@ import { autoLayout } from "../../../src/autolayout/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { visibleGraph, type Box, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { choicesOf, V5_FRAMES } from "../../support/frames.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
@@ -126,27 +127,72 @@ describe("reloadLevel", () => {
   });
 });
 
-describe("layout file v1 with frames now in the graph (spec 0006 FR-12, AC-12)", () => {
+/** The text of a version 3 file without frames, as the older versions wrote it. */
+const asV1 = (text: string) => text.replace('"version": 3', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
+const asV2 = (text: string) => text.replace('"version": 3', '"version": 2').replace(/\n {6}"made": true,/g, "").replace(/\n {6}"members": \[[^\]]*\],/g, "");
+
+describe("files of versions 1 and 2 (spec 0019 FR-11, AC-11)", () => {
   const v5 = graphOf(readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8"));
-  const F = ["Environment", "Productionization"].map((k) => `${NS}${k}`);
+  const F = V5_FRAMES[2]!.made;
 
-  it("v1 file: frames placed as new, plain shapes kept, level not unsaved without frames", async () => {
-    // A v1 file written before spec 0006: every element a plain shape.
-    const flat = await autoLayout({ nodes: v5.nodes.filter((n) => n.level <= 2), edges: visibleGraph({ nodes: v5.nodes, edges: v5.edges.map(({ frameLink: _f, ...e }) => e) }, 2).edges }, options);
-    const v1 = serializeLayout(flat).replace('"version": 2', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
-    expect(JSON.parse(v1)).toMatchObject({ version: 1 });
-    const result = await levelLayout(v5, 2, { 2: v1 }, options);
-    expect(result.origin).toBe("file");
-    expect(result.layout.frames).toEqual(F);
-    for (const [key, box] of Object.entries(flat.nodes)) if (!F.includes(key)) expect(result.layout.nodes[key], key).toEqual(box);
-    // 2 owners now frames (removed as shapes, added as frames) + the 7 frame links no longer edges.
-    expect(result.report).toEqual({ added: 2, removed: 9 });
+  it("a v1 file without frames gives exactly what it held", async () => {
+    const saved = await savedLevel(1);
+    const opened = await levelLayout(graph, 1, { 1: asV1(serializeLayout(saved)) }, options);
+    expect(opened.layout).toEqual(saved);
+    expect(opened.report).toEqual({ added: 0, removed: 0 });
+  });
 
-    // Without frames, a v1 file re-serialises to exactly what the level holds: not unsaved.
-    const noFrames = await savedLevel(1);
-    const oldText = serializeLayout(noFrames).replace('"version": 2', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
-    const opened = await levelLayout(graph, 1, { 1: oldText }, options);
-    expect(serializeLayout(opened.layout)).toBe(serializeLayout(noFrames));
+  it("a frame box of a v2 file makes no frame; its plain shapes stay", async () => {
+    const framed = await autoLayout(visibleGraph(v5, 2, V5_FRAMES), options);
+    const v2 = asV2(serializeLayout(framed, V5_FRAMES[2]));
+    expect(JSON.parse(v2)).toMatchObject({ version: 2 });
+    expect(v2).not.toMatch(/made|members/);
+    const { layout, origin } = await levelLayout(v5, 2, { 2: v2 }, options);
+    expect(origin).toBe("file");
+    expect(layout.frames).toBeUndefined();
+    for (const [key, box] of Object.entries(framed.nodes)) if (!F.includes(key)) expect(layout.nodes[key], key).toEqual(box);
+    for (const key of F) expect(layout.nodes[key]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
+  });
+
+  it("a v2 file keeps its frame boxes where a less detailed v3 file makes the frames", async () => {
+    const l2 = await autoLayout(visibleGraph(v5, 2, V5_FRAMES), options);
+    const l3 = await autoLayout(visibleGraph(v5, 3, V5_FRAMES), options);
+    const files = { 2: serializeLayout(l2, V5_FRAMES[2]), 3: asV2(serializeLayout(l3)) };
+    const result = await levelLayout(v5, 3, files, options);
+    expect(result.layout).toEqual(l3);
+    expect(result.report).toEqual({ added: 0, removed: 0 });
   });
 });
 
+describe("frames from the files (spec 0019)", () => {
+  const X = "http://x#";
+  const ttl = (link: string) => `@prefix : <${X}> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:level a owl:AnnotationProperty .
+:A a owl:Class ; :level 1 . :B a owl:Class ; :level 1 ${link} .
+`;
+  const linked = graphOf(ttl("; rdfs:subClassOf :A"));
+  const choices = choicesOf(2, { [`${X}A`]: [`${X}B`] });
+  const level2 = async () => serializeLayout(await autoLayout(visibleGraph(linked, 2, choices), options), choices[2]);
+
+  it("AC-13 only a level 2 file", async () => {
+    const files = { 2: await level2() };
+    const [l1, l3] = [await levelLayout(linked, 1, files, options), await levelLayout(linked, 3, files, options)];
+    expect(l3.layout.frames).toEqual([`${X}A`]);
+    expect(Object.keys(l3.layout.edges)).toEqual([]);
+    expect(l1.derivedFrom).toBe(2);
+    expect(l1.layout.frames).toBeUndefined();
+    expect(Object.keys(l1.layout.edges)).toHaveLength(1);
+    expect(l1.layout.nodes[`${X}A`]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
+  });
+
+  it("AC-12 stale member counted on open", async () => {
+    const unlinked = graphOf(ttl(""));
+    const result = await levelLayout(unlinked, 2, { 2: await level2() }, options);
+    expect(result.report).toEqual({ added: 0, removed: 1 });
+    expect(result.layout.frames).toEqual([`${X}A`]);
+    expect(overlaps(result.layout.nodes[`${X}A`]!, result.layout.nodes[`${X}B`]!)).toBe(false);
+    // Inherited levels lose the member too, but count only what they define themselves.
+    const l3 = serializeLayout(await autoLayout(visibleGraph(linked, 3, choices), options));
+    expect((await levelLayout(unlinked, 3, { 2: await level2(), 3: l3 }, options)).report).toEqual({ added: 0, removed: 0 });
+  });
+});

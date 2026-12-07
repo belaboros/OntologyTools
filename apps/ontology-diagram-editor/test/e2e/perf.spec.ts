@@ -1,5 +1,8 @@
 // AC-10 (NFR size): the 200-element fixture opens and is laid out within 3 s. Since spec 0002 a file
 // opens at level 1 (a quarter of the fixture); level 4 shows all 200 elements, also within 3 s.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { v5Level2File } from "../support/frames.ts";
 import { largeOntology, levelOf } from "../fixtures/generate-large.ts";
 import { dragBy, expect, test } from "./support.ts";
 
@@ -45,7 +48,8 @@ test("AC-14: 200-element fixture + 20 marked hasValue opens and lays out within 
 
 // Spec 0006 NFR speed: ACME v5 at level 2 (two frames, ELK compound layout) shows within the same
 // 3 s budget as the 200-element fixture, and as fast as v4's content without frames (v3 + v4 facts).
-test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app }) => {
+test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app, root }) => {
+  writeFileSync(join(root, "acme-v5.owl.ttl.L2.json"), v5Level2File());
   const running = await app(["acme-v5.owl.ttl"]);
   await page.goto(running.url);
   await expect(page.locator("g.node").first()).toBeVisible({ timeout: 3000 });
@@ -53,6 +57,10 @@ test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app
   await page.locator("select.level").selectOption("2");
   await expect(page.locator("g.frame")).toHaveCount(2, { timeout: 3000 });
   expect(Date.now() - started).toBeLessThan(3000);
+  const laidOut = Date.now();
+  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled({ timeout: 3000 });
+  expect(Date.now() - laidOut).toBeLessThan(3000);
 });
 
 // Spec 0002 AC-23: with a saved layout for every level, each level switch shows within 1 s.

@@ -3,9 +3,9 @@
 // ends selected; everything visible when no shape is selected; refused for an edge selection or a
 // level that shows nothing. The visible frame tree goes along (spec 0006 FR-13): drawio-export makes
 // copied frames containers and draws a member copied without its frame as a plain shape.
-import { EMPTY_FRAME_TREE, visibleGraph, type DiagramEdge, type DiagramNode, type FrameTree, type Layout, type Level } from "../model/index.ts";
+import type { DiagramEdge, DiagramNode, FrameTree, Layout, Level } from "../model/index.ts";
 import { selectedNodeKeys } from "./selection.ts";
-import { currentLayout, type SessionState } from "./state.ts";
+import { currentLayout, visibleAt, type SessionState } from "./state.ts";
 
 export interface CopyPart {
   level: Level;
@@ -20,7 +20,7 @@ export type CopyRefusal = { refused: "edge" } | { refused: "empty" };
 
 export function partToCopy(state: SessionState): CopyPart | CopyRefusal {
   if (state.selection?.kind === "edge") return { refused: "edge" };
-  const visible = state.graph ? visibleGraph(state.graph, state.level) : { nodes: [], edges: [], frames: EMPTY_FRAME_TREE };
+  const visible = visibleAt(state);
   if (!visible.nodes.length) return { refused: "empty" };
   const layout = currentLayout(state);
   const selected = new Set(selectedNodeKeys(state.selection));

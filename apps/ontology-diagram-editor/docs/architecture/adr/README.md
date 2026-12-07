@@ -12,8 +12,10 @@ Create one with `/adr --app ontology-diagram-editor <decision>`, from [the templ
 | [1004](1004-layout-file-per-visibility-level.md) | Store one layout file per visibility level, `<name>.owl.ttl.L<n>.json`, and derive missing levels | superseded by [1007](1007-layout-file-format-v2-with-frames.md) | 2026-11-30 |
 | [1005](1005-drawio-interaction-parity-by-reimplementation.md) | Match draw.io v32.7.7 interaction by re-implementing it in diagram-view, checked by recorded scenarios | accepted | 2026-11-30 |
 | [1006](1006-copy-for-drawio-as-generated-graph-model-xml.md) | Copy for draw.io by generating draw.io graph-model XML in a new drawio-export component and writing it as plain text with the Clipboard API | accepted | 2026-11-30 |
-| [1007](1007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | accepted | 2026-11-30 |
+| [1007](1007-layout-file-format-v2-with-frames.md) | Store frame boxes in a `frames` section of layout file format v2, and still read v1 | superseded by [1012](1012-layout-file-format-v3-with-frame-choices.md) | 2026-11-30 |
 | [1008](1008-frames-in-the-visible-graph-and-the-layout.md) | Resolve frames in `visibleGraph`, draw the owner's box as the frame, and lay frames out as ELK compound nodes | accepted | 2026-11-30 |
 | [1009](1009-whole-frame-takes-pointer-events.md) | Let the whole frame take pointer events, as a draw.io container (supersedes ADR-1008's hit-testing point) | accepted | 2026-12-01 |
 | [1010](1010-design-guides-as-checked-yaml-loaded-by-the-server.md) | Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod` | accepted | 2026-12-01 |
 | [1011](1011-line-shape-in-the-route-invariant.md) | Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing | accepted | 2026-12-01 |
+| [1012](1012-layout-file-format-v3-with-frame-choices.md) | Store which frames and members a level defines in layout file format v3, and still read v1 and v2 | accepted | 2026-12-07 |
+| [1013](1013-frames-from-the-users-choices-settled-across-levels.md) | Decide frames from the user's choices, settled across levels by one function, and carry a change to the more detailed levels at once (supersedes ADR-1008's first point) | accepted | 2026-12-07 |
