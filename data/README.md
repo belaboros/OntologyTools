@@ -24,6 +24,7 @@ Ontologies edited by hand live here too, one directory per version. They are com
 | `ontology.owl.ttl` | yes, and it must parse as Turtle | The ontology |
 | `UAT/*.yaml`, `UAT/*.yml` | at least one | UAT sets in the golden format of the domain-ai-expert ([apps/domain-ai-expert/eval/golden.yaml](../apps/domain-ai-expert/eval/golden.yaml)). Each runs against the `ontology.owl.ttl` of the same directory; no header line names the ontology. Other files in `UAT/` (a `README.md`) are ignored |
 | `ontology.owl.ttl.L<n>.json` | no | The diagram editor's layout for level `n`, saved beside the file |
+| `statements/` | no | The user's statements the ontology is built from, one `NNNN-slug.md` each, written by `/add-statement` (ADR-1025). Not checked by the hook |
 | `reasoner/` | no | Offline-only reasoner checks: every `*.yaml`/`*.yml` other than `mutations.yaml` is a golden file that must pass; `mutations.yaml` lists mutations (`id`, `uat`, `remove`: exact texts that must each occur once in `ontology.owl.ttl`, `mustFail`: item ids of that UAT). `npm test` removes the texts from a copy of the ontology and expects those items to fail. When a hand edit makes a mutation's text disappear, update or delete the mutation |
 
 A directory without `ontology.owl.ttl`, with one that does not parse, or without a UAT file is invalid: the hook, the script and `npm test` report it with what is missing.

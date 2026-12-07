@@ -1,0 +1,37 @@
+# UAT set for statement 0003 (The platform consists of PlatformServices), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. S2 follows only through the inverse of :consistsOf.
+# S3 is refuted because :PlatformService and :Environment are disjoint.
+
+- id: Q1-which-services
+  kind: question
+  input: Which PlatformServices does the AcmeAnalyticalPlatform consist of?
+  level: 1
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":PS-A", ":PS-B", ":PS-C"]
+- id: S1-consists-of-the-three
+  kind: statement
+  input: The AcmeAnalyticalPlatform consists of PS-A, PS-B and PS-C.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim:
+        - ":AcmeAnalyticalPlatform :consistsOf :PS-A"
+        - ":AcmeAnalyticalPlatform :consistsOf :PS-B"
+        - ":AcmeAnalyticalPlatform :consistsOf :PS-C"
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":PS-A", ":PS-B", ":PS-C"]
+- id: S2-ps-a-is-part-of-the-platform
+  kind: statement
+  input: PS-A is part of the AcmeAnalyticalPlatform.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":PS-A :partOf :AcmeAnalyticalPlatform"]
+  requiredIris: [":PS-A", ":AcmeAnalyticalPlatform"]
+- id: S3-ps-a-is-an-environment
+  kind: statement
+  input: PS-A is an Environment.
+  level: 1
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - claim: [":PS-A a :Environment"]
+  requiredIris: [":PS-A", ":Environment"]

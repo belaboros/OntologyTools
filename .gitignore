@@ -30,6 +30,9 @@ test-results/
 /gitleaks
 gitleaks.tar.gz
 
+# The ontology /add-statement works on: one person's working choice (ADR-1025)
+/.active-ontology.json
+
 # Shared runtime data (ADR-0016): data/ is committed by default. Each data/<dataset>/ that must
 # stay out of git gets its own line below (tools/monorepo/new.sh adds it for `ignore` datasets,
 # tools/monorepo/system-map.sh checks it against "git" in docs/architecture/components.json).

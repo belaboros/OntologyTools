@@ -1,0 +1,17 @@
+# UAT set for statement 0001 (There is an AcmeAnalyticalPlatform instance), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Q1 is asked at teacher level 1: the platform must be visible to newcomers (checked in the live run only).
+
+- id: Q1-what-is-the-platform
+  kind: question
+  input: What is the AcmeAnalyticalPlatform?
+  level: 1
+  requiredIris: [":AcmeAnalyticalPlatform"]
+- id: S1-one-concrete-thing
+  kind: statement
+  input: The AcmeAnalyticalPlatform is one concrete thing (an individual).
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":AcmeAnalyticalPlatform a owl:NamedIndividual"]
+  requiredIris: [":AcmeAnalyticalPlatform"]
