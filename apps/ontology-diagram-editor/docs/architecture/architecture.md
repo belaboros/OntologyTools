@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
 - **Last updated:** 2026-12-07
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames from `drawAs`, layout file v2 per [ADR-1007](adr/1007-layout-file-format-v2-with-frames.md) and [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), and of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added)
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames per [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added), and of [plan 0019](../specs/0019-frames-in-the-layout-files/plan.md) (frames chosen by the user and stored in the layout files, format v3, per [ADR-1012](adr/1012-layout-file-format-v3-with-frame-choices.md) and [ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -79,17 +79,17 @@ flowchart TB
 
 | Component | Responsibility (one sentence) | May depend on | Code location |
 |-----------|-------------------------------|---------------|---------------|
-| diagram-model | Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with its frames. | — | `src/model/` |
+| diagram-model | Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with the frames the user chose. | — | `src/model/` |
 | design-guide | Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason. | diagram-model | `src/guide/` |
 | ontology-reader | Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses of classes), its element details and source line ranges, or a parse error with its line. | diagram-model | `src/reader/` |
 | layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame resizes, route fitting that keeps bend points, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
-| auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
-| document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text. | diagram-model, ontology-reader, auto-layout, design-guide | `src/codec/` |
-| session | Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
+| auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements and changed frames around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
+| document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout with the level's frame choices back into layout-file text. | diagram-model, ontology-reader, auto-layout, design-guide | `src/codec/` |
+| session | Holds the open document's state (source, graph, shown level, the frame choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
 | diagram-view | Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing, design-guide | `src/ui/diagram/` |
 | drawio-export | Turns a set of visible shapes and edges with their layout into draw.io graph-model XML in the design guide's look, frames as containers. | diagram-model, layout-editing, design-guide | `src/drawio/` |
 | source-view | Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements. | diagram-model | `src/ui/source/` |
-| app-shell | Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract, design-guide | `src/ui/shell/` |
+| app-shell | Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract, design-guide | `src/ui/shell/` |
 | api-contract | Defines the HTTP routes and message types shared by the server and the browser. | design-guide | `src/api/` |
 | server | Loads and checks the design guide at start-up and serves it with the session; serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events. | api-contract, design-guide | `src/server/` |
 
@@ -114,12 +114,12 @@ flowchart LR
     api_contract -->|1| design_guide
     design_guide -->|2| diagram_model
     auto_layout -->|2| design_guide
-    auto_layout -->|3| layout_editing
-    auto_layout -->|3| diagram_model
+    auto_layout -->|6| layout_editing
+    auto_layout -->|6| diagram_model
     layout_editing -->|10| diagram_model
     layout_editing -->|2| design_guide
     document_codec -->|3| ontology_reader
-    ontology_reader -->|10| diagram_model
+    ontology_reader -->|8| diagram_model
     document_codec -->|4| diagram_model
     document_codec -->|3| auto_layout
     document_codec -->|2| design_guide
@@ -128,15 +128,15 @@ flowchart LR
     drawio_export -->|2| diagram_model
     server -->|3| design_guide
     server -->|3| api_contract
-    session -->|5| diagram_model
-    session -->|1| auto_layout
-    session -->|2| document_codec
+    session -->|2| auto_layout
+    session -->|7| document_codec
+    session -->|10| diagram_model
     diagram_view -->|4| design_guide
     diagram_view -->|5| layout_editing
     diagram_view -->|11| diagram_model
     app_shell -->|4| api_contract
     app_shell -->|2| design_guide
-    app_shell -->|5| session
+    app_shell -->|6| session
     app_shell -->|3| diagram_view
     app_shell -->|1| source_view
     source_view -->|1| diagram_model
@@ -175,17 +175,43 @@ Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, fra
 
 ### Frames
 
-An ontology author marks links with the annotation `drawAs` (spec 0006). ontology-reader only marks the candidate edges (`frameLink`); `visibleGraph(graph, level)` in diagram-model resolves the candidates visible at the level into a frame tree (one parent per node, no cycles, outer frames first) and leaves the accepted links out of `edges` ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (frame or plain shape) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers. A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames` and saved in the layout file's `frames` object ([ADR-1007](adr/1007-layout-file-format-v2-with-frames.md)).
+The user chooses the frames in the details panel ([spec 0019](../specs/0019-frames-in-the-layout-files/spec.md)): convert a shape to a frame and back, and tick which linked shapes are inside. The ontology has no say in it; a `drawAs` annotation has no effect. The choices (`FrameChoices`) belong to the level where they were made and also hold at every more detailed level. `settleFrames` in diagram-model checks the choices of all levels against the graph, drops what is stale, conflicting or redundant (the less detailed level wins) and reports it ([ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)). `visibleGraph(graph, level, choices)` takes settled choices, builds the frame tree (one parent per node, no cycles, outer frames first) and leaves the links between a frame and its members out of `edges`.
+
+Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (frame or plain shape) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames`. The layout file's `frames` object stores the box together with the choices of that level: `made` and `members` ([ADR-1012](adr/1012-layout-file-format-v3-with-frame-choices.md)).
 
 ```mermaid
 flowchart LR
-    ttl["Turtle with drawAs"] --> reader["ontology-reader: frameLink candidates"]
-    reader --> vg["diagram-model: visibleGraph(graph, level) → nodes, edges, frames"]
-    vg --> auto["auto-layout: ELK compound nodes"]
-    vg --> codec["document-codec: kind-aware merge, layout file v2"]
+    files["Layout files v3: made, members per level"] --> codec["document-codec: read choices, kind-aware merge"]
+    panel["app-shell: frame controls"] --> session["session: FrameChoices of all levels"]
+    codec --> session
+    session --> settle["diagram-model: settleFrames(graph, choices)"]
+    settle --> vg["diagram-model: visibleGraph(graph, level, choices) → nodes, edges, frames"]
+    vg --> auto["auto-layout: ELK compound nodes, reframe"]
     vg --> view["diagram-view: frames, hit band, resize handles"]
     vg --> drawio["drawio-export: containers"]
 ```
+
+### Change a frame
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant Sh as app-shell
+    participant Se as session
+    participant M as diagram-model
+    participant A as auto-layout
+    U->>Sh: Convert to frame / Convert to shape, or tick a shape
+    Sh->>Se: convertToFrame / convertToShape / setMember at the shown level
+    Se->>M: settleFrames(graph, new choices)
+    M-->>Se: settled choices, dropped ones
+    loop the shown level and every more detailed level that is loaded or has a valid layout file
+        Se->>A: reframe(layout, visibleGraph(level), change): members move inside, released shapes move out, the rest stays
+        A-->>Se: layout
+    end
+    Se-->>Sh: state with one undo step at the shown level; choices dropped by a conflict are reported in a banner
+```
+
+Undo and redo bring the choices and the affected layouts of all these levels back together. An auto-layout that finishes after the frames changed is dropped.
 
 ### Open a file
 
@@ -200,7 +226,7 @@ sequenceDiagram
     Sh->>Sv: GET /api/file, GET /api/layout?level=1..4 (in parallel)
     Sv-->>Sh: ttl text, each level's layout text or 404
     Sh->>Se: open(text, files) at level 1
-    Se->>C: readDocument(text), levelLayout(graph, 1, files)
+    Se->>C: readDocument(text), frame choices of all files (settled), levelLayout(graph, 1, files, choices)
     C-->>Se: graph + level-1 layout (own file, derived from another level's file, or auto) + report
     Se-->>Sh: state
     Sh->>Sv: GET /api/watch (SSE)
@@ -215,7 +241,7 @@ sequenceDiagram
     participant Se as session
     participant Sv as server
     U->>Sh: Save / Cmd-S
-    Sh->>Se: unsavedLevels, serialize each level's layout (document-codec)
+    Sh->>Se: unsavedLevels, serialize each level's layout with the frame choices defined there (document-codec)
     loop every unsaved level n, in parallel
         Sh->>Sv: PUT /api/layout?level=n (text)
         Sv->>Sv: refuse a read-only file; temp file, fsync, rename to x.owl.ttl.Ln.json
@@ -235,11 +261,11 @@ sequenceDiagram
     U->>Sh: choose a level in the toolbar
     Sh->>Se: showLevel(level)
     alt level not shown yet in this session
-        Se->>C: levelLayout(graph, level, files)
+        Se->>C: levelLayout(graph, level, files, choices)
         C-->>Se: own file merged, or derived from the nearest higher then lower level's file, or auto-layout of the visible elements
     end
     Se-->>Sh: state (other levels keep their layout and history; hidden shapes leave the selection)
-    Sh->>Sh: draw visibleGraph(graph, level)
+    Sh->>Sh: draw visibleGraph(graph, level, choices)
 ```
 
 ### Drag a selection
@@ -306,8 +332,8 @@ sequenceDiagram
         Sh->>Sh: confirm reload
     end
     Sh->>Sv: GET /api/file
-    Sh->>Se: reload(text): re-merge every loaded level's layout against its visible graph, clear histories
-    Se-->>Sh: new state + "Level n: x new, y removed" per level (or parse-error banner, old diagram kept)
+    Sh->>Se: reload(text): settle the frame choices against the new graph, re-merge every loaded level's layout against its visible graph, clear histories
+    Se-->>Sh: new state + "Level n: x new, y removed" per level, dropped frame choices included (or parse-error banner, old diagram kept)
 ```
 
 ## 6. Configuration

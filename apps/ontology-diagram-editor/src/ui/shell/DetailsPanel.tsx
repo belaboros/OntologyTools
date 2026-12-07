@@ -2,14 +2,18 @@
 // level (spec 0002 FR-5), a list of several selected shapes whose entries show their details
 // (spec 0002 FR-17), or the ontology with its undrawn properties, each of which can be selected.
 // An element lists its hasValue restrictions with their level or a hint (spec 0004 FR-10); a
-// selected value edge also shows its property, value, restricted element and level (FR-8).
+// selected value edge also shows its property, value, restricted element and level (FR-8). One selected
+// shape also gets the frame controls (spec 0019).
 import { useState } from "preact/hooks";
-import { levelLabel, selectedNodeKeys, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
+import { levelLabel, selectedNodeKeys, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type FramePanel, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
+import { FrameSection, type FrameCommands } from "./FrameSection.tsx";
 
 export interface DetailsPanelProps {
   graph: DiagramGraph;
   selection: Selection | undefined;
   onSelect: (selection: Selection) => void;
+  /** The frame controls of the one selected shape, if there are any (spec 0019). */
+  frame?: (FrameCommands & { panel: FramePanel }) | undefined;
 }
 
 const literalText = (l: Literal) => (l.language ? `"${l.value}"@${l.language}` : `"${l.value}"`);
@@ -111,7 +115,7 @@ function Element({ graph, details, heading }: { graph: DiagramGraph; details: El
   );
 }
 
-function OntologyPanel({ graph, onSelect }: Omit<DetailsPanelProps, "selection">) {
+function OntologyPanel({ graph, onSelect }: Omit<DetailsPanelProps, "selection" | "frame">) {
   const o = graph.ontology;
   return (
     <div>
@@ -188,7 +192,7 @@ function SelectionList({ graph, keys }: { graph: DiagramGraph; keys: string[] })
   );
 }
 
-export function DetailsPanel({ graph, selection, onSelect }: DetailsPanelProps) {
+export function DetailsPanel({ graph, selection, onSelect, frame }: DetailsPanelProps) {
   const nodes = selectedNodeKeys(selection);
   const key = detailsKey(graph, selection);
   const edge = selection?.kind === "edge" ? graph.edges.find((e) => e.key === selection.key) : undefined;
@@ -200,6 +204,7 @@ export function DetailsPanel({ graph, selection, onSelect }: DetailsPanelProps) 
   return (
     <aside class="details" aria-label="Details">
       {body}
+      {frame ? <FrameSection {...frame} /> : null}
     </aside>
   );
 }

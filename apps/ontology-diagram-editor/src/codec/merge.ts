@@ -7,11 +7,13 @@
 // never resized to their label.
 import { EMPTY_FRAME_TREE, type DiagramGraph, type FrameTree, type Layout } from "../model/index.ts";
 import type { DesignGuide } from "../guide/index.ts";
-import { nodeSize, placeNew, type TextMeasurer } from "../autolayout/index.ts";
+import { nodeSize, placeNew, type Release, type TextMeasurer } from "../autolayout/index.ts";
 
 export interface MergeOptions {
   guide: DesignGuide;
   measure: TextMeasurer;
+  /** Shapes that left a frame since the layout was made; they move out of it (spec 0019 FR-12). */
+  released?: readonly Release[];
 }
 
 export interface Merged {
@@ -62,7 +64,7 @@ function sameKind(graph: MergeGraph, layout: Layout): { nodes: Layout["nodes"]; 
 export function mergeLayout(graph: MergeGraph, layout: Layout, options: MergeOptions): Merged {
   const kind = sameKind(graph, layout);
   const nodes = resizedNodes(graph, kind.nodes, options);
-  const placed = placeNew(graph, { nodes, edges: layout.edges }, { guide: options.guide, measure: options.measure, savedNodes: layout.nodes });
+  const placed = placeNew(graph, { nodes, edges: layout.edges }, { guide: options.guide, measure: options.measure, savedNodes: layout.nodes, released: options.released ?? [] });
   const graphKeys = new Set([...graph.nodes.map((n) => n.key), ...graph.edges.map((e) => e.key)]);
   const layoutKeys = new Set([...Object.keys(kind.nodes), ...Object.keys(layout.edges)]);
   return {

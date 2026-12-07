@@ -1,11 +1,12 @@
 // Spec 0006 FR-8 (auto-layout with frames): AC-8. Frames are ELK compound nodes; members lie inside
 // with at least the padding, nested frames inside their parent, frames of one depth never overlap.
 import { describe, expect, it } from "vitest";
-import { visibleGraph, type Box, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
+import { visibleGraph, type Box, type FrameChoices, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
 import { autoLayout, type ElkLike } from "../../../src/autolayout/index.ts";
 import { reloadLevel } from "../../../src/codec/index.ts";
 import { fixtureText, readFixture, readText } from "../reader/helpers.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
+import { choicesOf, V5_FRAMES } from "../../support/frames.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
@@ -44,7 +45,7 @@ export function frameProblems(graph: VisibleGraph, layout: Layout): string[] {
 }
 
 describe("auto-layout with frames (FR-8, AC-8)", () => {
-  const graph = visibleGraph(readFixture("acme-v5.owl.ttl"), 2);
+  const graph = visibleGraph(readFixture("acme-v5.owl.ttl"), 2, V5_FRAMES);
 
   it("v5 level 2", async () => {
     const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
@@ -57,8 +58,8 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
 
   it("nested frames lie inside their parent", async () => {
     const node = (key: string) => ({ key, kind: "individual" as const, label: key, iri: key, level: 1 as const });
-    const link = (s: string, t: string) => ({ key: `assertion ${s} p ${t}`, kind: "assertion" as const, source: s, target: t, predicate: "p", label: "p", definedBy: s, frameLink: true as const });
-    const nested = visibleGraph({ nodes: ["a", "b", "c", "d", "e"].map(node), edges: [link("a", "b"), link("b", "c"), link("b", "d"), { ...link("c", "e"), frameLink: undefined as never, key: "assertion c q e" }] }, 4);
+    const link = (s: string, t: string) => ({ key: `assertion ${s} p ${t}`, kind: "assertion" as const, source: s, target: t, predicate: "p", label: "p", definedBy: s });
+    const nested = visibleGraph({ nodes: ["a", "b", "c", "d", "e"].map(node), edges: [link("a", "b"), link("b", "c"), link("b", "d"), { ...link("c", "e"), key: "assertion c q e" }] }, 4, choicesOf(1, { a: ["b"], b: ["c", "d"] }));
     const layout = await autoLayout(nested, { guide: ORTHOGONAL, measure });
     expect(frameProblems(nested, layout)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
@@ -80,14 +81,19 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
   const text = fixtureText("acme-v5.owl.ttl");
   const before = readText(text);
 
-  it("new hasStep fact", async () => {
-    const kept = await autoLayout(visibleGraph(before, 2), { guide: ORTHOGONAL, measure });
+  const P = `${ACME}Productionization`;
+  /** The frames as the user chose them, with the new step added. */
+  const withX: FrameChoices = { 2: { ...V5_FRAMES[2]!, members: { ...V5_FRAMES[2]!.members, [P]: [...V5_FRAMES[2]!.members[P]!, `${ACME}X`].sort() } } };
+  const settled = (choices: FrameChoices) => ({ choices, dropped: [] });
+
+  it("new member of a kept frame", async () => {
+    const kept = await autoLayout(visibleGraph(before, 2, V5_FRAMES), { guide: ORTHOGONAL, measure });
     const after = readText(`${text}
 :X a owl:NamedIndividual , :PromotionStep ; rdfs:label "promotion X"@en ; :level 2 .
 :Productionization :hasStep :X .
 `);
-    const { layout } = reloadLevel(after, 2, kept, { guide: ORTHOGONAL, measure });
-    const visible = visibleGraph(after, 2);
+    const { layout } = reloadLevel(after, 2, kept, { guide: ORTHOGONAL, measure }, settled(withX));
+    const visible = visibleGraph(after, 2, withX);
     expect(visible.frames.frames.find((f) => f.key === `${ACME}Productionization`)?.members).toContain(`${ACME}X`);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     const frameKeys = new Set(visible.frames.frames.map((f) => f.key));
@@ -97,10 +103,10 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
   });
 
   it("new frames are fitted around kept members", async () => {
-    const flat = visibleGraph({ nodes: before.nodes, edges: before.edges.map(({ frameLink: _f, ...e }) => e) }, 2);
+    const flat = visibleGraph(before, 2);
     const kept = await autoLayout(flat, { guide: ORTHOGONAL, measure });
-    const { layout } = reloadLevel(before, 2, kept, { guide: ORTHOGONAL, measure });
-    const visible = visibleGraph(before, 2);
+    const { layout } = reloadLevel(before, 2, kept, { guide: ORTHOGONAL, measure }, settled(V5_FRAMES));
+    const visible = visibleGraph(before, 2, V5_FRAMES);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     expect(layout.frames).toEqual([`${ACME}Environment`, `${ACME}Productionization`]);
     expect(invalidRoutes(layout)).toEqual([]);

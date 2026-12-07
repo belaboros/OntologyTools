@@ -8,6 +8,8 @@
 
 > **Retired check (2026-12-05):** the test of AC-14 on the ACME v5 file (`tools/ontology/acme-v5.test.mjs`) was removed by [spec 0015](../../../../../docs/specs/0015-ontology-as-directory/spec.md) (FR-13). It read a git-ignored file of the old flat ACME layout, which no longer exists. The ACME ontology now lives in `data/ontology-acme-analytical-platform-v4.0/`.
 
+> **Replaced in part (2026-12-07):** [spec 0019](../0019-frames-in-the-layout-files/spec.md) replaces FR-1 to FR-5, FR-7, FR-12 and FR-14. The user now chooses the frames in the diagram, they are stored in the layout files, and `drawAs` has no effect. FR-6, FR-8 to FR-11 and FR-13 still hold.
+
 ## Problem
 The ACME ontology v4 (spec [0005](../../../../../docs/specs/0005-environment-promotion-steps/spec.md)) models productionization as a `:Process` individual with three `:hasStep` links to its promotion steps. The editor draws every link as an arrow, so the process is a node with three arrows to its steps. A reader sees "these steps are one process" much faster when the process is a frame around its steps (Variant B in the [research note](../../../../../docs/research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md)). The same holds for a class whose few instances belong together, like `:Environment` with LAB, DEV, ACC and PRD.
 

@@ -9,6 +9,7 @@ import { visibleGraph, type Layout, type VisibleGraph } from "../../../src/model
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
+import { V5_FRAMES } from "../../support/frames.ts";
 import { ORTHOGONAL } from "../../support/guide.ts";
 
 const NS = "http://analytical.platform.acme.org#";
@@ -21,7 +22,7 @@ let layout: Layout;
 beforeAll(async () => {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures/acme-v5.owl.ttl"), "utf8"));
   if (!read.ok) throw new Error("parse");
-  graph = visibleGraph(read.graph, 2);
+  graph = visibleGraph(read.graph, 2, V5_FRAMES);
   layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
 });
 afterEach(cleanup);

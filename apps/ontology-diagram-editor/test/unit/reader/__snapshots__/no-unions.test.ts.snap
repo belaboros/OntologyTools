@@ -999,7 +999,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#Productionization",
-      "frameLink": true,
       "key": "assertion http://analytical.platform.acme.org#Productionization http://analytical.platform.acme.org#hasStep http://analytical.platform.acme.org#ACC_to_PRD",
       "kind": "assertion",
       "label": "has step",
@@ -1010,7 +1009,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#Productionization",
-      "frameLink": true,
       "key": "assertion http://analytical.platform.acme.org#Productionization http://analytical.platform.acme.org#hasStep http://analytical.platform.acme.org#DEV_to_ACC",
       "kind": "assertion",
       "label": "has step",
@@ -1021,7 +1019,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#Productionization",
-      "frameLink": true,
       "key": "assertion http://analytical.platform.acme.org#Productionization http://analytical.platform.acme.org#hasStep http://analytical.platform.acme.org#LAB_to_DEV",
       "kind": "assertion",
       "label": "has step",
@@ -1186,7 +1183,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#ACC",
-      "frameLink": true,
       "key": "type http://analytical.platform.acme.org#ACC http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment",
       "kind": "type",
       "label": "a",
@@ -1241,7 +1237,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#DEV",
-      "frameLink": true,
       "key": "type http://analytical.platform.acme.org#DEV http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment",
       "kind": "type",
       "label": "a",
@@ -1287,7 +1282,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#LAB",
-      "frameLink": true,
       "key": "type http://analytical.platform.acme.org#LAB http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment",
       "kind": "type",
       "label": "a",
@@ -1306,7 +1300,6 @@ exports[`ontologies without union domains or ranges (spec 0016) > AC-9: nodes, e
     },
     {
       "definedBy": "http://analytical.platform.acme.org#PRD",
-      "frameLink": true,
       "key": "type http://analytical.platform.acme.org#PRD http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment",
       "kind": "type",
       "label": "a",

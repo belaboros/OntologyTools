@@ -4,16 +4,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { frameContext, moveNodes, resizeFrame } from "../../../src/layout/index.ts";
-import { applyEdit, currentLayout, partToCopy, redo, select, showLevel, undo, visibleGraph, type CopyPart } from "../../../src/session/index.ts";
-import { NS, measure, opened } from "./helpers.ts";
+import { applyEdit, autoLayoutSession, currentLayout, openSession, partToCopy, redo, select, showLevel, undo, visibleAt, type CopyPart } from "../../../src/session/index.ts";
+import { v5Level2File } from "../../support/frames.ts";
+import { NS, measure } from "./helpers.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 const v5 = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures/acme-v5.owl.ttl"), "utf8");
+const options = { guide: ORTHOGONAL, measure };
 const P = `${NS}Productionization`;
 
 async function atLevel2() {
-  const s = await showLevel(await opened(v5), 2, { guide: ORTHOGONAL, measure });
-  const ctx = frameContext(visibleGraph(s.graph!, 2), measure, RULES);
+  const s = await autoLayoutSession(await showLevel(await openSession({ path: "v5", text: v5, files: { 2: v5Level2File() } }, options), 2, options), options);
+  const ctx = frameContext(visibleAt(s), measure, RULES);
   return { s, ctx };
 }
 
@@ -29,9 +31,9 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
     expect(before.frames).toContain(P);
     const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, { rules: RULES, frames: ctx }));
     expect(currentLayout(moved).nodes[`${NS}LAB_to_DEV`]!.x).toBe(before.nodes[`${NS}LAB_to_DEV`]!.x + 40);
-    const undone = undo(moved);
+    const undone = undo(moved, options);
     expect(currentLayout(undone)).toBe(before);
-    expect(currentLayout(redo(undone))).toEqual(currentLayout(moved));
+    expect(currentLayout(redo(undone, options))).toEqual(currentLayout(moved));
   });
 
   it("undo restores the size before a resize", async () => {
@@ -39,7 +41,7 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
     const before = currentLayout(s);
     const resized = applyEdit(s, (l) => resizeFrame(l, ctx, { key: P, handle: "se", dx: 50, dy: 30 }));
     expect(currentLayout(resized).nodes[P]!.w).toBe(before.nodes[P]!.w + 50);
-    expect(currentLayout(undo(resized))).toBe(before);
+    expect(currentLayout(undo(resized, options))).toBe(before);
   });
 });
 

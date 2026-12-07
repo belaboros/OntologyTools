@@ -2,7 +2,7 @@
 // Screen points on a frame's border band or its empty interior are found with elementFromPoint, so
 // the tests do not depend on where auto-layout puts edges or on the zoom.
 import type { Page } from "@playwright/test";
-import { expect, geometry, openWithCli, test, type RunningApp } from "./support.ts";
+import { expect, geometry, openV5AtLevel2, test, type RunningApp } from "./support.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -21,10 +21,8 @@ const frameLocator = (page: Page, key: string) => page.locator(`g.frame[data-key
 // frames big enough on screen to find band and interior points after Fit.
 test.use({ viewport: { width: 2400, height: 1400 } });
 
-async function openV5Level2(page: Page, app: (args?: string[]) => Promise<RunningApp>): Promise<void> {
-  await openWithCli(page, app, "acme-v5.owl.ttl");
-  await page.locator("select.level").selectOption("2");
-  await expect(page.locator("g.frame")).toHaveCount(2);
+async function openV5Level2(page: Page, app: (args?: string[]) => Promise<RunningApp>, root: string): Promise<void> {
+  await openV5AtLevel2(page, app, root);
   await page.getByRole("button", { name: "Fit" }).click();
 }
 
@@ -110,8 +108,8 @@ const onBorder = ([x, y]: Point, b: Box) =>
   ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
 
 test.describe("frames (spec 0006)", () => {
-  test("AC-6: v5 level 2 draws two frames", async ({ page, app }) => {
-    await openV5Level2(page, app);
+  test("AC-6: v5 level 2 draws two frames", async ({ page, app, root }) => {
+    await openV5Level2(page, app, root);
     const g = await geometry(page);
     for (const [frame, members, type] of [[P, STEPS, "Process"], [E, ENVS, "class"]] as const) {
       const fb = await frameBox(page, frame);
@@ -142,9 +140,9 @@ test.describe("frames (spec 0006)", () => {
     }
   });
 
-  test("AC-6: screenshot of the two frames at level 2", async ({ page, app, browserName }) => {
+  test("AC-6: screenshot of the two frames at level 2", async ({ page, app, root, browserName }) => {
     test.skip(process.platform !== "darwin" || browserName !== "chromium", "the baseline is for Chromium on macOS (plan 0006)");
-    await openV5Level2(page, app);
+    await openV5Level2(page, app, root);
     const a = await screenBox(page, P);
     const b = await screenBox(page, E);
     const x = Math.floor(Math.min(a.x, b.x)) - 8;
@@ -153,8 +151,8 @@ test.describe("frames (spec 0006)", () => {
     await expect(page).toHaveScreenshot("frames-level2.png", { clip, maxDiffPixelRatio: 0.01 });
   });
 
-  test("AC-10: resize handle", async ({ page, app }) => {
-    await openV5Level2(page, app);
+  test("AC-10: resize handle", async ({ page, app, root }) => {
+    await openV5Level2(page, app, root);
     await frameLocator(page, P).locator("rect.frame-label-hit").click();
     const handles = page.locator(`g.resize-handles[data-key="${P}"] rect`);
     await expect(handles).toHaveCount(8);
@@ -191,8 +189,8 @@ test.describe("frames (spec 0006)", () => {
     await expect.poll(() => frameBox(page, P)).toEqual(original);
   });
 
-  test("AC-11: frame selection", async ({ page, app }) => {
-    await openV5Level2(page, app);
+  test("AC-11: frame selection", async ({ page, app, root }) => {
+    await openV5Level2(page, app, root);
     // The border band selects the owner and highlights its source lines.
     const [bx, by] = await bandPoint(page, E);
     await page.mouse.click(bx, by);

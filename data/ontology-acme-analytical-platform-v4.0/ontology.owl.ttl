@@ -17,12 +17,6 @@
     rdfs:range :Status ;
     skos:definition "Lifecycle status of an ontology element."@en .
 
-:drawAs a owl:AnnotationProperty ;
-    rdfs:label "draw as"@en ;
-    rdfs:range xsd:string ;
-    skos:definition "Display hint for diagram editors: \"container\" on an object property, a class or a some/only restriction draws its links as a frame around their targets; \"container-and-domain\" on an object property also frames its domain around its range."@en ;
-    :level 4 ; :status :CONFIRMED .
-
 # The enum: a class with exactly these four members
 :Status a owl:Class ;
     rdfs:label "Status"@en ;
@@ -286,7 +280,6 @@
 
 :Environment a owl:Class ;
     rdfs:label "Environment"@en ;
-    :drawAs "container" ;
     skos:definition "A stage of the platform in which PlatformResources are built, tested or run: LAB, DEV, ACC or PRD."@en ;
     :level 2 ; :status :CONFIRMED .
 
@@ -341,7 +334,6 @@
 
 :hasStep a owl:ObjectProperty ;
     rdfs:subPropertyOf :hasPart ;
-    :drawAs "container" ;
     rdfs:label "has step"@en ;
     skos:definition "A step that is part of a process."@en ;
     rdfs:domain :Process ; rdfs:range :ProcessStep ;
@@ -368,12 +360,12 @@
 # Productionization is a class too, because in OWL 2 DL an individual cannot point to a class.
 :Productionization a owl:Class ;
     rdfs:subClassOf :Process ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :LAB_to_DEV ; :drawAs "container" ] ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :DEV_to_ACC ; :drawAs "container" ] ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :ACC_to_PRD ; :drawAs "container" ] ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval1 ; :drawAs "container" ] ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval2 ; :drawAs "container" ] ,
-        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval3 ; :drawAs "container" ] ;
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :LAB_to_DEV ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :DEV_to_ACC ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :ACC_to_PRD ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval1 ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval2 ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval3 ] ;
     rdfs:label "productionization"@en ;
     skos:altLabel "go live"@en , "go-live"@en ;
     skos:hiddenLabel "golive"@en ;

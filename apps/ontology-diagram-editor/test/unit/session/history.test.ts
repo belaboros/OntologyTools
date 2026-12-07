@@ -15,10 +15,10 @@ describe("undo / redo (FR-14)", () => {
     s = await autoLayoutSession(s, { guide: ORTHOGONAL, measure: (t) => t.length * 9 });
     const end = currentLayout(s);
     expect(end).not.toEqual(start);
-    for (let i = 0; i < 4; i++) s = undo(s);
+    for (let i = 0; i < 4; i++) s = undo(s, { guide: ORTHOGONAL, measure });
     expect(currentLayout(s)).toEqual(start);
     expect(canUndo(s)).toBe(false);
-    for (let i = 0; i < 4; i++) s = redo(s);
+    for (let i = 0; i < 4; i++) s = redo(s, { guide: ORTHOGONAL, measure });
     expect(currentLayout(s)).toEqual(end);
     expect(canRedo(s)).toBe(false);
   });
@@ -26,7 +26,7 @@ describe("undo / redo (FR-14)", () => {
   it("an edit after undo clears the redo stack", async () => {
     let s = await opened();
     s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
-    s = undo(s);
+    s = undo(s, { guide: ORTHOGONAL, measure });
     expect(canRedo(s)).toBe(true);
     s = applyEdit(s, (l) => moveNode(l, `${NS}TDS`, 10, 10, RULES));
     expect(canRedo(s)).toBe(false);
@@ -40,8 +40,8 @@ describe("undo / redo (FR-14)", () => {
 
   it("undo and redo at the ends do nothing", async () => {
     const s = await opened();
-    expect(undo(s)).toBe(s);
-    expect(redo(s)).toBe(s);
+    expect(undo(s, { guide: ORTHOGONAL, measure })).toBe(s);
+    expect(redo(s, { guide: ORTHOGONAL, measure })).toBe(s);
   });
 
   it("auto-layout replaces every position and is one undo step", async () => {
@@ -50,6 +50,6 @@ describe("undo / redo (FR-14)", () => {
     const moved = currentLayout(s);
     s = await autoLayoutSession(s, { guide: ORTHOGONAL, measure });
     expect(currentLayout(s).nodes[`${NS}Dashboard`]).not.toEqual(moved.nodes[`${NS}Dashboard`]);
-    expect(currentLayout(undo(s))).toEqual(moved);
+    expect(currentLayout(undo(s, { guide: ORTHOGONAL, measure }))).toEqual(moved);
   });
 });

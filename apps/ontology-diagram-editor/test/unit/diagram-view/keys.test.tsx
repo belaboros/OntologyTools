@@ -2,6 +2,7 @@
 // T17: the diagram's keyboard while it has focus (spec 0002 FR-15, FR-23, X-3, X-6; AC-15, AC-25, AC-26;
 // drawio-reference S25 - S31, E3, E6). Spec 0003 FR-7 (T7): Cmd/Ctrl+C is Copy for draw.io.
 import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { choicesOf } from "../../support/frames.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { moveNodes } from "../../../src/layout/index.ts";
@@ -125,7 +126,7 @@ describe("frames and the keyboard (spec 0006 FR-9)", () => {
   it("nudging a frame moves its members", async () => {
     const { visibleGraph } = await import("../../../src/model/index.ts");
     const fnodes: DiagramNode[] = ["F", "M"].map((k) => ({ key: k, kind: "individual", label: k, iri: k, level: 1 }));
-    const graph = visibleGraph({ nodes: fnodes, edges: [{ key: "assertion F has M", kind: "assertion", source: "F", target: "M", predicate: "has", label: "has", definedBy: "F", frameLink: true }] }, 4);
+    const graph = visibleGraph({ nodes: fnodes, edges: [{ key: "assertion F has M", kind: "assertion", source: "F", target: "M", predicate: "has", label: "has", definedBy: "F" }] }, 4, choicesOf(1, { F: ["M"] }));
     const flayout: Layout = { nodes: { F: { x: 0, y: 0, w: 300, h: 200 }, M: { x: 40, y: 40, w: 80, h: 32 } }, edges: {}, frames: ["F"] };
     const onEdit = vi.fn<(edit: (l: Layout) => Layout) => void>();
     const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={flayout} selection={{ kind: "nodes", keys: ["F"] }} onEdit={onEdit} onSelect={() => undefined} mac />);

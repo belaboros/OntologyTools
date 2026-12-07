@@ -49,21 +49,4 @@ describe("restrictions (FR-6)", () => {
     ]);
     expect(acme.details.get(`${ACME}PlatformResource`)?.undrawn).toHaveLength(2);
   });
-
-  it("spec 0006 FR-3: a restriction with drawAs is still drawn, marked as a frame link only for container", () => {
-    const text = (value: string) => `@prefix : <${R}> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-:p a owl:ObjectProperty .
-:A a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom :B ; :drawAs ${value} ] .
-:B a owl:Class .
-`;
-    const marked = readText(text('"container"'));
-    expect(edgesBetween(marked, `${R}A`, `${R}B`)).toEqual([expect.objectContaining({ kind: "some", frameLink: true })]);
-    expect(marked.details.get(`${R}A`)?.undrawn ?? []).toEqual([]);
-    const other = readText(text('"frame"'));
-    const [edge] = edgesBetween(other, `${R}A`, `${R}B`);
-    expect(edge?.kind).toBe("some");
-    expect(edge?.frameLink).toBeUndefined();
-  });
 });

@@ -55,8 +55,6 @@ export interface DiagramEdge {
   level?: Level;
   /** value edges only: the hasValue restriction's own level (spec 0004 FR-2). */
   restrictionLevel?: Level;
-  /** A frame-link candidate marked by `drawAs` (spec 0006 FR-1 - FR-4); resolved by visibleGraph. */
-  frameLink?: true;
 }
 
 /** 1-based, inclusive line range in the Turtle source. */

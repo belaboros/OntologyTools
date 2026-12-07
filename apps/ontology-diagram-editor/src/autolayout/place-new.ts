@@ -3,31 +3,18 @@
 // when they have none). Kept routes stay as saved while their boxes do (spec 0016 FR-7); the others go
 // through fitRoute, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10).
 // New edges get a routeBetween route in a lane that is still free. Elements not in the graph are dropped.
-// With frames (spec 0006 FR-8) a new member goes inside its kept frame, new frames are fitted around
+// With frames (spec 0006 FR-8) a member that is new or lies outside goes inside its kept frame, new frames are fitted around
 // their members, and frames grow to keep their members inside (place-frames.ts).
 import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
 import type { Box, DiagramEdge, DiagramNode, EdgeRoute, FrameTree, Layout, Point } from "../model/index.ts";
 import { fitRoute, frameContext, isCleanRoute, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
 import { DEFAULT_LABEL_OFFSET, nodeSize } from "./elk.ts";
+import { applyMemberships, type Release } from "./memberships.ts";
 import { frameKeys, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
+import { bounds, MARGIN, spiralSpot } from "./spots.ts";
 
-const MARGIN = 20;
-const SPIRAL_STEP = 24;
-const MAX_TRIES = 4000;
 /** Lanes a new edge tries before it accepts a line that another edge uses. */
 const MAX_LANES = 40;
-
-const overlapsWithMargin = (a: Box, b: Box) =>
-  a.x < b.x + b.w + MARGIN && b.x < a.x + a.w + MARGIN && a.y < b.y + b.h + MARGIN && b.y < a.y + a.h + MARGIN;
-
-function isFree(box: Box, placed: Box[]): boolean {
-  return placed.every((other) => !overlapsWithMargin(box, other));
-}
-
-function bounds(boxes: Box[]): { right: number; top: number } {
-  if (!boxes.length) return { right: 0, top: 0 };
-  return { right: Math.max(...boxes.map((b) => b.x + b.w)), top: Math.min(...boxes.map((b) => b.y)) };
-}
 
 function neighbourCentroid(key: string, edges: DiagramEdge[], nodes: Layout["nodes"]): [number, number] | undefined {
   const centres: [number, number][] = [];
@@ -41,23 +28,13 @@ function neighbourCentroid(key: string, edges: DiagramEdge[], nodes: Layout["nod
   return [sum[0] / centres.length, sum[1] / centres.length];
 }
 
-/** First free box of size w x h on a spiral around (cx, cy). */
-function spiralSpot(cx: number, cy: number, size: { w: number; h: number }, placed: Box[]): Box {
-  for (let i = 0; i < MAX_TRIES; i++) {
-    const angle = i * 0.5;
-    const radius = SPIRAL_STEP * Math.sqrt(i);
-    const box = { x: Math.round(cx + radius * Math.cos(angle) - size.w / 2), y: Math.round(cy + radius * Math.sin(angle) - size.h / 2), ...size };
-    if (isFree(box, placed)) return box;
-  }
-  const { right, top } = bounds(placed);
-  return { x: right + MARGIN * 2, y: top, ...size };
-}
-
 export interface PlaceOptions {
   guide: DesignGuide;
   measure: TextMeasurer;
   /** Boxes as saved, before resizing to the guide. Default: the kept boxes. */
   savedNodes?: Layout["nodes"];
+  /** Shapes whose membership was dropped; they move out of their former frame (spec 0019 FR-12). */
+  released?: readonly Release[];
 }
 
 type Graph = { nodes: DiagramNode[]; edges: DiagramEdge[]; frames?: FrameTree };
@@ -83,9 +60,16 @@ function contextOf(graph: Graph, measure: TextMeasurer, rules: LayoutRules): Fra
   return frames?.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure, rules) : undefined;
 }
 
-function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout["nodes"] {
+/** The kept boxes of the graph's nodes, with shapes moved in and out of kept frames (spec 0019). */
+function keptLayout(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout {
   const nodes: Layout["nodes"] = {};
   for (const n of graph.nodes) if (kept.nodes[n.key]) nodes[n.key] = kept.nodes[n.key]!;
+  const layout: Layout = { nodes, edges: kept.edges };
+  return ctx ? applyMemberships(layout, ctx, { entered: [], released: options.released ?? [] }) : layout;
+}
+
+function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout["nodes"] {
+  const nodes = { ...kept.nodes };
   const isFrame = new Set(ctx?.tree.frames.map((f) => f.key) ?? []);
   for (const n of graph.nodes) {
     if (!nodes[n.key] && !isFrame.has(n.key)) nodes[n.key] = placeNode(graph, n, nodes, options, ctx);
@@ -129,9 +113,10 @@ function newRoute(layout: Layout, edge: DiagramEdge, rules: LayoutRules): Point[
   return routeBetween(source, target, first, rules); // boxes too small for another line
 }
 
-export function placeNew(graph: Graph, kept: Layout, options: PlaceOptions): Layout {
+export function placeNew(graph: Graph, saved: Layout, options: PlaceOptions): Layout {
   const rules = layoutRules(options.guide);
   const ctx = contextOf(graph, options.measure, rules);
+  const kept = keptLayout(graph, saved, options, ctx);
   const nodes = placeNodes(graph, kept, options, ctx);
   const frames = frameKeys(ctx, nodes);
   const layout: Layout = frames ? { nodes, edges: {}, frames } : { nodes, edges: {} };
@@ -139,7 +124,7 @@ export function placeNew(graph: Graph, kept: Layout, options: PlaceOptions): Lay
   // Kept routes first: a new edge then avoids the lines they settle on.
   for (const e of graph.edges) {
     const route = kept.edges[e.key];
-    if (route) layout.edges[e.key] = keptRoute(layout, e, route, options.savedNodes ?? kept.nodes, rules);
+    if (route) layout.edges[e.key] = keptRoute(layout, e, route, options.savedNodes ?? saved.nodes, rules);
   }
   for (const e of graph.edges) {
     if (kept.edges[e.key]) continue;

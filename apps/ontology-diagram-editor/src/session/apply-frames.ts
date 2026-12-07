@@ -1,0 +1,87 @@
+// Changes the frame choices of the document (spec 0019 FR-7 - FR-10, ADR-1013): settles them, and brings
+// the shown level and every more detailed one in line at once. Frame commands, undo and redo all go
+// through `applyFrames`, which also returns the step that leads back.
+import { settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type FrameTree, type Layout, type Level, type LevelFrames } from "../model/index.ts";
+import { reframe, type FrameChange } from "../autolayout/index.ts";
+import type { LoadOptions } from "../codec/index.ts";
+import { conflictBanners, withoutBanners } from "./banners.ts";
+import { ALL_LEVELS, withFileLevels, withPrunedSelection, type FrameStep, type SessionState, type Snapshot } from "./state.ts";
+
+/** Who entered and who left which frame between two trees. */
+function changeBetween(before: FrameTree, after: FrameTree): FrameChange {
+  return {
+    entered: [...after.parent].flatMap(([member, owner]) => (before.parent.get(member) === owner ? [] : [member])),
+    released: [...before.parent].flatMap(([member, from]) => (after.parent.get(member) === from ? [] : [{ member, from }])),
+  };
+}
+
+const sameFrames = (a: FrameTree, b: FrameTree) => JSON.stringify(a.frames) === JSON.stringify(b.frames);
+
+/** A level's layout for the given choices; the snapshot's own layout if its frames are the same. */
+export function inLine(graph: DiagramGraph, level: Level, snapshot: Snapshot, frames: FrameChoices, options: LoadOptions): Layout {
+  if (snapshot.frames === frames) return snapshot.layout;
+  const before = visibleGraph(graph, level, snapshot.frames);
+  const after = visibleGraph(graph, level, frames);
+  if (sameFrames(before.frames, after.frames)) return snapshot.layout;
+  return reframe(snapshot.layout, after, changeBetween(before.frames, after.frames), { guide: options.guide, measure: options.measure });
+}
+
+/** The choices with one level's entry replaced, or left out. */
+export function withLevelFrames(choices: FrameChoices, level: Level, own: LevelFrames | undefined): FrameChoices {
+  const next = { ...choices };
+  if (own) next[level] = own;
+  else delete next[level];
+  return next;
+}
+
+/** The choices with dropped entries put back. */
+export function withRestored(choices: FrameChoices, dropped: readonly DroppedFrame[]): FrameChoices {
+  return dropped.reduce((all, { level, owner, member }) => {
+    const own = all[level] ?? { made: [], members: {} };
+    const restored: LevelFrames =
+      member === undefined ? { ...own, made: [...own.made, owner] } : { ...own, members: { ...own.members, [owner]: [...(own.members[owner] ?? []), member] } };
+    return { ...all, [level]: restored };
+  }, choices);
+}
+
+/** Layouts to go back to, for undo and redo. */
+export interface Target {
+  shown: Snapshot;
+  others: FrameStep["others"];
+}
+
+export interface AppliedFrames {
+  state: SessionState;
+  /** Leads back to the state before. */
+  back: FrameStep;
+}
+
+/** The snapshot a level starts from: the one to go back to if the level is as the step left it, else its current layout. */
+function startOf(current: Snapshot, level: Level, shown: Level, target: Target | undefined): Snapshot {
+  if (level === shown) return target?.shown ?? current;
+  const other = target?.others[level];
+  return other?.from === current.layout ? other.to : current;
+}
+
+/** Sets the choices of the document, settled, and brings the loaded levels from the shown one upwards in line. */
+export function applyFrames(before: SessionState, graph: DiagramGraph, choices: FrameChoices, options: LoadOptions, target?: Target): AppliedFrames {
+  const state = withFileLevels({ ...before, banners: withoutBanners(before.banners, ["frame-conflict"]) }, graph, options);
+  const settled = settleFrames(graph, choices);
+  const levels = { ...state.levels };
+  const others: FrameStep["others"] = {};
+  for (const level of ALL_LEVELS) {
+    const ls = levels[level];
+    if (!ls || level < state.level) continue;
+    const current: Snapshot = { layout: ls.layout, frames: state.frames };
+    const layout = inLine(graph, level, startOf(current, level, state.level, target), settled.choices, options);
+    if (layout === ls.layout) continue;
+    levels[level] = { ...ls, layout };
+    if (level !== state.level) others[level] = { from: layout, to: current };
+  }
+  const conflicts = conflictBanners(graph, settled, ALL_LEVELS);
+  const kept = state.banners.filter((b) => !conflicts.some((c) => c.kind === b.kind && c.level === b.level));
+  return {
+    state: withPrunedSelection({ ...state, frames: settled.choices, levels, banners: [...kept, ...conflicts] }),
+    back: { own: state.frames[state.level], restored: settled.dropped.filter((d) => d.level !== state.level), others },
+  };
+}

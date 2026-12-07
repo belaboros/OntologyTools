@@ -5,6 +5,8 @@
 - **Idea:** [0016-draw-union-domains-and-ranges](../../../../../docs/ideas/0016-draw-union-domains-and-ranges.md)
 - **Last updated:** 2026-12-07
 
+> **Replaced in part (2026-12-07):** [spec 0019](../0019-frames-in-the-layout-files/spec.md) replaces FR-8 (`drawAs` with unions). `drawAs` has no effect any more.
+
 ## Problem
 In the ACME ontology, `:createdBy` says that a PlatformResource is created by a ProductTeam or an Engineer. Its range is therefore a union: `[ owl:unionOf ( :ProductTeam :Engineer ) ]`. The editor draws an object property only when its domain and range are named classes (spec [0001](../0001-ontology-drawing-app/spec.md) FR-5), so it draws no arrow for `:createdBy` at any level. On levels 1 and 2 the ProductTeam rectangle has no arrow at all, and the reader cannot see that ProductTeams create DataProducts and other PlatformResources.
 

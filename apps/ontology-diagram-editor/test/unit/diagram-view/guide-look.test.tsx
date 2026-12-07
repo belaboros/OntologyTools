@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { cleanup, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { frameLook, type DesignGuide } from "../../../src/guide/index.ts";
+import { V5_FRAMES } from "../../support/frames.ts";
 import { edgeKey, visibleGraph, type Layout, type Level, type VisibleGraph } from "../../../src/model/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
@@ -15,7 +16,7 @@ import { measureText, VARIANT_B, WIDE } from "../../support/guide.ts";
 async function draw(fixture: string, level: Level, guide: DesignGuide = VARIANT_B): Promise<{ container: Element; graph: VisibleGraph }> {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures", fixture), "utf8"));
   if (!read.ok) throw new Error(read.error.message);
-  const graph = visibleGraph(read.graph, level);
+  const graph = visibleGraph(read.graph, level, fixture.startsWith("acme-v5") ? V5_FRAMES : {});
   const layout = await autoLayout(graph, { guide, measure: measureText });
   const { container } = render(<DiagramView guide={guide} measure={measureText} graph={graph} layout={layout} onSelect={() => undefined} onEdit={() => undefined} />);
   return { container, graph };

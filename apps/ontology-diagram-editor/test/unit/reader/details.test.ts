@@ -61,7 +61,7 @@ describe("element details, edge cases", () => {
     expect(g.details.get("http://x#P")?.undrawn).toEqual(["a :C", ":p :i"]);
   });
 
-  it("spec 0006 NFR: drawAs appears as an annotation; details otherwise unchanged", () => {
+  it("spec 0019 FR-14: drawAs is listed like any other annotation; details otherwise unchanged", () => {
     const text = (extra: string) => `@prefix : <${ACME}> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .

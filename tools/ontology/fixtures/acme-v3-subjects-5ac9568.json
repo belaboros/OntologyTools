@@ -46,7 +46,6 @@
   "http://analytical.platform.acme.org#createdIn",
   "http://analytical.platform.acme.org#createdWith",
   "http://analytical.platform.acme.org#creates",
-  "http://analytical.platform.acme.org#drawAs",
   "http://analytical.platform.acme.org#environmentOf",
   "http://analytical.platform.acme.org#exposedBy",
   "http://analytical.platform.acme.org#exposesPlatformService",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { applyEdit, canUndo, fileDeleted, isUnsaved, openSession, reloadSession, currentLayout } from "../../../src/session/index.ts";
+import { applyEdit, canUndo, convertToFrame, fileDeleted, isUnsaved, openSession, reloadSession, setMember, currentLayout } from "../../../src/session/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
+import type { Box } from "../../../src/model/index.ts";
+import { A, C, frames, openAt, options, parents, ttl, visit } from "./frame-helpers.ts";
 import { NS, acme, measure, opened } from "./helpers.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
@@ -41,5 +43,49 @@ describe("reload (FR-19, FR-22)", () => {
     const s = fileDeleted(await opened());
     expect(s.banners).toEqual([{ kind: "deleted", message: expect.stringMatching(/deleted or moved/) }]);
     expect(s.graph).toBeDefined();
+  });
+});
+
+describe("frames when the ontology changes (spec 0019 FR-12)", () => {
+  /** Frame A with member C at level 2; levels 2 and 3 are loaded, level 2 is shown. */
+  async function framed() {
+    const s = setMember(convertToFrame(await openAt(2), A, options), { frame: A, member: C, inside: true }, options);
+    return visit(s, 3, 2);
+  }
+  const overlap = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it("AC-12 last link removed", async () => {
+    const before = await framed();
+    const s = await reloadSession(before, ttl.replace("rdfs:subClassOf :A , :B .\n:X", "rdfs:subClassOf :B .\n:X"), options);
+    for (const level of [2, 3] as const) {
+      expect(frames(s, level)).toEqual([A]);
+      expect(parents(s, level)).toEqual({});
+      const { nodes } = s.levels[level]!.layout;
+      expect(overlap(nodes[A]!, nodes[C]!)).toBe(false);
+      expect(nodes[A]).toEqual(before.levels[level]!.layout.nodes[A]);
+    }
+    // Level 1 has no frame and reports its removed arrow; level 3 inherits the membership and counts nothing.
+    expect(s.banners.filter((b) => b.kind === "merge" && b.level !== 1)).toEqual([{ kind: "merge", level: 2, message: "Level 2 (basic): 0 new, 1 removed" }]);
+    expect(isUnsaved(s, 2)).toBe(true);
+  });
+
+  it("one of several links removed: it stays a member", async () => {
+    const both = ttl + ":p a owl:ObjectProperty ; rdfs:domain :A ; rdfs:range :C ; :level 1 .\n";
+    const start = setMember(convertToFrame(await openAt(2, [2], both), A, options), { frame: A, member: C, inside: true }, options);
+    expect(parents(await reloadSession(start, ttl, options), 2)).toEqual({ [C]: A });
+  });
+
+  it("AC-12 new subclass stays outside", async () => {
+    const s = await reloadSession(await framed(), ttl + ':New a owl:Class ; rdfs:label "New" ; :level 1 ; rdfs:subClassOf :A .\n', options);
+    expect(parents(s, 2)).toEqual({ [C]: A });
+    const { nodes, edges } = currentLayout(s);
+    expect(overlap(nodes["http://x#New"]!, nodes[A]!)).toBe(false);
+    expect(Object.keys(edges).some((k) => k.startsWith("subclass http://x#New "))).toBe(true);
+  });
+
+  it("an owner that is gone releases its members", async () => {
+    const s = await reloadSession(await framed(), ttl.replace(/:A a owl:Class.*\n/, "").replaceAll("rdfs:subClassOf :A , :B", "rdfs:subClassOf :B").replaceAll("; rdfs:subClassOf :A ", ""), options);
+    expect(s.frames).toEqual({});
+    expect(currentLayout(s).frames).toBeUndefined();
   });
 });

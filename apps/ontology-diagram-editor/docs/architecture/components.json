@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "diagram-model",
-      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with its frames.",
+      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with the frames the user chose.",
       "paths": [
         "apps/ontology-diagram-editor/src/model/**"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "name": "auto-layout",
-      "responsibility": "Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements around a kept layout.",
+      "responsibility": "Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames with ELK, box sizes from the guide's text lines, or new elements and changed frames around a kept layout.",
       "paths": [
         "apps/ontology-diagram-editor/src/autolayout/**"
       ],
@@ -70,7 +70,7 @@
     },
     {
       "name": "document-codec",
-      "responsibility": "Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout back into layout-file text.",
+      "responsibility": "Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout with the level's frame choices back into layout-file text.",
       "paths": [
         "apps/ontology-diagram-editor/src/codec/**"
       ],
@@ -86,7 +86,7 @@
     },
     {
       "name": "session",
-      "responsibility": "Holds the open document's state (source, graph, shown level, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes.",
+      "responsibility": "Holds the open document's state (source, graph, shown level, the frame choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes.",
       "paths": [
         "apps/ontology-diagram-editor/src/session/**"
       ],
@@ -146,7 +146,7 @@
     },
     {
       "name": "app-shell",
-      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
+      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/shell/**"
       ],

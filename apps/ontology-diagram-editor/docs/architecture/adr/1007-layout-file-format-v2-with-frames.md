@@ -1,6 +1,6 @@
 # ADR-1007: Store frame boxes in a `frames` section of layout file format v2, and still read v1
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1012](1012-layout-file-format-v3-with-frame-choices.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-11-30
 - **Related:** spec 0006 (FR-12, AC-12), plan 0006; [ADR-1008](1008-frames-in-the-visible-graph-and-the-layout.md); restates and, once accepted, supersedes [ADR-1004](1004-layout-file-per-visibility-level.md)

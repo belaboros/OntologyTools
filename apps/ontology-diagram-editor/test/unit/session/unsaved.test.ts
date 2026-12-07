@@ -1,9 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { serializeLayout } from "../../../src/codec/index.ts";
-import { applyEdit, isUnsaved, layoutText, markSaved, saveFailed, select, undo, currentLayout } from "../../../src/session/index.ts";
+import { applyEdit, isUnsaved, layoutText, markSaved, openSession, saveFailed, select, showLevel, undo, currentLayout } from "../../../src/session/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
-import { NS, acme, opened, openedSaved } from "./helpers.ts";
-import { RULES } from "../../support/guide.ts";
+import { NS, acme, measure, opened, openedSaved } from "./helpers.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+
+const v5 = readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8");
+const options = { guide: ORTHOGONAL, measure };
 
 describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
   it("a document opened from its unchanged level file has no unsaved changes; without any file it is unsaved (spec 0002 FR-9)", async () => {
@@ -25,7 +29,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
   it("undoing back to the saved layout clears the flag", async () => {
     let s = await openedSaved();
     s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
-    s = undo(s);
+    s = undo(s, options);
     expect(isUnsaved(s)).toBe(false);
   });
 
@@ -54,5 +58,19 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
     const s = select(await openedSaved(), { kind: "nodes", keys: [`${NS}Dashboard`] });
     expect(s.selection).toEqual({ kind: "nodes", keys: [`${NS}Dashboard`] });
     expect(isUnsaved(s)).toBe(false);
+  });
+
+  it("the frame choices of all files are read, and written back on save (spec 0019 FR-11)", async () => {
+    const P = `${NS}Productionization`;
+    const step = `${NS}LAB_to_DEV`;
+    const first = layoutText(await showLevel(await openSession({ path: "v5", text: v5 }, options), 2, options), 2);
+    const file = JSON.parse(first);
+    const box = file.frames[P] ?? file.nodes[P];
+    delete file.nodes[P];
+    file.frames[P] = { ...box, made: true, members: [step] };
+    const s = await openSession({ path: "v5", text: v5, files: { 2: JSON.stringify(file) } }, options);
+    expect(s.frames).toEqual({ 2: { made: [P], members: { [P]: [step] } } });
+    const shown = await showLevel(s, 2, options);
+    expect(JSON.parse(layoutText(shown, 2)).frames[P]).toMatchObject({ made: true, members: [step] });
   });
 });
