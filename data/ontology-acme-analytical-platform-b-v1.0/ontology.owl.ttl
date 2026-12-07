@@ -1,0 +1,146 @@
+@prefix : <http://analytical.platform.acme.org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://analytical.platform.acme.org> a owl:Ontology ;
+    rdfs:label "Ontology of the analytical platform of the ACME corporation (modelling approach B)" .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "Level-1: conceptual understanding for newcomers; Level-2: minimum info needed for the first happy path usage; Level-3: detailed-level with edge cases for experts; Level-4+: hidden/technical ontology elements." .
+
+:status a owl:AnnotationProperty ;
+    rdfs:label "status"@en ;
+    rdfs:range :Status ;
+    skos:definition "Lifecycle status of an ontology element."@en .
+
+# The enum: a class with exactly these four members
+:Status a owl:Class ;
+    rdfs:label "Status"@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) ] ;
+    :level 4 ;
+    .
+
+:FROM_SOURCE_ONTOLOGY a owl:NamedIndividual, :Status ;
+    rdfs:label "ontology source"@en ;
+    skos:definition "Taken from an external ontology source and not reviewed yet."@en ;
+    :level 4 .
+
+:DRAFT a owl:NamedIndividual, :Status ;
+    rdfs:label "draft"@en ;
+    skos:definition "Proposed from text corpus or statement sources."@en ;
+    :level 4 .
+
+:CONFIRMED a owl:NamedIndividual, :Status ;
+    rdfs:label "confirmed"@en ;
+    skos:definition "Reviewed and accepted."@en ;
+    :level 4 .
+
+:EXCLUDED a owl:NamedIndividual, :Status ;
+    rdfs:label "excluded"@en ;
+    skos:definition "Reviewed and deliberately left out."@en ;
+    :level 4 .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) .
+
+#############################################################
+#############     ACME Analytical Platform      #############
+#############################################################
+
+# Statement 0001
+:AcmeAnalyticalPlatform a owl:NamedIndividual , owl:Thing ;
+    rdfs:label "ACME analytical platform"@en ;
+    skos:definition "The analytical platform of the ACME corporation."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0002
+:consistsOf a owl:ObjectProperty ;
+    rdfs:label "consists of"@en ;
+    skos:definition "Relates a whole to one of its parts."@en ;
+    owl:inverseOf :partOf ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:partOf a owl:ObjectProperty ;
+    rdfs:label "part of"@en ;
+    skos:definition "Relates a part to the whole it belongs to."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Closed list: these four are all the environments there are
+:Environment a owl:Class ;
+    rdfs:label "Environment"@en ;
+    skos:definition "An environment of the ACME analytical platform: LAB, DEV, ACC or PRD."@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :LAB :DEV :ACC :PRD ) ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:LAB a owl:NamedIndividual , :Environment ;
+    rdfs:label "LAB"@en ;
+    skos:definition "The LAB environment of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:DEV a owl:NamedIndividual , :Environment ;
+    rdfs:label "DEV"@en ;
+    skos:definition "The DEV environment of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ACC a owl:NamedIndividual , :Environment ;
+    rdfs:label "ACC"@en ;
+    skos:definition "The ACC environment of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PRD a owl:NamedIndividual , :Environment ;
+    rdfs:label "PRD"@en ;
+    skos:definition "The PRD environment of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :LAB :DEV :ACC :PRD ) .
+
+:AcmeAnalyticalPlatform :consistsOf :LAB , :DEV , :ACC , :PRD .
+
+# Statement 0003
+# Closed list: these three are all the platform services there are. None of them is an Environment.
+:PlatformService a owl:Class ;
+    rdfs:label "PlatformService"@en ;
+    skos:definition "A service of the ACME analytical platform: PS-A, PS-B or PS-C."@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :PS-A :PS-B :PS-C ) ] ;
+    owl:disjointWith :Environment ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PS-A a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "PS-A"@en ;
+    skos:definition "The platform service PS-A of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PS-B a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "PS-B"@en ;
+    skos:definition "The platform service PS-B of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PS-C a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "PS-C"@en ;
+    skos:definition "The platform service PS-C of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :PS-A :PS-B :PS-C ) .
+
+:AcmeAnalyticalPlatform :consistsOf :PS-A , :PS-B , :PS-C .

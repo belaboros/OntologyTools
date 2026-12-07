@@ -48,6 +48,7 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
 - `NNNN` is shared: idea `0003` becomes spec `0003-*`, wherever it lives. ADRs `0001`–`0999` come from the template (only `copier update` changes them); the project's own ADRs, root and each app, are numbered separately from `1000` up (ADR-0020).
 - **Scope** of an idea is `system` (several apps, libraries, shared data, repo tooling) or one app. `/spec` decides it with the user and records it in the idea and the spec.
 - Run each stage in a **fresh session** (`/clear`), so the files carry the context instead of the chat history.
+- **Ontology content** changes statement by statement: `/set-active-ontology` picks the ontology, `/add-statement <statement>` models it. The statement's file takes the place of the idea, spec and plan, its Q&A log included (ADR-1025). Code and tooling still need a spec.
 - Other skills: `/scaffold` creates an app, library or dataset; `/adr` records a decision; `/arch-metrics` computes and stores metrics; `/add-language` sets up the quality gate for a new programming language; `/bb-git-workflow:finish [message]` (from the bb-git-workflow plugin) commits everything and brings it to `main` with the project's branching strategy (ADR-0025).
 
 ## Rules
