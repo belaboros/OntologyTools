@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ORTHOGONAL } from "../../support/guide.ts";
 import type { DiagramNode, Layout } from "../../../src/model/index.ts";
 import { DiagramView, MAX_SCALE, MIN_SCALE } from "../../../src/ui/diagram/index.ts";
-import { isTrackpad, pinchStep, wheelCommand, ZOOM_FACTOR, type WheelEnv, type WheelLike } from "../../../src/ui/diagram/wheel.ts";
+import { isTrackpad, pinchStep, wheelCommand, ZOOM_FACTOR, type WheelEnv, type WheelGesture, type WheelLike } from "../../../src/ui/diagram/wheel.ts";
 
 const chromeMac: WheelEnv = { zoomWheel: true, mac: true, firefox: false, space: false };
 const safari: WheelEnv = { ...chromeMac, zoomWheel: false };
-const wheel = (e: Partial<WheelLike>): WheelLike => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...e });
-const mouse = (dy: number, extra: Partial<WheelLike> = {}) => wheel({ deltaY: dy, wheelDeltaY: -1.2 * dy, ...extra });
-const trackpad = (dx: number, dy: number, extra: Partial<WheelLike> = {}) => wheel({ deltaX: dx, deltaY: dy, wheelDeltaY: -3 * dy, ...extra });
+const wheel = (e: Partial<WheelLike>): WheelLike => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, timeStamp: 0, ...e });
+const mouse = (dy: number, extra: Partial<WheelLike> = {}) => wheel({ deltaY: dy, wheelDeltaX: 0, wheelDeltaY: -1.2 * dy, ...extra });
+const trackpad = (dx: number, dy: number, extra: Partial<WheelLike> = {}) => wheel({ deltaX: dx, deltaY: dy, wheelDeltaX: Math.trunc(-3 * dx), wheelDeltaY: Math.trunc(-3 * dy), ...extra });
 
 describe("wheel classification and dispatch (S38 - S43)", () => {
   it("tells a Chromium trackpad from a mouse wheel by the legacy wheelDelta; Firefox by the delta mode", () => {
@@ -23,6 +23,23 @@ describe("wheel classification and dispatch (S38 - S43)", () => {
 
   it("S38: a two-finger trackpad scroll pans", () => {
     expect(wheelCommand(trackpad(6, 10), chromeMac)).toEqual({ type: "pan", dx: -6, dy: -10 });
+  });
+
+  it("S38: a vertical trackpad scroll pans when the integer wheelDelta is not exactly 3x a fractional delta", () => {
+    for (const dy of [0.25, 1.5, 3.7, -12.3, 80.1]) {
+      expect(wheelCommand(trackpad(0, dy), chromeMac)).toEqual({ type: "pan", dx: 0, dy: -dy });
+    }
+    // Off by one, from rounding in the browser.
+    expect(wheelCommand(wheel({ deltaY: 28, wheelDeltaX: 0, wheelDeltaY: -83 }), chromeMac)).toEqual({ type: "pan", dx: 0, dy: -28 });
+  });
+
+  it("S38/S39: the first event decides the device for the whole gesture, until a pause of more than 250 ms", () => {
+    const gesture: WheelGesture = {};
+    const odd = { deltaY: 40, wheelDeltaX: 0, wheelDeltaY: -100 };
+    expect(wheelCommand(trackpad(0, 4, { timeStamp: 1000 }), chromeMac, gesture).type).toBe("pan");
+    expect(wheelCommand(wheel({ ...odd, timeStamp: 1250 }), chromeMac, gesture).type).toBe("pan");
+    expect(wheelCommand(wheel({ ...odd, timeStamp: 1500 }), chromeMac, gesture).type).toBe("pan");
+    expect(wheelCommand(mouse(100, { timeStamp: 1751 }), chromeMac, gesture).type).toBe("zoom");
   });
 
   it("S39: a plain mouse wheel zooms one ×1.2 step; on a browser without detection it scrolls", () => {

@@ -153,11 +153,12 @@ export class Harness {
     await this.expectSelected(...names);
   }
 
-  async wheel(init: { deltaX?: number; deltaY: number; ctrlKey?: boolean; wheelDeltaY?: number }, at?: Point): Promise<void> {
+  async wheel(init: { deltaX?: number; deltaY: number; ctrlKey?: boolean; wheelDeltaX?: number; wheelDeltaY?: number }, at?: Point): Promise<void> {
     const p = at ?? (await this.centre("B"));
     await this.page.evaluate(
       ([x, y, i]) => {
         const e = new WheelEvent("wheel", { deltaX: i.deltaX ?? 0, deltaY: i.deltaY, deltaMode: 0, ctrlKey: i.ctrlKey ?? false, clientX: x, clientY: y, bubbles: true, cancelable: true });
+        if (i.wheelDeltaX !== undefined) Object.defineProperty(e, "wheelDeltaX", { value: i.wheelDeltaX });
         if (i.wheelDeltaY !== undefined) Object.defineProperty(e, "wheelDeltaY", { value: i.wheelDeltaY });
         document.querySelector("svg.diagram")!.dispatchEvent(e);
       },
@@ -165,10 +166,10 @@ export class Harness {
     );
   }
 
-  /** A trackpad scroll as Chromium reports it (legacy wheelDelta 3x the pixel delta on macOS, 1x on Windows). */
+  /** A trackpad scroll as Chromium reports it (legacy wheelDelta, an integer, 3x the pixel delta on macOS, 1x on Windows). */
   async trackpad(dx: number, dy: number): Promise<void> {
     const ratio = await this.page.evaluate(() => (/Mac OS X|Macintosh/.test(navigator.userAgent) ? 3 : 1));
-    await this.wheel({ deltaX: dx, deltaY: dy, wheelDeltaY: -ratio * dy });
+    await this.wheel({ deltaX: dx, deltaY: dy, wheelDeltaX: Math.trunc(-ratio * dx), wheelDeltaY: Math.trunc(-ratio * dy) });
   }
 
   /** Every shape's box and every route, to compare "nothing changed". */
@@ -615,7 +616,7 @@ export const SCENARIOS: Scenario[] = [
     title: "a two-finger trackpad scroll pans",
     run: async (h) => {
       const [t, s] = [await h.transform(), await h.scale()];
-      await h.trackpad(0, 40);
+      await h.trackpad(0, 40.5);
       expect(await h.transform()).not.toBe(t);
       expect(await h.scale()).toBe(s);
     },
