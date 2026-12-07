@@ -57,6 +57,7 @@ describe("20_run_all_UAT.sh on the repo (AC-7)", () => {
       `${V4}/UAT/uat-0010-departments-and-lab-budget.yaml`,
       `${V4}/UAT/uat-0011-workload-budget.yaml`,
       `${V4}/UAT/uat-0013-personal-engineer-budget.yaml`,
+      `${V4}/UAT/uat-0017-uses-platform-service.yaml`,
     ]);
   });
 

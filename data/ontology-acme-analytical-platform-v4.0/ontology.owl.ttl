@@ -91,7 +91,7 @@
 
 :allowsCreating a owl:ObjectProperty ;
     rdfs:label "allows creating"@en ;
-    skos:definition "A PlatformService lets ProductTeams create PlatformResources of a kind."@en ;
+    skos:definition "A PlatformService lets ProductTeams and Engineers create PlatformResources of a kind."@en ;
     rdfs:domain :PlatformService ;
     rdfs:range :PlatformResource ;
     owl:inverseOf :createdWith ;
@@ -116,6 +116,18 @@
     rdfs:label "creates"@en ;
     :level 1 ;
     :status :DRAFT .
+
+# Who uses the services (spec 0017). Defined by the chain for reasoners; other use can be stated directly.
+# OWL 2 DL: never make :usesPlatformService functional, inverse-functional, irreflexive, asymmetric or
+# disjoint, and never use it in a cardinality restriction.
+:usesPlatformService a owl:ObjectProperty ;
+    rdfs:label "uses platform service"@en ;
+    skos:definition "A ProductTeam or an Engineer uses a PlatformService to create, manage or use PlatformResources. Creating a PlatformResource with a PlatformService is one way of using it; other use can be stated directly."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :ProductTeam :Engineer ) ] ;
+    rdfs:range :PlatformService ;
+    owl:propertyChainAxiom ( :creates :createdWith ) ;
+    :level 1 ;
+    :status :CONFIRMED .
 
 # Functional: a resource is created in exactly one environment, so together with
 # "every PlatformResource is created in LAB" a resource created in PRD is a contradiction.
@@ -147,7 +159,7 @@
 
 :PlatformService a owl:Class ;
     rdfs:label "PlatformService" ;
-    skos:definition "Service of the platform to be used by ProductTeams to create/manage/use PlatformResources." ;
+    skos:definition "Service of the platform to be used by ProductTeams and Engineers to create/manage/use PlatformResources." ;
     # 2. A PlatformService is owned by a PlatformTeam
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty :ownedBy ;

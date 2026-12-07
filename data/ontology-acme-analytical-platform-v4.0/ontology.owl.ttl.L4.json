@@ -112,6 +112,13 @@
       },
       "points": [[443, -471], [444, -410]]
     },
+    "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#usesPlatformService http://analytical.platform.acme.org#PlatformService": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[440, -471], [416, -240]]
+    },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#worksInDepartment http://analytical.platform.acme.org#Department": {
       "label": {
         "dx": 0,
@@ -140,6 +147,20 @@
       },
       "points": [[653, -81], [709, -190]]
     },
+    "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdBy http://analytical.platform.acme.org#Engineer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[162, -240], [415, -471]]
+    },
+    "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdBy http://analytical.platform.acme.org#ProductTeam": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[140, -240], [175, -422]]
+    },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdIn http://analytical.platform.acme.org#Environment": {
       "label": {
         "dx": 0,
@@ -167,6 +188,13 @@
         "dy": -10
       },
       "points": [[324, -32], [189, -422]]
+    },
+    "property http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#usesPlatformService http://analytical.platform.acme.org#PlatformService": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[205, -422], [389, -240]]
     },
     "property http://analytical.platform.acme.org#PromotionStep http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#Environment": {
       "label": {

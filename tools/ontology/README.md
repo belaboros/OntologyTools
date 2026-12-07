@@ -40,5 +40,6 @@ The check of spec 0005 (`check-promotion-steps`) and the ACME v5 test of spec 00
 | [run-all-uat.test.mjs](run-all-uat.test.mjs) | `20_run_all_UAT.sh`: offline on the repo, one directory, `--help`, `--pick` answers, `ERROR` lines for bad directories, live mode without a key (exit 2, with `ANTHROPIC_API_KEY=""` so no call is possible) |
 | [layout-0015.test.mjs](layout-0015.test.mjs) | The layout after spec 0015: v4.0 holds its files, no UAT has a `# ontology:` line, the retired files are gone, `data/README.md` describes the layout, and no live file names the old flat folder |
 | `check-*.test.mjs` | Each ACME check on v4.0 with no arguments, on altered copies of it, and with `--ontology` and `--v3` giving the same result |
+| [uses-platform-service.test.mjs](uses-platform-service.test.mjs) | `:usesPlatformService` in ACME v4.0 (spec [0017](../../docs/specs/0017-uses-platform-service/spec.md)): its axioms and definitions, the OWL 2 DL limits, its row in the UAT README, and the arrows the diagram editor draws at each level. It gets the arrows by starting the editor's `test/support/print-arrows.ts` as a child process |
 
 `layout-0015.test.mjs` and the check defaults pin ACME v4.0. When the ACME ontology moves to a new directory (a MAJOR version, or a MINOR rename), update them in the same commit.

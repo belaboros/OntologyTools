@@ -5,338 +5,366 @@
         "dx": 19,
         "dy": 12
       },
-      "points": [[548, 190], [479, 60]]
+      "points": [[428, 520], [359, 390]]
     },
     "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#hasPart http://analytical.platform.acme.org#ACC": {
       "label": {
         "dx": -12,
         "dy": -38
       },
-      "points": [[466, 60], [534, 190]]
+      "points": [[346, 390], [414, 520]]
     },
     "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#hasPart http://analytical.platform.acme.org#DEV": {
       "label": {
         "dx": 13,
         "dy": -19
       },
-      "points": [[452, 60], [381, 190]]
+      "points": [[332, 390], [261, 520]]
     },
     "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#hasPart http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": 38,
         "dy": -39
       },
-      "points": [[423, 60], [202, 190]]
+      "points": [[303, 390], [82, 520]]
     },
     "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#hasPart http://analytical.platform.acme.org#PRD": {
       "label": {
         "dx": -28,
         "dy": -23
       },
-      "points": [[505, 60], [705, 190]]
+      "points": [[385, 390], [585, 520]]
     },
     "assertion http://analytical.platform.acme.org#DEV http://analytical.platform.acme.org#environmentOf http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "label": {
         "dx": -10,
         "dy": 15
       },
-      "points": [[394, 190], [466, 60]]
+      "points": [[274, 520], [346, 390]]
     },
     "assertion http://analytical.platform.acme.org#LAB http://analytical.platform.acme.org#environmentOf http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "label": {
         "dx": -27,
         "dy": 11
       },
-      "points": [[225, 190], [447, 60]]
+      "points": [[105, 520], [327, 390]]
     },
     "assertion http://analytical.platform.acme.org#PRD http://analytical.platform.acme.org#environmentOf http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "label": {
         "dx": 31,
         "dy": 8
       },
-      "points": [[727, 190], [527, 60]]
+      "points": [[607, 520], [407, 390]]
     },
     "only http://analytical.platform.acme.org#ACC_to_PRD http://analytical.platform.acme.org#requiresApproval http://analytical.platform.acme.org#Approval3": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[748, 500], [750, 570]]
+      "points": [[628, 830], [630, 900]]
     },
     "only http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#ACC_to_PRD": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[541, 475], [660, 475]]
+      "points": [[421, 805], [540, 805]]
     },
     "only http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#requiresApproval http://analytical.platform.acme.org#Approval2": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[455, 500], [455, 620]]
+      "points": [[335, 830], [335, 950]]
     },
     "only http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#DEV_to_ACC": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[248, 475], [368, 475]]
+      "points": [[128, 805], [248, 805]]
     },
     "only http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#requiresApproval http://analytical.platform.acme.org#Approval1": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[162, 500], [162, 570]]
+      "points": [[42, 830], [42, 900]]
     },
     "property http://analytical.platform.acme.org#Budget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#Environment": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[330, -880], [453, 154]]
+      "points": [[210, -550], [333, 484]]
     },
     "property http://analytical.platform.acme.org#Department http://analytical.platform.acme.org#hasBudget http://analytical.platform.acme.org#Budget": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[396, -720], [336, -880]]
+      "points": [[276, -390], [216, -550]]
     },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#memberOf http://analytical.platform.acme.org#Team": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[300, -490], [330, -460]]
+      "points": [[193, -165], [240, -165]]
+    },
+    "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#usesPlatformService http://analytical.platform.acme.org#PlatformService": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[133, -140], [331, 200]]
     },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#worksInDepartment http://analytical.platform.acme.org#Department": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[293, -540], [387, -670]]
+      "points": [[139, -190], [264, -340]]
     },
     "property http://analytical.platform.acme.org#PersonalEngineerBudget http://analytical.platform.acme.org#allocatedTo http://analytical.platform.acme.org#Engineer": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[-40, -790], [246, -540]]
+      "points": [[-165, -460], [94, -190]]
     },
     "property http://analytical.platform.acme.org#PersonalEngineerBudget http://analytical.platform.acme.org#paysForPersonalResource http://analytical.platform.acme.org#PersonalPlatformResource": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[-61, -790], [19, -520]]
+      "points": [[-181, -460], [-101, -190]]
     },
     "property http://analytical.platform.acme.org#PlatformDepartment http://analytical.platform.acme.org#hasPlatformTeam http://analytical.platform.acme.org#PlatformTeam": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[626, -670], [552, -390]]
+      "points": [[506, -340], [432, -60]]
+    },
+    "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdBy http://analytical.platform.acme.org#Engineer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[44, 200], [113, -140]]
+    },
+    "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdBy http://analytical.platform.acme.org#ProductTeam": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[42, 200], [66, -10]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdIn http://analytical.platform.acme.org#Environment": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[182, -80], [394, 154]]
+      "points": [[62, 250], [274, 484]]
     },
     "property http://analytical.platform.acme.org#PlatformService http://analytical.platform.acme.org#allowsCreating http://analytical.platform.acme.org#PlatformResource": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[391, -105], [234, -105]]
+      "points": [[271, 225], [114, 225]]
     },
     "property http://analytical.platform.acme.org#ProductDepartment http://analytical.platform.acme.org#hasProductTeam http://analytical.platform.acme.org#ProductTeam": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[189, -670], [189, -390]]
+      "points": [[69, -340], [69, -60]]
+    },
+    "property http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#usesPlatformService http://analytical.platform.acme.org#PlatformService": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[96, -10], [319, 200]]
     },
     "property http://analytical.platform.acme.org#Team http://analytical.platform.acme.org#belongsToDepartment http://analytical.platform.acme.org#Department": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[360, -460], [400, -670]]
+      "points": [[311, -190], [289, -340]]
     },
     "property http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#paysForResource http://analytical.platform.acme.org#PlatformResource": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[1230, -880], [194, -130]]
+      "points": [[1110, -550], [74, 200]]
     },
     "some http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#exposesPlatformService http://analytical.platform.acme.org#PlatformService": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[466, 10], [466, -80]]
+      "points": [[346, 340], [346, 250]]
     },
     "some http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdWith http://analytical.platform.acme.org#PlatformService": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[234, -93], [391, -93]]
+      "points": [[114, 237], [271, 237]]
     },
     "some http://analytical.platform.acme.org#PlatformService http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#PlatformTeam": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[474, -130], [537, -340]]
+      "points": [[354, 200], [417, -10]]
     },
     "subclass http://analytical.platform.acme.org#AIApplication http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-171, 40], [102, -80]]
+      "points": [[-291, 370], [-18, 250]]
     },
     "subclass http://analytical.platform.acme.org#AIModel http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-153, -17], [84, -84]]
+      "points": [[-273, 313], [-36, 246]]
     },
     "subclass http://analytical.platform.acme.org#AnalyticalApplication http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-153, -113], [84, -107]]
+      "points": [[-273, 217], [-36, 223]]
     },
     "subclass http://analytical.platform.acme.org#CollectiveLabBudget http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Budget": {
-      "points": [[-167, -905], [252, -905]]
+      "points": [[-287, -575], [132, -575]]
     },
     "subclass http://analytical.platform.acme.org#Dashboard http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-153, -162], [84, -119]]
+      "points": [[-273, 168], [-36, 211]]
     },
     "subclass http://analytical.platform.acme.org#DataProduct http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-154, -211], [85, -130]]
+      "points": [[-274, 119], [-35, 200]]
     },
     "subclass http://analytical.platform.acme.org#FundedPlatformResource http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-284, -500], [131, -130]]
+      "points": [[-404, -170], [11, 200]]
     },
     "subclass http://analytical.platform.acme.org#FundedPlatformResource http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#TeamPlatformResource": {
-      "points": [[-312, -500], [-310, -420]]
+      "points": [[-432, -170], [-430, -90]]
     },
     "subclass http://analytical.platform.acme.org#MLModel http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-153, -65], [84, -96]]
+      "points": [[-273, 265], [-36, 234]]
     },
     "subclass http://analytical.platform.acme.org#PersonalEngineerBudget http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Budget": {
-      "points": [[30, -837], [252, -888]]
+      "points": [[-90, -507], [132, -558]]
     },
     "subclass http://analytical.platform.acme.org#PersonalPlatformResource http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[35, -470], [150, -130]]
+      "points": [[-85, -140], [30, 200]]
     },
     "subclass http://analytical.platform.acme.org#PlatformDepartment http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Department": {
-      "points": [[550, -695], [480, -695]]
+      "points": [[430, -365], [360, -365]]
     },
     "subclass http://analytical.platform.acme.org#PlatformTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[477, -390], [423, -410]]
+      "points": [[404, -60], [336, -140]]
     },
     "subclass http://analytical.platform.acme.org#ProductDepartment http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Department": {
-      "points": [[268, -695], [330, -695]]
+      "points": [[148, -365], [210, -365]]
     },
     "subclass http://analytical.platform.acme.org#ProductTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[248, -390], [296, -410]]
+      "points": [[116, -60], [268, -140]]
     },
     "subclass http://analytical.platform.acme.org#TeamPlatformResource http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#PlatformResource": {
-      "points": [[-269, -370], [119, -130]]
+      "points": [[-389, -40], [-1, 200]]
     },
     "subclass http://analytical.platform.acme.org#WorkloadBudget http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Budget": {
-      "points": [[1190, -905], [402, -905]]
+      "points": [[1070, -575], [282, -575]]
     },
     "value http://analytical.platform.acme.org#ACC_to_PRD http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#ACC": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[729, 450], [579, 240]]
+      "points": [[609, 780], [459, 570]]
     },
     "value http://analytical.platform.acme.org#ACC_to_PRD http://analytical.platform.acme.org#toEnvironment http://analytical.platform.acme.org#PRD": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[746, 450], [744, 240]]
+      "points": [[626, 780], [624, 570]]
     },
     "value http://analytical.platform.acme.org#CollectiveLabBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[-244, -880], [150, 190]]
+      "points": [[-364, -550], [30, 520]]
     },
     "value http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#DEV": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[446, 450], [375, 240]]
+      "points": [[326, 780], [255, 570]]
     },
     "value http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#toEnvironment http://analytical.platform.acme.org#ACC": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[465, 450], [551, 240]]
+      "points": [[345, 780], [431, 570]]
     },
     "value http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[161, 450], [159, 240]]
+      "points": [[41, 780], [39, 570]]
     },
     "value http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#toEnvironment http://analytical.platform.acme.org#DEV": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[181, 450], [347, 240]]
+      "points": [[61, 780], [227, 570]]
     },
     "value http://analytical.platform.acme.org#PersonalEngineerBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[-63, -790], [153, 190]]
+      "points": [[-183, -460], [33, 520]]
     },
     "value http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdIn http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": -15,
         "dy": -10
       },
-      "points": [[159, -80], [159, 190]]
+      "points": [[39, 250], [39, 520]]
     },
     "value http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#ACC": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[1249, -880], [577, 190]]
+      "points": [[1129, -550], [457, 520]]
     },
     "value http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#DEV": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[1245, -880], [387, 190]]
+      "points": [[1125, -550], [267, 520]]
     },
     "value http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[1240, -880], [184, 190]]
+      "points": [[1120, -550], [64, 520]]
     },
     "value http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#paysForEnvironment http://analytical.platform.acme.org#PRD": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[1253, -880], [756, 190]]
+      "points": [[1133, -550], [636, 520]]
     }
   },
   "format": "ontology-diagram-editor/layout",
@@ -344,214 +372,214 @@
     "http://analytical.platform.acme.org#Environment": {
       "h": 152,
       "w": 963,
-      "x": -19,
-      "y": 154
+      "x": -139,
+      "y": 484
     },
     "http://analytical.platform.acme.org#Productionization": {
       "h": 306,
       "w": 960,
-      "x": -16,
-      "y": 420
+      "x": -136,
+      "y": 750
     }
   },
   "nodes": {
     "http://analytical.platform.acme.org#ACC": {
       "h": 50,
       "w": 150,
-      "x": 486,
-      "y": 190
+      "x": 366,
+      "y": 520
     },
     "http://analytical.platform.acme.org#ACC_to_PRD": {
       "h": 50,
       "w": 173,
-      "x": 660,
-      "y": 450
+      "x": 540,
+      "y": 780
     },
     "http://analytical.platform.acme.org#AIApplication": {
       "h": 50,
       "w": 150,
-      "x": -303,
-      "y": 40
+      "x": -423,
+      "y": 370
     },
     "http://analytical.platform.acme.org#AIModel": {
       "h": 50,
       "w": 150,
-      "x": -303,
-      "y": -21
+      "x": -423,
+      "y": 309
     },
     "http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "h": 50,
       "w": 212,
-      "x": 360,
-      "y": 10
+      "x": 240,
+      "y": 340
     },
     "http://analytical.platform.acme.org#AnalyticalApplication": {
       "h": 50,
       "w": 197,
-      "x": -350,
-      "y": -141
+      "x": -470,
+      "y": 189
     },
     "http://analytical.platform.acme.org#Approval1": {
       "h": 50,
       "w": 283,
-      "x": 20,
-      "y": 570
+      "x": -100,
+      "y": 900
     },
     "http://analytical.platform.acme.org#Approval2": {
       "h": 50,
       "w": 283,
-      "x": 313,
-      "y": 620
+      "x": 193,
+      "y": 950
     },
     "http://analytical.platform.acme.org#Approval3": {
       "h": 50,
       "w": 283,
-      "x": 610,
-      "y": 570
+      "x": 490,
+      "y": 900
     },
     "http://analytical.platform.acme.org#Budget": {
       "h": 50,
       "w": 150,
-      "x": 252,
-      "y": -930
+      "x": 132,
+      "y": -600
     },
     "http://analytical.platform.acme.org#CollectiveLabBudget": {
       "h": 50,
       "w": 173,
-      "x": -340,
-      "y": -930
+      "x": -460,
+      "y": -600
     },
     "http://analytical.platform.acme.org#DEV": {
       "h": 50,
       "w": 150,
-      "x": 292,
-      "y": 190
+      "x": 172,
+      "y": 520
     },
     "http://analytical.platform.acme.org#DEV_to_ACC": {
       "h": 50,
       "w": 173,
-      "x": 368,
-      "y": 450
+      "x": 248,
+      "y": 780
     },
     "http://analytical.platform.acme.org#Dashboard": {
       "h": 50,
       "w": 150,
-      "x": -303,
-      "y": -201
+      "x": -423,
+      "y": 129
     },
     "http://analytical.platform.acme.org#DataProduct": {
       "h": 50,
       "w": 150,
-      "x": -303,
-      "y": -261
+      "x": -423,
+      "y": 69
     },
     "http://analytical.platform.acme.org#Department": {
       "h": 50,
       "w": 150,
-      "x": 330,
-      "y": -720
+      "x": 210,
+      "y": -390
     },
     "http://analytical.platform.acme.org#Engineer": {
       "h": 50,
       "w": 150,
-      "x": 200,
-      "y": -540
+      "x": 43,
+      "y": -190
     },
     "http://analytical.platform.acme.org#FundedPlatformResource": {
       "h": 50,
       "w": 256,
-      "x": -440,
-      "y": -550
+      "x": -560,
+      "y": -220
     },
     "http://analytical.platform.acme.org#LAB": {
       "h": 50,
       "w": 150,
-      "x": 84,
-      "y": 190
+      "x": -36,
+      "y": 520
     },
     "http://analytical.platform.acme.org#LAB_to_DEV": {
       "h": 50,
       "w": 173,
-      "x": 75,
-      "y": 450
+      "x": -45,
+      "y": 780
     },
     "http://analytical.platform.acme.org#MLModel": {
       "h": 50,
       "w": 150,
-      "x": -303,
-      "y": -81
+      "x": -423,
+      "y": 249
     },
     "http://analytical.platform.acme.org#PRD": {
       "h": 50,
       "w": 150,
-      "x": 669,
-      "y": 190
+      "x": 549,
+      "y": 520
     },
     "http://analytical.platform.acme.org#PersonalEngineerBudget": {
       "h": 50,
       "w": 197,
-      "x": -167,
-      "y": -840
+      "x": -287,
+      "y": -510
     },
     "http://analytical.platform.acme.org#PersonalPlatformResource": {
       "h": 50,
       "w": 212,
-      "x": -80,
-      "y": -520
+      "x": -200,
+      "y": -190
     },
     "http://analytical.platform.acme.org#PlatformDepartment": {
       "h": 50,
       "w": 165,
-      "x": 550,
-      "y": -720
+      "x": 430,
+      "y": -390
     },
     "http://analytical.platform.acme.org#PlatformResource": {
       "h": 50,
       "w": 150,
-      "x": 84,
-      "y": -130
+      "x": -36,
+      "y": 200
     },
     "http://analytical.platform.acme.org#PlatformService": {
       "h": 50,
       "w": 150,
-      "x": 391,
-      "y": -130
+      "x": 271,
+      "y": 200
     },
     "http://analytical.platform.acme.org#PlatformTeam": {
       "h": 50,
       "w": 150,
-      "x": 470,
-      "y": -390
+      "x": 350,
+      "y": -60
     },
     "http://analytical.platform.acme.org#ProductDepartment": {
       "h": 50,
       "w": 158,
-      "x": 110,
-      "y": -720
+      "x": -10,
+      "y": -390
     },
     "http://analytical.platform.acme.org#ProductTeam": {
       "h": 50,
       "w": 150,
-      "x": 114,
-      "y": -390
+      "x": -6,
+      "y": -60
     },
     "http://analytical.platform.acme.org#Team": {
       "h": 50,
       "w": 150,
-      "x": 280,
-      "y": -460
+      "x": 240,
+      "y": -190
     },
     "http://analytical.platform.acme.org#TeamPlatformResource": {
       "h": 50,
       "w": 181,
-      "x": -400,
-      "y": -420
+      "x": -520,
+      "y": -90
     },
     "http://analytical.platform.acme.org#WorkloadBudget": {
       "h": 50,
       "w": 150,
-      "x": 1190,
-      "y": -930
+      "x": 1070,
+      "y": -600
     }
   },
   "version": 2
