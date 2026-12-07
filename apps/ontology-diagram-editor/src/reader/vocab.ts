@@ -12,6 +12,7 @@ export const V = {
   subClassOf: `${RDFS}subClassOf`,
   domain: `${RDFS}domain`,
   range: `${RDFS}range`,
+  RdfsClass: `${RDFS}Class`,
   Class: `${OWL}Class`,
   Thing: `${OWL}Thing`,
   Ontology: `${OWL}Ontology`,
@@ -24,6 +25,7 @@ export const V = {
   someValuesFrom: `${OWL}someValuesFrom`,
   allValuesFrom: `${OWL}allValuesFrom`,
   hasValue: `${OWL}hasValue`,
+  unionOf: `${OWL}unionOf`,
 } as const;
 
 /** Types that make an IRI a property (never an individual). */

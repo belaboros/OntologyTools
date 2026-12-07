@@ -1,0 +1,4 @@
+{
+  "strategy": "pr-auto-merge",
+  "mainBranch": "main"
+}

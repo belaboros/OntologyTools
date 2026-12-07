@@ -1,0 +1,34 @@
+@prefix : <http://example.org/union#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Spec 0016: :createdBy and its classes as in the ACME ontology v4.0, plus one property that is not drawn.
+
+<http://example.org/union> a owl:Ontology ;
+    rdfs:label "Union range"@en .
+
+:level a owl:AnnotationProperty .
+
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    :level 1 .
+
+:ProductTeam a owl:Class ;
+    rdfs:label "ProductTeam"@en ;
+    :level 1 .
+
+:Engineer a owl:Class ;
+    rdfs:label "Engineer"@en ;
+    :level 3 .
+
+:createdBy a owl:ObjectProperty ;
+    rdfs:label "created by"@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( :ProductTeam :Engineer ) ] ;
+    owl:inverseOf :creates ;
+    :level 1 .
+
+# No domain and range of its own: listed as not drawn.
+:creates a owl:ObjectProperty ;
+    rdfs:label "creates"@en ;
+    :level 1 .

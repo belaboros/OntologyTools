@@ -107,7 +107,7 @@ export interface OntologyDetails {
   iri?: string;
   labels: Literal[];
   annotations: Fact[];
-  /** IRIs of object properties that are not drawn as edges (no named-class domain or range). */
+  /** IRIs of object properties that are not drawn as edges: the domain or range is missing, or is not a named class or a union of them. */
   undrawnProperties: string[];
 }
 

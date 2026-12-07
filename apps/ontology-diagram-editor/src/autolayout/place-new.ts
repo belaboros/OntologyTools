@@ -1,19 +1,21 @@
 // placeNew (FR-18): keeps every known element where it is and places new nodes in the first free
 // spot on a spiral around the centroid of their already placed neighbours (or right of the diagram
-// when they have none). New edges get a routeBetween route; kept routes go through fitRoute, so a box
-// that changed size keeps the bend points of its routes (spec 0007 FR-10). Elements not in the graph
-// are dropped.
+// when they have none). Kept routes stay as saved while their boxes do (spec 0016 FR-7); the others go
+// through fitRoute, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10).
+// New edges get a routeBetween route in a lane that is still free. Elements not in the graph are dropped.
 // With frames (spec 0006 FR-8) a new member goes inside its kept frame, new frames are fitted around
 // their members, and frames grow to keep their members inside (place-frames.ts).
 import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
-import type { Box, DiagramEdge, DiagramNode, EdgeRoute, FrameTree, Layout } from "../model/index.ts";
-import { fitRoute, frameContext, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
+import type { Box, DiagramEdge, DiagramNode, EdgeRoute, FrameTree, Layout, Point } from "../model/index.ts";
+import { fitRoute, frameContext, isCleanRoute, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
 import { DEFAULT_LABEL_OFFSET, nodeSize } from "./elk.ts";
 import { frameKeys, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
 
 const MARGIN = 20;
 const SPIRAL_STEP = 24;
 const MAX_TRIES = 4000;
+/** Lanes a new edge tries before it accepts a line that another edge uses. */
+const MAX_LANES = 40;
 
 const overlapsWithMargin = (a: Box, b: Box) =>
   a.x < b.x + b.w + MARGIN && b.x < a.x + a.w + MARGIN && a.y < b.y + b.h + MARGIN && b.y < a.y + a.h + MARGIN;
@@ -54,6 +56,8 @@ function spiralSpot(cx: number, cy: number, size: { w: number; h: number }, plac
 export interface PlaceOptions {
   guide: DesignGuide;
   measure: TextMeasurer;
+  /** Boxes as saved, before resizing to the guide. Default: the kept boxes. */
+  savedNodes?: Layout["nodes"];
 }
 
 type Graph = { nodes: DiagramNode[]; edges: DiagramEdge[]; frames?: FrameTree };
@@ -91,11 +95,38 @@ function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: Fram
   return grownBoxes(ctx, nodes);
 }
 
-/** A kept route, fitted to its (possibly moved or resized) boxes; its bend points stay. */
-function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, rules: LayoutRules): EdgeRoute {
+const sameBox = (a: Box | undefined, b: Box) => a !== undefined && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+/**
+ * A kept route: as saved when both its boxes are as saved and it is still clean (spec 0016 FR-7), so a
+ * new parallel edge does not shift it. Otherwise it is fitted to its boxes; its bend points stay.
+ */
+function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, saved: Layout["nodes"], rules: LayoutRules): EdgeRoute {
   const source = layout.nodes[edge.source]!;
   const target = layout.nodes[edge.target]!;
+  const unchanged = sameBox(saved[edge.source], source) && sameBox(saved[edge.target], target);
+  if (unchanged && isCleanRoute(kept.points, source, target, rules.lineShape)) return kept;
   return { ...kept, points: fitRoute(kept.points, source, target, laneOf(layout, edge.key), rules) };
+}
+
+/** True if two routes run along the same line, in either direction; ends may differ by rounding (1 px). */
+function sameLine(a: readonly Point[], b: readonly Point[]): boolean {
+  if (a.length !== b.length) return false;
+  const near = (p: Point, q: Point) => Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1;
+  return a.every((p, i) => near(p, b[i]!)) || a.every((p, i) => near(p, b[b.length - 1 - i]!));
+}
+
+/** The route of a new edge: its usual lane, or the first one after it whose line no other edge uses. */
+function newRoute(layout: Layout, edge: DiagramEdge, rules: LayoutRules): Point[] {
+  const source = layout.nodes[edge.source]!;
+  const target = layout.nodes[edge.target]!;
+  const first = laneOf(layout, edge.key);
+  const used = Object.values(layout.edges).map((route) => route.points);
+  for (let lane = first; lane < first + MAX_LANES; lane++) {
+    const points = routeBetween(source, target, lane, rules);
+    if (!used.some((other) => sameLine(points, other))) return points;
+  }
+  return routeBetween(source, target, first, rules); // boxes too small for another line
 }
 
 export function placeNew(graph: Graph, kept: Layout, options: PlaceOptions): Layout {
@@ -105,13 +136,14 @@ export function placeNew(graph: Graph, kept: Layout, options: PlaceOptions): Lay
   const frames = frameKeys(ctx, nodes);
   const layout: Layout = frames ? { nodes, edges: {}, frames } : { nodes, edges: {} };
   for (const e of graph.edges) layout.edges[e.key] = kept.edges[e.key] ?? { points: [] };
+  // Kept routes first: a new edge then avoids the lines they settle on.
   for (const e of graph.edges) {
     const route = kept.edges[e.key];
-    if (route) {
-      layout.edges[e.key] = keptRoute(layout, e, route, rules);
-      continue;
-    }
-    const points = routeBetween(nodes[e.source]!, nodes[e.target]!, laneOf(layout, e.key), rules);
+    if (route) layout.edges[e.key] = keptRoute(layout, e, route, options.savedNodes ?? kept.nodes, rules);
+  }
+  for (const e of graph.edges) {
+    if (kept.edges[e.key]) continue;
+    const points = newRoute(layout, e, rules);
     layout.edges[e.key] = e.label ? { points, label: { ...DEFAULT_LABEL_OFFSET } } : { points };
   }
   return layout;
