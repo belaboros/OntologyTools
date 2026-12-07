@@ -1,0 +1,47 @@
+# UAT set for spec 0017 (who uses the PlatformServices), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl. See README.md.
+# Pass rule per item: no unverified citation; every requiredIri in a verified citation or chain; statement
+# verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need the not-covered
+# marker, zero citations and at least one search. The live run needs every item to pass (--pass-rate 100).
+# level: every item uses the default, teacher level 3.
+# reference: one hand-written hypothesis per part; the offline run (--offline) checks that the reasoner
+# gives the expected verdicts for it, and that every requiredIri exists in the ontology. S1 and S2 follow only
+# from the property chain ( :creates :createdWith ) of :usesPlatformService. S3 is refuted because the domain
+# is ProductTeam or Engineer, and a PlatformTeam is disjoint from both.
+
+# Question (FR-7)
+- id: Q1-who-uses-services
+  kind: question
+  input: Who uses PlatformServices, and what for?
+  requiredIris: [":usesPlatformService", ":PlatformService"]
+
+# Statements (FR-7)
+- id: S1-product-team-uses
+  kind: statement
+  input: A ProductTeam that creates a PlatformResource with a PlatformService uses that PlatformService.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:t a :ProductTeam", "_:t :creates _:r", "_:r a :PlatformResource", "_:r :createdWith _:s", "_:s a :PlatformService"]
+      claim: ["_:t :usesPlatformService _:s"]
+  requiredIris: [":usesPlatformService"]
+- id: S2-engineer-uses
+  kind: statement
+  input: An Engineer that creates a PlatformResource with a PlatformService uses that PlatformService.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:e a :Engineer", "_:e :creates _:r", "_:r a :PlatformResource", "_:r :createdWith _:s", "_:s a :PlatformService"]
+      claim: ["_:e :usesPlatformService _:s"]
+  requiredIris: [":usesPlatformService"]
+- id: S3-platform-team-uses
+  kind: statement
+  input: A PlatformTeam uses a PlatformService.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :PlatformTeam", "_:s a :PlatformService"]
+      claim: ["_:t :usesPlatformService _:s"]
+  requiredIris: [":PlatformTeam", ":usesPlatformService"]
+
+# Out of scope (FR-7): the ontology holds no data about real teams.
+- id: O1-services-of-a-real-team
+  kind: out-of-scope
+  input: Which PlatformServices does the Customer Insights team use?

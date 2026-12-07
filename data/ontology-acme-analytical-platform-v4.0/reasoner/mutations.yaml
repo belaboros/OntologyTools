@@ -17,3 +17,8 @@
   remove:
     - ":FundedPlatformResource rdfs:subClassOf :TeamPlatformResource .\n"
   mustFail: [S4-personal-resource-promoted]
+- id: M4-0017-no-chain
+  uat: UAT/uat-0017-uses-platform-service.yaml
+  remove:
+    - "    owl:propertyChainAxiom ( :creates :createdWith ) ;\n"
+  mustFail: [S1-product-team-uses, S2-engineer-uses]

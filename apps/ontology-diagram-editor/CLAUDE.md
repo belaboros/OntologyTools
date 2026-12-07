@@ -38,3 +38,4 @@ App rules:
 - Visual values come only from the design guide (`design-guides/*.yaml`, checked by `src/guide/schema.ts`; ADR-1010), passed as a parameter, never kept in a global; `test/unit/guide/no-hard-coded-style.test.ts` enforces it. The browser imports only `src/guide/index.ts`; `src/guide/load.ts` is Node-only.
 - The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-1003, ADR-1004, ADR-1007).
 - Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides frames (ADR-1008); no other module reads `frameLink`.
+- `test/support/print-arrows.ts <file.ttl> <property IRI>` prints the arrows of one property at each level as JSON. `tools/ontology/uses-platform-service.test.mjs` starts it as a child process (spec 0017), so keep its arguments and output stable.

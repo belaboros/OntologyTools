@@ -1,0 +1,23 @@
+# Reasoner checks of spec 0017 (offline only, spec 0015 FR-16): what does and does not follow for
+# :usesPlatformService (FR-8, plan 0017). Run against ../ontology.owl.ttl by the generic suite.
+- id: I1-member-of-team-that-uses
+  kind: statement
+  input: An Engineer who is a member of a ProductTeam uses the PlatformServices that the team uses.
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:e a :Engineer", "_:e :memberOf _:t", "_:t a :ProductTeam", "_:t :usesPlatformService _:s"]
+      claim: ["_:e :usesPlatformService _:s"]
+- id: I2-product-team-no-facts
+  kind: statement
+  input: A ProductTeam uses a PlatformService.
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:t a :ProductTeam", "_:s a :PlatformService"]
+      claim: ["_:t :usesPlatformService _:s"]
+- id: I3-through-inverses
+  kind: statement
+  input: Whoever a resource is created by uses the PlatformService that allows creating it.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:r :createdBy _:t", "_:s :allowsCreating _:r"]
+      claim: ["_:t :usesPlatformService _:s"]

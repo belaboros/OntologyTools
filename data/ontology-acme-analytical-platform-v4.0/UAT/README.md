@@ -9,6 +9,7 @@ This folder belongs to the ONTOLOGY_DIRECTORY `data/ontology-acme-analytical-pla
 | [uat-0010-departments-and-lab-budget.yaml](uat-0010-departments-and-lab-budget.yaml) | [0010](../../../docs/specs/0010-departments-and-lab-budget/spec.md): departments, team membership, the CollectiveLabBudget |
 | [uat-0011-workload-budget.yaml](uat-0011-workload-budget.yaml) | [0011](../../../docs/specs/0011-workload-budget/spec.md): the WorkloadBudget, funded PlatformResources, Approval1 |
 | [uat-0013-personal-engineer-budget.yaml](uat-0013-personal-engineer-budget.yaml) | [0013](../../../docs/specs/0013-personal-engineer-budget/spec.md): engineers, the PersonalEngineerBudget (LearningBudget), team and personal PlatformResources |
+| [uat-0017-uses-platform-service.yaml](uat-0017-uses-platform-service.yaml) | [0017](../../../docs/specs/0017-uses-platform-service/spec.md): who uses the PlatformServices |
 
 Reasoner-only checks that are not acceptance tests (inferences, and mutations that show which axiom a UAT item depends on) live in [../reasoner/](../reasoner/). They run offline in `npm test`, never live.
 
