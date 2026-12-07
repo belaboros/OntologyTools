@@ -6,6 +6,8 @@
 - **Last updated:** 2026-12-01
 - **Builds on:** [spec 0001](../0001-ontology-drawing-app/spec.md), [spec 0002](../0002-diagram-editor-visibility-levels-and-layout/spec.md), [spec 0003](../0003-copy-paste-diagram-into-drawio/spec.md) and [spec 0004](../0004-draw-hasvalue-restrictions/spec.md). Where this spec changes one of their requirements, it says so.
 
+> **Retired check (2026-12-05):** the test of AC-14 on the ACME v5 file (`tools/ontology/acme-v5.test.mjs`) was removed by [spec 0015](../../../../../docs/specs/0015-ontology-as-directory/spec.md) (FR-13). It read a git-ignored file of the old flat ACME layout, which no longer exists. The ACME ontology now lives in `data/ontology-acme-analytical-platform-v4.0/`.
+
 ## Problem
 The ACME ontology v4 (spec [0005](../../../../../docs/specs/0005-environment-promotion-steps/spec.md)) models productionization as a `:Process` individual with three `:hasStep` links to its promotion steps. The editor draws every link as an arrow, so the process is a node with three arrows to its steps. A reader sees "these steps are one process" much faster when the process is a frame around its steps (Variant B in the [research note](../../../../../docs/research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md)). The same holds for a class whose few instances belong together, like `:Environment` with LAB, DEV, ACC and PRD.
 

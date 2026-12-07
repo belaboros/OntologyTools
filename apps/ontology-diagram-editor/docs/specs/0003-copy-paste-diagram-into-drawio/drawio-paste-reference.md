@@ -89,7 +89,7 @@ The automated check AC-8 (`test/e2e/drawio-cli.spec.ts`) repeats this on the rea
 
 Run once per release of this feature, in the reference draw.io desktop app, on macOS, in Chrome (and once in Safari).
 
-1. Start the editor on `data/ontology-acme-analytical-platform/acme-analytical-platform-v2.owl.ttl`; choose level 4; select nothing; press **Copy for draw.io**.
+1. Start the editor on `data/ontology-acme-analytical-platform/acme-analytical-platform-v2.owl.ttl` (2026-12-05: that file is in git history only since [spec 0015](../../../../../docs/specs/0015-ontology-as-directory/spec.md); use `apps/ontology-diagram-editor/test/fixtures/acme-v2.owl.ttl`, a copy of it, or `data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl`); choose level 4; select nothing; press **Copy for draw.io**.
 2. In draw.io: File → New → Blank diagram; press Cmd+V.
 3. Check: every shape and connector is selected after the paste and is a native draw.io shape (can be resized, its text edited, its style changed in the Format panel); no image was pasted.
 4. Drag one shape: its connectors stay attached and orthogonal.

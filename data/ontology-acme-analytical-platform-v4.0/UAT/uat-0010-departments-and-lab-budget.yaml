@@ -1,12 +1,11 @@
-# ontology: acme-analytical-platform-v3.owl.ttl
 # UAT set for spec 0010 (departments, team membership and the CollectiveLabBudget), in the golden format of
-# apps/domain-ai-expert/eval/golden.yaml, run against acme-analytical-platform-v3.owl.ttl. See README.md.
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl. See README.md.
 # Pass rule per item: no unverified citation; every requiredIri in a verified citation or chain; statement
 # verdicts equal `expect` (from check_statement, not the prose); out-of-scope items need the not-covered
 # marker, zero citations and at least one search. The live run needs every item to pass (--pass-rate 100).
 # level: 1-3 = teacher level; 4 = level 3 with "show technical" (needed for the AnalyticalDepartment).
 # reference: one hand-written hypothesis per part; the offline run (--offline) checks that the reasoner
-# gives the expected verdicts for it, and that every requiredIri exists in v3.
+# gives the expected verdicts for it, and that every requiredIri exists in the ontology.
 
 # Questions (FR-11 topics)
 - id: Q1-why-budget

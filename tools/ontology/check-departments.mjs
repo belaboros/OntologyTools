@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Checks acme-analytical-platform-v3.owl.ttl against spec 0010 (docs/specs/0010-departments-and-lab-budget),
+// Checks the ACME ontology (default data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl, spec 0015) against spec 0010 (docs/specs/0010-departments-and-lab-budget),
 // one function per acceptance criterion AC-1 … AC-9 (ADR-1020). It checks structure, IRIs, the two synonyms
 // and that the scope notes exist, never the wording of labels, definitions or scope notes (FR-10).
 // Spec 0011 FR-4 supersedes spec 0010 FR-7 on the domain of :validFrom and :validTo (now :Budget), and spec 0011
 // FR-2 adds :paysForResource on budgets, so AC-7 checks those (docs/specs/0011-workload-budget).
-// Usage: node tools/ontology/check-departments.mjs [--v3 <file>]
+// Usage: node tools/ontology/check-departments.mjs [--ontology <file>]   (--v3 <file> is an alias)
 // Exit codes: 0 all checks pass, 1 a check failed, 2 usage error.
 import path from "node:path";
 import { fileURLToPath } from "node:url";

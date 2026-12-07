@@ -5,6 +5,8 @@
 - **Idea:** [0005-environment-promotion-steps](../../ideas/0005-environment-promotion-steps.md)
 - **Last updated:** 2026-12-01
 
+> **Retired check (2026-12-05):** the automated check of this spec (`tools/ontology/check-promotion-steps.mjs`, its test and the `check:promotion-steps` npm script) was removed by [spec 0015](../0015-ontology-as-directory/spec.md) (FR-13). It read the git-ignored ACME v4 file of the old flat layout, which no longer exists. The ACME ontology now lives in `data/ontology-acme-analytical-platform-v4.0/`.
+
 ## Problem
 The ACME analytical platform ontology ([acme-analytical-platform-v3.owl.ttl](../../../data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl)) says that every PlatformResource is created in the LAB environment, but not how it reaches the higher environments. In practice a resource is promoted LAB → DEV → ACC → PRD, and every step needs its own review and approval. This process, called productionization, is missing from the ontology, so it can be neither read nor drawn.
 

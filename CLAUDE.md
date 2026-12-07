@@ -79,8 +79,9 @@ idea  ──/idea──▶ docs/ideas/NNNN-slug.md                 (original wor
   - Metrics for one level: `node tools/quality/js-ts/metrics.mjs <components.json>`; merge and render: `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...`
   - Tests of repo tooling (`node:test`, `tools/**/*.test.mjs`; also part of `npm test`): `npm run test:tools` (plan 0005, ADR-1020)
   - Speed limits in unit tests: write them as `budget(ms)` from the app's `test/support/perf-budget.ts`; CI multiplies them, and each app's default test timeout (`testTimeout: budget(5000)` in `vite.config.ts`), by `PERF_BUDGET_FACTOR` (ADR-1023)
-  - Check the ACME ontology v4 against spec 0005: `npm run check:promotion-steps [-- --v4 <file>]` (plan 0005)
-  - Check the ACME ontology v3 against spec 0010: `npm run check:departments [-- --v3 <file>]` (plan 0010). Its UAT set, offline and live against Claude: [data/ontology-acme-analytical-platform/UAT/README.md](data/ontology-acme-analytical-platform/UAT/README.md) (ADR-1022)
-  - Check the ACME ontology v3 against spec 0011 (WorkloadBudget): `npm run check:workload-budget [-- --v3 <file>]` (plan 0011). Its UAT set is in the same folder
-  - Check the ACME ontology v3 against spec 0013 (PersonalEngineerBudget): `npm run check:personal-engineer-budget [-- --v3 <file>]` (plan 0013). Its UAT set is in the same folder
+  - Ontologies live one version per ONTOLOGY_DIRECTORY, `data/ontology-<slug>-v<MAJOR>.<MINOR>/` (`ontology.owl.ttl`, diagram files, `UAT/`, optional `reasoner/`); the `ontology-uat` pre-commit hook runs the UATs of staged directories offline, and a UAT broken on purpose means a new MAJOR directory. Layout and version rules: "Ontology directories" in [data/README.md](data/README.md) (spec 0015, ADR-1024)
+  - Run UATs: `./20_run_all_UAT.sh [--offline] [--pick] [ONTOLOGY_DIRECTORY …]` (default live against Claude; `--offline` free). The ACME UATs: [data/ontology-acme-analytical-platform-v4.0/UAT/README.md](data/ontology-acme-analytical-platform-v4.0/UAT/README.md) (ADR-1022)
+  - Check the ACME ontology (default v4.0) against spec 0010: `npm run check:departments [-- --ontology <file>]` (plan 0010; `--v3 <file>` is an alias)
+  - Check the ACME ontology against spec 0011 (WorkloadBudget): `npm run check:workload-budget [-- --ontology <file>]` (plan 0011)
+  - Check the ACME ontology against spec 0013 (PersonalEngineerBudget): `npm run check:personal-engineer-budget [-- --ontology <file>]` (plan 0013)
   - Imports between TypeScript files use the `.ts` extension (`import { x } from "./x.ts"`), so Node runs server code directly and dependency-cruiser resolves every edge.

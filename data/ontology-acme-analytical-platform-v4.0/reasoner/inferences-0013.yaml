@@ -1,0 +1,58 @@
+# Reasoner checks of spec 0013 (offline only, spec 0015 FR-16): the split into team and personal resources,
+# and what the open world leaves Unknown (plan 0013 rows 7-12, idea 0013 Q34). Run against ../ontology.owl.ttl.
+- id: I1-engineer-not-product-team
+  kind: statement
+  input: An Engineer is a ProductTeam.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:e a :Engineer"]
+      claim: ["_:e a :ProductTeam"]
+- id: I2-funded-is-team-resource
+  kind: statement
+  input: A FundedPlatformResource is a TeamPlatformResource.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:r a :FundedPlatformResource"]
+      claim: ["_:r a :TeamPlatformResource"]
+- id: I3-pays-for-personal-types
+  kind: statement
+  input: What a budget pays for as a personal resource is a PersonalPlatformResource, and the budget a PersonalEngineerBudget.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b :paysForPersonalResource _:r"]
+      claim: ["_:b a :PersonalEngineerBudget", "_:r a :PersonalPlatformResource"]
+- id: I4-paid-by-inverse
+  kind: statement
+  input: The PersonalEngineerBudget that pays for a resource pays for it as a personal resource.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:r :paidByPersonalEngineerBudget _:b"]
+      claim: ["_:b :paysForPersonalResource _:r"]
+- id: I5-product-team-owner-open-world
+  kind: statement
+  input: A PlatformResource owned by a ProductTeam is a TeamPlatformResource.
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:r a :PlatformResource", "_:r :ownedBy _:t", "_:t a :ProductTeam"]
+      claim: ["_:r a :TeamPlatformResource"]
+- id: I6-platform-department-personal-budget
+  kind: statement
+  input: A PlatformDepartment can hold a PersonalEngineerBudget.
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:d a :PlatformDepartment", "_:b a :PersonalEngineerBudget"]
+      claim: ["_:d :hasBudget _:b"]
+- id: I7-workload-budget-pays-personal
+  kind: statement
+  input: A WorkloadBudget pays for a PersonalPlatformResource through paysForPersonalResource.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget", "_:r a :PersonalPlatformResource"]
+      claim: ["_:b :paysForPersonalResource _:r"]
+- id: I8-collective-budget-pays-personal
+  kind: statement
+  input: A CollectiveLabBudget pays for a PersonalPlatformResource through paysForPersonalResource.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :CollectiveLabBudget", "_:r a :PersonalPlatformResource"]
+      claim: ["_:b :paysForPersonalResource _:r"]

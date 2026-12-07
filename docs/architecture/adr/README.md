@@ -41,3 +41,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1021](1021-add-domain-ai-expert-app.md) | Add the domain-ai-expert app | accepted | 2026-12-03 |
 | [1022](1022-uat-sets-beside-the-ontology-run-through-the-app-command.md) | Keep ontology UAT sets beside the ontology, and run them through the app's eval command with paths from the caller | accepted | 2026-12-03 |
 | [1023](1023-speed-limits-in-tests-scale-by-a-ci-factor.md) | Speed limits in unit tests scale by a CI factor | accepted | 2026-12-04 |
+| [1024](1024-one-directory-per-ontology-version-gated-by-its-uats.md) | Keep each ontology version in its own directory, and block commits that break its UATs (amends 1022) | accepted | 2026-12-05 |

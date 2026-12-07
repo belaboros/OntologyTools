@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Checks acme-analytical-platform-v3.owl.ttl against spec 0011 (docs/specs/0011-workload-budget),
+// Checks the ACME ontology (default data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl, spec 0015) against spec 0011 (docs/specs/0011-workload-budget),
 // one function per acceptance criterion AC-1 … AC-8 (ADR-1020). It checks structure, IRIs, levels, status
 // and that the scope notes exist, never the wording of labels, definitions or scope notes (FR-10).
-// Usage: node tools/ontology/check-workload-budget.mjs [--v3 <file>]
+// Usage: node tools/ontology/check-workload-budget.mjs [--ontology <file>]   (--v3 <file> is an alias)
 // Exit codes: 0 all checks pass, 1 a check failed, 2 usage error.
 import path from "node:path";
 import { fileURLToPath } from "node:url";

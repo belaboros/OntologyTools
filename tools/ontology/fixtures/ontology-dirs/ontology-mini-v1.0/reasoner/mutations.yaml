@@ -1,0 +1,6 @@
+# Without the disjointness, "A Dog is a Cat" is Unknown, so S1 must fail.
+- id: M1-no-disjoint
+  uat: UAT/uat-mini.yaml
+  remove:
+    - "[] a owl:AllDisjointClasses ; owl:members ( :Dog :Cat ) ."
+  mustFail: [S1-dog-is-cat]

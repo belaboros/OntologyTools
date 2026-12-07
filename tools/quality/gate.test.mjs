@@ -118,7 +118,7 @@ describe("tools tests always run (spec 0012, AC-5)", () => {
     assert.ok(hook, "js-ts-test-tools hook");
     assert.equal(hook.entry, "npm run --silent test:tools");
     assert.ok(new RegExp(hook.files).test("tools/ontology/check-departments.mjs"));
-    assert.ok(new RegExp(hook.files).test("data/ontology-acme-analytical-platform/UAT/README.md"));
+    assert.ok(new RegExp(hook.files).test("data/ontology-acme-analytical-platform-v4.0/UAT/README.md"));
   });
 });
 
