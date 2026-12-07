@@ -1,6 +1,6 @@
 // Merge a saved (or in-memory) layout with a possibly changed graph (FR-18, ADR-1003): keep what
 // still exists, resize boxes to the design guide's size for their text (spec 0007 FR-10), fit the
-// kept routes to their boxes keeping their bend points,
+// kept routes of changed boxes keeping their bend points (the others stay as saved, spec 0016 FR-7),
 // place new elements without moving others, and count what is new and what was removed. An entry is
 // kept only if its kind still matches (a frame box for a frame, a plain box for a shape; spec 0006
 // FR-12, ADR-1007); otherwise it counts as removed and the element is placed as new. Frames are
@@ -62,7 +62,7 @@ function sameKind(graph: MergeGraph, layout: Layout): { nodes: Layout["nodes"]; 
 export function mergeLayout(graph: MergeGraph, layout: Layout, options: MergeOptions): Merged {
   const kind = sameKind(graph, layout);
   const nodes = resizedNodes(graph, kind.nodes, options);
-  const placed = placeNew(graph, { nodes, edges: layout.edges }, { guide: options.guide, measure: options.measure });
+  const placed = placeNew(graph, { nodes, edges: layout.edges }, { guide: options.guide, measure: options.measure, savedNodes: layout.nodes });
   const graphKeys = new Set([...graph.nodes.map((n) => n.key), ...graph.edges.map((e) => e.key)]);
   const layoutKeys = new Set([...Object.keys(kind.nodes), ...Object.keys(layout.edges)]);
   return {

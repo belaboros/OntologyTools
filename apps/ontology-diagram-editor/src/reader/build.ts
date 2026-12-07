@@ -1,7 +1,7 @@
 // Shared state of one extraction run: the index, what each IRI is, and the nodes and edges so far.
 import { DEFAULT_LEVEL, edgeKey, type DiagramEdge, type DiagramNode, type EdgeKind, type NodeKind, type ValueRestriction } from "../model/index.ts";
 import { Namer } from "./names.ts";
-import { isIri, type TripleIndex } from "./triples.ts";
+import type { TripleIndex } from "./triples.ts";
 import { PROPERTY_TYPES, V } from "./vocab.ts";
 
 export interface Build {
@@ -32,7 +32,7 @@ export function startBuild(index: TripleIndex, prefixes: Record<string, string>)
   return {
     index,
     namer: new Namer(index, prefixes),
-    classes: typedWith(index, [V.Class, "http://www.w3.org/2000/01/rdf-schema#Class"]),
+    classes: typedWith(index, [V.Class, V.RdfsClass]),
     properties: typedWith(index, PROPERTY_TYPES),
     objectProperties: typedWith(index, [V.ObjectProperty]),
     individuals: new Set(),
@@ -68,9 +68,4 @@ export function addExternalNodes(build: Build): void {
     addNode(build, edge.source, "external");
     addNode(build, edge.target, "external");
   }
-}
-
-/** Named-class targets of a predicate on a subject. */
-export function namedObjects(build: Build, subject: string, predicate: string): string[] {
-  return build.index.objects(subject, predicate).filter(isIri).map((t) => t.value);
 }

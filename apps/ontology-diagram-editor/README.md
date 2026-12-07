@@ -41,7 +41,7 @@ The server serves only files under the start folder (symlinks that lead out of i
 - **Undo / Redo:** buttons or Cmd/Ctrl-Z, Cmd/Ctrl-Shift-Z. **Save:** button or Cmd/Ctrl-S. "● unsaved" marks unsaved changes at the shown level; "(also L2)" or "○ L2 unsaved" names other levels with unsaved changes. Save writes every unsaved level.
 - **Zoom / pan:** as in draw.io. A trackpad scroll pans; a plain mouse wheel zooms in Chrome (in Safari it scrolls); Cmd/Ctrl+wheel, Space+wheel and a pinch zoom around the pointer; Alt+wheel scrolls. Drag with the right or middle button, with Space held, or with Ctrl (macOS) to pan; dragging shapes to the edge scrolls the view. Also the − / + / Fit buttons. **Export SVG** downloads the diagram as it looks.
 - **Panes:** drag the handles between the panes to resize the source and details panes (down to 0), or use the ‹ › toggles to hide and restore them. The widths are remembered in the browser.
-- **Details** (far right): the selected element's IRI, level, labels, annotations, data values and what is not drawn. With nothing selected it shows the ontology, including the object properties that have no named domain and range.
+- **Details** (far right): the selected element's IRI, level, labels, annotations, data values and what is not drawn. With nothing selected it shows the ontology, including the object properties that are not drawn: those without a domain and a range that are named classes or unions of named classes.
 - Editing the `.ttl` in another editor reloads the app. Your layout is kept for elements that still exist; if the new text does not parse, the last good diagram stays and a banner shows the error.
 
 ## The layout file

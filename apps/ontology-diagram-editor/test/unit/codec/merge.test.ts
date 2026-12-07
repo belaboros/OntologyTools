@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isValidRoute, type Box } from "../../../src/model/index.ts";
+import { isValidRoute, type Box, type Layout } from "../../../src/model/index.ts";
 import { levelLayout, load, mergeLayout, reload, serializeLayout } from "../../../src/codec/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
+import { layoutRules, moveLabel, moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
 import { measureText, ORTHOGONAL, RULES, VARIANT_B } from "../../support/guide.ts";
@@ -162,5 +162,63 @@ describe("layouts saved before spec 0007 (FR-10, AC-11)", () => {
     expect(isValidRoute(points, layout.nodes[B]!, layout.nodes[A]!, guide.lines.lineShape)).toBe(true);
     expect(JSON.parse(serializeLayout(layout)).version).toBe(JSON.parse(text).version);
     expect(JSON.parse(text).version).toBe(2);
+  });
+});
+
+describe("arrows of a union range added to a saved layout (spec 0016 FR-7)", () => {
+  const X = "http://x#";
+  const p = (target: string) => `property ${X}A ${X}p ${X}${target}`;
+  const q = `property ${X}A ${X}q ${X}B`;
+  const r = `property ${X}B ${X}r ${X}A`;
+  const base = `@prefix : <${X}> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:A a owl:Class . :B a owl:Class . :C a owl:Class ; rdfs:subClassOf :B .
+`;
+  const union = ":p a owl:ObjectProperty ; rdfs:domain :A ; rdfs:range [ a owl:Class ; owl:unionOf ( :B :C ) ] .\n";
+  const parallel = `:q a owl:ObjectProperty ; rdfs:domain :A ; rdfs:range :B .
+:r a owl:ObjectProperty ; rdfs:domain :B ; rdfs:range :A .
+`;
+  const guides = [["VARIANT_B", VARIANT_B], ["ORTHOGONAL", ORTHOGONAL]] as const;
+
+  async function open(text: string, guide: typeof VARIANT_B, layoutText?: string) {
+    const result = await load(text, layoutText, { guide, measure: measureText });
+    if ("parseError" in result) throw new Error(result.parseError.message);
+    return result;
+  }
+
+  /** Every saved box and route (with its label) is exactly the same in `after`. */
+  function expectSavedUnchanged(after: Layout, before: Layout) {
+    expect(after.nodes).toEqual(before.nodes);
+    for (const [key, route] of Object.entries(before.edges)) expect(after.edges[key], key).toEqual(route);
+  }
+
+  function expectValidRoutes(layout: Layout, keys: string[], guide: typeof VARIANT_B) {
+    for (const key of keys) {
+      const [, source, , target] = key.split(" ");
+      expect(isValidRoute(layout.edges[key]!.points, layout.nodes[source!]!, layout.nodes[target!]!, guide.lines.lineShape), key).toBe(true);
+    }
+  }
+
+  it.each(guides)("spec 0016 AC-7: union arrows are added, everything saved is unchanged (%s)", async (_name, guide) => {
+    const first = await open(base + parallel.split("\n")[0], guide);
+    // The user moved a box and a label before saving.
+    const before = moveLabel(moveNode(first.layout, `${X}C`, 90, 70, layoutRules(guide)), q, 15, 25);
+    const after = await open(base + parallel.split("\n")[0] + "\n" + union, guide, serializeLayout(before));
+    expect(after.report).toEqual({ added: 2, removed: 0 });
+    expectSavedUnchanged(after.layout, before);
+    expectValidRoutes(after.layout, [p("B"), p("C")], guide);
+  });
+
+  it.each(guides)("spec 0016 FR-7: a new arrow beside saved ones moves none of them, also after save and reopen (%s)", async (_name, guide) => {
+    const before = (await open(base + parallel, guide)).layout;
+    const after = (await open(base + parallel + union, guide, serializeLayout(before))).layout;
+    expectSavedUnchanged(after, before);
+    expectValidRoutes(after, [p("B"), p("C")], guide);
+    // The new arrow covers neither saved arrow, whichever way they point.
+    const line = (key: string) => [...after.edges[key]!.points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    expect(line(p("B"))).not.toEqual(line(q));
+    expect(line(p("B"))).not.toEqual(line(r));
+    const reopened = await open(base + parallel + union, guide, serializeLayout(after));
+    expect(reopened.report).toEqual({ added: 0, removed: 0 });
+    expect(reopened.layout).toEqual(after);
   });
 });

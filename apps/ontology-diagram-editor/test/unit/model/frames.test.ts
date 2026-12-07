@@ -183,6 +183,21 @@ describe("domain and range (FR-2, AC-2)", () => {
     const g = visibleOf(prop('"container" , "container-and-domain"'));
     expect(frameSummary(g)).toEqual([["A", ["B"]]]);
   });
+
+  it("spec 0016 AC-8: container-and-domain with a union range", () => {
+    const union = (value: string) => `:p a owl:ObjectProperty ; rdfs:domain :A ; rdfs:range [ a owl:Class ; owl:unionOf ( :B :C ) ] ; :drawAs ${value} .
+:A a owl:Class .
+:B a owl:Class .
+:C a owl:Class .
+`;
+    const links = readText(PRE + union('"container-and-domain"')).edges.filter((e) => e.kind === "property");
+    expect(links.map((e) => [e.source, e.target, e.frameLink])).toEqual([[`${X}A`, `${X}B`, true], [`${X}A`, `${X}C`, true]]);
+    const g = visibleOf(union('"container-and-domain"'));
+    expect(frameSummary(g)).toEqual([["A", ["B", "C"]]]);
+    expect(edgesOf(g, "property")).toEqual([]);
+    // "container" alone frames facts only, as for a named range.
+    expect(edgesOf(visibleOf(union('"container"')), "property")).toEqual(["A B", "A C"]);
+  });
 });
 
 describe("restrictions (FR-3, AC-3)", () => {

@@ -26,7 +26,7 @@ describe("object properties (FR-5)", () => {
     const g = readText(`@prefix : <http://x#> . @prefix owl: <http://www.w3.org/2002/07/owl#> .
       @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
       :A a owl:Class . :B a owl:Class .
-      :p a owl:ObjectProperty ; rdfs:domain [ owl:unionOf ( :A :B ) ] ; rdfs:range :B .`);
+      :p a owl:ObjectProperty ; rdfs:domain [ owl:intersectionOf ( :A :B ) ] ; rdfs:range :B .`);
     expect(g.edges).toEqual([]);
     expect(g.ontology.undrawnProperties).toEqual(["http://x#p"]);
   });

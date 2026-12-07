@@ -121,7 +121,7 @@ function OntologyPanel({ graph, onSelect }: Omit<DetailsPanelProps, "selection">
       <Facts title="Annotations" facts={o.annotations} />
       {o.undrawnProperties.length ? (
         <section>
-          <h3>Object properties not drawn (no named domain and range)</h3>
+          <h3>Object properties not drawn (a property needs a domain and a range that are named classes or unions of named classes)</h3>
           <ul>
             {o.undrawnProperties.map((iri) => (
               <li key={iri} class="undrawn-property" title={iri} onClick={() => onSelect({ kind: "element", key: iri })}>
