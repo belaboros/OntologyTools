@@ -1,0 +1,19 @@
+# Mutations (spec 0015 FR-16): each removes exact texts from a copy of ../ontology.owl.ttl, runs one UAT of
+# this directory offline on it, and expects every mustFail item to FAIL. They show which axiom a UAT item
+# depends on. A text must occur exactly once; after a hand edit of the ontology, update or delete the mutation.
+- id: M1-0010-no-disjoint
+  uat: UAT/uat-0010-departments-and-lab-budget.yaml
+  remove:
+    - "[] a owl:AllDisjointClasses ;\n    owl:members ( :ProductTeam :PlatformTeam ) ."
+    - "[] a owl:AllDisjointClasses ;\n    owl:members ( :PlatformDepartment :ProductDepartment ) ."
+  mustFail: [S1-platform-team-is-product-team]
+- id: M2-0011-no-all-values-from
+  uat: UAT/uat-0011-workload-budget.yaml
+  remove:
+    - "        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:allValuesFrom :ProductDepartment ; :level 3 ; :status :CONFIRMED ] ,\n"
+  mustFail: [S4-platform-department-workload-budget]
+- id: M3-0013-no-funded-team
+  uat: UAT/uat-0013-personal-engineer-budget.yaml
+  remove:
+    - ":FundedPlatformResource rdfs:subClassOf :TeamPlatformResource .\n"
+  mustFail: [S4-personal-resource-promoted]

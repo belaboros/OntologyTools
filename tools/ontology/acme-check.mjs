@@ -9,8 +9,8 @@ import N3 from "n3";
 import { loadTurtle, readList } from "./turtle.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-/** The default v3 file, relative to ROOT. */
-export const V3_DEFAULT = path.join(ROOT, "data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl");
+/** The default ontology: the ACME ONTOLOGY_DIRECTORY v4.0 (spec 0015). It moves with the ontology's version. */
+export const ONTOLOGY_DEFAULT = path.join(ROOT, "data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl");
 
 export const PREFIXES = new Map([
   ["", "http://analytical.platform.acme.org#"],
@@ -158,13 +158,15 @@ export function notFunctional(store, prop) {
     .map((t) => `${prop} is ${t}`);
 }
 
-/** Parses `--v3 <file>`; throws a usage message on anything else. */
-function parseV3Args(argv) {
-  const { values } = parseCliArgs({ args: argv, options: { v3: { type: "string" } }, strict: true, allowPositionals: false });
-  return { v3: path.resolve(values.v3 ?? V3_DEFAULT) };
+/** Parses `--ontology <file>` (or its alias `--v3 <file>`); throws a usage message on anything else. */
+function parseOntologyArgs(argv) {
+  const options = { ontology: { type: "string" }, v3: { type: "string" } };
+  const { values } = parseCliArgs({ args: argv, options, strict: true, allowPositionals: false });
+  if (values.ontology !== undefined && values.v3 !== undefined) throw new Error("give --ontology or --v3, not both");
+  return { v3: path.resolve(values.ontology ?? values.v3 ?? ONTOLOGY_DEFAULT) };
 }
 
-/** Loads v3 into the context the checks share; a load error is reported by the check that does not need v3. */
+/** Loads the ontology (called v3 in the checks' context) into the context the checks share; a load error is reported by the check that does not need v3. */
 function loadContext(file) {
   try {
     return { v3File: file, v3: loadTurtle(file), loadErrors: [] };
@@ -180,16 +182,16 @@ function runCheck(ctx, check) {
 }
 
 /**
- * The command line of an ACME check: parses `[--v3 <file>]`, loads v3, runs every check, prints one
+ * The command line of an ACME check: parses `[--ontology <file>]` (alias `--v3`), loads it, runs every check, prints one
  * PASS/FAIL line per check (or failure) and a summary, and returns the exit code (0 pass, 1 fail, 2 usage).
  * @param {{ name: string, checks: { id: string, title: string, run: Function, needsV3: boolean }[], argv: string[] }} options
  */
 export function runChecks({ name, checks, argv }) {
   let files;
   try {
-    files = parseV3Args(argv);
+    files = parseOntologyArgs(argv);
   } catch (err) {
-    console.error(`${err.message}\nusage: ${name} [--v3 <file>]`);
+    console.error(`${err.message}\nusage: ${name} [--ontology <file>]   (--v3 <file> is an alias)`);
     return 2;
   }
   const ctx = loadContext(files.v3);
@@ -200,6 +202,6 @@ export function runChecks({ name, checks, argv }) {
     for (const f of failures) console.log(`FAIL ${check.id}  ${f}`);
     if (failures.length) failed++;
   }
-  console.log(`${checks.length - failed} of ${checks.length} checks pass (v3: ${showFile(files.v3)})`);
+  console.log(`${checks.length - failed} of ${checks.length} checks pass (ontology: ${showFile(files.v3)})`);
   return failed ? 1 : 0;
 }

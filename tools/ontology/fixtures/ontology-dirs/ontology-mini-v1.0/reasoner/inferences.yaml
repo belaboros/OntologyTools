@@ -1,0 +1,8 @@
+# Offline-only reasoner check of the mini fixture.
+- id: I1-dog-is-animal
+  kind: statement
+  input: A Dog is an Animal.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :Dog"]
+      claim: ["_:x a :Animal"]

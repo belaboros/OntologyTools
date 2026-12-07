@@ -1,0 +1,23 @@
+# Reasoner checks of spec 0011 (offline only, spec 0015 FR-16): the inferences through :FundedPlatformResource
+# that the reasoner must make (AC-5, plan 0011). Run against ../ontology.owl.ttl by the generic suite.
+- id: I1-stated-budget-funds
+  kind: statement
+  input: A PlatformResource with a WorkloadBudget is a FundedPlatformResource.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:r a :PlatformResource", "_:r :hasWorkloadBudget _:b", "_:b a :WorkloadBudget"]
+      claim: ["_:r a :FundedPlatformResource"]
+- id: I2-pays-for-resource-funds
+  kind: statement
+  input: A PlatformResource that a budget pays for is funded, and the budget is a WorkloadBudget.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b :paysForResource _:r"]
+      claim: ["_:r a :FundedPlatformResource", "_:b a :WorkloadBudget"]
+- id: I3-funded-is-platform-resource
+  kind: statement
+  input: A FundedPlatformResource is a PlatformResource.
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:r a :FundedPlatformResource"]
+      claim: ["_:r a :PlatformResource"]

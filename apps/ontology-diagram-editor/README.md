@@ -16,7 +16,7 @@ Once, from the repository root: `npm install`.
 
 ```bash
 # Open a file (relative to where you start the command); the start folder is the current directory
-tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- data/ontology-acme-analytical-platform/acme-analytical-platform-v2.owl.ttl
+tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl
 
 # Or start without a file and pick one in the app's file browser; --root sets the start folder
 tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- --root data

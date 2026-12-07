@@ -58,6 +58,17 @@ repos:
         language: script
         pass_filenames: false
         files: \.(ts|tsx|mts|cts|js|jsx|mjs|cjs|ttl)$|^eslint\.config\.mjs$|components\.json$|tsconfig.*\.json$|package(-lock)?\.json$|^(tools|data)/
+      # Spec 0015, ADR-1024: a commit that touches an ONTOLOGY_DIRECTORY (data/ontology-<slug>-v<MAJOR>.<MINOR>/)
+      # is blocked when the directory is invalid or one of its UATs fails offline (reasoner only, no API key).
+      # always_run: pre-commit passes no file on a commit that only deletes; the hook adds staged deletions itself.
+      - id: ontology-uat
+        name: ontology UATs of staged ONTOLOGY_DIRECTORIES (offline, spec 0015)
+        entry: node tools/ontology/uat-hook.mjs
+        language: system
+        files: ^data/ontology-[a-z0-9-]+-v[0-9]+\.[0-9]+/
+        pass_filenames: true
+        always_run: true
+        require_serial: true
       - id: js-ts-eslint
         name: js-ts lint (ESLint)
         entry: npm run --silent lint:eslint

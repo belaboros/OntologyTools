@@ -45,7 +45,7 @@ describe("hasValue edges (spec 0004)", () => {
   });
 
   it("AC-2: v3 unchanged → no value edge at any level, restriction in valueRestrictions without level", () => {
-    // test/fixtures/acme-v3.owl.ttl is an unchanged copy of data/ontology-acme-analytical-platform/…-v3.owl.ttl.
+    // test/fixtures/acme-v3.owl.ttl is an unchanged copy of ACME v3 (acme-analytical-platform-v3.owl.ttl, now in git history only).
     const v3 = readFixture("acme-v3.owl.ttl");
     for (const level of ALL_LEVELS) {
       const edges = visibleGraph(v3, level).edges;

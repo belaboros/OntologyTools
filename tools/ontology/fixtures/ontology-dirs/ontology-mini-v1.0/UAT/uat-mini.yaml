@@ -1,0 +1,8 @@
+# The UAT of the mini fixture (spec 0015 tests), run against ../ontology.owl.ttl.
+- id: S1-dog-is-cat
+  kind: statement
+  input: A Dog is a Cat.
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :Dog"]
+      claim: ["_:x a :Cat"]
