@@ -21,9 +21,12 @@ const ENV = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "" };
 const temps = [];
 after(() => temps.forEach((t) => fs.rmSync(t, { recursive: true, force: true })));
 
-/** Runs git in `cwd` with a fixed identity, and fails the test on a git error. */
+/**
+ * Runs git in `cwd` with a fixed identity, and fails the test on a git error. ENV leaves out the GIT_* variables that
+ * a commit passes to its hooks: with them, git would work on the repository of that commit instead of `cwd`.
+ */
 function git(cwd, ...args) {
-  const r = spawnSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", ...args], { cwd, encoding: "utf8" });
+  const r = spawnSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", ...args], { cwd, encoding: "utf8", env: ENV });
   assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
   return r.stdout;
 }
@@ -113,6 +116,40 @@ describe("ontology-uat hook", () => {
     ];
     const { code, out } = hook(root, staged);
     assert.equal(code, 0, out);
+  });
+});
+
+/** Sets one environment variable of this process, or removes it when `value` is undefined. */
+function setVariable(name, value) {
+  if (value === undefined) Reflect.deleteProperty(process.env, name);
+  else Reflect.set(process.env, name, value);
+}
+
+describe("the temporary repositories of these tests", () => {
+  it("do not touch the repository whose commit runs the tests, also from a git worktree", () => {
+    // A commit in a worktree passes GIT_DIR and GIT_INDEX_FILE to its hooks. `outer` stands in for the real repository.
+    const outer = repo();
+    git(outer, "worktree", "add", "-q", "-b", "wt", path.join(outer, "wt"));
+    const gitDir = path.join(outer, ".git/worktrees/wt");
+    const index = path.join(gitDir, "index");
+    const state = () => ({
+      refs: git(outer, "for-each-ref"),
+      config: fs.readFileSync(path.join(outer, ".git/config"), "utf8"),
+      index: fs.readFileSync(index, "base64"),
+    });
+    const before = state();
+    const { GIT_DIR, GIT_INDEX_FILE } = process.env;
+    let inner;
+    try {
+      setVariable("GIT_DIR", gitDir);
+      setVariable("GIT_INDEX_FILE", index);
+      inner = repo();
+    } finally {
+      setVariable("GIT_DIR", GIT_DIR);
+      setVariable("GIT_INDEX_FILE", GIT_INDEX_FILE);
+    }
+    assert.deepEqual(state(), before);
+    assert.ok(fs.existsSync(path.join(inner, ".git/HEAD")), "the temporary repository has its own .git");
   });
 });
 
