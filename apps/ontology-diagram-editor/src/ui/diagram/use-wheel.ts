@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Point } from "../../model/index.ts";
 import { pan, zoomAt, type Viewport } from "./viewport.ts";
-import { pinchStep, wheelCommand, wheelEnv, type WheelLike } from "./wheel.ts";
+import { pinchStep, wheelCommand, wheelEnv, type WheelGesture, type WheelLike } from "./wheel.ts";
 
 export interface WheelOptions {
   viewport: Viewport;
@@ -28,13 +28,13 @@ export function useWheel(options: WheelOptions) {
   const latest = useRef(options);
   latest.current = options;
   const svg = useRef<SVGSVGElement | null>(null);
+  const gesture = useRef<WheelGesture>({});
 
   const zoom = (factor: number, at: Point) => latest.current.onViewport?.(zoomAt(latest.current.viewport, factor, at));
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
-    const e: WheelLike = { ...pick(event), wheelDeltaY: (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY };
-    const cmd = wheelCommand(e, wheelEnv(latest.current.space.current));
+    const cmd = wheelCommand(pick(event), wheelEnv(latest.current.space.current), gesture.current);
     if (cmd.type === "zoom") zoom(cmd.factor, cursorIn(event.currentTarget as Element | null, event));
     else latest.current.onViewport?.(pan(latest.current.viewport, cmd.dx, cmd.dy));
   };
@@ -69,6 +69,6 @@ export function useWheel(options: WheelOptions) {
   return { onWheel, svg };
 }
 
-function pick(e: WheelEvent): WheelLike {
-  return { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: e.shiftKey };
+function pick(e: WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number }): WheelLike {
+  return { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, wheelDeltaX: e.wheelDeltaX, wheelDeltaY: e.wheelDeltaY, timeStamp: e.timeStamp, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: e.shiftKey };
 }

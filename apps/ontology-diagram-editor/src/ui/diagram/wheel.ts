@@ -8,9 +8,11 @@
 //     horizontally.
 //   - Safari sends `gesture*` events for a pinch: one zoom step each time the gesture's scale moves
 //     more than 0.2 from the last step (copied from mxEvent.addMouseWheelListener).
-// The trackpad classifier follows draw.io's documented rule (Graph.js, trackpadDetection): Chromium's
+// The trackpad classifier follows draw.io's rule (Graph.prototype.isTrackpadWheelEvent): Chromium's
 // legacy wheelDelta is 120 per mouse notch, while a trackpad's is 3× its pixel delta on macOS and 1×
-// on Windows; Firefox reports line deltas for a mouse and pixel deltas for a trackpad.
+// on Windows, give or take 1 because wheelDelta is an integer and the pixel delta is not; Firefox
+// reports line deltas for a mouse and pixel deltas for a trackpad. The first event of a gesture
+// decides for all of it.
 
 export const ZOOM_FACTOR = 1.2;
 const PINCH_SPEED = 0.01;
@@ -18,13 +20,19 @@ const PINCH_SPEED = 0.01;
 const PINCH_MAX_DELTA = 50;
 const LINE_HEIGHT = 16;
 const SAFARI_PINCH_THRESHOLD = 0.2;
+/** A longer pause (ms) between wheel events starts a new gesture (draw.io: wheelGestureDelay). */
+const WHEEL_GESTURE_DELAY = 250;
+const WHEEL_DELTA_TOLERANCE = 1;
 
 export interface WheelLike {
   deltaX: number;
   deltaY: number;
   deltaMode: number;
-  /** Chromium's legacy wheel delta, when the browser sends one. */
+  /** Chromium's legacy wheel deltas, when the browser sends them. */
+  wheelDeltaX?: number | undefined;
   wheelDeltaY?: number | undefined;
+  /** When the event happened, in ms. */
+  timeStamp: number;
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
@@ -40,6 +48,11 @@ export interface WheelEnv {
   space: boolean;
 }
 
+/** The device found for the current run of wheel events; `wheelCommand` updates it. */
+export interface WheelGesture {
+  last?: { time: number; trackpad: boolean };
+}
+
 export type WheelCommand = { type: "pan"; dx: number; dy: number } | { type: "zoom"; factor: number };
 
 export function wheelEnv(space: boolean): WheelEnv {
@@ -51,13 +64,21 @@ export function wheelEnv(space: boolean): WheelEnv {
 }
 
 export function isTrackpad(e: WheelLike, env: WheelEnv): boolean {
-  if (env.firefox) return e.deltaMode === 0;
-  if (e.deltaX !== 0) return true;
-  if (e.wheelDeltaY !== undefined && e.deltaY !== 0) return e.wheelDeltaY === (env.mac ? -3 : -1) * e.deltaY;
-  return e.deltaMode === 0 && Math.abs(e.deltaY) < 50;
+  if (e.deltaMode !== 0) return false;
+  if (env.firefox) return true;
+  const ratio = env.mac ? 3 : 1;
+  const matches = (legacy: number | undefined, delta: number) => Math.abs((legacy ?? 0) + ratio * delta) <= WHEEL_DELTA_TOLERANCE;
+  return matches(e.wheelDeltaX, e.deltaX) && matches(e.wheelDeltaY, e.deltaY);
 }
 
-const step = (deltaY: number): WheelCommand => ({ type: "zoom", factor: deltaY < 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR });
+function isTrackpadGesture(e: WheelLike, env: WheelEnv, gesture: WheelGesture): boolean {
+  const { last } = gesture;
+  const trackpad = last && e.timeStamp - last.time <= WHEEL_GESTURE_DELAY ? last.trackpad : isTrackpad(e, env);
+  gesture.last = { time: e.timeStamp, trackpad };
+  return trackpad;
+}
+
+const step = (e: WheelLike): WheelCommand => ({ type: "zoom", factor: (e.deltaY || e.deltaX) < 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR });
 const neg = (v: number) => (v === 0 ? 0 : -v);
 const scale = (e: WheelLike) => (e.deltaMode === 1 ? LINE_HEIGHT : 1);
 
@@ -66,13 +87,13 @@ function scroll(e: WheelLike, horizontal: boolean): WheelCommand {
   return horizontal ? { type: "pan", dx: amount, dy: 0 } : { type: "pan", dx: 0, dy: amount };
 }
 
-export function wheelCommand(e: WheelLike, env: WheelEnv): WheelCommand {
-  if (e.ctrlKey) return Math.abs(e.deltaY) < PINCH_MAX_DELTA ? { type: "zoom", factor: Math.exp(-e.deltaY * PINCH_SPEED) } : step(e.deltaY);
-  if (e.metaKey || env.space) return step(e.deltaY || e.deltaX);
+export function wheelCommand(e: WheelLike, env: WheelEnv, gesture: WheelGesture = {}): WheelCommand {
+  if (e.ctrlKey) return Math.abs(e.deltaY) < PINCH_MAX_DELTA ? { type: "zoom", factor: Math.exp(-e.deltaY * PINCH_SPEED) } : step(e);
+  if (e.metaKey || env.space) return step(e);
   if (e.altKey) return scroll(e, e.shiftKey);
-  if (!env.zoomWheel || isTrackpad(e, env)) return { type: "pan", dx: neg(e.deltaX * scale(e)), dy: neg(e.deltaY * scale(e)) };
+  if (!env.zoomWheel || isTrackpadGesture(e, env, gesture)) return { type: "pan", dx: neg(e.deltaX * scale(e)), dy: neg(e.deltaY * scale(e)) };
   if (e.shiftKey) return scroll(e, true);
-  return step(e.deltaY);
+  return step(e);
 }
 
 /** Safari pinch: the zoom factor of one step once the gesture's scale moved far enough from `last`. */

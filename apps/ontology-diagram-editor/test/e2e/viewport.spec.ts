@@ -35,7 +35,8 @@ async function trackpadScroll(page: Page, at: { x: number; y: number }, dx: numb
     ([x, y, deltaX, deltaY]) => {
       const e = new WheelEvent("wheel", { deltaX, deltaY, deltaMode: 0, clientX: x, clientY: y, bubbles: true, cancelable: true });
       const ratio = /Mac OS X|Macintosh/.test(navigator.userAgent) ? 3 : 1;
-      Object.defineProperty(e, "wheelDeltaY", { value: -ratio * deltaY });
+      Object.defineProperty(e, "wheelDeltaX", { value: Math.trunc(-ratio * deltaX) });
+      Object.defineProperty(e, "wheelDeltaY", { value: Math.trunc(-ratio * deltaY) });
       document.querySelector("svg.diagram")!.dispatchEvent(e);
     },
     [at.x, at.y, dx, dy] as const,
@@ -83,6 +84,7 @@ test("AC-18: trackpad scroll, right-drag and Space+drag pan; mouse wheel and Cmd
   expect(await scaleOf(page)).toBe(scale);
   await page.mouse.move(svg.x + svg.width / 2, svg.y + svg.height / 2);
   t = await transformOf(page);
+  await page.waitForTimeout(300); // draw.io keeps the detected device until wheel events pause for 250 ms
   await page.mouse.wheel(0, -100);
   // A plain mouse wheel zooms where draw.io detects the device (Chrome), and scrolls on Safari (drawio-reference S39).
   if (page.context().browser()?.browserType().name() === "webkit") await expect.poll(() => transformOf(page)).not.toBe(t);
