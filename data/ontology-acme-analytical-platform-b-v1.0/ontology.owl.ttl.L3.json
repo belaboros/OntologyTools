@@ -5,20 +5,20 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[20, 303], [-130, 303]]
+      "points": [[455, 90], [502, -2]]
     },
     "only http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
         "dx": 112,
         "dy": -11
       },
-      "points": [[-182, -27], [260, -27]]
+      "points": [[-182, -26], [210, -25]]
     },
     "subclass http://analytical.platform.acme.org#PlatformTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[-187, 278], [77, -100]]
+      "points": [[487, -52], [433, -100]]
     },
     "subclass http://analytical.platform.acme.org#ProductTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[274, -52], [156, -100]]
+      "points": [[315, -50], [375, -100]]
     },
     "value http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdIn http://analytical.platform.acme.org#LAB": {
       "label": {
@@ -32,7 +32,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[336, -2], [339, 90]]
+      "points": [[290, 0], [306, 90]]
     }
   },
   "format": "ontology-diagram-editor/layout",
@@ -105,19 +105,19 @@
     "http://analytical.platform.acme.org#PlatformTeam": {
       "h": 50,
       "w": 150,
-      "x": -280,
-      "y": 278
+      "x": 440,
+      "y": -52
     },
     "http://analytical.platform.acme.org#ProductTeam": {
       "h": 50,
       "w": 150,
-      "x": 260,
-      "y": -52
+      "x": 210,
+      "y": -50
     },
     "http://analytical.platform.acme.org#Team": {
       "h": 50,
       "w": 150,
-      "x": 20,
+      "x": 330,
       "y": -150
     }
   },

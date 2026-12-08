@@ -5,7 +5,7 @@
         "dx": 29,
         "dy": -12
       },
-      "points": [[573, 868], [400, 866]]
+      "points": [[573, 857], [410, 849]]
     },
     "only http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
@@ -19,7 +19,7 @@
         "dx": 13,
         "dy": 15
       },
-      "points": [[589, 882], [400, 870]]
+      "points": [[589, 880], [410, 855]]
     },
     "property http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#createsManagesShares http://analytical.platform.acme.org#PlatformResource": {
       "label": {
@@ -29,7 +29,7 @@
       "points": [[820, 538], [400, 538]]
     },
     "subclass http://analytical.platform.acme.org#PlatformTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[344, 840], [636, 450]]
+      "points": [[354, 820], [636, 450]]
     },
     "subclass http://analytical.platform.acme.org#ProductTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
       "points": [[847, 525], [703, 450]]
@@ -171,8 +171,8 @@
     "http://analytical.platform.acme.org#PlatformTeam": {
       "h": 50,
       "w": 150,
-      "x": 250,
-      "y": 840
+      "x": 260,
+      "y": 820
     },
     "http://analytical.platform.acme.org#ProductTeam": {
       "h": 50,
