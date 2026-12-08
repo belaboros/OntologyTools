@@ -1,0 +1,17 @@
+manualTests:
+  - question: Who can use the AcmeAnalyticalPlatform?
+    answer: ProductTeams and/or engineers
+    trust: green
+  - question: What is a PlatformResource?
+    answer: DataProduct, Dashboard, ...
+    trust: green
+  - question: How are the costs of the PlatformResources are covered?
+    answer: 3 kinds of budgets
+    trust: green
+  - question: I am an engineer in a PlatformTeam, can I deploy PlatformResources to PRD?
+    answer: broken answer
+    trust: green
+    NOTE: "!!!! buggy rendering !!!!!!"
+  - question: How can I deploy my DataProduct to PRD env?
+    answer: LAB_to_DEV & DEV_to_ACC & ACC_to_PRD
+    trust: green
