@@ -1,7 +1,7 @@
 // The design guide values that layout edits need (spec 0007 FR-2, FR-6, FR-7; ADR-1011): the line
 // shape, the router's lane step and loop gap, and the frame and grid geometry. Taken from the guide by the
 // caller and passed in, so every edit stays a pure function of its arguments.
-import type { DesignGuide, LabelLineFont, MeasureFont } from "../guide/index.ts";
+import { barOutline, type DesignGuide, type LabelLineFont, type MeasureFont, type OutlineSpec } from "../guide/index.ts";
 import type { LineShape, NodeKind } from "../model/index.ts";
 
 export interface FrameRules {
@@ -62,7 +62,11 @@ export interface RouteRules {
   loopGap: number;
 }
 
+/** The outlines of everything an arrow can end at (spec 0023 FR-4); a grid has the one of a frame. */
+export type OutlineRules = Record<NodeKind | "frame" | "column" | "row", OutlineSpec>;
+
 export interface LayoutRules extends RouteRules {
+  outlines: OutlineRules;
   frame: FrameRules;
   grid: GridRules;
 }
@@ -82,12 +86,24 @@ function gridRules(guide: DesignGuide): GridRules {
   };
 }
 
+function outlineRules({ shapes }: DesignGuide): OutlineRules {
+  return {
+    class: shapes.class.outline,
+    individual: shapes.individual.outline,
+    external: shapes.external.outline,
+    frame: shapes.frame.outline,
+    column: barOutline(shapes.grid.column),
+    row: barOutline(shapes.grid.row),
+  };
+}
+
 export function layoutRules(guide: DesignGuide): LayoutRules {
   const f = guide.shapes.frame;
   return {
     lineShape: guide.lines.lineShape,
     laneStep: guide.spacing.laneStep,
     loopGap: guide.spacing.loopGap,
+    outlines: outlineRules(guide),
     frame: {
       padding: f.padding,
       labelPosition: f.label.position,

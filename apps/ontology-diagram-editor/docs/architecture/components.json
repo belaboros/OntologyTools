@@ -41,7 +41,7 @@
     },
     {
       "name": "layout-editing",
-      "responsibility": "Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points, and simple straight or orthogonal routes.",
+      "responsibility": "Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment, end and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points and placed ends, and simple straight or orthogonal routes.",
       "paths": [
         "apps/ontology-diagram-editor/src/layout/**"
       ],
@@ -86,7 +86,7 @@
     },
     {
       "name": "session",
-      "responsibility": "Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes.",
+      "responsibility": "Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including the reset of an arrow's connection points and which shapes and edges a copy takes.",
       "paths": [
         "apps/ontology-diagram-editor/src/session/**"
       ],
@@ -103,7 +103,7 @@
     },
     {
       "name": "diagram-view",
-      "responsibility": "Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
+      "responsibility": "Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, dragging an arrow's ends along the outlines of its shapes, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/diagram/**"
       ],
@@ -146,7 +146,7 @@
     },
     {
       "name": "app-shell",
-      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame and grid controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
+      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame, grid and connection point controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/shell/**"
       ],

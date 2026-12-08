@@ -29,7 +29,7 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
     const { s, ctx } = await atLevel2();
     const before = currentLayout(s);
     expect(before.frames).toContain(P);
-    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, { rules: RULES, frames: ctx }));
+    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, { frames: ctx }));
     expect(currentLayout(moved).nodes[`${NS}LAB_to_DEV`]!.x).toBe(before.nodes[`${NS}LAB_to_DEV`]!.x + 40);
     const undone = undo(moved, options);
     expect(currentLayout(undone)).toBe(before);

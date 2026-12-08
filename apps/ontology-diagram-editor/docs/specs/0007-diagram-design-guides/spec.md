@@ -6,6 +6,8 @@
 - **Last updated:** 2026-12-02
 - **Builds on:** [spec 0001](../0001-ontology-drawing-app/spec.md), [spec 0003](../0003-copy-paste-diagram-into-drawio/spec.md) (draw.io export) and [spec 0006](../0006-draw-containers-from-annotation/spec.md) (frames). Where this spec changes one of their requirements, it says so.
 
+> **Replaced in part (2026-12-08):** [spec 0023](../0023-movable-edge-connection-points/spec.md) replaces the part of FR-6 about where a straight edge ends, for ends that the user placed. All other ends still follow FR-6.
+
 ## Problem
 The diagrams the editor draws look messy: small one-line boxes, colours that carry no meaning, and orthogonal lines with several bends where one straight line would do. The user liked the look of *Variant B* on the research page [Productionization Process Options](../../../../../docs/research/02_ProductionizationProcessAlternatives/Productionization%20Process%20Options.html) (its rules are in the [style note](../../../../../docs/research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md)): pill-shaped individuals with their name and type on two lines, square classes, light fills, straight arrows in the colour of the shape they start from.
 

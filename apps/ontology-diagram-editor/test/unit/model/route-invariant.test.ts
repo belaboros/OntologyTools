@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { edgeKey, isOnBorder, isValidRoute, type Box, type Layout, type Point } from "../../../src/model/index.ts";
 import { moveLabel, moveNode, moveNodes, moveSegment } from "../../../src/layout/index.ts";
-import { RULES } from "../../support/guide.ts";
+import { RULES, routesOf } from "../../support/guide.ts";
 
 const a: Box = { x: 0, y: 0, w: 100, h: 40 };
 const b: Box = { x: 200, y: 200, w: 100, h: 40 };
@@ -79,10 +79,10 @@ describe("frames survives every edit (spec 0006, plan risk)", () => {
   };
 
   it.each([
-    ["moveNode", (l: Layout) => moveNode(l, "n", 10, 10, RULES)],
-    ["moveNodes", (l: Layout) => moveNodes(l, ["n", "f"], 10, 10, { rules: RULES })],
-    ["moveNodes of one end", (l: Layout) => moveNodes(l, ["f"], 0, 30, { rules: RULES })],
-    ["moveSegment", (l: Layout) => moveSegment(l, key, 1, 10, RULES)],
+    ["moveNode", (l: Layout) => moveNode(l, "n", 10, 10, routesOf(RULES))],
+    ["moveNodes", (l: Layout) => moveNodes(l, ["n", "f"], 10, 10, routesOf(RULES))],
+    ["moveNodes of one end", (l: Layout) => moveNodes(l, ["f"], 0, 30, routesOf(RULES))],
+    ["moveSegment", (l: Layout) => moveSegment(l, key, 1, 10, routesOf(RULES))],
     ["moveLabel", (l: Layout) => moveLabel(l, key, 5, 5)],
   ])("%s", (_name, edit) => {
     const after = edit(layout);

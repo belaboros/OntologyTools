@@ -19,7 +19,7 @@ import {
   type FrameHandle,
 } from "../../../src/layout/index.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { RULES } from "../../support/guide.ts";
+import { RULES, routesOf } from "../../support/guide.ts";
 
 const P = RULES.frame.padding;
 const node = (key: string): DiagramNode => ({ key, kind: "individual", label: key, iri: key, level: 1 });
@@ -88,7 +88,7 @@ describe("minFrameBox", () => {
 
 describe("moving frames (FR-9, AC-9)", () => {
   it("moving a frame moves its descendants only", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10, { rules: RULES, frames: ctx });
+    const after = moveNodes(layout, ["outer"], 30, 10, { frames: ctx });
     for (const k of ["outer", "inner", "m", "n"]) expect(after.nodes[k]).toEqual({ ...layout.nodes[k]!, x: layout.nodes[k]!.x + 30, y: layout.nodes[k]!.y + 10 });
     expect(after.nodes.x).toEqual(layout.nodes.x);
     expect(after.nodes.y).toEqual(layout.nodes.y);
@@ -98,12 +98,12 @@ describe("moving frames (FR-9, AC-9)", () => {
   });
 
   it("without a context only the given keys move (as before)", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10, { rules: RULES });
+    const after = moveNodes(layout, ["outer"], 30, 10, routesOf(RULES));
     expect(after.nodes.m).toEqual(layout.nodes.m);
   });
 
   it("moving a member past the right border grows frame and parent, left/top fixed", () => {
-    const after = moveNodes(layout, ["m"], 400, 0, { rules: RULES, frames: ctx });
+    const after = moveNodes(layout, ["m"], 400, 0, { frames: ctx });
     const m = after.nodes.m!;
     const inner = after.nodes.inner!;
     const outer = after.nodes.outer!;
@@ -116,7 +116,7 @@ describe("moving frames (FR-9, AC-9)", () => {
   });
 
   it("frames never shrink by themselves", () => {
-    const after = moveNodes(layout, ["m"], -2, -5, { rules: RULES, frames: ctx });
+    const after = moveNodes(layout, ["m"], -2, -5, { frames: ctx });
     expect(after.nodes.inner).toEqual({ x: 20, y: 19, w: 200, h: 151 });
     expect(after.nodes.outer).toEqual(layout.nodes.outer);
   });

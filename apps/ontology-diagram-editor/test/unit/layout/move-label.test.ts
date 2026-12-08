@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { edgeKey, type Layout } from "../../../src/model/index.ts";
 import { labelAnchor, labelPosition, moveLabel, moveNode, routeBetween } from "../../../src/layout/index.ts";
-import { RULES } from "../../support/guide.ts";
+import { RULES, routesOf } from "../../support/guide.ts";
 
 const A = "http://x#A";
 const B = "http://x#B";
@@ -26,7 +26,7 @@ describe("labels (FR-13)", () => {
   it("offset kept; label follows when an end node moves", () => {
     const labelled = moveLabel(base, key, 10, -20);
     const before = labelPosition(labelled.edges[key]!);
-    const moved = moveNode(labelled, B, 100, 0, RULES);
+    const moved = moveNode(labelled, B, 100, 0, routesOf(RULES));
     expect(moved.edges[key]!.label).toEqual({ dx: 10, dy: -20 });
     const after = labelPosition(moved.edges[key]!);
     expect(after).not.toEqual(before);

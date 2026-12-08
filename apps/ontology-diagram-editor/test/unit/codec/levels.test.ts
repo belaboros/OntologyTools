@@ -9,7 +9,7 @@ import { moveNode } from "../../../src/layout/index.ts";
 import { visibleGraph, type Box, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
 import { choicesOf, V5_FRAMES } from "../../support/frames.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 const options = { guide: ORTHOGONAL, measure };
@@ -33,7 +33,7 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y <
 /** An auto-layout of a level, with one node moved so it differs from a fresh auto-layout. */
 async function savedLevel(level: Level, shift = 300): Promise<Layout> {
   const layout = await autoLayout(visibleGraph(graph, level), options);
-  return moveNode(layout, `${NS}PlatformService`, shift, 0, RULES);
+  return moveNode(layout, `${NS}PlatformService`, shift, 0, routesOf(RULES));
 }
 
 describe("readDocument", () => {
@@ -128,8 +128,8 @@ describe("reloadLevel", () => {
 });
 
 /** The text of a file without grids, as the older versions wrote it. */
-const asV1 = (text: string) => text.replace('"version": 5', '"version": 1').replace(/\n {2}"grids": \{\},/, "").replace(/\n {2}"frames": \{\},/, "");
-const asV2 = (text: string) => text.replace('"version": 5', '"version": 2').replace(/\n {2}"grids": \{\},/, "").replace(/\n {6}"made": true,/g, "").replace(/\n {6}"members": \[[^\]]*\],/g, "");
+const asV1 = (text: string) => text.replace('"version": 6', '"version": 1').replace(/\n {2}"grids": \{\},/, "").replace(/\n {2}"frames": \{\},/, "");
+const asV2 = (text: string) => text.replace('"version": 6', '"version": 2').replace(/\n {2}"grids": \{\},/, "").replace(/\n {6}"made": true,/g, "").replace(/\n {6}"members": \[[^\]]*\],/g, "");
 
 describe("files of versions 1 and 2 (spec 0019 FR-11, AC-11)", () => {
   const v5 = graphOf(readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8"));

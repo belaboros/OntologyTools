@@ -5,7 +5,17 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[1000, 400], [1043, 311]]
+      "placed": {
+        "source": {
+          "at": 0.7379,
+          "side": "top"
+        },
+        "target": {
+          "at": 0.5,
+          "side": "bottom"
+        }
+      },
+      "points": [[1053, 400], [1055, 311]]
     },
     "only http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
@@ -25,14 +35,30 @@
         "dx": -63,
         "dy": -28
       },
-      "points": [[472, 401], [740, 582]]
+      "placed": {
+        "source": {
+          "at": 0.6331,
+          "side": "right"
+        },
+        "target": {
+          "at": 0.0084,
+          "side": "left"
+        }
+      },
+      "points": [[472, 318], [740, 466]]
     },
     "value http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#canUse http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[862, 311], [873, 400]]
+      "placed": {
+        "target": {
+          "at": 0.4428,
+          "side": "top"
+        }
+      },
+      "points": [[862, 311], [861, 400]]
     }
   },
   "format": "ontology-diagram-editor/layout",
@@ -137,5 +163,5 @@
       "y": 163
     }
   },
-  "version": 5
+  "version": 6
 }

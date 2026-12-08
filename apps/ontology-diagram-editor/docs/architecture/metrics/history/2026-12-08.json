@@ -1,12 +1,12 @@
 {
   "date": "2026-12-08",
-  "commit": "bb76e53d80a4d6139f418c1e50430456e552f651",
+  "commit": "3c947d4d862cd03af336b2dc4df00f96c1278f73",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 1435,
-    "ccAvg": 2.48,
+    "count": 1526,
+    "ccAvg": 2.52,
     "ccMax": 10,
     "overWarn": []
   },
@@ -17,8 +17,8 @@
       "ce": 0,
       "instability": 0,
       "relationalCohesion": 3.5,
-      "abstractness": 0.74,
-      "distance": 0.26,
+      "abstractness": 0.7,
+      "distance": 0.3,
       "externalDeps": [],
       "modules": 10
     },
@@ -51,14 +51,14 @@
     },
     {
       "name": "layout-editing",
-      "ca": 3,
+      "ca": 4,
       "ce": 2,
-      "instability": 0.4,
-      "relationalCohesion": 3,
-      "abstractness": 0.76,
-      "distance": 0.16,
+      "instability": 0.33,
+      "relationalCohesion": 3.29,
+      "abstractness": 0.73,
+      "distance": 0.06,
       "externalDeps": [],
-      "modules": 13
+      "modules": 17
     },
     {
       "name": "auto-layout",
@@ -87,27 +87,27 @@
     {
       "name": "session",
       "ca": 1,
-      "ce": 3,
-      "instability": 0.75,
+      "ce": 4,
+      "instability": 0.8,
       "relationalCohesion": 3,
       "abstractness": 0.85,
-      "distance": 0.6,
+      "distance": 0.65,
       "externalDeps": [],
-      "modules": 15
+      "modules": 16
     },
     {
       "name": "diagram-view",
       "ca": 1,
       "ce": 3,
       "instability": 0.75,
-      "relationalCohesion": 2.12,
-      "abstractness": 0.68,
-      "distance": 0.43,
+      "relationalCohesion": 2.06,
+      "abstractness": 0.7,
+      "distance": 0.45,
       "externalDeps": [
         "elkjs",
         "preact"
       ],
-      "modules": 17
+      "modules": 18
     },
     {
       "name": "drawio-export",
@@ -138,13 +138,13 @@
       "ca": 0,
       "ce": 6,
       "instability": 1,
-      "relationalCohesion": 1.5,
-      "abstractness": 0.7,
-      "distance": 0.7,
+      "relationalCohesion": 1.47,
+      "abstractness": 0.71,
+      "distance": 0.71,
       "externalDeps": [
         "preact"
       ],
-      "modules": 14
+      "modules": 15
     },
     {
       "name": "api-contract",
@@ -198,12 +198,12 @@
     {
       "from": "layout-editing",
       "to": "diagram-model",
-      "count": 12
+      "count": 16
     },
     {
       "from": "layout-editing",
       "to": "design-guide",
-      "count": 2
+      "count": 3
     },
     {
       "from": "document-codec",
@@ -263,12 +263,17 @@
     {
       "from": "session",
       "to": "document-codec",
-      "count": 9
+      "count": 10
     },
     {
       "from": "session",
       "to": "diagram-model",
       "count": 15
+    },
+    {
+      "from": "session",
+      "to": "layout-editing",
+      "count": 1
     },
     {
       "from": "diagram-view",
@@ -278,12 +283,12 @@
     {
       "from": "diagram-view",
       "to": "layout-editing",
-      "count": 6
+      "count": 7
     },
     {
       "from": "diagram-view",
       "to": "diagram-model",
-      "count": 12
+      "count": 14
     },
     {
       "from": "app-shell",
@@ -298,7 +303,7 @@
     {
       "from": "app-shell",
       "to": "session",
-      "count": 8
+      "count": 9
     },
     {
       "from": "app-shell",
@@ -322,11 +327,6 @@
     }
   ],
   "cycles": [],
-  "violations": [
-    {
-      "kind": "sdp",
-      "detail": "session (I=0.75) -> document-codec (I=0.8)"
-    }
-  ],
+  "violations": [],
   "result": "warn"
 }

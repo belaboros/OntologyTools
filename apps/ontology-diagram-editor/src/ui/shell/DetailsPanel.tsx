@@ -4,8 +4,10 @@
 // An element lists its hasValue restrictions with their level or a hint (spec 0004 FR-10); a
 // selected value edge also shows its property, value, restricted element and level (FR-8). One selected
 // shape also gets the frame and grid controls (spec 0019, spec 0021), and a selected dot lists its links.
+// A selected arrow gets the reset of its connection points (spec 0023).
 import { useState } from "preact/hooks";
 import { levelLabel, selectedNodeKeys, type CrossingPanel, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type FramePanel, type GridPanel, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
+import { ConnectionSection, type ConnectionSectionProps } from "./ConnectionSection.tsx";
 import { CrossingDetails } from "./CrossingDetails.tsx";
 import { GridSection, type GridCommands } from "./GridSection.tsx";
 import { FrameSection, type FrameCommands } from "./FrameSection.tsx";
@@ -20,6 +22,8 @@ export interface DetailsPanelProps {
   grid?: (GridCommands & { panel: GridPanel }) | undefined;
   /** The links of the selected dot. */
   crossing?: CrossingPanel | undefined;
+  /** The connection points of the selected arrow (spec 0023). */
+  connection?: ConnectionSectionProps | undefined;
 }
 
 const literalText = (l: Literal) => (l.language ? `"${l.value}"@${l.language}` : `"${l.value}"`);
@@ -202,7 +206,7 @@ function SelectionList({ graph, keys }: { graph: DiagramGraph; keys: string[] })
   );
 }
 
-export function DetailsPanel({ graph, selection, onSelect, frame, grid, crossing }: DetailsPanelProps) {
+export function DetailsPanel({ graph, selection, onSelect, frame, grid, crossing, connection }: DetailsPanelProps) {
   const nodes = selectedNodeKeys(selection);
   const key = detailsKey(graph, selection);
   const edge = selection?.kind === "edge" ? graph.edges.find((e) => e.key === selection.key) : undefined;
@@ -217,6 +221,7 @@ export function DetailsPanel({ graph, selection, onSelect, frame, grid, crossing
       {body}
       {frame ? <FrameSection {...frame} /> : null}
       {grid ? <GridSection {...grid} /> : null}
+      {connection ? <ConnectionSection {...connection} /> : null}
     </aside>
   );
 }

@@ -27,7 +27,7 @@ function withoutMembers(tree: FrameTree, pending: ReadonlySet<string>): FrameTre
 
 function moveTo(layout: Layout, key: string, spot: Box, ctx: FrameContext): Layout {
   const box = layout.nodes[key]!;
-  const moved = moveNodes(layout, [key], spot.x - box.x, spot.y - box.y, { rules: ctx.rules, frames: ctx });
+  const moved = moveNodes(layout, [key], spot.x - box.x, spot.y - box.y, { frames: ctx });
   return growFrames(moved, ctx, ancestorsOf(ctx.tree, key));
 }
 

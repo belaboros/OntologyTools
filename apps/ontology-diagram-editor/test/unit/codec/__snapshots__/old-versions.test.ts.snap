@@ -1,0 +1,413 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v1 with the routes of the other line shape, opened in orthogonal: routes as before 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[475,50],[475,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[475,300],[475,175],[75,175],[75,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v1 with the routes of the other line shape, opened in straight: routes as before 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v1, orthogonal: routes as before, no level unsaved 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v1, straight: routes as before, no level unsaved 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v2 with a frame, which it only knows as a box: routes as before 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,300],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[61,50],[20,120],[70,120],[74,250]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v2 with the routes of the other line shape, opened in orthogonal: routes as before 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[475,50],[475,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[475,300],[475,175],[75,175],[75,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v2 with the routes of the other line shape, opened in straight: routes as before 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v2, orthogonal: routes as before, no level unsaved 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v2, straight: routes as before, no level unsaved 1`] = `
+[
+  "assertion :F :hosts :m {"points":[[75,350],[75,500]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v3 with the routes of the other line shape, opened in orthogonal: routes as before 1`] = `
+[
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[475,50],[475,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[475,300],[475,175],[75,175],[75,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v3 with the routes of the other line shape, opened in straight: routes as before 1`] = `
+[
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v3, orthogonal: routes as before, no level unsaved 1`] = `
+[
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[975,50],[975,325],[1175,325],[1175,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[975,50],[975,325],[1375,325],[1375,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[975,50],[975,325],[1575,325],[1575,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[975,50],[975,325],[1775,325],[1775,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,325],[975,325],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[475,300],[475,175],[975,175],[975,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1175,650],[1175,775],[975,775],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1325,650],[1325,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1575,650],[1575,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1775,650],[1775,775],[1275,775],[1275,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v3, straight: routes as before, no level unsaved 1`] = `
+[
+  "assertion :W :consistsOf :c1 {"points":[[975,50],[975,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :c2 {"points":[[983,50],[1167,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r1 {"points":[[992,50],[1358,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r2 {"points":[[1000,50],[1550,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :W :consistsOf :r3 {"points":[[1008,50],[1742,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[496,50],[954,600]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[517,300],[933,50]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+  "type :c1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[975,650],[975,900]],"label":{"dx":0,"dy":-10}}",
+  "type :c2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :C {"points":[[1158,650],[992,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1367,650],[1283,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1550,650],[1300,900]],"label":{"dx":0,"dy":-10}}",
+  "type :r3 http://www.w3.org/1999/02/22-rdf-syntax-ns#type :R {"points":[[1733,650],[1317,900]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v4 with the routes of the other line shape, opened in orthogonal: routes as before 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,44],[982,44]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[475,50],[475,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,325],[900,325]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[475,300],[475,175],[75,175],[75,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v4 with the routes of the other line shape, opened in straight: routes as before 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,45],[982,160]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,312],[900,252]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v4, orthogonal: routes as before, no level unsaved 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,44],[982,44]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,325],[900,325]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v4, straight: routes as before, no level unsaved 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,45],[982,160]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,312],[900,252]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v5 with the routes of the other line shape, opened in orthogonal: routes as before 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,57],[1118,57],[1118,63]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[475,50],[475,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,325],[900,325]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[475,300],[475,175],[75,175],[75,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v5 with the routes of the other line shape, opened in straight: routes as before 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,46],[1007,173]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,312],[900,252]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v5, orthogonal: routes as before, no level unsaved 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[475,50],[475,57],[1118,57],[1118,63]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[410,50],[410,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,325],[900,325]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[140,310],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;
+
+exports[`layout files of versions 1 to 5 (spec 0023 AC-14) > v5, straight: routes as before, no level unsaved 1`] = `
+[
+  "assertion :p1 :hosts :p2 {"points":[[150,40],[270,40],[270,33],[400,33]]}",
+  "assertion :p1 :via :F {"points":[[20,50],[20,120],[70,120],[70,300]]}",
+  "assertion :p1 :via :p2 {"points":[[150,12],[400,12]],"label":{"dx":7,"dy":-13}}",
+  "assertion :p2 :hosts :c1 {"points":[[550,46],[1007,173]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p2 :via :p3 {"points":[[420,50],[530,300]]}",
+  "assertion :p3 :hosts :W {"points":[[550,312],[900,252]],"label":{"dx":0,"dy":-10}}",
+  "assertion :p3 :via :p1 {"points":[[400,310],[260,170],[140,50]]}",
+  "assertion :p3 :via :p3 {"points":[[550,340],[600,340],[600,270],[500,270],[500,300]],"label":{"dx":0,"dy":-10}}",
+]
+`;

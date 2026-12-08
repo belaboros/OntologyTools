@@ -1,11 +1,11 @@
 // What a crossing grid shows inside its frame (spec 0021 FR-3 - FR-5), from back to front: the names of the
 // two classes or, with class shapes, their shapes as headings (spec 0022 FR-1), the columns, the rows (partly transparent, so the columns show behind them) and the dots. The
 // boxes of the bars and headings come from the layout, everything else from the geometry in layout-editing.
-import type { BarKind, DesignGuide } from "../../guide/index.ts";
+import { barOutline, type BarKind, type DesignGuide } from "../../guide/index.ts";
 import { crossingCentre, gridAreas, type FrameContext } from "../../layout/index.ts";
 import type { Box, Crossing, DiagramNode, GridPart, Layout } from "../../model/index.ts";
 import { NodeShape } from "./shapes.tsx";
-import { barAttrs, barOutline, dotAttrs, dotSelectionAttrs, selectionAttrs, textAttrs } from "./style.ts";
+import { barAttrs, dotAttrs, dotSelectionAttrs, selectionAttrs, textAttrs } from "./style.ts";
 import type { CrossingKey } from "./types.ts";
 
 export interface GridShapeProps {

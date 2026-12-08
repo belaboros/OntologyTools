@@ -100,7 +100,7 @@ describe("the first look (FR-4)", () => {
   it("AC-4 a v4 file opens as stored, nothing unsaved", async () => {
     const grey = turn(makeGrid(await openGrid(1)), false);
     const files: LevelFiles = {};
-    for (const level of LEVELS) files[level] = layoutText(await visit(grey, level), level).replace('"version": 5', '"version": 4');
+    for (const level of LEVELS) files[level] = layoutText(await visit(grey, level), level).replace('"version": 6', '"version": 4');
     expect(files[1]).toContain('"version": 4');
     const s = await visit(await openSession({ path: "x", text: gridTtl(), files }, options), 2, 3, 4, 1);
     expect(shapes(s)).toEqual([false, false, false, false]);

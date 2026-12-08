@@ -731,16 +731,21 @@ export const EXCEPTED: Scenario[] = [
   },
   {
     id: "E2",
-    title: "dragging a selected edge's end to another shape changes nothing (X-2)",
+    title: "dropping a selected edge's end on another shape keeps both shapes connected and moves only that end (X-2, spec 0023)",
     run: async (h) => {
       const key = edgeKey("A", "ab", "B");
-      const points = (await h.geo()).edges[key]!.points;
+      const before = await h.geo();
+      const { points } = before.edges[key]!;
       await h.page.locator(`g.edge[data-key="${key}"] text.edge-label`).click();
       await expect(h.page.locator("g.edge.selected")).toHaveCount(1);
-      const before = await h.snapshot();
       const end = points.at(-1)!;
       await h.drag(await h.screen(end[0], end[1]), await h.centre("C"));
-      expect(await h.snapshot()).toBe(before);
+      const after = await h.geo();
+      const b = after.nodes[PNS + "B"]!;
+      expect(after.nodes).toEqual(before.nodes);
+      expect(Object.keys(after.edges)).toEqual(Object.keys(before.edges));
+      for (const other of Object.keys(before.edges).filter((k) => k !== key)) expect(after.edges[other]).toEqual(before.edges[other]);
+      expect(after.edges[key]!.points).toEqual([...points.slice(0, -1), [b.x + b.w, b.y + b.h / 2]]);
     },
   },
   {

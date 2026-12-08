@@ -123,7 +123,7 @@ test("AC-10: adding :level 1 on disk draws and routes the edge, nodes unmoved, '
   await expect(nodeLocator(page, `${H}LAB`)).toBeVisible();
 });
 
-test("AC-15: .ttl sha256 unchanged; layout file format and its current version (5 since spec 0022, ADR-1016)", async ({ page, app, root }) => {
+test("AC-15: .ttl sha256 unchanged; layout file format and its current version (6 since spec 0023, ADR-1018)", async ({ page, app, root }) => {
   const ttl = join(root, FILE);
   const hash = sha256(ttl);
   await openWithCli(page, app, FILE);
@@ -134,6 +134,6 @@ test("AC-15: .ttl sha256 unchanged; layout file format and its current version (
   expect(sha256(ttl)).toBe(hash);
   const layout = JSON.parse(readFileSync(join(root, `${FILE}.L1.json`), "utf8")) as { format: string; version: number; edges: Record<string, unknown> };
   expect(layout.format).toBe("ontology-diagram-editor/layout");
-  expect(layout.version).toBe(5);
+  expect(layout.version).toBe(6);
   expect(Object.keys(layout.edges)).toContain(VALUE_KEY);
 });

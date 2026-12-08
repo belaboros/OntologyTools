@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DesignGuide } from "../../src/guide/index.ts";
 import { loadGuide } from "../../src/guide/load.ts";
-import { layoutRules, type LayoutRules } from "../../src/layout/index.ts";
+import { layoutRules, type LayoutRules, type RouteContext, type RouteRules } from "../../src/layout/index.ts";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -43,3 +43,6 @@ export function measureText(text: string, font: { size: number }): number {
 export const RULES: LayoutRules = layoutRules(ORTHOGONAL);
 /** The layout rules of VARIANT_B (straight lines). */
 export const STRAIGHT: LayoutRules = layoutRules(VARIANT_B);
+
+/** What moving a shape needs, for tests without round corners. */
+export const routesOf = (rules: RouteRules): RouteContext => ({ rules, outlineOf: () => ({ spec: { kind: "rect", cornerRadius: 0 } }) });

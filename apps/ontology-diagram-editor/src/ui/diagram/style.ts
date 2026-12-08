@@ -2,7 +2,7 @@
 // visual value is an SVG presentation attribute computed from the guide, so the component tests can
 // read the drawn colours and an exported SVG looks exactly like the screen (spec 0001 FR-24). The
 // inline <style> keeps only rules without visual values.
-import { edgeLook, strokeOf, type BarSpec, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
+import { barOutline, cornerRadius, edgeLook, strokeOf, type BarSpec, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
 import type { Box, EdgeKind } from "../../model/index.ts";
 
 export const SVG_STYLE = `
@@ -22,12 +22,6 @@ type Attrs = Record<string, string | number | undefined>;
 
 const dashOf = (dash: string) => (dash === "none" ? undefined : dash);
 
-/** Corner radius of an outline on a box: half the height for a pill. */
-export function cornerRadius(outline: OutlineSpec, box: Pick<Box, "h">): number | undefined {
-  if (outline.kind === "pill") return box.h / 2;
-  return outline.cornerRadius || undefined;
-}
-
 /** Outline, fill and stroke of a node or frame box. */
 export function shapeAttrs(spec: { outline: OutlineSpec; fill: string; stroke: StrokeSpec }, box: Box): Attrs {
   return {
@@ -38,9 +32,6 @@ export function shapeAttrs(spec: { outline: OutlineSpec; fill: string; stroke: S
     "stroke-dasharray": dashOf(spec.stroke.dash),
   };
 }
-
-/** A bar of a grid as an outline: a box with the guide's corner radius (spec 0021). */
-export const barOutline = (spec: BarSpec): OutlineSpec => ({ kind: "rect", cornerRadius: spec.cornerRadius });
 
 /** Outline, fill and stroke of a column or row (spec 0021 FR-4). */
 export function barAttrs(spec: BarSpec, box: Box): Attrs {

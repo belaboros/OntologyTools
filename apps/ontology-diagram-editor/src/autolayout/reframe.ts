@@ -2,7 +2,7 @@
 // frames and grids. Boxes change between plain shape, frame and grid in place, shapes move in and out of frames
 // (memberships.ts), former bars and headings go near their old grid, hidden arrows go and returning ones get a new
 // route. Everything else stays.
-import { boxKinds, EMPTY_LAYOUT, treeKinds, type Box, type BoxKind, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point, type VisibleGraph } from "../model/index.ts";
+import { boxKinds, EMPTY_LAYOUT, treeKinds, type Box, type BoxKind, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type PlacedEnd, type Point, type VisibleGraph } from "../model/index.ts";
 import { nodeSize } from "../guide/index.ts";
 import { frameContext, gridSize, layoutRules, minFrameBox, refitRoutes, type FrameContext, type Size } from "../layout/index.ts";
 import { formerBars, type Near } from "./former-bars.ts";
@@ -51,7 +51,9 @@ function inBarOrder(layout: Layout, tree: FrameTree, { released }: FrameChange):
 const sameBox = (a: Box | undefined, b: Box | undefined) => a === b || (a && b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h);
 const samePoints = (a: readonly Point[], b: readonly Point[]) => a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
 const sameLabel = (a: EdgeRoute, b: EdgeRoute) => a.label?.dx === b.label?.dx && a.label?.dy === b.label?.dy;
-const sameRoute = (a: EdgeRoute | undefined, b: EdgeRoute | undefined) => a === b || (a && b && samePoints(a.points, b.points) && sameLabel(a, b));
+const sameEnd = (a: PlacedEnd | undefined, b: PlacedEnd | undefined) => a?.side === b?.side && a?.at === b?.at;
+const samePlaced = (a: EdgeRoute, b: EdgeRoute) => sameEnd(a.placed?.source, b.placed?.source) && sameEnd(a.placed?.target, b.placed?.target);
+const sameRoute = (a: EdgeRoute | undefined, b: EdgeRoute | undefined) => a === b || (a && b && samePoints(a.points, b.points) && sameLabel(a, b) && samePlaced(a, b));
 
 function sameEntries<T>(a: Record<string, T>, b: Record<string, T>, same: (x: T | undefined, y: T | undefined) => unknown): boolean {
   const keys = Object.keys(a);
@@ -63,15 +65,14 @@ const sameLayout = (a: Layout, b: Layout): boolean =>
 
 /** The layout in line with the frames of `visible`; the same object if nothing differs. */
 export function reframe(layout: Layout, visible: VisibleGraph, change: FrameChange, options: ReframeOptions): Layout {
-  const rules = layoutRules(options.guide);
-  const ctx = frameContext(visible, options.measure, rules);
+  const ctx = frameContext(visible, options.measure, layoutRules(options.guide));
   const drawn = new Set(visible.edges.map((e) => e.key));
   const edges = Object.fromEntries(Object.entries(layout.edges).filter(([key]) => drawn.has(key)));
   const { nodes, converted } = convertedBoxes(layout, visible, ctx, options);
   const boxes: Layout = { nodes, edges };
   // Members of a frame that did not exist before all enter it.
   const joined = visible.frames.frames.flatMap((f) => (converted.has(f.key) ? f.members : []));
-  const moved = applyMemberships(refitRoutes(boxes, converted, rules), ctx, { ...change, entered: [...change.entered, ...joined] });
+  const moved = applyMemberships(refitRoutes(boxes, converted, ctx), ctx, { ...change, entered: [...change.entered, ...joined] });
   const next = placeNew(visible, moved, { guide: options.guide, measure: options.measure, near: inBarOrder(layout, visible.frames, change) });
   return sameLayout(next, layout) ? layout : next;
 }

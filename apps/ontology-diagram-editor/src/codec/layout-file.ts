@@ -1,21 +1,30 @@
-// Layout file format v5 (ADR-1003, ADR-1016): sorted keys at every level, integer coordinates,
+// Layout file format v6 (ADR-1003, ADR-1018): sorted keys at every level, integer coordinates,
 // 2-space indent, points written inline, trailing newline, so an unchanged layout gives identical
 // bytes. `nodes` holds plain shapes, `frames` the box of every frame shown at the level with what
 // the level defines (`made` and its added `members`, one line each; spec 0019 FR-11), and `grids` the same
 // for crossing grids (grid-entries.ts). In memory the boxes are in `Layout.nodes`, `Layout.frames` and
 // `Layout.grids` say what they are, and the choices are a separate `LevelFrames`. Versions 1 (no frames),
-// 2 (frame boxes only, without any choices), 3 (no grids) and 4 (grids with grey text only) still read.
-import type { Box, EdgeRoute, GridChoice, Layout, LevelFrames, Point } from "../model/index.ts";
+// 2 (frame boxes only, without any choices), 3 (no grids), 4 (grids with grey text only) and 5 (no placed
+// ends of arrows) still read.
+import { SIDES, type Box, type EdgeRoute, type GridChoice, type Layout, type LevelFrames, type PlacedEnd, type PlacedEnds, type Point } from "../model/index.ts";
 import { gridJson, toGrid, toGridV4, type GridEntry } from "./grid-entries.ts";
 import { boxJson, entries, int, isInt, isObject, isStringList, toBox, write, type Json, type JsonObject } from "./json.ts";
 
 export const LAYOUT_FORMAT = "ontology-diagram-editor/layout";
-export const LAYOUT_VERSION = 5;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5];
+export const LAYOUT_VERSION = 6;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6];
+
+function placedJson({ source, target }: PlacedEnds): JsonObject {
+  const json: JsonObject = {};
+  if (source) json.source = { side: source.side, at: source.at };
+  if (target) json.target = { side: target.side, at: target.at };
+  return json;
+}
 
 function routeJson(route: EdgeRoute): Json {
   const json: JsonObject = { points: route.points.map(([x, y]) => [int(x), int(y)]) };
   if (route.label) json.label = { dx: int(route.label.dx), dy: int(route.label.dy) };
+  if (route.placed) json.placed = placedJson(route.placed);
   return json;
 }
 
@@ -83,7 +92,7 @@ function frameEntries(json: Record<string, unknown>): Record<string, FrameEntry>
 /** Grids exist since v4, their class shapes since v5. */
 function gridEntries(json: Record<string, unknown>): Record<string, GridEntry> | undefined {
   if (json.version === 4) return entries(json.grids, toGridV4);
-  return json.version === 5 ? entries(json.grids, toGrid) : {};
+  return Number(json.version) >= 5 ? entries(json.grids, toGrid) : {};
 }
 
 function toPoint(value: unknown): Point | undefined {
@@ -103,6 +112,29 @@ function toRoute(value: unknown): EdgeRoute | undefined {
   return route;
 }
 
+function toPlacedEnd(value: unknown): PlacedEnd | undefined {
+  if (!isObject(value)) return undefined;
+  const side = SIDES.find((s) => s === value.side);
+  const { at } = value;
+  return side && typeof at === "number" && at >= 0 && at <= 1 ? { side, at } : undefined;
+}
+
+/** A route with its placed ends, which exist since v6; an invalid one makes the entry invalid. */
+function toRouteWithEnds(value: unknown): EdgeRoute | undefined {
+  const route = toRoute(value);
+  const stored = isObject(value) ? value.placed : undefined;
+  if (!route || stored === undefined) return route;
+  if (!isObject(stored)) return undefined;
+  const placed: PlacedEnds = {};
+  for (const which of ["source", "target"] as const) {
+    if (stored[which] === undefined) continue;
+    const end = toPlacedEnd(stored[which]);
+    if (!end) return undefined;
+    placed[which] = end;
+  }
+  return Object.keys(placed).length ? { ...route, placed } : route;
+}
+
 export function parseLayout(text: string): ParsedLayout {
   let json: unknown;
   try {
@@ -118,7 +150,7 @@ export function parseLayout(text: string): ParsedLayout {
 
 function parseSections(json: Record<string, unknown>): ParsedLayout {
   const nodes = entries(json.nodes, toBox);
-  const edges = entries(json.edges, toRoute);
+  const edges = entries(json.edges, Number(json.version) >= 6 ? toRouteWithEnds : toRoute);
   const frames = frameEntries(json);
   const grids = gridEntries(json);
   if (!nodes || !edges || !frames || !grids) return { ok: false, problem: "The layout file has invalid node, frame, grid or edge entries." };

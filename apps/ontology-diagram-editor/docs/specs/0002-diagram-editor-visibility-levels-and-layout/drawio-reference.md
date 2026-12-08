@@ -80,7 +80,7 @@ Diagram for every scenario unless stated: shapes A, B, C in a row with 100 px ga
 | # | Gesture | draw.io | App | Exception |
 |---|---------|---------|-----|-----------|
 | E1 | rectangle around an edge only | edge selected | nothing selected | X-1 |
-| E2 | drag an edge's end to another shape | re-attaches | nothing | X-2 |
+| E2 | drag an edge's end to another shape | re-attaches | moves the end along the outline of its own shape; both shapes stay connected ([spec 0023](../0023-movable-edge-connection-points/spec.md)) | X-2, replaced by spec 0023 |
 | E3 | Cmd+Arrow / Cmd+Shift+Arrow | resizes | nothing | X-3 |
 | E4 | hover a shape | blue arrows | nothing | X-4 |
 | E5 | double-click shape / canvas / edge | edit text / shape picker / add label | same as a single click | X-5 |

@@ -10,7 +10,7 @@ import { readOntology } from "../../../src/reader/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { c1, gridOf, gridTtl, r1, VIA, W } from "../../support/grids.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
-import { measureText, ORTHOGONAL, RULES, STRAIGHT, VARIANT_B, withGuide } from "../../support/guide.ts";
+import { measureText, ORTHOGONAL, RULES, STRAIGHT, VARIANT_B, withGuide, routesOf } from "../../support/guide.ts";
 
 const A = "http://x#A";
 const B = "http://x#B";
@@ -53,7 +53,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     fireEvent.pointerUp(window, { clientX: 40, clientY: 30, pointerId: 1 });
     expect(onEdit).toHaveBeenCalledTimes(1);
     const result = onEdit.mock.calls[0]![0](layout);
-    expect(result).toEqual(moveNode(layout, A, 30, 20, RULES));
+    expect(result).toEqual(moveNode(layout, A, 30, 20, routesOf(RULES)));
     expect(invalidRoutes(result)).toEqual([]);
   });
 
@@ -80,7 +80,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     const { container, onEdit, onSelect } = setup({ selection: { kind: "nodes", keys: [A, B] } });
     drag(nodeEl(container, A), [10, 10], [50, 30]);
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, [A, B], 40, 20, { rules: RULES }));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, [A, B], 40, 20, routesOf(RULES)));
     expect(onSelect).not.toHaveBeenCalled();
   });
 
@@ -133,7 +133,7 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     expect(handles).toHaveLength(layout.edges[key]!.points.length - 1);
     drag(handles[1]!, [200, 120], [205, 150]); // horizontal segment: only dy counts
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveSegment(layout, key, 1, 30, RULES));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveSegment(layout, key, 1, 30, routesOf(RULES)));
   });
 
   it("label drag moves the label offset", () => {
@@ -153,12 +153,17 @@ describe("gestures (spec 0001 FR-11 – FR-13; spec 0002 FR-13, FR-16, FR-18, FR
     expect(onEdit).not.toHaveBeenCalled();
   });
 
-  it("X-2: the selected edge's end handles keep the edge selected and never drag", () => {
+  it("spec 0023: an end handle dropped on another shape moves only that end; a click keeps the edge selected", () => {
     const { container, onEdit, onSelect } = setup({ selection: { kind: "edge", key } });
     const ends = container.querySelectorAll("circle.end-handle");
     expect(ends).toHaveLength(2);
-    drag(ends[0]!, [0, 20], [300, 220]);
-    expect(onEdit).not.toHaveBeenCalled();
+    drag(ends[0]!, [50, 40], [350, 220]);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    const after = onEdit.mock.calls[0]![0](layout);
+    expect(after.nodes).toEqual(layout.nodes);
+    expect(Object.keys(after.edges)).toEqual([key]);
+    expect(after.edges[key]!.points[0]).toEqual([100, 39]); // the round corner of A nearest to B
+    expect(after.edges[key]!.points.at(-1)).toEqual(layout.edges[key]!.points.at(-1));
     drag(ends[1]!, [300, 220], [300, 220]);
     expect(onSelect).toHaveBeenLastCalledWith({ kind: "edge", key });
   });

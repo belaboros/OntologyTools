@@ -5,7 +5,9 @@ import { cleanup, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiagramView, downloadSvg, exportSvg } from "../../../src/ui/diagram/index.ts";
 import { load } from "../../../src/codec/index.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { endPoint, frameContext, moveEnd } from "../../../src/layout/index.ts";
+import { EMPTY_FRAME_TREE } from "../../../src/model/index.ts";
+import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
 afterEach(cleanup);
 
@@ -35,6 +37,22 @@ describe("Export SVG (FR-24)", () => {
     expect(doc.querySelector("style")!.textContent).toContain(".node text");
     expect(doc.querySelector("g.node rect.node-box")!.getAttribute("fill")).toMatch(/^#/);
     expect(doc.querySelector(".selection-outline")).toBeNull();
+  });
+
+  it("spec 0023 AC-16: placed ends, no handles", async () => {
+    const { graph, layout } = await acme();
+    const { key, source } = graph.edges[0]!;
+    const ctx = frameContext({ ...graph, frames: EMPTY_FRAME_TREE }, (t) => t.length * 7, RULES);
+    const placed = { side: "left", at: 0.25 } as const;
+    const moved = moveEnd(layout, key, "source", placed, ctx);
+    const { points } = moved.edges[key]!;
+    expect(points[0]).toEqual(endPoint(placed, moved.nodes[source]!, ctx.outlineOf(source)));
+    const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={moved} selection={{ kind: "edge", key }} onSelect={() => undefined} onEdit={() => undefined} />);
+    expect(container.querySelectorAll(".end-handle")).toHaveLength(2);
+    const doc = new DOMParser().parseFromString(exportSvg(container.querySelector("svg")!, moved), "image/svg+xml");
+    const route = [...doc.querySelectorAll("g.edge")].find((g) => g.getAttribute("data-key") === key)!.querySelector("path.route")!;
+    expect(route.getAttribute("d")).toBe(`M${points.map(([x, y]) => `${x} ${y}`).join(" L")}`);
+    expect(doc.querySelector(".end-handle, .segment-handle")).toBeNull();
   });
 
   it("sets the viewBox to the content bounds plus a margin and drops the screen transform", async () => {

@@ -9,7 +9,7 @@
 // Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
 import { edgeLook, frameLook, shapeKind, type DesignGuide, type FontSpec, type TextMeasurer } from "../guide/index.ts";
 import { EMPTY_FRAME_TREE, frameTypeLine, headingsOf, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type GridDirection, type Layout, type Level, type Point } from "../model/index.ts";
-import { fitRoute, frameContext, gridAreas, labelPosition, laneOf, layoutRules, routeLength } from "../layout/index.ts";
+import { fitEdge, frameContext, gridAreas, labelPosition, layoutRules, outlinesOf, routeLength } from "../layout/index.ts";
 import { axisCells, barsOf, dotCells, headingDirections, looseHeadings, type Bar, type CopiedGrid } from "./grid.ts";
 import { barStyle, cellValue, edgeLabelStyle, edgeStyle, frameStyle, turnedStyle, vertexStyle, type ExitEntry } from "./styles.ts";
 import { labelText, writeXml, type XmlElement } from "./xml.ts";
@@ -162,14 +162,16 @@ function framesFirst(part: DrawioPart, placed: readonly Placed[]): Placed[] {
   return (part.frames?.frames ?? []).flatMap((f) => (byKey.has(f.key) ? [byKey.get(f.key)!] : []));
 }
 
-/** The edges at class shapes that got another box, with their ends fitted to it. */
-function refitted(inputs: readonly EdgeInput[], loose: ReadonlyMap<string, Box>, layout: Layout, guide: DesignGuide): EdgeInput[] {
+/** The edges at class shapes that got another box and their plain outline, with their ends fitted to it. */
+function refitted(inputs: readonly EdgeInput[], loose: ReadonlyMap<string, Box>, part: DrawioPart, guide: DesignGuide): EdgeInput[] {
+  if (!loose.size) return [...inputs];
   const rules = layoutRules(guide);
-  return inputs.map((input) => {
-    const { edge, route, source, target } = input;
-    if (!loose.has(edge.source) && !loose.has(edge.target)) return input;
-    return { ...input, route: { ...route, points: fitRoute(route.points, source.box, target.box, laneOf(layout, edge.key), rules) } };
-  });
+  const layout: Layout = { ...part.layout, nodes: { ...part.layout.nodes, ...Object.fromEntries(loose) } };
+  const nodes = [...part.nodes];
+  const plain = outlinesOf({ nodes, frames: EMPTY_FRAME_TREE }, rules);
+  const shown = outlinesOf({ nodes, frames: part.frames ?? EMPTY_FRAME_TREE }, rules);
+  const ctx = { rules, outlineOf: (key: string) => (loose.has(key) ? plain(key) : shown(key)) };
+  return inputs.map((input) => (loose.has(input.edge.source) || loose.has(input.edge.target) ? { ...input, route: fitEdge(layout, input.edge.key, ctx) } : input));
 }
 
 /** Edges with a route and both ends placed, in drawing order, with their ids e1, e2, … */
@@ -224,7 +226,7 @@ export function toDrawio(part: DrawioPart, guide: DesignGuide, measure: TextMeas
     const grid = grids.get(key);
     return grid ? insideGrid(grid, part, byKey, guide) : [];
   };
-  const edges = refitted(placeEdges(part, byKey), loose, part.layout, guide);
+  const edges = refitted(placeEdges(part, byKey), loose, part, guide);
   const shift = origin(placed, edges.map((e) => e.route));
   const cells: XmlElement[] = [
     { tag: "mxCell", attrs: [["id", "0"]] },

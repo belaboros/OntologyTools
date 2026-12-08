@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
 - **Last updated:** 2026-12-08
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames per [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added), of [plan 0019](../specs/0019-frames-in-the-layout-files/plan.md) (frames chosen by the user and stored in the layout files, per [ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)), of [plan 0021](../specs/0021-crossing-grid-dual-view/plan.md) (crossing grids per [ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md), layout file format v4 per [ADR-1014](adr/1014-layout-file-format-v4-with-grids.md)), and of [plan 0022](../specs/0022-grid-axes-as-class-shapes/plan.md) (class shapes as headings of a grid per [ADR-1017](adr/1017-headings-as-arranged-members-of-a-grid.md), layout file format v5 per [ADR-1016](adr/1016-layout-file-format-v5-with-class-shapes.md))
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames per [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added), of [plan 0019](../specs/0019-frames-in-the-layout-files/plan.md) (frames chosen by the user and stored in the layout files, per [ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)), of [plan 0021](../specs/0021-crossing-grid-dual-view/plan.md) (crossing grids per [ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md), layout file format v4 per [ADR-1014](adr/1014-layout-file-format-v4-with-grids.md)), of [plan 0022](../specs/0022-grid-axes-as-class-shapes/plan.md) (class shapes as headings of a grid per [ADR-1017](adr/1017-headings-as-arranged-members-of-a-grid.md), layout file format v5 per [ADR-1016](adr/1016-layout-file-format-v5-with-class-shapes.md)), and of [plan 0023](../specs/0023-movable-edge-connection-points/plan.md) (ends of arrows placed by the user per [ADR-1019](adr/1019-placed-ends-fixed-to-the-outline.md), layout file format v6 per [ADR-1018](adr/1018-layout-file-format-v6-with-placed-ends.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -82,14 +82,14 @@ flowchart TB
 | diagram-model | Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with the frames and grids the user chose. | — | `src/model/` |
 | design-guide | Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason; gives the size of a node's box in the guide's look. | diagram-model | `src/guide/` |
 | ontology-reader | Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses and closed lists of classes), its element details and source line ranges, or a parse error with its line. | diagram-model | `src/reader/` |
-| layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
+| layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment, end and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points and placed ends, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
 | auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames and grids as blocks with ELK, or new elements and changed frames and grids around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
 | document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout with the level's frame and grid choices back into layout-file text. | diagram-model, ontology-reader, auto-layout, design-guide | `src/codec/` |
-| session | Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
-| diagram-view | Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing, design-guide | `src/ui/diagram/` |
+| session | Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including the reset of an arrow's connection points and which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
+| diagram-view | Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, dragging an arrow's ends along the outlines of its shapes, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing, design-guide | `src/ui/diagram/` |
 | drawio-export | Turns a set of visible shapes and edges with their layout into draw.io graph-model XML in the design guide's look, frames and grids as containers. | diagram-model, layout-editing, design-guide | `src/drawio/` |
 | source-view | Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements. | diagram-model | `src/ui/source/` |
-| app-shell | Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame and grid controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract, design-guide | `src/ui/shell/` |
+| app-shell | Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame, grid and connection point controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API. | session, diagram-view, drawio-export, source-view, api-contract, design-guide | `src/ui/shell/` |
 | api-contract | Defines the HTTP routes and message types shared by the server and the browser. | design-guide | `src/api/` |
 | server | Loads and checks the design guide at start-up and serves it with the session; serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events. | api-contract, design-guide | `src/server/` |
 
@@ -101,10 +101,10 @@ flowchart LR
     diagram_model["diagram-model<br/>9·0·0"]
     design_guide["design-guide<br/>8·1·0.11"]
     ontology_reader["ontology-reader<br/>1·1·0.5"]
-    layout_editing["layout-editing<br/>3·2·0.4"]
+    layout_editing["layout-editing<br/>4·2·0.33"]
     auto_layout["auto-layout<br/>2·3·0.6"]
     document_codec["document-codec<br/>1·4·0.8"]
-    session["session<br/>1·3·0.75"]
+    session["session<br/>1·4·0.8"]
     diagram_view["diagram-view<br/>1·3·0.75"]
     drawio_export["drawio-export<br/>1·3·0.75"]
     source_view["source-view<br/>1·1·0.5"]
@@ -116,8 +116,8 @@ flowchart LR
     auto_layout -->|5| design_guide
     auto_layout -->|7| layout_editing
     auto_layout -->|8| diagram_model
-    layout_editing -->|12| diagram_model
-    layout_editing -->|2| design_guide
+    layout_editing -->|16| diagram_model
+    layout_editing -->|3| design_guide
     document_codec -->|6| diagram_model
     document_codec -->|3| ontology_reader
     ontology_reader -->|8| diagram_model
@@ -129,14 +129,15 @@ flowchart LR
     server -->|3| design_guide
     server -->|3| api_contract
     session -->|2| auto_layout
-    session -->|9| document_codec
+    session -->|10| document_codec
     session -->|15| diagram_model
+    session -->|1| layout_editing
     diagram_view -->|5| design_guide
-    diagram_view -->|6| layout_editing
-    diagram_view -->|12| diagram_model
+    diagram_view -->|7| layout_editing
+    diagram_view -->|14| diagram_model
     app_shell -->|4| api_contract
     app_shell -->|2| design_guide
-    app_shell -->|8| session
+    app_shell -->|9| session
     app_shell -->|3| diagram_view
     app_shell -->|1| source_view
     source_view -->|1| diagram_model
@@ -171,13 +172,15 @@ sequenceDiagram
     Sh->>Sh: load options { guide, measure } for session, codec and auto-layout; DiagramView guide={guide}; toDrawio(part, guide, measure)
 ```
 
-Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, frame values). With `straight` lines a route's ends follow the box centres and its bend points stay; with `orthogonal` every segment is horizontal or vertical, as before ([ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)).
+Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, outlines, frame and grid values). With `straight` lines a route's ends follow the box centres and its bend points stay; with `orthogonal` every segment is horizontal or vertical, as before ([ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)).
+
+An end that the user placed is the exception: the route stores its side and its fraction along that side (`EdgeRoute.placed`), and the end is always exactly at that point of the drawn outline. `fitEdge` in layout-editing fits the rest of the route around it, and is the only function that other components use to fit a saved or changed route. An arrow without `placed` is fitted as described above ([ADR-1019](adr/1019-placed-ends-fixed-to-the-outline.md)).
 
 ### Frames and grids
 
 The user chooses the frames in the details panel ([spec 0019](../specs/0019-frames-in-the-layout-files/spec.md)): convert a shape to a frame and back, and tick which linked shapes are inside. The ontology has no say in it; a `drawAs` annotation has no effect. The choices (`FrameChoices`) belong to the level where they were made and also hold at every more detailed level. `settleFrames` in diagram-model checks the choices of all levels against the graph, drops what is stale, conflicting or redundant (the less detailed level wins) and reports it ([ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)). `visibleGraph(graph, level, choices)` takes settled choices, builds the frame tree (one parent per node, no cycles, outer frames first) and leaves the links between a frame and its members out of `edges`.
 
-Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (plain shape, frame, grid or bar) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames`. The layout file's `frames` object stores the box together with the choices of that level: `made` and `members` ([ADR-1016](adr/1016-layout-file-format-v5-with-class-shapes.md)).
+Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (plain shape, frame, grid or bar) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames`. The layout file's `frames` object stores the box together with the choices of that level: `made` and `members`. The format is v6, which also stores the placed ends of arrows ([ADR-1018](adr/1018-layout-file-format-v6-with-placed-ends.md)).
 
 A **crossing grid** ([spec 0021](../specs/0021-crossing-grid-dual-view/spec.md)) draws one whole that is split two ways. The user picks a column class and a row class; the parts of the owner in these classes become its **bars**. A grid is a `Frame` with a `grid` part ([ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md)), so moving, nesting, levels and undo work as for frames. It differs in four points:
 - **Members by class.** `settleFrames` also settles grids. A grid claims its parts for its own and every more detailed level (`claims.ts`); a part that is already a frame, a grid, a member or a bar elsewhere stays there. The order follows the closed list (`owl:oneOf`), then the file, until the user changes it.
@@ -192,7 +195,7 @@ A grid shows its two classes as grey text or as **class shapes** ([spec 0022](..
 
 ```mermaid
 flowchart LR
-    files["Layout files v5: made, members, grids per level"] --> codec["document-codec: read choices, kind-aware merge"]
+    files["Layout files v6: made, members, grids per level"] --> codec["document-codec: read choices, kind-aware merge"]
     panel["app-shell: frame and grid controls"] --> session["session: FrameChoices of all levels"]
     codec --> session
     session --> settle["diagram-model: settleFrames(graph, choices)"]
@@ -294,7 +297,7 @@ sequenceDiagram
     V->>V: startGesture: move the selection, or select the shape alone first; a selected frame's handle starts a resize
     loop every pointer move beyond 4 px
         V->>V: snapMove: grid, alignment and equal-spacing guides against the other drawn shapes, a moved frame's members excluded (Alt: off, Shift: one axis)
-        V->>L: moveNodes(layout, selected keys, dx, dy, { rules, frames }): attached routes refitted (fitRoute), members move with their frame, enclosing frames grow; or resizeFrame(…) clamped to members + padding; a local preview; auto-scroll near the edge
+        V->>L: moveNodes(layout, selected keys, dx, dy, { frames }): attached routes refitted (fitEdge), members move with their frame, enclosing frames grow; or resizeFrame(…) clamped to members + padding; a local preview; auto-scroll near the edge
     end
     U->>V: release (Escape cancels instead)
     V->>Sh: onEdit(moveNodes … / resizeFrame …): one edit
@@ -302,6 +305,8 @@ sequenceDiagram
 ```
 
 The frame context (frame tree, each frame's label width and each grid's name widths, measured by the caller in the guide's fonts, and the guide's layout rules) is the only frame knowledge layout-editing gets; it never measures text itself.
+
+The handles at the two ends of a selected arrow start the gesture `end` ([spec 0023](../specs/0023-movable-edge-connection-points/spec.md)). `end-drag.ts` turns the pointer into the nearest point of the outline of the arrow's own shape, with snapping to the middle and the quarter points of a side, and `moveEnd` in layout-editing places the end there. If `moveEnd` refuses a position, the preview and the release keep the last one that worked. "Reset connection points" in the details panel runs `resetConnections` in session, which makes both ends automatic. The drag and the reset are one undo step each.
 
 ### Copy for draw.io
 

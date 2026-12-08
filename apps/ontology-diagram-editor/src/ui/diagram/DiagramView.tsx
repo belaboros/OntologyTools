@@ -46,20 +46,45 @@ export interface DiagramViewProps {
 
 type Start = (target: PressTarget, event: PointerEvent) => void;
 
-/** Ends of the selected edge, where draw.io shows its terminal handles; they keep the edge selected and never drag (spec 0002 X-2). */
-function EndHandles({ edgeKey, route, guide, start }: { edgeKey: string; route: EdgeRoute; guide: DesignGuide; start: Start }) {
+interface EdgeHandlesProps {
+  edgeKey: string;
+  route: EdgeRoute;
+  guide: DesignGuide;
+  scale: number;
+  start: Start;
+}
+
+const END_HANDLE_RADIUS = 5;
+
+/** Handles at both ends of the selected edge, for dragging them along the outline of their shapes (spec 0023 FR-1). Each keeps its element during a drag. */
+function EndHandles({ edgeKey, route, guide, scale, start }: EdgeHandlesProps) {
   const s = guide.canvas.selection;
   return (
     <>
-      {[route.points[0]!, route.points.at(-1)!].map(([x, y]) => (
-        <circle key={`end ${x} ${y}`} class="end-handle" cx={x} cy={y} r="5" fill={s.handleFill} stroke={s.color} stroke-width={SCREEN_HAIRLINE} onPointerDown={(e) => start({ kind: "edge", key: edgeKey }, e)} />
-      ))}
+      {(["source", "target"] as const).map((end) => {
+        const [x, y] = end === "source" ? route.points[0]! : route.points.at(-1)!;
+        return (
+          <circle
+            key={end}
+            class="end-handle"
+            data-end={end}
+            cx={x}
+            cy={y}
+            r={END_HANDLE_RADIUS / scale}
+            fill={s.handleFill}
+            stroke={s.color}
+            stroke-width={SCREEN_HAIRLINE / scale}
+            style={{ cursor: "move" }}
+            onPointerDown={(e) => start({ kind: "end", key: edgeKey, end }, e)}
+          />
+        );
+      })}
     </>
   );
 }
 
 /** Invisible wide strokes over each segment of the selected orthogonal edge, for dragging it sideways. */
-function SegmentHandles({ edgeKey, route, guide, start }: { edgeKey: string; route: EdgeRoute; guide: DesignGuide; start: Start }) {
+function SegmentHandles({ edgeKey, route, guide, start }: EdgeHandlesProps) {
   const handles: JSX.Element[] = [];
   for (let i = 0; i + 1 < route.points.length; i++) {
     const [x1, y1] = route.points[i]!;
@@ -86,7 +111,7 @@ function SegmentHandles({ edgeKey, route, guide, start }: { edgeKey: string; rou
 }
 
 /** Handles of the selected edge: segment handles only for orthogonal lines (idea Q12), end handles always. */
-function EdgeHandles(props: { edgeKey: string; route: EdgeRoute; guide: DesignGuide; start: Start }) {
+function EdgeHandles(props: EdgeHandlesProps) {
   return (
     <g class="overlay handles">
       {props.guide.lines.lineShape === "orthogonal" ? <SegmentHandles {...props} /> : null}
@@ -247,7 +272,7 @@ function Overlays({ layout, selection, gestures, frames, guide, scale }: Content
   const selectedFrames = frames.tree.frames.filter((f) => selection?.kind === "nodes" && selected.has(f.key));
   return (
     <>
-      {edge && route ? <EdgeHandles edgeKey={edge} route={route} guide={guide} start={gestures.start} /> : null}
+      {edge && route ? <EdgeHandles edgeKey={edge} route={route} guide={guide} scale={scale} start={gestures.start} /> : null}
       {selectedFrames.map((f) => (
         <ResizeHandles key={f.key} frameKey={f.key} layout={layout} scale={scale} guide={guide} start={gestures.start} />
       ))}
@@ -325,7 +350,7 @@ export function DiagramView(props: DiagramViewProps) {
     e.preventDefault();
     if (cmd.type === "copy") {
       if (!gestures.dragging()) props.onCopy?.();
-    } else applyKey(cmd, { layout: props.layout, selection, drawn: drawOrder, frames, rules, onEdit: props.onEdit, onSelect });
+    } else applyKey(cmd, { layout: props.layout, selection, drawn: drawOrder, frames, onEdit: props.onEdit, onSelect });
   };
   return (
     <svg class="diagram" ref={setSvg} onWheel={wheel.onWheel} xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" tabindex={0} onKeyDown={onKeyDown} onContextMenu={(e) => e.preventDefault()}>
