@@ -172,7 +172,7 @@
 
 # Nothing is two of these at once
 [] a owl:AllDisjointClasses ;
-    owl:members ( :Team :PlatformResource :PlatformService :Environment :Productionization :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 ) .
+    owl:members ( :Team :PlatformResource :PlatformService :Environment :Productionization :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 :Department ) .
 
 :canUse a owl:ObjectProperty ;
     rdfs:label "can use"@en ;
@@ -537,3 +537,59 @@
         owl:unionOf ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 ) ] ;
     :level 2 ;
     :status :CONFIRMED .
+
+# Statement 0031
+# Closed list: every Department is one of these two kinds, and never both.
+:Department a owl:Class ;
+    rdfs:label "Department"@en ;
+    skos:definition "An organisational unit of ACME that teams belong to. A Department is either a PlatformDepartment or a ProductDepartment. A Department may create Budgets for its teams and/or engineers to use the AcmeAnalyticalPlatform."@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:unionOf ( :PlatformDepartment :ProductDepartment ) ] ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:PlatformDepartment a owl:Class ;
+    rdfs:label "PlatformDepartment"@en ;
+    skos:definition "A kind of Department that PlatformTeams belong to."@en ;
+    rdfs:subClassOf :Department ;
+    owl:disjointWith :ProductDepartment ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:ProductDepartment a owl:Class ;
+    rdfs:label "ProductDepartment"@en ;
+    skos:definition "A kind of Department that ProductTeams belong to."@en ;
+    rdfs:subClassOf :Department ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+# Statement 0032
+:belongsToDepartment a owl:ObjectProperty ;
+    rdfs:label "belongs to"@en ;
+    skos:definition "Relates a Team to the one Department it belongs to."@en ;
+    rdfs:domain :Team ;
+    rdfs:range :Department ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+# Every Team belongs to exactly one Department.
+:Team rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :belongsToDepartment ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Department ] .
+
+# Each kind of Team belongs only to its own kind of Department.
+:PlatformTeam rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :belongsToDepartment ;
+      owl:allValuesFrom :PlatformDepartment ] .
+
+:ProductTeam rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :belongsToDepartment ;
+      owl:allValuesFrom :ProductDepartment ] .
+
+# No Team is both. This follows from the rules above; stated because the reasoner of this repo
+# does not see it while the Department of a Team is not known.
+:PlatformTeam owl:disjointWith :ProductTeam .
