@@ -3,7 +3,7 @@
 // panel would not offer changes nothing.
 import { ancestorsOf, definedAt, linksAt, type FrameTree, type LevelFrames } from "../model/index.ts";
 import type { LoadOptions } from "../codec/index.ts";
-import { belongsToGrid, choose, ownFrames, takenHere } from "./choose.ts";
+import { belongsToGrid, choose, isArranged, ownFrames } from "./choose.ts";
 import { visibleAt, type SessionState } from "./state.ts";
 
 export interface MemberChoice {
@@ -27,7 +27,7 @@ function isChosen(state: SessionState, owner: string, member?: string): boolean 
   return level !== undefined && level <= state.level;
 }
 
-/** FR-1: the shape becomes an empty frame with the same top-left corner. It needs a link at this level, and is no grid or bar. */
+/** FR-1: the shape becomes an empty frame with the same top-left corner. It needs a link at this level, and is no grid, bar or heading. */
 export function convertToFrame(state: SessionState, key: string, options: LoadOptions): SessionState {
   if (!state.graph || isChosen(state, key) || belongsToGrid(state, key)) return state;
   const linked = linksAt(state.graph, state.level).edges.some((e) => e.source !== e.target && (e.source === key || e.target === key));
@@ -44,16 +44,13 @@ export function convertToShape(state: SessionState, key: string, options: LoadOp
   return choose(state, { ...own, made: own.made.filter((k) => k !== key), members }, options);
 }
 
-/** A bar can't be put in a frame; a grid can (spec 0021 FR-12). */
-const isBar = (state: SessionState, key: string) => takenHere(state)?.claims.has(key) ?? false;
-
-/** FR-3: puts a shape in a frame, or takes out one that was put in at this level. */
+/** FR-3: puts a shape in a frame, or takes out one that was put in at this level. A bar or heading can't be put in; a grid can. */
 export function setMember(state: SessionState, { frame, member, inside }: MemberChoice, options: LoadOptions): SessionState {
   const own = ownFrames(state);
   const list = own.members[frame] ?? [];
   const withMembers = (next: string[]): LevelFrames => ({ ...own, members: { ...own.members, [frame]: next } });
   if (!inside) return list.includes(member) ? choose(state, withMembers(list.filter((k) => k !== member)), options) : state;
-  if (isChosen(state, frame, member) || obstacleTo(visibleAt(state).frames, frame, member) || isBar(state, member)) return state;
+  if (isChosen(state, frame, member) || obstacleTo(visibleAt(state).frames, frame, member) || isArranged(state, member)) return state;
   // Settling refuses a missing link or frame; a refused tick changes nothing.
-  return choose(state, withMembers([...list, member]), options, (next) => isChosen(next, frame, member));
+  return choose(state, withMembers([...list, member]), options, { accepts: (next) => isChosen(next, frame, member) });
 }

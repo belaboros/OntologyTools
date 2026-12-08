@@ -1,7 +1,7 @@
 // Spec 0021 FR-1, FR-5, FR-6, FR-9, FR-11 - FR-13: what the panel says about a grid, its bars and its dots.
 import { describe, expect, it } from "vitest";
-import { convertGridToShape, convertToFrame, crossingPanel, gridPanel, moveBar, reloadSession, select, setMember, type SessionState } from "../../../src/session/index.ts";
-import { C, c1, c2, G, gridTtl, individual, R, r1, r2, r3, VIA, W } from "../../support/grids.ts";
+import { convertGridToShape, convertToFrame, crossingPanel, gridPanel, moveBar, reloadSession, select, setClassShapes, setGridClass, setMember, type SessionState } from "../../../src/session/index.ts";
+import { C, c1, c2, G, gridTtl, individual, R, r1, r2, r3, rule, VIA, W } from "../../support/grids.ts";
 import { options, visit } from "./frame-helpers.ts";
 import { makeGrid, openGrid } from "./grid-helpers.ts";
 
@@ -123,5 +123,53 @@ describe("a dot (FR-5)", () => {
     const s = makeGrid(await openGrid(1, FACTS));
     expect(crossingPanel(select(s, { kind: "nodes", keys: [W] }))).toBeUndefined();
     expect(gridPanel(select(s, dot))).toBeUndefined();
+  });
+});
+
+describe("class shapes (spec 0022)", () => {
+  const F = `${G}F`;
+  const IN_F = `${VIA}${individual("F")}:F :hosts :C , :W .\n`;
+  const putIn = (s: SessionState) => setMember(convertToFrame(s, F, options), { frame: F, member: C, inside: true }, options);
+  const shapesOf = (s: SessionState, key = W) => panelOf(s, key)!.classShapes;
+  const off = (s: SessionState) => setClassShapes(s, { owner: W, on: false }, options);
+
+  it("AC-3 the switch says what the grid shows; a shape that is no grid has none", async () => {
+    const s = makeGrid(await openGrid(1));
+    expect([shapesOf(s), shapesOf(off(s))]).toEqual([{ on: true, enabled: true }, { on: false, enabled: true }]);
+    expect(shapesOf(s, c1)).toBeUndefined();
+  });
+
+  it("AC-5 reason", async () => {
+    const no = (reason: string) => ({ on: false, enabled: false, reason });
+    expect(shapesOf(makeGrid(putIn(await openGrid(1, IN_F))))).toEqual(no("C is in the frame F at level 1 (core)."));
+    expect(shapesOf(makeGrid(await visit(putIn(await openGrid(3, IN_F)), 1)))).toEqual(no("C is in the frame F at level 3 (detailed)."));
+    expect(shapesOf(makeGrid(convertToFrame(await openGrid(1, IN_F), C, options)))).toEqual(no("C is a frame at level 1 (core)."));
+    const two = `${individual("V")}${individual("c9", "C")}${individual("r9", "R")}:V :consistsOf :c9 , :r9 .\n`;
+    expect(shapesOf(makeGrid(makeGrid(await openGrid(1, two)), `${G}V`), `${G}V`)).toEqual(no("C is a heading of the grid W at level 1 (core)."));
+  });
+
+  it("no longer in use: the choice is on offer", async () => {
+    const freed = setMember(makeGrid(putIn(await openGrid(1, IN_F))), { frame: F, member: C, inside: false }, options);
+    expect(shapesOf(freed)).toEqual({ on: false, enabled: true });
+  });
+
+  it("AC-10 names the defining level", async () => {
+    const s = await visit(makeGrid(await openGrid(2)), 3);
+    expect(shapesOf(s)).toEqual({ on: true, enabled: false, reason: "Defined at level 2 (basic)." });
+  });
+
+  it("AC-6 names the grid; AC-6 after grey text", async () => {
+    const more = `${cls("D")}${individual("d", "D")}${VIA}${rule("C", "hosts", "r1", "value")}${rule("C", "hosts", "d", "value")}`;
+    const made = makeGrid(await openGrid(2, more));
+    for (const level of [2, 3, 4] as const) expect(panelOf(await visit(made, level), C)!.convert).toEqual({ enabled: false, reason: "A heading of the grid W." });
+    expect(panelOf(off(made), C)!.convert).toEqual({ enabled: true });
+  });
+
+  it("AC-7 hidden links in words", async () => {
+    const s = makeGrid(await openGrid(1, `${VIA}${rule("C", "hosts", "W", "value")}`));
+    const bars = ["c1", "c2", "r1", "r2", "r3"].map((k) => `consists of → ${k}`);
+    expect(panelOf(s, W)!.hiddenLinks).toEqual([...bars, "← hosts value C"]);
+    expect(panelOf(off(s), W)!.hiddenLinks).toEqual(bars);
+    expect(panelOf(setGridClass(s, { owner: W, axis: "columns", class: R }, options), W)!.hiddenLinks).toContain("← hosts value C");
   });
 });

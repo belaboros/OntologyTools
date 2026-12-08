@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { frameContext, moveNodes } from "../../../src/layout/index.ts";
 import { boxKinds } from "../../../src/model/index.ts";
 import { applyEdit, convertGridToShape, convertToFrame, convertToGrid, isUnsaved, layoutText, moveBar, openSession, setGridClass, setMember, showLevel, unsavedLevels, visibleAt, type LevelFiles, type SessionState } from "../../../src/session/index.ts";
-import { C, c1, c2, G, gridOf, gridTtl, individual, R, r1, VIA, W } from "../../support/grids.ts";
+import { C, c1, c2, G, gridOf, gridTtl, individual, R, r1, VIA, W, withShapes } from "../../support/grids.ts";
 import { STRAIGHT } from "../../support/guide.ts";
 import { options, visit } from "./frame-helpers.ts";
 import { bars, box, makeGrid, openGrid } from "./grid-helpers.ts";
@@ -101,7 +101,7 @@ describe("grids and frames", () => {
     const s = await showLevel(await openSession({ path: "x", text, files }, options), 3, options);
     expect(bars(s)![0]).toEqual(["c1", "c2"]);
     expect(conflicts(s)).toEqual([CONFLICT]);
-    expect(s.frames).toEqual({ ...gridOf(2), 3: { made: [P], members: {} } });
+    expect(s.frames).toEqual({ ...withShapes(gridOf(2)), 3: { made: [P], members: {} } });
     expect(isUnsaved(s, 3)).toBe(true);
   });
 });

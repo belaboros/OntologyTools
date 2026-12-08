@@ -4,13 +4,14 @@
 // points as waypoints, labels as child cells at the editor's label position. Copied frames (spec 0006
 // FR-13) are container cells, written first (outer first); a copied member or nested frame is their
 // child with geometry relative to the frame; a member copied without its frame is a plain shape.
-// A copied grid (spec 0021 FR-17) is a container too, directly followed by its class names, bars and dots.
+// A copied grid (spec 0021 FR-17) is a container too, directly followed by its class names or class shapes
+// (spec 0022 FR-14), bars and dots.
 // Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
 import { edgeLook, frameLook, shapeKind, type DesignGuide, type FontSpec, type TextMeasurer } from "../guide/index.ts";
-import { EMPTY_FRAME_TREE, frameTypeLine, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Level, type Point } from "../model/index.ts";
-import { frameContext, gridAreas, labelPosition, layoutRules, routeLength } from "../layout/index.ts";
-import { axisCells, barsOf, dotCells, type Bar, type CopiedGrid } from "./grid.ts";
-import { barStyle, cellValue, edgeLabelStyle, edgeStyle, frameStyle, vertexStyle, type ExitEntry } from "./styles.ts";
+import { EMPTY_FRAME_TREE, frameTypeLine, headingsOf, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type GridDirection, type Layout, type Level, type Point } from "../model/index.ts";
+import { fitRoute, frameContext, gridAreas, labelPosition, laneOf, layoutRules, routeLength } from "../layout/index.ts";
+import { axisCells, barsOf, dotCells, headingDirections, looseHeadings, type Bar, type CopiedGrid } from "./grid.ts";
+import { barStyle, cellValue, edgeLabelStyle, edgeStyle, frameStyle, turnedStyle, vertexStyle, type ExitEntry } from "./styles.ts";
 import { labelText, writeXml, type XmlElement } from "./xml.ts";
 
 export interface DrawioPart {
@@ -38,6 +39,8 @@ interface Placed {
   frame?: true;
   /** A bar whose grid is copied too. */
   bar?: Bar;
+  /** A class shape whose grid is copied too: over its columns or beside its rows. */
+  heading?: GridDirection;
   /** The copied frame or grid this cell is a child of. */
   parent?: Placed;
 }
@@ -80,8 +83,9 @@ function textOf({ node, frame, bar }: Placed, guide: DesignGuide): { lines: stri
   return { lines: nodeLines(node).map(labelText), fonts: guide.shapes[node.kind].text };
 }
 
-function styleOf({ node, box, frame, bar }: Placed, lines: number, guide: DesignGuide): string {
+function styleOf({ node, box, frame, bar, heading }: Placed, lines: number, guide: DesignGuide): string {
   if (bar) return barStyle(guide, bar.kind, box, bar.name);
+  if (heading === "rows") return turnedStyle(guide, node.kind, lines, box.w);
   return frame ? frameStyle(guide, node.kind, box.h) : vertexStyle(guide, node.kind, lines, box.h);
 }
 
@@ -127,11 +131,11 @@ function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]
 }
 
 /** Shapes with a box, in drawing order, with their ids n1, n2, …; copied frames marked, children linked. */
-function placeNodes(part: DrawioPart): Placed[] {
+function placeNodes(part: DrawioPart, loose: ReadonlyMap<string, Box>): Placed[] {
   const frames = new Set(part.frames?.frames.map((f) => f.key) ?? []);
   const placed: Placed[] = [];
   for (const node of part.nodes) {
-    const box = part.layout.nodes[node.key];
+    const box = loose.get(node.key) ?? part.layout.nodes[node.key];
     if (!box) continue;
     const p: Placed = { node, box, id: `n${placed.length + 1}` };
     if (frames.has(node.key)) p.frame = true;
@@ -158,6 +162,16 @@ function framesFirst(part: DrawioPart, placed: readonly Placed[]): Placed[] {
   return (part.frames?.frames ?? []).flatMap((f) => (byKey.has(f.key) ? [byKey.get(f.key)!] : []));
 }
 
+/** The edges at class shapes that got another box, with their ends fitted to it. */
+function refitted(inputs: readonly EdgeInput[], loose: ReadonlyMap<string, Box>, layout: Layout, guide: DesignGuide): EdgeInput[] {
+  const rules = layoutRules(guide);
+  return inputs.map((input) => {
+    const { edge, route, source, target } = input;
+    if (!loose.has(edge.source) && !loose.has(edge.target)) return input;
+    return { ...input, route: { ...route, points: fitRoute(route.points, source.box, target.box, laneOf(layout, edge.key), rules) } };
+  });
+}
+
 /** Edges with a route and both ends placed, in drawing order, with their ids e1, e2, … */
 function placeEdges(part: DrawioPart, byKey: ReadonlyMap<string, Placed>): EdgeInput[] {
   const inputs: EdgeInput[] = [];
@@ -170,7 +184,7 @@ function placeEdges(part: DrawioPart, byKey: ReadonlyMap<string, Placed>): EdgeI
   return inputs;
 }
 
-/** The copied grids by owner; marks their bars. */
+/** The copied grids by owner; marks their bars and headings. */
 function placeGrids(part: DrawioPart, placed: readonly Placed[], guide: DesignGuide, measure: TextMeasurer): Map<string, CopiedGrid> {
   const frames = part.frames ?? EMPTY_FRAME_TREE;
   const context = frameContext({ nodes: [...(part.shown ?? part.nodes)], edges: [], frames }, measure, layoutRules(guide));
@@ -180,37 +194,44 @@ function placeGrids(part: DrawioPart, placed: readonly Placed[], guide: DesignGu
     if (owner) grids.set(key, { id: owner.id, box: owner.box, grid, areas: gridAreas(owner.box, context, key) });
   }
   const bars = new Map([...grids.values()].flatMap((g) => [...barsOf(g)]));
+  const headings = new Map([...grids.values()].flatMap((g) => [...headingDirections(g)]));
   for (const p of placed) {
     const bar = bars.get(p.node.key);
+    const heading = headings.get(p.node.key);
     if (bar) p.bar = bar;
+    if (heading) p.heading = heading;
   }
   return grids;
 }
 
-/** The cells inside a grid from back to front: class names, columns, rows, dots. */
+/** The cells inside a grid from back to front: class names or class shapes, columns, rows, dots. */
 function insideGrid(grid: CopiedGrid, part: DrawioPart, byKey: ReadonlyMap<string, Placed>, guide: DesignGuide): XmlElement[] {
   const label = (key: string) => (part.shown ?? part.nodes).find((n) => n.key === key)?.label ?? key;
-  const bars = [...grid.grid.columns, ...grid.grid.rows].flatMap((key) => byKey.get(key) ?? []);
-  return [...axisCells(grid, label, guide), ...bars.map((p) => vertexCell(p, [0, 0], guide)), ...dotCells(grid, part.layout, guide)];
+  const shapes = [...headingsOf(grid.grid), ...grid.grid.columns, ...grid.grid.rows].flatMap((key) => byKey.get(key) ?? []);
+  return [...axisCells(grid, label, guide), ...shapes.map((p) => vertexCell(p, [0, 0], guide)), ...dotCells(grid, part.layout, guide)];
 }
 
-/** `measure` is needed only for grids: the widths of their names decide where the names stand, as in the editor. */
+/**
+ * `measure` is needed only for grids: the widths of their names decide where the names stand, as in the editor,
+ * and the size of a class shape copied without its grid.
+ */
 export function toDrawio(part: DrawioPart, guide: DesignGuide, measure: TextMeasurer = () => 0): DrawioResult {
-  const placed = placeNodes(part);
+  const loose = looseHeadings(part.frames ?? EMPTY_FRAME_TREE, part.nodes, part.layout, guide, measure);
+  const placed = placeNodes(part, loose);
   const grids = placeGrids(part, placed, guide, measure);
   const byKey = new Map(placed.map((p) => [p.node.key, p]));
   const inside = (key: string) => {
     const grid = grids.get(key);
     return grid ? insideGrid(grid, part, byKey, guide) : [];
   };
-  const edges = placeEdges(part, byKey);
+  const edges = refitted(placeEdges(part, byKey), loose, part.layout, guide);
   const shift = origin(placed, edges.map((e) => e.route));
   const cells: XmlElement[] = [
     { tag: "mxCell", attrs: [["id", "0"]] },
     { tag: "mxCell", attrs: [["id", "1"], ["parent", "0"]] },
     ...framesFirst(part, placed).flatMap((p) => [vertexCell(p, shift, guide), ...inside(p.node.key)]),
     ...edges.flatMap((e) => connectorCells(e, shift, guide)),
-    ...placed.filter((p) => !p.frame && !p.bar).map((p) => vertexCell(p, shift, guide)),
+    ...placed.filter((p) => !p.frame && !p.bar && !p.heading).map((p) => vertexCell(p, shift, guide)),
   ];
   const xml = writeXml({ tag: "mxGraphModel", children: [{ tag: "root", children: cells }] });
   return { xml, shapes: placed.length, edges: edges.length };

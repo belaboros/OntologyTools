@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { levelLayout, readDocument, readFrames, serializeLayout, type LevelFiles } from "../../../src/codec/index.ts";
 import { arrangeBars, frameContext, gridSize, layoutRules } from "../../../src/layout/index.ts";
 import { boxKinds, isValidRoute, visibleGraph, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
-import { C, c1, c2, choiceOf, G, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W } from "../../support/grids.ts";
+import { C, c1, c2, choiceOf, G, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withShapes } from "../../support/grids.ts";
 import { measureText, VARIANT_B } from "../../support/guide.ts";
 
 const options = { guide: VARIANT_B, measure: measureText };
@@ -109,7 +109,7 @@ describe("levels", () => {
     const own = JSON.parse(await gridFile(text, 2)) as { grids: Record<string, Record<string, unknown>>; version: number };
     const { columns: _c, rows: _r, ...inherited } = own.grids[W]!;
     const level3 = JSON.stringify({ ...own, grids: { [W]: inherited } });
-    for (const level2 of ["{ nope", JSON.stringify({ ...own, version: 5 }), undefined]) {
+    for (const level2 of ["{ nope", JSON.stringify({ ...own, version: 6 }), undefined]) {
       const files: LevelFiles = level2 === undefined ? { 3: level3 } : { 2: level2, 3: level3 };
       expect(readFrames(graphOf(text), files).choices).toEqual({});
       expect((await open(text, files, 3)).layout.grids).toBeUndefined();
@@ -126,5 +126,44 @@ describe("levels", () => {
     expect(settled.dropped).toMatchObject([{ owner: W, reason: "conflict" }]);
     const { layout } = await open(text, { 1: file });
     expect([layout.frames, layout.grids, layout.nodes[W]]).toEqual([[W], undefined, own]);
+  });
+});
+
+describe("class shapes (spec 0022 FR-4, FR-12)", () => {
+  const shapes = withShapes(gridOf(1));
+  const all = [C, R, c1, c2, r1, r2, r3];
+
+  /** A file of the grid with class shapes at (100, 100); X is placed when it is opened. */
+  async function shapesFile(text: string): Promise<string> {
+    const bare: Layout = { nodes: { [W]: { x: 100, y: 100, w: 700, h: 500 } }, edges: {}, grids: { [W]: all } };
+    const first = await levelLayout(graphOf(text), 1, { 1: serializeLayout(bare, shapes[1]) }, options);
+    return serializeLayout(first.layout, shapes[1]);
+  }
+
+  it("AC-12 an unchanged file gives the same bytes and reports nothing; the headings are arranged", async () => {
+    const text = gridTtl(OUT);
+    const file = await shapesFile(text);
+    const { layout, report } = await open(text, { 1: file });
+    expect(report).toEqual({ added: 0, removed: 0 });
+    expect(serializeLayout(layout, shapes[1])).toBe(file);
+    expect([layout.grids, layout.nodes[W]]).toEqual([{ [W]: all }, { x: 100, y: 100, w: 700, h: 500 }]);
+    expect(Object.keys((JSON.parse(file) as { nodes: object }).nodes)).toEqual([X]);
+    expectArranged(text, { 1: file }, layout);
+  });
+
+  it("a more detailed level without a file derives the headings; a v4 file keeps its boxes and grey text", async () => {
+    const text = gridTtl(OUT);
+    expect((await open(text, { 1: await shapesFile(text) }, 3)).layout.grids).toEqual({ [W]: all });
+    const v5 = JSON.parse(await gridFile(text)) as { nodes: Record<string, object>; version: number };
+    const { layout, report } = await open(text, { 1: JSON.stringify({ ...v5, version: 4 }) });
+    expect(report).toEqual({ added: 0, removed: 0 });
+    expect(JSON.parse(serializeLayout(layout, gridOf(1)[1]))).toEqual(v5);
+    expect([C, R].map((key) => boxKinds(layout).get(key))).toEqual(["shape", "shape"]);
+  });
+
+  it("the other class is a plain shape near the grid when one disappears", async () => {
+    const text = gridTtl().replace(/:R a owl:Class.*\n/, "").replace(/, :R ;/g, ";");
+    const { layout } = await open(text, { 1: await shapesFile(gridTtl()) });
+    expect([layout.grids, boxKinds(layout).get(C), layout.nodes[C]!.h]).toEqual([undefined, "shape", VARIANT_B.shapes.class.size.height]);
   });
 });

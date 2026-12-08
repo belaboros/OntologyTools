@@ -1,4 +1,4 @@
-import { isValidRoute, parseEdgeKey, type DiagramGraph, type Layout } from "../../../src/model/index.ts";
+import { isValidRoute, parseEdgeKey, type DiagramGraph, type Layout, type LineShape } from "../../../src/model/index.ts";
 import { routeBetween } from "../../../src/layout/index.ts";
 import { RULES } from "../../support/guide.ts";
 
@@ -31,14 +31,14 @@ export function gridLayout(graph: Pick<DiagramGraph, "nodes" | "edges">, columns
 }
 
 /** Keys of edges whose route breaks the invariant. */
-export function invalidRoutes(layout: Layout): string[] {
+export function invalidRoutes(layout: Layout, shape: LineShape = "orthogonal"): string[] {
   return Object.entries(layout.edges)
     .filter(([key, route]) => {
       const parts = parseEdgeKey(key);
       if (!parts) return true;
       const source = layout.nodes[parts.subject];
       const target = layout.nodes[parts.object];
-      return !source || !target || !isValidRoute(route.points, source, target, "orthogonal");
+      return !source || !target || !isValidRoute(route.points, source, target, shape);
     })
     .map(([key]) => key);
 }

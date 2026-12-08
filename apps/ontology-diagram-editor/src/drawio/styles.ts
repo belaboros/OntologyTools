@@ -61,6 +61,9 @@ export function vertexStyle(guide: DesignGuide, kind: NodeKind, lines: number, h
   return `whiteSpace=nowrap;align=center;verticalAlign=middle;${text}${outlineKeys(shape.outline, height)}${strokeKeys(shape.fill, shape.stroke)}`;
 }
 
+/** The row class of a grid (spec 0022 FR-14): a class shape `width` wide whose text reads upwards. */
+export const turnedStyle = (guide: DesignGuide, kind: NodeKind, lines: number, width: number): string => `${vertexStyle(guide, kind, lines, width)}horizontal=0;`;
+
 /** A frame (spec 0006 FR-13): a draw.io container in the guide's frame look for an owner of `kind`, its two label lines at the guide's label position. */
 export function frameStyle(guide: DesignGuide, kind: NodeKind, height: number): string {
   const frame = guide.shapes.frame;

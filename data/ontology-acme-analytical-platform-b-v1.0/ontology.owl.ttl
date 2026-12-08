@@ -194,42 +194,17 @@
     owl:hasValue :AcmeAnalyticalPlatform ;
     rdfs:subClassOf :ProductTeam .
 
+# Statement 0023, from statement 0004
 # Creating, managing and sharing are ways of using the platform. Stated here and not as a second rdfs:domain,
 # because the diagram editor does not draw a property with an unnamed domain.
 [] a owl:Restriction ;
-    owl:onProperty :creates ;
+    owl:onProperty :createsManagesShares ;
     owl:someValuesFrom owl:Thing ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
 
-[] a owl:Restriction ;
-    owl:onProperty :manages ;
-    owl:someValuesFrom owl:Thing ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
-
-[] a owl:Restriction ;
-    owl:onProperty :shares ;
-    owl:someValuesFrom owl:Thing ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
-
-:creates a owl:ObjectProperty ;
-    rdfs:label "creates"@en ;
-    skos:definition "Relates a ProductTeam to a PlatformResource that it creates by using the ACME analytical platform."@en ;
-    rdfs:domain :ProductTeam ;
-    rdfs:range :PlatformResource ;
-    :level 4 ;
-    :status :CONFIRMED .
-
-:manages a owl:ObjectProperty ;
-    rdfs:label "manages"@en ;
-    skos:definition "Relates a ProductTeam to a PlatformResource that it manages by using the ACME analytical platform."@en ;
-    rdfs:domain :ProductTeam ;
-    rdfs:range :PlatformResource ;
-    :level 4 ;
-    :status :CONFIRMED .
-
-:shares a owl:ObjectProperty ;
-    rdfs:label "shares"@en ;
-    skos:definition "Relates a ProductTeam to a PlatformResource that it shares by using the ACME analytical platform."@en ;
+:createsManagesShares a owl:ObjectProperty ;
+    rdfs:label "creates, manages, shares"@en ;
+    skos:definition "Relates a ProductTeam to a PlatformResource that it creates, manages or shares by using the ACME analytical platform."@en ;
     rdfs:domain :ProductTeam ;
     rdfs:range :PlatformResource ;
     :level 4 ;
@@ -306,14 +281,27 @@
 
 # Each PlatformService is owned by exactly one PlatformTeam, and by nothing else.
 # Stated here and not as domain and range of :owns, so that other things can have other owners.
+# Statement 0022: the level on the "only" rule hides its arrow at every level; :serviceOwnedBy draws it at level 4.
 :PlatformService rdfs:subClassOf
     [ a owl:Restriction ;
       owl:onProperty :ownedBy ;
-      owl:allValuesFrom :PlatformTeam ] ,
+      owl:allValuesFrom :PlatformTeam ;
+      :level 4 ] ,
     [ a owl:Restriction ;
       owl:onProperty :ownedBy ;
       owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
       owl:onClass :PlatformTeam ] .
+
+# Statement 0022
+# The ownership of a PlatformService for the diagram at level 4. The rules are on :ownedBy above.
+:serviceOwnedBy a owl:ObjectProperty ;
+    rdfs:label "service owned by"@en ;
+    skos:definition "Relates a PlatformService to the PlatformTeam that owns it."@en ;
+    rdfs:subPropertyOf :ownedBy ;
+    rdfs:domain :PlatformService ;
+    rdfs:range :PlatformTeam ;
+    :level 4 ;
+    :status :CONFIRMED .
 
 # Statement 0012
 # Each PlatformResource is owned by exactly one ProductTeam, and by nothing else.

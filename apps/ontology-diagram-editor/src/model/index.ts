@@ -7,8 +7,8 @@ export {
   gridDefinedAt,
   isEmptyLevel,
   noFrames,
-  settleFrames,
   takenAt,
+  type ClassUse,
   type DroppedFrame,
   type DropReason,
   type FrameChoices,
@@ -16,14 +16,17 @@ export {
   type SettledFrames,
   type Winner,
 } from "./frame-choices.ts";
-export { whyNoBar, type Claim, type NoBar, type Taken } from "./claims.ts";
+export { classInUse, settleFrames, withoutHeadingUses } from "./class-shapes.ts";
+export { usedAs, type Claim, type Heading, type Taken, type Use } from "./claims.ts";
 export {
   directionOf,
   gridClasses,
+  headingsOf,
   partsOf,
   typesOf,
   withAxisClass,
   withAxisOrder,
+  withClassShapes,
   type Crossing,
   type GridAxis,
   type GridChoice,

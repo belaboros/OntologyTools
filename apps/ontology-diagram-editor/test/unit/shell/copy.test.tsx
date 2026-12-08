@@ -5,11 +5,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { serializeLayout } from "../../../src/codec/index.ts";
 import { openSession, select, visibleGraph, type SessionState } from "../../../src/session/index.ts";
 import { App } from "../../../src/ui/shell/index.ts";
 import { copyForDrawio } from "../../../src/ui/shell/copy.ts";
-import { c1, r1, VIA, W } from "../../support/grids.ts";
-import { makeGrid, openGrid } from "../session/grid-helpers.ts";
+import { c1, gridOf, gridTtl, r1, VIA, W, withShapes } from "../../support/grids.ts";
+import { makeGreyGrid, openGrid } from "../session/grid-helpers.ts";
 import { readModel } from "../drawio/helpers.ts";
 import { FakeServer, NS, acme, button, chooseLevel, dragNode, levelSelect, measure, seedLevel, startApp } from "./support.tsx";
 import { ORTHOGONAL } from "../../support/guide.ts";
@@ -57,7 +58,7 @@ describe("copyForDrawio (T8)", () => {
   });
 
   it("AC-17 message (spec 0021): counts the grid and its bars, not the dot; a selected dot is refused", async () => {
-    const s = makeGrid(await openGrid(1, `${VIA}:r1 :via :c1 .\n`));
+    const s = makeGreyGrid(await openGrid(1, `${VIA}:r1 :via :c1 .\n`));
     const clipboard = fakeClipboard();
     const measured = vi.fn((text: string) => text.length * 7);
     expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), ORTHOGONAL, clipboard, measured)).toEqual({ ok: true, notice: "Copied 6 shapes and 0 edges for draw.io" });
@@ -66,6 +67,12 @@ describe("copyForDrawio (T8)", () => {
     const dot = select(s, { kind: "crossing", grid: W, column: c1, row: r1 });
     expect(await copyForDrawio(dot, ORTHOGONAL, clipboard, measured)).toEqual({ ok: false, notice: "A dot cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC-14 message (spec 0022): counts the class shapes of a grid as shapes", async () => {
+    const file = serializeLayout({ nodes: { [W]: { x: 0, y: 0, w: 700, h: 500 } }, edges: {}, grids: { [W]: [] } }, withShapes(gridOf(1))[1]);
+    const s = await openSession({ path: "x.owl.ttl", text: gridTtl(), files: { 1: file } }, { guide: ORTHOGONAL, measure });
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), ORTHOGONAL, fakeClipboard(), measure)).toEqual({ ok: true, notice: "Copied 8 shapes and 0 edges for draw.io" });
   });
 
   it("AC-5: empty level: no write, notice names the level", async () => {

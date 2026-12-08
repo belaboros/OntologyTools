@@ -13,7 +13,20 @@ export const gridTtl = (more = ""): string => readFileSync(path.join(import.meta
 export const VIA = `:via a owl:ObjectProperty ; rdfs:label "via" ; :level 1 .\n:hosts a owl:ObjectProperty ; rdfs:label "hosts" ; :level 1 .\n`;
 export const individual = (name: string, type?: string, level: Level = 1): string => `:${name} a owl:NamedIndividual${type ? ` , :${type}` : ""} ; rdfs:label "${name}" ; :level ${level} .\n`;
 
+/** A rule of a class, drawn as an arrow from it: `some` to a class, `value` to an individual. */
+export const rule = (from: string, property: string, to: string, kind: "some" | "value" = "some"): string =>
+  `:${from} rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :${property} ; ${kind === "some" ? `owl:someValuesFrom :${to}` : `owl:hasValue :${to} ; :level 1`} ] .\n`;
+
 export const choiceOf = (columns: string, rows: string): GridChoice => ({ columns: { class: columns }, rows: { class: rows } });
+
+/** The same choices with class shapes in every grid (spec 0022), or only in the grids of `owners`. */
+export const withShapes = (choices: FrameChoices, owners?: readonly string[]): FrameChoices =>
+  Object.fromEntries(
+    Object.entries(choices).map(([level, own]) => {
+      const grids = Object.entries(own.grids ?? {}).map(([owner, choice]): [string, GridChoice] => [owner, !owners || owners.includes(owner) ? { ...choice, classShapes: true } : choice]);
+      return [level, grids.length ? { ...own, grids: Object.fromEntries(grids) } : own];
+    }),
+  );
 
 /** One grid made at `level`. */
 export const gridOf = (level: Level, owner = W, columns = C, rows = R): FrameChoices => ({ [level]: { made: [], members: {}, grids: { [owner]: choiceOf(columns, rows) } } });

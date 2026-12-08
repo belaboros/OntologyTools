@@ -1,38 +1,38 @@
 {
   "edges": {
+    "only http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#PlatformTeam": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[573, 610], [419, 609]]
+    },
     "only http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
-        "dx": 0,
-        "dy": -10
+        "dx": 115,
+        "dy": -12
       },
-      "points": [[422, 285], [705, 285]]
-    },
-    "only http://analytical.platform.acme.org#PlatformService http://analytical.platform.acme.org#ownedBy http://analytical.platform.acme.org#PlatformTeam": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[1179, 285], [1050, 285]]
+      "points": [[422, 286], [823, 286]]
     },
     "subclass http://analytical.platform.acme.org#PlatformTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[954, 260], [897, 190]]
+      "points": [[362, 584], [628, 213]]
     },
     "subclass http://analytical.platform.acme.org#ProductTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[800, 260], [856, 190]]
+      "points": [[834, 261], [710, 213]]
     },
     "value http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#createdIn http://analytical.platform.acme.org#LAB": {
       "label": {
-        "dx": 0,
-        "dy": -10
+        "dx": -63,
+        "dy": -28
       },
-      "points": [[422, 382], [715, 549]]
+      "points": [[422, 390], [740, 585]]
     },
     "value http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#canUse http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[789, 310], [820, 400]]
+      "points": [[898, 311], [898, 400]]
     }
   },
   "format": "ontology-diagram-editor/layout",
@@ -60,20 +60,23 @@
         "http://analytical.platform.acme.org#AWS",
         "http://analytical.platform.acme.org#DEV",
         "http://analytical.platform.acme.org#Databricks",
+        "http://analytical.platform.acme.org#Environment",
         "http://analytical.platform.acme.org#IDPP",
         "http://analytical.platform.acme.org#LAB",
         "http://analytical.platform.acme.org#PRD",
+        "http://analytical.platform.acme.org#PlatformService",
         "http://analytical.platform.acme.org#PowerBI",
         "http://analytical.platform.acme.org#Snowflake"
       ],
+      "classShapes": true,
       "columns": {
         "class": "http://analytical.platform.acme.org#Environment"
       },
-      "h": 372,
+      "h": 425,
       "rows": {
         "class": "http://analytical.platform.acme.org#PlatformService"
       },
-      "w": 622,
+      "w": 650,
       "x": 573,
       "y": 400
     }
@@ -109,42 +112,30 @@
       "x": 256,
       "y": 182
     },
-    "http://analytical.platform.acme.org#Environment": {
-      "h": 50,
-      "w": 150,
-      "x": 400,
-      "y": 560
-    },
     "http://analytical.platform.acme.org#MLModel": {
       "h": 50,
       "w": 150,
       "x": 96,
       "y": 182
     },
-    "http://analytical.platform.acme.org#PlatformService": {
-      "h": 50,
-      "w": 150,
-      "x": 1179,
-      "y": 260
-    },
     "http://analytical.platform.acme.org#PlatformTeam": {
       "h": 50,
       "w": 150,
-      "x": 900,
-      "y": 260
+      "x": 269,
+      "y": 584
     },
     "http://analytical.platform.acme.org#ProductTeam": {
       "h": 50,
       "w": 150,
-      "x": 705,
-      "y": 260
+      "x": 823,
+      "y": 261
     },
     "http://analytical.platform.acme.org#Team": {
       "h": 50,
       "w": 150,
-      "x": 801,
-      "y": 140
+      "x": 571,
+      "y": 163
     }
   },
-  "version": 4
+  "version": 5
 }

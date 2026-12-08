@@ -53,17 +53,21 @@ export interface NodeShapeProps {
   box: Box;
   selected: boolean;
   guide: DesignGuide;
+  /** Drawn turned by -90° in its box, so it reads from bottom to top: the row class of a grid (spec 0022 FR-1). */
+  turned?: boolean;
   onPointerDown?: (event: PointerEvent) => void;
 }
 
 /** A node (FR-2, FR-4): its outline in the guide's look, its name and (for classes and individuals) a second line. */
-export function NodeShape({ node, box, selected, guide, onPointerDown }: NodeShapeProps) {
+export function NodeShape({ node, box: placed, selected, guide, turned = false, onPointerDown }: NodeShapeProps) {
+  const box = turned ? { ...placed, w: placed.h, h: placed.w } : placed;
+  const transform = turned ? `translate(${placed.x} ${placed.y + placed.h}) rotate(-90)` : `translate(${placed.x} ${placed.y})`;
   const spec = guide.shapes[node.kind];
   const lines = nodeLines(node);
   const fonts = spec.text as readonly FontSpec[];
   const ys = lineYs(fonts.slice(0, lines.length), box.h);
   return (
-    <g class={`node node-${node.kind}${selected ? " selected" : ""}`} data-key={node.key} transform={`translate(${box.x} ${box.y})`} onPointerDown={onPointerDown}>
+    <g class={`node node-${node.kind}${selected ? " selected" : ""}`} data-key={node.key} transform={transform} onPointerDown={onPointerDown}>
       <title>{node.iri}</title>
       <rect class="node-box" width={box.w} height={box.h} {...shapeAttrs(spec, box)} />
       {lines.map((line, i) => (

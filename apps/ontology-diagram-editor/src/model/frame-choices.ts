@@ -1,9 +1,10 @@
 // The user's frame choices (spec 0019, ADR-1013): which frames were made and which members were added
-// at each level. A choice also applies at every more detailed level. `settleFrames` is the one place
+// at each level. A choice also applies at every more detailed level. `settleRound` is the one place
 // with the rules between choices, levels and the ontology: one parent, no cycles, the less detailed
 // level wins, and an entry needs its shapes and a link between them. Crossing grids (spec 0021, ADR-1015)
-// are settled with the frames, because the two can contradict each other in both directions.
-import { claimParts, nothingTaken, type Claim, type Parent, type Taken } from "./claims.ts";
+// are settled with the frames, because the two can contradict each other in both directions. Whether a grid can
+// have class shapes depends on all levels, so `settleFrames` in class-shapes.ts settles in rounds.
+import { claimParts, nothingTaken, type Claim, type Parent, type Taken, type Use } from "./claims.ts";
 import type { Level } from "./graph.ts";
 import type { GridAxis, GridChoice, GridDirection } from "./grids.ts";
 import { linksAt, type GraphPart, type LevelPart } from "./links.ts";
@@ -35,6 +36,14 @@ export interface DroppedFrame {
   grid?: GridChoice;
   reason: DropReason;
   winner?: Winner;
+  /** Set if only the class shapes of the grid were dropped (spec 0022 FR-13): the class and what uses it. */
+  classUse?: ClassUse;
+}
+
+/** A class of a grid that can't be a heading, and what uses it. */
+export interface ClassUse {
+  class: string;
+  use: Use;
 }
 
 /**
@@ -45,6 +54,8 @@ export interface Winner {
   owner: string;
   level: Level;
   direction?: GridDirection;
+  /** With `direction`: the grid has the shape as a heading, not as a column or row. */
+  heading?: true;
 }
 
 export interface SettledFrames {
@@ -178,8 +189,9 @@ function settleGrids(progress: Progress, level: Level, grids: Record<string, Gri
 
 /** Adds the settled grids of a level. All owners first: none of them is a bar of another (ADR-1015). */
 function takeGrids(taken: Taken, level: Level, grids: Record<string, GridChoice>, graph: GraphPart): void {
-  for (const [owner, choice] of Object.entries(grids)) taken.grids.set(owner, { level, choice });
-  claimParts(taken, graph, byRank(grids));
+  const owners = byRank(grids);
+  for (const owner of owners) taken.grids.set(owner, { level, choice: grids[owner]! });
+  claimParts(taken, graph, owners);
 }
 
 function settleLevel(progress: Progress, graph: GraphPart, level: Level, own: LevelFrames): LevelFrames {
@@ -192,13 +204,18 @@ function settleLevel(progress: Progress, graph: GraphPart, level: Level, own: Le
 
 export const isEmptyLevel = ({ made, members, grids = {} }: LevelFrames): boolean => !made.length && !Object.keys(members).length && !Object.keys(grids).length;
 
+/** The result of one round, with everything the kept choices take at level 4. */
+export interface Round extends SettledFrames {
+  taken: Taken;
+}
+
 /**
  * Keeps the choices that are valid, from level 1 to level 4 (in a level: frames by owner, then
  * members by owner and member, then grids in the order they were made), and reports the others. A link
  * visible at a level is visible at every more detailed one, so what is valid at its own level is valid
- * there too.
+ * there too. Class shapes are kept as they are.
  */
-export function settleFrames(graph: GraphPart, choices: FrameChoices): SettledFrames {
+export function settleRound(graph: GraphPart, choices: FrameChoices): Round {
   const progress: Progress = { ...nothingTaken(), dropped: [] };
   const settled: FrameChoices = {};
   for (const level of ALL_LEVELS) {
@@ -206,7 +223,7 @@ export function settleFrames(graph: GraphPart, choices: FrameChoices): SettledFr
     const kept = own && settleLevel(progress, graph, level, own);
     if (kept && !isEmptyLevel(kept)) settled[level] = kept;
   }
-  return { choices: settled, dropped: progress.dropped };
+  return { choices: settled, dropped: progress.dropped, taken: progress };
 }
 
 /** What settled choices make of the shapes, from level 1 up to `level`. */

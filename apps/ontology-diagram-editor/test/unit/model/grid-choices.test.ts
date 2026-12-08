@@ -1,6 +1,6 @@
 // Spec 0021 FR-11, FR-12, FR-16 (ADR-1015): settling grids together with frames, across levels.
 import { describe, expect, it } from "vitest";
-import { gridDefinedAt, settleFrames, takenAt, visibleGraph, whyNoBar, type DroppedFrame, type FrameChoices, type Level } from "../../../src/model/index.ts";
+import { gridDefinedAt, settleFrames, takenAt, usedAs, visibleGraph, type DroppedFrame, type FrameChoices, type Level } from "../../../src/model/index.ts";
 import { C, c1, c2, choiceOf, G, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withGrid } from "../../support/grids.ts";
 import { choicesOf } from "../../support/frames.ts";
 import { readText } from "../reader/helpers.ts";
@@ -125,8 +125,8 @@ describe("AC-12 a grid in a frame, and two grids", () => {
 
   it("says why a part is no bar", () => {
     const taken = takenAt(graph, settle(withGrid(join(choicesOf(1, { [P]: [c2], [r2]: [] }), 2), 2, V)).choices, 2);
-    expect([c1, c2, r1, r2, r3].map((k) => whyNoBar(taken, k, W))).toEqual([{ kind: "bar", grid: V }, { kind: "member", owner: P }, { kind: "bar", grid: V }, { kind: "frame" }, undefined]);
-    expect(whyNoBar(taken, V, W)).toEqual({ kind: "grid" });
+    expect([c1, c2, r1, r2, r3].map((k) => usedAs(taken, k, W))).toEqual([{ kind: "bar", owner: V, level: 2 }, { kind: "member", owner: P, level: 1 }, { kind: "bar", owner: V, level: 2 }, { kind: "frame", level: 1 }, undefined]);
+    expect(usedAs(taken, V, W)).toEqual({ kind: "grid", level: 2 });
   });
 
   it("settling twice changes nothing more", () => {

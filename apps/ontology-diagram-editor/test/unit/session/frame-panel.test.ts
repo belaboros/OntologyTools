@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { convertToFrame, framePanel, openSession, select, setMember, type SessionState } from "../../../src/session/index.ts";
 import { A, B, C, LONE, openAt, options, visit, X, Y } from "./frame-helpers.ts";
-import { makeGrid, openGrid } from "./grid-helpers.ts";
+import { makeGreyGrid, makeGrid, openGrid } from "./grid-helpers.ts";
 import { c1, G, individual, r1, VIA, W } from "../../support/grids.ts";
 
 const panelOf = (s: SessionState, ...keys: string[]) => framePanel(select(s, { kind: "nodes", keys }));
@@ -86,5 +86,26 @@ describe("AC-12 reasons for bars and grids (spec 0021 FR-12)", () => {
     const s = convertToFrame(await visit(makeGrid(await openGrid(2, late)), 3), P, options);
     expect(entry(s, P, `${G}c9`)).toMatchObject({ enabled: false, reason: "A column of the grid W from level 4 (technical) on." });
     expect(panelOf(s, `${G}c9`)!.convert).toEqual({ enabled: false, reason: "A column of the grid W from level 4 (technical) on." });
+  });
+});
+
+describe("AC-6 reasons for headings (spec 0022 FR-6)", () => {
+  const F = `${G}F`;
+  const GC = `${G}C`;
+  const IN_F = `${VIA}${individual("F")}:F :hosts :C , :W .\n`;
+
+  it("AC-6 names the grid", async () => {
+    const made = convertToFrame(makeGrid(await openGrid(2, IN_F)), F, options);
+    for (const level of [2, 3, 4] as const) {
+      const s = await visit(made, level);
+      expect(panelOf(s, GC)!.convert).toEqual({ enabled: false, reason: "A heading of the grid W." });
+      expect(entry(s, F, GC)).toMatchObject({ inside: false, enabled: false, reason: "A heading of the grid W." });
+    }
+  });
+
+  it("AC-6 after grey text", async () => {
+    const s = convertToFrame(makeGreyGrid(await openGrid(2, IN_F)), F, options);
+    expect(panelOf(s, GC)!.convert).toEqual({ enabled: true });
+    expect(entry(s, F, GC)).toMatchObject({ inside: false, enabled: true });
   });
 });

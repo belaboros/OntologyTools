@@ -31,6 +31,7 @@ export function minimalGuide(): Record<string, unknown> {
       },
       grid: {
         axis: { band: 22, text: font(11) },
+        heading: { paddingY: 6, gap: 8 },
         gap: 16,
         cell: { width: 110, height: 56 },
         name: { paddingX: 12, paddingY: 10 },

@@ -72,6 +72,9 @@ html, body, #app { height: 100%; margin: 0; }
 .details .grid-section ol li { display: flex; gap: 4px; align-items: center; padding: 1px 0; }
 .details .grid-classes { margin: 6px 0; }
 .details .grid-classes label { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px; align-items: center; padding: 2px 0; }
+.details .grid-names { border: 0; margin: 8px 0; padding: 0; }
+.details .grid-names legend { font-size: 12px; font-weight: 600; padding: 0 0 2px; }
+.details .grid-names label { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
 .details .grid-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .details .crossing-links { margin: 8px 0; }
 .details .crossing-links li, .details .grid-dots li { padding: 2px 0; }

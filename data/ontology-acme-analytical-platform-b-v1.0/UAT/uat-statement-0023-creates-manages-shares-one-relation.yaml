@@ -1,0 +1,13 @@
+# UAT set for statement 0023 (one relation for creates, manages and shares), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Asked at teacher level 4, the level of :createsManagesShares.
+
+- id: S1-doing-it-is-using-the-platform
+  kind: statement
+  input: A Team that creates, manages or shares something uses the AcmeAnalyticalPlatform and is a ProductTeam.
+  level: 4
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:t a :Team", "_:t :createsManagesShares _:x"]
+      claim: ["_:t :uses :AcmeAnalyticalPlatform", "_:t a :ProductTeam", "_:x a :PlatformResource"]
+  requiredIris: [":createsManagesShares", ":uses", ":ProductTeam"]

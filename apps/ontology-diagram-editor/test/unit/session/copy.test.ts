@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { serializeLayout } from "../../../src/codec/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { applyEdit, convertToFrame, currentLayout, partToCopy, select, setMember, showLevel, visibleAt, visibleGraph, type CopyPart, type SessionState } from "../../../src/session/index.ts";
-import { c1, c2, individual, r1, r2, r3, VIA, W } from "../../support/grids.ts";
+import { C, c1, c2, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withShapes } from "../../support/grids.ts";
 import { options } from "./frame-helpers.ts";
-import { makeGrid, openGrid } from "./grid-helpers.ts";
+import { makeGreyGrid, makeGrid, openGrid } from "./grid-helpers.ts";
 import { NS, measure, opened } from "./helpers.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
@@ -109,7 +110,7 @@ describe("a grid (spec 0021 FR-17)", () => {
   const of = (s: SessionState, ...selected: string[]) => asPart(partToCopy(select(s, { kind: "nodes", keys: selected })));
 
   it("AC-17 a grid takes its bars, with the arrows between them", async () => {
-    const s = makeGrid(await openGrid(1, NEXT));
+    const s = makeGreyGrid(await openGrid(1, NEXT));
     const part = of(s, W);
     expect(keys(part.nodes).sort()).toEqual([W, c1, c2, r1, r2, r3].sort());
     expect(part.edges.map((e) => [e.source, e.target])).toEqual([[c1, c2]]);
@@ -123,6 +124,13 @@ describe("a grid (spec 0021 FR-17)", () => {
   it("a frame alone still leaves its members behind", async () => {
     const s = setMember(convertToFrame(await openGrid(1), W, options), { frame: W, member: c1, inside: true }, options);
     expect(keys(of(s, W).nodes)).toEqual([W]);
+  });
+
+  it("a grid takes its class shapes too (spec 0022 FR-14)", async () => {
+    const file = serializeLayout({ nodes: { [W]: { x: 0, y: 0, w: 700, h: 500 } }, edges: {}, grids: { [W]: [] } }, withShapes(gridOf(1))[1]);
+    const s = await opened(gridTtl(NEXT), file);
+    expect(keys(of(s, W).nodes).sort()).toEqual([C, R, W, c1, c2, r1, r2, r3].sort());
+    expect(keys(of(s, R).nodes)).toEqual([R]);
   });
 
   it("a selected dot is refused", async () => {

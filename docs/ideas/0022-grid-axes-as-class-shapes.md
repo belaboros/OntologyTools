@@ -1,6 +1,6 @@
 # 0022 · Crossing grid: the axis names become the class shapes
 
-- **Status:** specified
+- **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-08
 - **Spec:** [spec 0022](../../apps/ontology-diagram-editor/docs/specs/0022-grid-axes-as-class-shapes/spec.md)
@@ -159,3 +159,55 @@ Context: the grid of the ontology `data/ontology-acme-analytical-platform-b-v1.0
 
 **A:** "Approve"
 **Effect:** Spec 0022 is approved, with the four details as written.
+
+### 2026-12-08 · plan · Q13
+**Asked by:** Claude
+**Q:** [plan · spec change] Spec 0022 contradicts itself in one place. AC-16 says that only tests about grey text or class shapes outside the grid may change. But storing the new choice safely needs layout file version 5 (an older editor would otherwise silently delete the choice), and a few existing tests expect version 4 to be the newest. The test design guides also need the new heading values. May I widen AC-16 to allow these two changes?
+**Options offered:**
+- Widen AC-16 (Recommended): AC-16 also allows changed expectations about the newest file version, and the new values in the test design guides. All other existing tests stay as they are.
+- Keep AC-16, stay on v4: No new file version. An older editor would open such a file, report both classes as new and lose the choice when it saves. I would change the plan and ADR-1016.
+
+**A:** "Widen AC-16 (Recommended)"
+**Effect:** AC-16 of the spec is widened by these two changes. The layout file gets version 5 (ADR-1016).
+
+### 2026-12-08 · plan · Q14
+**Asked by:** Claude
+**Q:** [plan · approval] Do you approve plan 0022 (apps/ontology-diagram-editor/docs/specs/0022-grid-axes-as-class-shapes/plan.md, 11 tasks) with ADR-1016 (file version 5) and ADR-1017 (class shapes are arranged in the grid like its columns and rows)? Details I decided: the switch is two radio buttons, 'Class shapes' and 'Grey text'. Switching to grey text never shrinks the grid. If undo or redo at level 3 would put a class into a frame after level 1 has made it a class shape of a grid, that entry is left out with a message, so level 1 never changes. In ACME B, PlatformTeam moves to the left of the grid, so the 'owned by only' arrow doesn't cross it. You check pictures in T6 and T10.
+**Options offered:**
+- Approve: The plan becomes approved, both ADRs accepted, the idea planned, and the indexes are updated. Next step: /implement 0022 in a fresh session.
+- Not yet: The plan stays a draft and you tell me what to change.
+
+**A:** "Approve"
+**Effect:** Plan 0022 is approved, with the details as written. ADR-1016 and ADR-1017 are accepted, and ADR-1016 supersedes ADR-1014.
+
+### 2026-12-08 · implement · Q15
+**Asked by:** Claude
+**Q:** [implement · T6 picture check] Do the class shapes in the grid look right? (Two pictures: the small example, and ACME B level 1 with its shapes not yet moved.) The strips are 39 px thick (6 px above and below the two text lines) and 8 px away from the columns and rows.
+**Options offered:**
+- Looks right: Keep the design guide values heading.paddingY 6 and heading.gap 8.
+- Thicker strips: paddingY 10: 47 px, close to the 50 px of a normal class box.
+- More distance: gap 16 between the class shapes and the bars, the same as between two bars.
+
+**A:** "Looks right"
+**Effect:** The design guide keeps `heading: { paddingY: 6, gap: 8 }`.
+
+### 2026-12-08 · implement · Q16
+**Asked by:** Claude
+**Q:** [implement · spec change] AC-16 of spec 0022 lists which existing tests may change. The approved plan replaces the internal function whyNoBar with usedAs, and one existing test (model/grid-choices.test.ts, 'says why a part is no bar') calls it by name. I changed that test to the new name and result format; it still checks the same facts, plus the level. May I widen AC-16 to allow tests that call a function the plan replaces?
+**Options offered:**
+- Widen AC-16 (Recommended): AC-16 also allows adapting tests to the renamed function. What they check stays the same.
+- Keep AC-16: I restore the old test and keep whyNoBar as a small wrapper around usedAs, against the plan.
+
+**A:** "Widen AC-16 (Recommended)"
+**Effect:** AC-16 of the spec also allows adapting tests that call a function the plan replaces, if they still check the same facts.
+
+### 2026-12-08 · implement · Q17
+**Asked by:** Claude
+**Q:** [implement · T10 picture check] Do you accept the new ACME B diagrams and the new screenshot baseline? Environment and PlatformService are now headings in the platform's grid at all four levels, PlatformTeam is left of the grid, and nothing overlaps.
+**Options offered:**
+- Accept all: keep the four saved layout files and make the picture the new baseline of the grid screenshot test.
+- Accept baseline only: the look of the grid is right, but shapes at one or more levels should be placed differently.
+- Change the look: something about the headings themselves should change.
+
+**A:** "Accept all"
+**Effect:** The four layout files of ACME B and the new baseline of `grid.spec.ts` stay as shown (AC-2, AC-15).

@@ -1,6 +1,6 @@
 # ADR-1014: Store crossing grids in a `grids` section of layout file format v4, with the bars by name only, and still read v1 to v3
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1016](1016-layout-file-format-v5-with-class-shapes.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-07
 - **Related:** spec 0021 (FR-8, FR-9, FR-11, FR-15, FR-16), plan 0021; [ADR-1015](1015-grids-as-frames-with-arranged-members.md); restates and supersedes [ADR-1012](1012-layout-file-format-v3-with-frame-choices.md)

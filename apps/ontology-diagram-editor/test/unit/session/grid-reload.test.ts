@@ -91,3 +91,20 @@ describe("the grid", () => {
     expect(next.banners).toContainEqual({ kind: "frame-conflict", level: 3, message: "Level 3 (detailed): c9 left the frame P, because level 2 (basic) makes it a column of the grid W" });
   });
 });
+
+describe("spec 0022: headings", () => {
+  it("AC-8 r4 added: the headings span all bars", async () => {
+    const s = await reload(makeGrid(await openGrid(1)), gridTtl(R4));
+    const [first, last, heading] = [box(s, r1), box(s, `${G}r4`), box(s, R)];
+    expect([heading.y, heading.y + heading.h]).toEqual([first.y, last.y + last.h]);
+    expect([box(s, C).x, box(s, C).x + box(s, C).w]).toEqual([box(s, c1).x, box(s, c2).x + box(s, c2).w]);
+    expect(message(s)).toEqual(["Level 1 (core): 1 new, 0 removed"]);
+  });
+
+  it("a class disappears: the other one becomes a plain shape at a free spot", async () => {
+    const s = await reload(makeGrid(await openGrid(1)), gridTtl().replace(/:R a owl:Class.*\n/, "").replaceAll(" , :R ;", " ;"));
+    expect(boxKinds(currentLayout(s)).get(C)).toBe("shape");
+    const b = box(s, C);
+    for (const [key, o] of Object.entries(currentLayout(s).nodes)) if (key !== C) expect(b.x >= o.x + o.w || b.x + b.w <= o.x || b.y >= o.y + o.h || b.y + b.h <= o.y, key).toBe(true);
+  });
+});

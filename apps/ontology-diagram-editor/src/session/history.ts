@@ -1,7 +1,7 @@
 // Undo and redo (spec 0001 FR-14, spec 0002 FR-10, spec 0019 FR-10): every level has its own history.
 // A step holds the level's layout with the frame choices it was made for, so a layout older than a frame
 // change is brought in line; the step of a frame command also puts back the choices and other levels.
-import type { DiagramGraph, Layout } from "../model/index.ts";
+import { withoutHeadingUses, type DiagramGraph, type Layout } from "../model/index.ts";
 import { serializeLayout, type LoadOptions } from "../codec/index.ts";
 import { applyFrames, inLine, withLevelFrames, withRestored } from "./apply-frames.ts";
 import { levelState, type HistoryStep, type LevelState, type SessionState } from "./state.ts";
@@ -37,8 +37,9 @@ function travel(state: SessionState, graph: DiagramGraph, ls: LevelState, step: 
     return { state: withLevel(state, (l) => ({ ...l, layout })), back: here };
   }
   const { own, restored, others } = step.change;
-  const choices = withRestored(withLevelFrames(state.frames, state.level, own), restored);
-  const applied = applyFrames(state, graph, choices, options, { shown: step, others });
+  // A step never changes a less detailed level, which may have made a heading of a shape since then (ADR-1017).
+  const { choices, dropped } = withoutHeadingUses(graph, withRestored(withLevelFrames(state.frames, state.level, own), restored), state.level);
+  const applied = applyFrames(state, graph, choices, options, { target: { shown: step, others }, leftOut: dropped });
   return { state: applied.state, back: { ...here, change: applied.back } };
 }
 

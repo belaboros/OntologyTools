@@ -161,7 +161,7 @@ describe("layouts saved before spec 0007 (FR-10, AC-11)", () => {
     expect(points.slice(1, -1)).toEqual([[50, 100], [350, 100]]);
     expect(isValidRoute(points, layout.nodes[B]!, layout.nodes[A]!, guide.lines.lineShape)).toBe(true);
     expect(JSON.parse(serializeLayout(layout)).version).toBe(JSON.parse(text).version);
-    expect(JSON.parse(text).version).toBe(4);
+    expect(JSON.parse(text).version).toBe(5);
   });
 });
 

@@ -7,8 +7,8 @@
 // ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
 // Crossing grids are blocks with a fixed size (spec 0021, grid-blocks.ts).
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
-import { EMPTY_FRAME_TREE, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
+import { nodeSize, type DesignGuide, type TextMeasurer } from "../guide/index.ts";
+import { EMPTY_FRAME_TREE, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
 import {
   frameContext,
   growFrames,
@@ -64,17 +64,6 @@ export function elkOptions(guide: DesignGuide): Record<string, string> {
     "elk.edgeLabels.placement": "CENTER",
     "elk.padding": "[top=20,left=20,bottom=20,right=20]",
   };
-}
-
-/**
- * Box size of a node (spec 0007 FR-4): as wide as its widest text line, each measured in its own
- * font, plus the padding on both sides, never narrower than the minimum width; the guide's height.
- */
-export function nodeSize(node: Pick<DiagramNode, "kind" | "label" | "types" | "superclasses">, guide: DesignGuide, measure: TextMeasurer): { w: number; h: number } {
-  const shape = guide.shapes[node.kind];
-  const fonts = shape.text;
-  const widest = Math.max(...nodeLines(node).map((line, i) => measure(line, fonts[Math.min(i, fonts.length - 1)]!)));
-  return { w: Math.max(shape.size.minWidth, Math.ceil(widest + 2 * shape.size.paddingX)), h: shape.size.height };
 }
 
 /** What building the ELK graph and converting its result needs. */

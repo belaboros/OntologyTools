@@ -4,7 +4,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gridTtl, individual, VIA, W } from "../support/grids.ts";
+import { serializeLayout } from "../../src/codec/index.ts";
+import { gridOf, gridTtl, individual, rule, VIA, W, withShapes } from "../support/grids.ts";
 import { expect, nodeLocator, openV5AtLevel2, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
 
 const DRAWIO = "/Applications/draw.io.app/Contents/MacOS/draw.io";
@@ -64,6 +65,7 @@ test("AC-17 renders a copy with a grid", async ({ page, app, root, browserName }
   await openWithCli(page, app, "mine.owl.ttl");
   await nodeLocator(page, W).click();
   await page.getByRole("button", { name: "Convert to grid" }).click();
+  await page.getByRole("radio", { name: "Grey text" }).check();
   await page.getByRole("button", { name: "Auto-layout" }).click();
   await page.locator("rect.background").click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Copy for draw.io" }).click();
@@ -78,4 +80,27 @@ test("AC-17 renders a copy with a grid", async ({ page, app, root, browserName }
   }, readFileSync(output, "utf8"));
   for (const label of ["C", "R", "c1", "c2", "r1", "r2", "r3", "via"]) expect(drawn.texts, label).toContain(label);
   expect(drawn.dots).toBe(1);
+});
+
+// Spec 0022 AC-14: the class shapes of a grid are native shapes in its container, and the row class is turned.
+test("AC-14 renders a copy of a grid with class shapes", async ({ page, app, root, browserName }) => {
+  test.skip(!existsSync(DRAWIO), `draw.io desktop is not installed at ${DRAWIO}`);
+  test.setTimeout(90_000);
+  await useClipboard(page, browserName);
+  const text = gridTtl(`${VIA}:X a owl:Class ; rdfs:label "Outside" ; :level 1 .\n${rule("R", "via", "X")}:r1 :via :c1 .\n`).replace('rdfs:label "C"', 'rdfs:label "ColumnClass"').replace('rdfs:label "R"', 'rdfs:label "RowClass"');
+  writeFileSync(join(root, "mine.owl.ttl"), text);
+  writeFileSync(join(root, "mine.owl.ttl.L1.json"), serializeLayout({ nodes: { [W]: { x: 100, y: 100, w: 600, h: 450 } }, edges: {}, grids: { [W]: [] } }, withShapes(gridOf(1))[1]));
+  await openWithCli(page, app, "mine.owl.ttl");
+  await page.getByRole("button", { name: "Copy for draw.io" }).click();
+  await expect(page.locator(".banner-info")).toHaveText("Copied 9 shapes and 1 edge for draw.io");
+  const input = join(root, "headings.drawio");
+  const output = join(root, "headings.svg");
+  writeFileSync(input, await readClipboard(page));
+  execFileSync(DRAWIO, ["-x", "-f", "svg", "-o", output, input], { timeout: 60_000, stdio: "pipe" });
+  const labels = await page.evaluate((svg) => {
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    return [...doc.querySelectorAll("foreignObject")].map((f) => ({ text: (f.textContent ?? "").trim(), turned: (f.closest("g[transform*='rotate(-90']") ?? null) !== null }));
+  }, readFileSync(output, "utf8"));
+  const turned = (name: string) => labels.filter((l) => l.text.includes(name)).map((l) => l.turned);
+  expect([turned("ColumnClass"), turned("RowClass"), turned("Outside")]).toEqual([[false], [true], [false]]);
 });

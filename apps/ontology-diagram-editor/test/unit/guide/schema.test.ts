@@ -77,6 +77,16 @@ describe("guideSchema", () => {
     expect(issuePaths(g)).toEqual(["shapes.grid"]);
   });
 
+  it("shapes.grid.heading is required and checked (spec 0022 AC-2)", () => {
+    const g = minimalGuide() as { shapes: { grid: { heading?: { paddingY: number; gap: number } } } };
+    g.shapes.grid.heading = { paddingY: -1, gap: 0 };
+    expect(issuePaths(g)).toEqual(["shapes.grid.heading.paddingY"]);
+    g.shapes.grid.heading = { paddingY: 0, gap: -1 };
+    expect(issuePaths(g)).toEqual(["shapes.grid.heading.gap"]);
+    delete g.shapes.grid.heading;
+    expect(issuePaths(g)).toEqual(["shapes.grid.heading"]);
+  });
+
   it("requires version 1", () => {
     expect(issuePaths({ ...minimalGuide(), version: 2 })).toEqual(["version"]);
   });

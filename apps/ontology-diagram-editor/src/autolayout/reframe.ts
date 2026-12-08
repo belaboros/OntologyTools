@@ -1,10 +1,10 @@
 // reframe (spec 0019 FR-1, FR-2, FR-6; spec 0021 FR-1, FR-2; ADR-1013): brings a layout in line with changed
 // frames and grids. Boxes change between plain shape, frame and grid in place, shapes move in and out of frames
-// (memberships.ts), former bars go near their old grid, hidden arrows go and returning ones get a new
+// (memberships.ts), former bars and headings go near their old grid, hidden arrows go and returning ones get a new
 // route. Everything else stays.
 import { boxKinds, EMPTY_LAYOUT, treeKinds, type Box, type BoxKind, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point, type VisibleGraph } from "../model/index.ts";
+import { nodeSize } from "../guide/index.ts";
 import { frameContext, gridSize, layoutRules, minFrameBox, refitRoutes, type FrameContext, type Size } from "../layout/index.ts";
-import { nodeSize } from "./elk.ts";
 import { formerBars, type Near } from "./former-bars.ts";
 import { applyMemberships, type FrameChange } from "./memberships.ts";
 import { placeNew, type PlaceOptions } from "./place-new.ts";
@@ -19,7 +19,7 @@ function newSize(n: DiagramNode, kind: BoxKind, ctx: FrameContext, options: Refr
 
 /**
  * The boxes after the change of kind, and the keys that got another kind at the same top-left corner. What
- * becomes or was a bar has no box here: bars are arranged, and former bars are placed as new.
+ * becomes or was arranged in a grid (a bar or heading) has no box here: it is arranged, or placed as new.
  */
 function convertedBoxes(layout: Layout, visible: VisibleGraph, ctx: FrameContext, options: ReframeOptions): { nodes: Layout["nodes"]; converted: Set<string> } {
   const was = boxKinds(layout);
@@ -41,7 +41,7 @@ function convertedBoxes(layout: Layout, visible: VisibleGraph, ctx: FrameContext
   return { nodes, converted };
 }
 
-/** The former bars, columns first and then rows, as they were in their grid. */
+/** The former bars, columns first and then rows, as they were in their grid, and then the former headings. */
 function inBarOrder(layout: Layout, tree: FrameTree, { released }: FrameChange): Near {
   const near = formerBars(layout, tree);
   const keys = new Set([...released.map((r) => r.member), ...near.keys()]);

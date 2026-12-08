@@ -1,17 +1,17 @@
-// Layout file format v4 (ADR-1003, ADR-1014): sorted keys at every level, integer coordinates,
+// Layout file format v5 (ADR-1003, ADR-1016): sorted keys at every level, integer coordinates,
 // 2-space indent, points written inline, trailing newline, so an unchanged layout gives identical
 // bytes. `nodes` holds plain shapes, `frames` the box of every frame shown at the level with what
 // the level defines (`made` and its added `members`, one line each; spec 0019 FR-11), and `grids` the same
 // for crossing grids (grid-entries.ts). In memory the boxes are in `Layout.nodes`, `Layout.frames` and
 // `Layout.grids` say what they are, and the choices are a separate `LevelFrames`. Versions 1 (no frames),
-// 2 (frame boxes only, without any choices) and 3 (no grids) still read.
+// 2 (frame boxes only, without any choices), 3 (no grids) and 4 (grids with grey text only) still read.
 import type { Box, EdgeRoute, GridChoice, Layout, LevelFrames, Point } from "../model/index.ts";
-import { gridJson, toGrid, type GridEntry } from "./grid-entries.ts";
+import { gridJson, toGrid, toGridV4, type GridEntry } from "./grid-entries.ts";
 import { boxJson, entries, int, isInt, isObject, isStringList, toBox, write, type Json, type JsonObject } from "./json.ts";
 
 export const LAYOUT_FORMAT = "ontology-diagram-editor/layout";
-export const LAYOUT_VERSION = 4;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4];
+export const LAYOUT_VERSION = 5;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5];
 
 function routeJson(route: EdgeRoute): Json {
   const json: JsonObject = { points: route.points.map(([x, y]) => [int(x), int(y)]) };
@@ -28,7 +28,7 @@ function frameJson(box: Box, key: string, frames: LevelFrames | undefined): Json
   return json;
 }
 
-/** The section `grids`; a grid's bars have no other entry. */
+/** The section `grids`; a grid's bars and headings have no other entry. */
 function gridsJson(layout: Layout, levelFrames: LevelFrames | undefined): JsonObject {
   const json: JsonObject = {};
   for (const [key, bars] of Object.entries(layout.grids ?? {})) {
@@ -80,8 +80,11 @@ function frameEntries(json: Record<string, unknown>): Record<string, FrameEntry>
   return entries(json.frames, json.version === 2 ? toFrameBox : toFrame);
 }
 
-/** Only v4 has grids. */
-const gridEntries = (json: Record<string, unknown>): Record<string, GridEntry> | undefined => (json.version === 4 ? entries(json.grids, toGrid) : {});
+/** Grids exist since v4, their class shapes since v5. */
+function gridEntries(json: Record<string, unknown>): Record<string, GridEntry> | undefined {
+  if (json.version === 4) return entries(json.grids, toGridV4);
+  return json.version === 5 ? entries(json.grids, toGrid) : {};
+}
 
 function toPoint(value: unknown): Point | undefined {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(isInt)) return undefined;

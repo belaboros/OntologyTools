@@ -1,9 +1,10 @@
 // What a crossing grid shows inside its frame (spec 0021 FR-3 - FR-5), from back to front: the names of the
-// two classes, the columns, the rows (partly transparent, so the columns show behind them) and the dots. The
-// boxes of the bars come from the layout, everything else from the geometry in layout-editing.
+// two classes or, with class shapes, their shapes as headings (spec 0022 FR-1), the columns, the rows (partly transparent, so the columns show behind them) and the dots. The
+// boxes of the bars and headings come from the layout, everything else from the geometry in layout-editing.
 import type { BarKind, DesignGuide } from "../../guide/index.ts";
 import { crossingCentre, gridAreas, type FrameContext } from "../../layout/index.ts";
 import type { Box, Crossing, DiagramNode, GridPart, Layout } from "../../model/index.ts";
+import { NodeShape } from "./shapes.tsx";
 import { barAttrs, barOutline, dotAttrs, dotSelectionAttrs, selectionAttrs, textAttrs } from "./style.ts";
 import type { CrossingKey } from "./types.ts";
 
@@ -17,6 +18,7 @@ export interface GridShapeProps {
   guide: DesignGuide;
   selected: ReadonlySet<string>;
   selectedDot: CrossingKey | undefined;
+  /** A press on a column, a row or a heading. */
   onBar: (key: string, event: PointerEvent) => void;
   onDot: (dot: CrossingKey, event: PointerEvent) => void;
 }
@@ -34,6 +36,18 @@ function AxisNames({ labels, areas, guide }: { labels: { columns: string; rows: 
       <text class="grid-axis grid-axis-rows" {...left} transform={`rotate(-90 ${left.x} ${left.y})`} {...text}>
         {labels.rows}
       </text>
+    </>
+  );
+}
+
+/** The two classes in the look of their plain shapes; the row class is turned. */
+function Headings({ grid, nodes, layout, guide, selected, onBar }: Pick<GridShapeProps, "grid" | "nodes" | "layout" | "guide" | "selected" | "onBar">) {
+  return (
+    <>
+      {[grid.columnClass, grid.rowClass].map((key) => {
+        const [node, box] = [nodes.get(key), layout.nodes[key]];
+        return node && box ? <NodeShape key={key} node={node} box={box} guide={guide} selected={selected.has(key)} turned={key === grid.rowClass} onPointerDown={(e) => onBar(key, e)} /> : null;
+      })}
     </>
   );
 }
@@ -93,7 +107,11 @@ export function GridShape({ owner, grid, nodes, layout, frames, guide, selected,
   const bars = [...grid.columns.map((key) => ({ key, kind: "column" as const })), ...grid.rows.map((key) => ({ key, kind: "row" as const }))];
   return (
     <g class="grid" data-grid={owner}>
-      <AxisNames labels={{ columns: label(grid.columnClass), rows: label(grid.rowClass) }} areas={areas.axes} guide={guide} />
+      {grid.classShapes ? (
+        <Headings grid={grid} nodes={nodes} layout={layout} guide={guide} selected={selected} onBar={onBar} />
+      ) : (
+        <AxisNames labels={{ columns: label(grid.columnClass), rows: label(grid.rowClass) }} areas={areas.axes} guide={guide} />
+      )}
       {bars.map(({ key, kind }) => {
         const [node, at, name] = [nodes.get(key), layout.nodes[key], areas.names[key]];
         return node && at && name ? <Bar key={key} kind={kind} node={node} box={at} name={name} guide={guide} selected={selected.has(key)} onPointerDown={(e) => onBar(key, e)} /> : null;
