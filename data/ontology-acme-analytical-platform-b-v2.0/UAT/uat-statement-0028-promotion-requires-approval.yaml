@@ -1,0 +1,28 @@
+# UAT set for statement 0028 (each promotion requires an approval), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 2, the level of the promotions, the approvals and :requiresApproval.
+
+- id: S1-lab-to-dev-requires-approval
+  kind: statement
+  input: Every LAB_to_DEV requires exactly one Approval1.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":LAB_to_DEV rdfs:subClassOf (:requiresApproval exactly 1 :Approval1)"]
+  requiredIris: [":LAB_to_DEV", ":requiresApproval", ":Approval1"]
+- id: S2-dev-to-acc-requires-approval
+  kind: statement
+  input: Every DEV_to_ACC requires exactly one Approval2.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":DEV_to_ACC rdfs:subClassOf (:requiresApproval exactly 1 :Approval2)"]
+  requiredIris: [":DEV_to_ACC", ":requiresApproval", ":Approval2"]
+- id: S3-acc-to-prd-requires-approval
+  kind: statement
+  input: Every ACC_to_PRD requires exactly one Approval3.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":ACC_to_PRD rdfs:subClassOf (:requiresApproval exactly 1 :Approval3)"]
+  requiredIris: [":ACC_to_PRD", ":requiresApproval", ":Approval3"]

@@ -1,0 +1,34 @@
+# UAT set for statement 0011 (PlatformTeam), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+
+- id: Q1-what-does-a-platform-team-do
+  kind: question
+  input: What does a PlatformTeam do?
+  level: 1
+  requiredIris: [":PlatformTeam", ":PlatformService"]
+- id: S1-platform-team-is-a-team
+  kind: statement
+  input: A PlatformTeam is a Team.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":PlatformTeam rdfs:subClassOf :Team"]
+  requiredIris: [":PlatformTeam", ":Team"]
+- id: S2-owned-by-exactly-one
+  kind: statement
+  input: Every PlatformService is owned by exactly one PlatformTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":PlatformService rdfs:subClassOf (:ownedBy exactly 1 :PlatformTeam)"]
+  requiredIris: [":PlatformService", ":ownedBy", ":PlatformTeam"]
+- id: S3-owner-is-a-platform-team
+  kind: statement
+  input: Whoever owns a PlatformService is a PlatformTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:s a :PlatformService", "_:x :owns _:s"]
+      claim: ["_:x a :PlatformTeam"]
+  requiredIris: [":PlatformService", ":owns", ":PlatformTeam"]

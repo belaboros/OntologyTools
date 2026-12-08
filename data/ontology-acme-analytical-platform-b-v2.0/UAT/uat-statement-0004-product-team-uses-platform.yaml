@@ -1,0 +1,24 @@
+# UAT set for statement 0004 (A ProductTeam uses the platform for its PlatformResources), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Q1 and Q2 are asked at level 4, because :createsManagesShares is level 4 (statements 0013 and 0023); S1 at level 1.
+# The answers to Q1 and Q2 are judged in the live run only.
+
+- id: Q1-used-for-what
+  kind: question
+  input: What does a ProductTeam use the AcmeAnalyticalPlatform for?
+  level: 4
+  requiredIris: [":ProductTeam", ":AcmeAnalyticalPlatform", ":createsManagesShares", ":PlatformResource"]
+- id: Q2-who-can-share
+  kind: question
+  input: Who can share a PlatformResource?
+  level: 4
+  requiredIris: [":createsManagesShares", ":ProductTeam", ":PlatformResource"]
+- id: S1-team-that-uses-the-platform
+  kind: statement
+  input: A Team that uses the AcmeAnalyticalPlatform is a ProductTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:t a :Team", "_:t :uses :AcmeAnalyticalPlatform"]
+      claim: ["_:t a :ProductTeam"]
+  requiredIris: [":Team", ":ProductTeam", ":uses", ":AcmeAnalyticalPlatform"]

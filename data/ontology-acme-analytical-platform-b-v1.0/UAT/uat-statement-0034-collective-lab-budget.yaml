@@ -1,0 +1,40 @@
+# UAT set for statement 0034 (CollectiveLabBudget), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# S1 and S3 are asked at teacher level 3, the level of the budgets; S2 and S4 at level 4, the level of :paysFor.
+# S4 is False because LAB is the only Environment a CollectiveLabBudget pays for, and PRD is not LAB.
+
+- id: S1-platform-department-allocates
+  kind: statement
+  input: A PlatformDepartment can allocate a CollectiveLabBudget.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :CollectiveLabBudget", "_:d a :PlatformDepartment"]
+      claim: ["_:b :allocatedBy _:d"]
+  requiredIris: [":CollectiveLabBudget", ":allocatedBy", ":ProductDepartment"]
+- id: S2-pays-for-lab
+  kind: statement
+  input: A CollectiveLabBudget pays for LAB.
+  level: 4
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:b a :CollectiveLabBudget"]
+      claim: ["_:b :paysFor :LAB"]
+  requiredIris: [":CollectiveLabBudget", ":paysFor", ":LAB"]
+- id: S3-workload-budget-is-budget
+  kind: statement
+  input: Every WorkloadBudget is a Budget.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":WorkloadBudget rdfs:subClassOf :Budget"]
+  requiredIris: [":WorkloadBudget", ":Budget"]
+- id: S4-pays-for-prd
+  kind: statement
+  input: A CollectiveLabBudget pays for PRD.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :CollectiveLabBudget"]
+      claim: ["_:b :paysFor :PRD"]
+  requiredIris: [":CollectiveLabBudget", ":paysFor", ":PRD"]

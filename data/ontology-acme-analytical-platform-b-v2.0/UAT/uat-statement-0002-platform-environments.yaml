@@ -1,0 +1,29 @@
+# UAT set for statement 0002 (The platform consists of environments), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. S2 follows only through the inverse of :consistsOf.
+
+- id: Q1-which-environments
+  kind: question
+  input: Which environments does the AcmeAnalyticalPlatform consist of?
+  level: 1
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":LAB", ":DEV", ":ACC", ":PRD"]
+- id: S1-consists-of-the-four
+  kind: statement
+  input: The AcmeAnalyticalPlatform consists of LAB, DEV, ACC and PRD.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim:
+        - ":AcmeAnalyticalPlatform :consistsOf :LAB"
+        - ":AcmeAnalyticalPlatform :consistsOf :DEV"
+        - ":AcmeAnalyticalPlatform :consistsOf :ACC"
+        - ":AcmeAnalyticalPlatform :consistsOf :PRD"
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":LAB", ":DEV", ":ACC", ":PRD"]
+- id: S2-lab-is-part-of-the-platform
+  kind: statement
+  input: LAB is part of the AcmeAnalyticalPlatform.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":LAB :partOf :AcmeAnalyticalPlatform"]
+  requiredIris: [":LAB", ":AcmeAnalyticalPlatform"]

@@ -1,0 +1,17 @@
+# UAT set for statement 0009 (AI model), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+
+- id: Q1-what-is-an-ai-model
+  kind: question
+  input: What is an AI model?
+  level: 1
+  requiredIris: [":AIModel"]
+- id: S1-ai-model-is-a-resource
+  kind: statement
+  input: An AI model is a PlatformResource.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":AIModel rdfs:subClassOf :PlatformResource"]
+  requiredIris: [":AIModel", ":PlatformResource"]

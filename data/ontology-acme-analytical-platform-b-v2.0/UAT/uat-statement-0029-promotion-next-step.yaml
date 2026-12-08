@@ -1,0 +1,31 @@
+# UAT set for statement 0029 (the next step of a promotion), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 2, the level of the promotions and :nextStep.
+
+- id: S1-after-lab-to-dev
+  kind: statement
+  input: The next step after a LAB_to_DEV is a DEV_to_ACC.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :LAB_to_DEV", "_:x :nextStep _:y"]
+      claim: ["_:y a :DEV_to_ACC"]
+  requiredIris: [":LAB_to_DEV", ":nextStep", ":DEV_to_ACC"]
+- id: S2-after-dev-to-acc
+  kind: statement
+  input: The next step after a DEV_to_ACC is an ACC_to_PRD.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :DEV_to_ACC", "_:x :nextStep _:y"]
+      claim: ["_:y a :ACC_to_PRD"]
+  requiredIris: [":DEV_to_ACC", ":nextStep", ":ACC_to_PRD"]
+- id: S3-after-acc-to-prd
+  kind: statement
+  input: An ACC_to_PRD can have a next step.
+  level: 2
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :ACC_to_PRD"]
+      claim: ["_:x :nextStep _:y"]
+  requiredIris: [":ACC_to_PRD", ":nextStep"]

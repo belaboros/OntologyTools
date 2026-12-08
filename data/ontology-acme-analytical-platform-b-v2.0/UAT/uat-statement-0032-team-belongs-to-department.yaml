@@ -1,0 +1,30 @@
+# UAT set for statement 0032 (Team belongs to Department), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 3, the level of :belongsToDepartment and the departments.
+
+- id: S1-every-team-exactly-one-department
+  kind: statement
+  input: Every Team belongs to exactly one Department.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Team rdfs:subClassOf (:belongsToDepartment exactly 1 :Department)"]
+  requiredIris: [":Team", ":belongsToDepartment", ":Department"]
+- id: S2-team-in-two-departments
+  kind: statement
+  input: A Team can belong to two different Departments.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :Team", "_:t :belongsToDepartment _:d1", "_:d1 owl:differentFrom _:d2"]
+      claim: ["_:t :belongsToDepartment _:d2"]
+  requiredIris: [":Team", ":belongsToDepartment", ":Department"]
+- id: S3-platform-team-in-product-department
+  kind: statement
+  input: A PlatformTeam can belong to a ProductDepartment.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :PlatformTeam", "_:d a :ProductDepartment"]
+      claim: ["_:t :belongsToDepartment _:d"]
+  requiredIris: [":PlatformTeam", ":belongsToDepartment", ":ProductDepartment"]

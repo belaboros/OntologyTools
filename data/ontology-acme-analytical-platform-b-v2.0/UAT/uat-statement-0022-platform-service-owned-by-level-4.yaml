@@ -1,0 +1,22 @@
+# UAT set for statement 0022 (PlatformService owned by PlatformTeam at level 4), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 4, the level of :serviceOwnedBy.
+
+- id: S1-service-owner-is-an-owner
+  kind: statement
+  input: If Snowflake is "service owned by" a Team, that Team is an owner of Snowflake and a PlatformTeam.
+  level: 4
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: [":Snowflake :serviceOwnedBy _:x"]
+      claim: [":Snowflake :ownedBy _:x", "_:x a :PlatformTeam"]
+  requiredIris: [":serviceOwnedBy", ":ownedBy", ":PlatformTeam"]
+- id: S2-resource-has-no-service-owner
+  kind: statement
+  input: A PlatformResource can be "service owned by" a PlatformTeam.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:r a :PlatformResource", "_:t a :PlatformTeam"]
+      claim: ["_:r :serviceOwnedBy _:t"]
+  requiredIris: [":serviceOwnedBy", ":PlatformResource", ":PlatformTeam"]

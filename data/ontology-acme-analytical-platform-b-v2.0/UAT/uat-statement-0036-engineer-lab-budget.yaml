@@ -1,0 +1,58 @@
+# UAT set for statement 0036 (EngineerLabBudget), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# S2 and S4 are asked at teacher level 4, the level of :paysFor and :hasBudget; the others at level 3.
+# S1 is the user's own UAT. S6 is Unknown because only the definition says that the Department is the Engineer's own.
+
+- id: S1-can-create-in-lab
+  kind: statement
+  input: An Engineer who is a member of a PlatformTeam and got an EngineerLabBudget can create PlatformResources in the LAB environment.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:e a :Engineer", "_:e :memberOf _:t", "_:t a :PlatformTeam", "_:b a :EngineerLabBudget", "_:b :allocatedTo _:e"]
+      claim: ["_:e :canCreateResourcesIn :LAB"]
+  requiredIris: [":Engineer", ":EngineerLabBudget", ":canCreateResourcesIn", ":LAB"]
+- id: S2-pays-for-prd
+  kind: statement
+  input: An EngineerLabBudget pays for PRD.
+  level: 4
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :EngineerLabBudget"]
+      claim: ["_:b :paysFor :PRD"]
+  requiredIris: [":EngineerLabBudget", ":paysFor", ":PRD"]
+- id: S3-two-engineers
+  kind: statement
+  input: One EngineerLabBudget can be allocated to two different Engineers.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :EngineerLabBudget", "_:b :allocatedTo _:e1", "_:e1 owl:differentFrom _:e2"]
+      claim: ["_:b :allocatedTo _:e2"]
+  requiredIris: [":EngineerLabBudget", ":allocatedTo", ":Engineer"]
+- id: S4-every-engineer-has-one
+  kind: statement
+  input: Every Engineer has an EngineerLabBudget.
+  level: 4
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - claim: [":Engineer rdfs:subClassOf (:hasBudget some :EngineerLabBudget)"]
+  requiredIris: [":Engineer", ":hasBudget", ":EngineerLabBudget"]
+- id: S5-platform-team-owns-resource
+  kind: statement
+  input: A PlatformTeam can own a PlatformResource.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:t a :PlatformTeam", "_:r a :PlatformResource"]
+      claim: ["_:r :ownedBy _:t"]
+  requiredIris: [":PlatformTeam", ":PlatformResource", ":ownedBy"]
+- id: S6-budget-from-own-department
+  kind: statement
+  input: The EngineerLabBudget of an Engineer is allocated by the Department the Engineer works in.
+  level: 3
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:b a :EngineerLabBudget", "_:b :allocatedTo _:e", "_:e :worksIn _:d"]
+      claim: ["_:b :allocatedBy _:d"]
+  requiredIris: [":EngineerLabBudget", ":allocatedBy", ":worksIn", ":Department"]

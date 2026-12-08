@@ -218,6 +218,7 @@ Changed on 2026-12-08, after the approval: alternative I (H with `:canUse`), bec
 - `:creates`, `:manages` and `:shares` have only `:ProductTeam` as their domain, so that the diagram draws them. That they are ways of using the platform is stated in separate rules, unlike in the sketch of H; the meaning is the same.
 - Changed by [0013](0013-creates-manages-shares-level-4.md): `:creates`, `:manages` and `:shares` are level 4, and `Q1-used-for-what` and `Q2-who-can-share` are asked at level 4.
 - Partly changed by [0023](0023-creates-manages-shares-one-relation.md): the single relation `:createsManagesShares` replaces `:creates`, `:manages` and `:shares` and their three rules; the two UAT items require it.
+- Partly changed by [0035](0035-engineer.md): whoever uses the platform is a ProductTeam or an Engineer. A Team that uses it is still a ProductTeam.
 
 ## Q&A log
 
