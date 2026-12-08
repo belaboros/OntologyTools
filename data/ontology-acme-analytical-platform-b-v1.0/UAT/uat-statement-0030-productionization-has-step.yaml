@@ -1,0 +1,9 @@
+# UAT set for statement 0030 (the steps of Productionization), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Asked at teacher level 2, the level of :Productionization, its steps and :hasStep.
+
+- id: Q1-steps-of-productionization
+  kind: question
+  input: What are the steps of Productionization?
+  level: 2
+  requiredIris: [":Productionization", ":hasStep", ":LAB_to_DEV", ":DEV_to_ACC", ":ACC_to_PRD", ":Approval1", ":Approval2", ":Approval3"]

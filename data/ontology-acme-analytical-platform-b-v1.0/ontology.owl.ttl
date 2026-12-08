@@ -172,7 +172,7 @@
 
 # Nothing is two of these at once
 [] a owl:AllDisjointClasses ;
-    owl:members ( :Team :PlatformResource :PlatformService :Environment ) .
+    owl:members ( :Team :PlatformResource :PlatformService :Environment :Productionization :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 ) .
 
 :canUse a owl:ObjectProperty ;
     rdfs:label "can use"@en ;
@@ -361,3 +361,179 @@
       owl:onProperty :ownedBy ;
       owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
       owl:onClass :PlatformTeam ] .
+
+# Statement 0024
+:Productionization a owl:Class ;
+    rdfs:label "Productionization"@en ;
+    skos:altLabel "go-live process"@en ;
+    skos:definition "The go-live process. The PlatformResource is reviewed, approved and promoted step-by-step across the environments: LAB, DEV, ACC, PRD"@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# Not every PlatformResource has to be promoted.
+:promotedBy a owl:ObjectProperty ;
+    rdfs:label "promoted by"@en ;
+    skos:definition "Relates a PlatformResource to the Productionization that brings it live."@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range :Productionization ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# Statement 0025
+:LAB_to_DEV a owl:Class ;
+    rdfs:label "LAB → DEV"@en ;
+    skos:definition "Promotion of a PlatformResource from the LAB to the DEV environment."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:DEV_to_ACC a owl:Class ;
+    rdfs:label "DEV → ACC"@en ;
+    skos:definition "Promotion of a PlatformResource from the DEV to the ACC environment."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:ACC_to_PRD a owl:Class ;
+    rdfs:label "ACC → PRD"@en ;
+    skos:definition "Promotion of a PlatformResource from the ACC to the PRD environment."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# Statement 0026
+# Functional: a promotion has one start and one target only, so a DEV_to_ACC to PRD contradicts the rules below.
+# No rdfs:range, so that the diagram draws only the arrows to the environments of each promotion.
+:fromEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "from"@en ;
+    skos:definition "Relates a promotion to the one Environment it starts from."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:toEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "to"@en ;
+    skos:definition "Relates a promotion to the one Environment it leads to."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# The level on each restriction draws it as an arrow.
+:LAB_to_DEV rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :fromEnvironment ;
+      owl:hasValue :LAB ;
+      :level 2 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :toEnvironment ;
+      owl:hasValue :DEV ;
+      :level 2 ] .
+
+:DEV_to_ACC rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :fromEnvironment ;
+      owl:hasValue :DEV ;
+      :level 2 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :toEnvironment ;
+      owl:hasValue :ACC ;
+      :level 2 ] .
+
+:ACC_to_PRD rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :fromEnvironment ;
+      owl:hasValue :ACC ;
+      :level 2 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :toEnvironment ;
+      owl:hasValue :PRD ;
+      :level 2 ] .
+
+# Statement 0027
+:Approval1 a owl:Class ;
+    rdfs:label "Review and WL approval 1"@en ;
+    skos:definition "The review and workload approval validates the business value, architectural fitness, engineering (like cost- and performance-efficiency), security aspects and requested WorkloadBudget of an initiative. A WorkloadBudget is necessary to deploy any PlatformResource to upper environments: DEV, ACC and PRD. Re-approval is necessary in case of major changes in those areas."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:Approval2 a owl:Class ;
+    rdfs:label "Review and approval 2"@en ;
+    skos:definition "During the second review the ProductTeam has to prove that their application complies with the architectural, engineering and security policies designated during the first approval round."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:Approval3 a owl:Class ;
+    rdfs:label "Review and approval 3"@en ;
+    skos:definition "During the final review, the ProductTeam proves that their PlatformResource is ready for the production-like load based on the score-cards, operational dashboards, execution logs, performance-, load-, capacity-tests, ..."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# Statement 0028
+:requiresApproval a owl:ObjectProperty ;
+    rdfs:label "requires approval"@en ;
+    skos:definition "Relates a promotion to the approval it requires."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+# Each promotion requires exactly one approval of its own kind, and no other approval.
+# Stated here and not as domain and range, so that other things can require other approvals.
+:LAB_to_DEV rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:allValuesFrom :Approval1 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Approval1 ] .
+
+:DEV_to_ACC rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:allValuesFrom :Approval2 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Approval2 ] .
+
+:ACC_to_PRD rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:allValuesFrom :Approval3 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :requiresApproval ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Approval3 ] .
+
+# Statement 0029
+# Functional: a promotion has one next step at most. Not every promotion has to have one.
+# No domain and range: the rules below say what follows what, and draw the arrows.
+:nextStep a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "next step"@en ;
+    skos:definition "Relates a promotion to the one promotion that follows it, if there is one."@en ;
+    :level 2 ;
+    :status :CONFIRMED .
+
+:LAB_to_DEV rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :nextStep ;
+      owl:allValuesFrom :DEV_to_ACC ] .
+
+:DEV_to_ACC rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :nextStep ;
+      owl:allValuesFrom :ACC_to_PRD ] .
+
+# ACC_to_PRD is the last step: nothing comes after it.
+# The level on the restriction keeps a box "Nothing" out of the diagram.
+:ACC_to_PRD rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :nextStep ;
+      owl:allValuesFrom owl:Nothing ;
+      :level 2 ] .
+
+# Statement 0030
+# Domain and range only: a go-live can stop early, so not every Productionization has all six steps.
+:hasStep a owl:ObjectProperty ;
+    rdfs:subPropertyOf :consistsOf ;
+    rdfs:label "has step"@en ;
+    skos:definition "Relates a Productionization to one of its steps: a promotion or an approval."@en ;
+    rdfs:domain :Productionization ;
+    rdfs:range [ a owl:Class ;
+        owl:unionOf ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 ) ] ;
+    :level 2 ;
+    :status :CONFIRMED .
