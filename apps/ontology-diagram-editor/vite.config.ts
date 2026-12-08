@@ -20,5 +20,6 @@ export default defineConfig({
     include: ["test/unit/**/*.test.ts", "test/unit/**/*.test.tsx"],
     passWithNoTests: true,
     testTimeout: budget(5000), // vitest default, ×PERF_BUDGET_FACTOR in CI (ADR-1023)
+    setupFiles: ["test/support/settle-effects.ts"], // as in domain-ai-expert (spec 0012 FR-7)
   },
 });
