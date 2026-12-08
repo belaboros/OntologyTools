@@ -3,9 +3,11 @@
 // (spec 0002 FR-17), or the ontology with its undrawn properties, each of which can be selected.
 // An element lists its hasValue restrictions with their level or a hint (spec 0004 FR-10); a
 // selected value edge also shows its property, value, restricted element and level (FR-8). One selected
-// shape also gets the frame controls (spec 0019).
+// shape also gets the frame and grid controls (spec 0019, spec 0021), and a selected dot lists its links.
 import { useState } from "preact/hooks";
-import { levelLabel, selectedNodeKeys, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type FramePanel, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
+import { levelLabel, selectedNodeKeys, type CrossingPanel, type DiagramEdge, type DiagramGraph, type ElementDetails, type Fact, type FramePanel, type GridPanel, type Level, type Literal, type Selection, type SourceRange, type ValueRestriction } from "../../session/index.ts";
+import { CrossingDetails } from "./CrossingDetails.tsx";
+import { GridSection, type GridCommands } from "./GridSection.tsx";
 import { FrameSection, type FrameCommands } from "./FrameSection.tsx";
 
 export interface DetailsPanelProps {
@@ -14,6 +16,10 @@ export interface DetailsPanelProps {
   onSelect: (selection: Selection) => void;
   /** The frame controls of the one selected shape, if there are any (spec 0019). */
   frame?: (FrameCommands & { panel: FramePanel }) | undefined;
+  /** The grid controls of the one selected shape, if there are any (spec 0021). */
+  grid?: (GridCommands & { panel: GridPanel }) | undefined;
+  /** The links of the selected dot. */
+  crossing?: CrossingPanel | undefined;
 }
 
 const literalText = (l: Literal) => (l.language ? `"${l.value}"@${l.language}` : `"${l.value}"`);
@@ -115,7 +121,7 @@ function Element({ graph, details, heading }: { graph: DiagramGraph; details: El
   );
 }
 
-function OntologyPanel({ graph, onSelect }: Omit<DetailsPanelProps, "selection" | "frame">) {
+function OntologyPanel({ graph, onSelect }: Pick<DetailsPanelProps, "graph" | "onSelect">) {
   const o = graph.ontology;
   return (
     <div>
@@ -141,14 +147,18 @@ function OntologyPanel({ graph, onSelect }: Omit<DetailsPanelProps, "selection" 
 
 /** The IRI whose details a selection shows: one shape's own IRI, an edge's defining element. */
 export function detailsKey(graph: DiagramGraph, selection: Selection | undefined): string | undefined {
-  if (!selection || selection.kind === "ontology") return undefined;
+  if (!selection || selection.kind === "ontology" || selection.kind === "crossing") return undefined;
   if (selection.kind === "edge") return graph.edges.find((e) => e.key === selection.key)?.definedBy;
   if (selection.kind === "nodes") return selection.keys.length === 1 ? selection.keys[0] : undefined;
   return selection.key;
 }
 
-/** Source ranges of every selected shape, or of the selected edge's or element's definition (FR-17). */
-export function highlightedRanges(graph: DiagramGraph, selection: Selection | undefined): SourceRange[] {
+/**
+ * Source ranges of every selected shape, or of the selected edge's or element's definition (FR-17); for a
+ * selected dot, those of its `links` as for an arrow (spec 0021 FR-5).
+ */
+export function highlightedRanges(graph: DiagramGraph, selection: Selection | undefined, links: readonly DiagramEdge[] = []): SourceRange[] {
+  if (selection?.kind === "crossing") return [...new Set(links.map((e) => e.definedBy))].flatMap((key) => graph.ranges.get(key) ?? []);
   const nodes = selectedNodeKeys(selection);
   const keys = nodes.length ? nodes : [detailsKey(graph, selection)].filter((k) => k !== undefined);
   return keys.flatMap((key) => graph.ranges.get(key) ?? []);
@@ -192,12 +202,13 @@ function SelectionList({ graph, keys }: { graph: DiagramGraph; keys: string[] })
   );
 }
 
-export function DetailsPanel({ graph, selection, onSelect, frame }: DetailsPanelProps) {
+export function DetailsPanel({ graph, selection, onSelect, frame, grid, crossing }: DetailsPanelProps) {
   const nodes = selectedNodeKeys(selection);
   const key = detailsKey(graph, selection);
   const edge = selection?.kind === "edge" ? graph.edges.find((e) => e.key === selection.key) : undefined;
   let body;
-  if (nodes.length > 1) body = <SelectionList graph={graph} keys={nodes} />;
+  if (crossing) body = <CrossingDetails panel={crossing} onSelect={onSelect} />;
+  else if (nodes.length > 1) body = <SelectionList graph={graph} keys={nodes} />;
   else if (edge) body = <EdgeDetails graph={graph} edge={edge} />;
   else if (key) body = <KeyDetails graph={graph} iri={key} />;
   else body = <OntologyPanel graph={graph} onSelect={onSelect} />;
@@ -205,6 +216,7 @@ export function DetailsPanel({ graph, selection, onSelect, frame }: DetailsPanel
     <aside class="details" aria-label="Details">
       {body}
       {frame ? <FrameSection {...frame} /> : null}
+      {grid ? <GridSection {...grid} /> : null}
     </aside>
   );
 }

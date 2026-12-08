@@ -65,6 +65,18 @@ describe("guideSchema", () => {
     expect(issuePaths(g)).toEqual(["lines.kinds.value.dash"]);
   });
 
+  it("AC-4 shapes.grid is required and checked (spec 0021)", () => {
+    const g = minimalGuide() as { shapes: { grid?: { row: { fillOpacity: number }; dot: { radius: number }; gap: number; column: Record<string, unknown> } } };
+    const grid = g.shapes.grid!;
+    grid.row.fillOpacity = 1.5;
+    grid.dot.radius = 0;
+    grid.gap = -1;
+    delete grid.column["text"];
+    expect(issuePaths(g).sort()).toEqual(["shapes.grid.column.text", "shapes.grid.dot.radius", "shapes.grid.gap", "shapes.grid.row.fillOpacity"]);
+    delete g.shapes.grid;
+    expect(issuePaths(g)).toEqual(["shapes.grid"]);
+  });
+
   it("requires version 1", () => {
     expect(issuePaths({ ...minimalGuide(), version: 2 })).toEqual(["version"]);
   });
@@ -82,6 +94,8 @@ describe("guide helpers", () => {
     expect(strokeOf(guide, "class")).toBe("#8a94a3");
     expect(strokeOf(guide, "individual-frame")).toBe("#0e7490");
     expect(strokeOf(guide, "class-frame")).toBe("#8a94a3");
+    expect(strokeOf(guide, "column")).toBe("#0e7490");
+    expect(strokeOf(guide, "row")).toBe("#0e7490");
   });
 
   it("frameLook gives a frame the colours of its owner's kind and the shared outline and fonts", () => {

@@ -67,6 +67,15 @@ html, body, #app { height: 100%; margin: 0; }
 .details .frame-members label { display: flex; gap: 6px; align-items: baseline; }
 .details .frame-reason { display: block; margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 .details .frame-members .frame-reason { margin: 0 0 0 22px; }
+.details h4 { font-size: 12px; margin: 10px 0 2px; }
+.details .grid-section ol, .details .grid-dots, .details .crossing-links { list-style: none; padding: 0; margin: 0; }
+.details .grid-section ol li { display: flex; gap: 4px; align-items: center; padding: 1px 0; }
+.details .grid-classes { margin: 6px 0; }
+.details .grid-classes label { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px; align-items: center; padding: 2px 0; }
+.details .grid-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.details .crossing-links { margin: 8px 0; }
+.details .crossing-links li, .details .grid-dots li { padding: 2px 0; }
+.details .crossing-links button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .details code { font-size: 11.5px; word-break: break-word; }
 
 .file-browser { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); z-index: 10; width: min(560px, 90vw); max-height: 70vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15); }

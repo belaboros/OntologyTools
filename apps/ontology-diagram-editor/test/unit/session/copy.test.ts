@@ -4,7 +4,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { moveNode } from "../../../src/layout/index.ts";
-import { applyEdit, currentLayout, partToCopy, select, showLevel, visibleGraph, type CopyPart, type SessionState } from "../../../src/session/index.ts";
+import { applyEdit, convertToFrame, currentLayout, partToCopy, select, setMember, showLevel, visibleAt, visibleGraph, type CopyPart, type SessionState } from "../../../src/session/index.ts";
+import { c1, c2, individual, r1, r2, r3, VIA, W } from "../../support/grids.ts";
+import { options } from "./frame-helpers.ts";
+import { makeGrid, openGrid } from "./grid-helpers.ts";
 import { NS, measure, opened } from "./helpers.ts";
 import { ORTHOGONAL, RULES } from "../../support/guide.ts";
 
@@ -98,5 +101,32 @@ describe("partToCopy (spec 0003 FR-1 - FR-5)", () => {
     const snapshot = structuredClone({ levels: s.levels, selection: s.selection, banners: s.banners });
     partToCopy(s);
     expect({ levels: s.levels, selection: s.selection, banners: s.banners }).toEqual(snapshot);
+  });
+});
+
+describe("a grid (spec 0021 FR-17)", () => {
+  const NEXT = `${VIA}${individual("X")}:c1 :via :c2 .\n:r1 :via :c1 , :X .\n`;
+  const of = (s: SessionState, ...selected: string[]) => asPart(partToCopy(select(s, { kind: "nodes", keys: selected })));
+
+  it("AC-17 a grid takes its bars, with the arrows between them", async () => {
+    const s = makeGrid(await openGrid(1, NEXT));
+    const part = of(s, W);
+    expect(keys(part.nodes).sort()).toEqual([W, c1, c2, r1, r2, r3].sort());
+    expect(part.edges.map((e) => [e.source, e.target])).toEqual([[c1, c2]]);
+    expect(keys(part.shown)).toEqual(keys(visibleAt(s).nodes));
+  });
+
+  it("a bar is copied alone if only it is selected", async () => {
+    expect(keys(of(makeGrid(await openGrid(1, NEXT)), c1).nodes)).toEqual([c1]);
+  });
+
+  it("a frame alone still leaves its members behind", async () => {
+    const s = setMember(convertToFrame(await openGrid(1), W, options), { frame: W, member: c1, inside: true }, options);
+    expect(keys(of(s, W).nodes)).toEqual([W]);
+  });
+
+  it("a selected dot is refused", async () => {
+    const s = select(makeGrid(await openGrid(1, NEXT)), { kind: "crossing", grid: W, column: c1, row: r1 });
+    expect(partToCopy(s)).toEqual({ refused: "crossing" });
   });
 });

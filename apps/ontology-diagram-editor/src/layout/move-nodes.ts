@@ -5,7 +5,8 @@
 // ends are refitted (spec 0007, ADR-1011). If that gives no clean route, fitRoute re-routes the
 // edge. Every other edge and box stays as it is.
 import type { Box, EdgeRoute, Layout, Point } from "../model/index.ts";
-import { growFrames, withDescendants, type FrameContext } from "./frames.ts";
+import type { FrameContext } from "./frame-context.ts";
+import { growFrames, withDescendants } from "./frames.ts";
 import { fitRoute } from "./fit.ts";
 import { endsOf, laneOf } from "./geometry.ts";
 import { normaliseRoute } from "./route.ts";
@@ -76,7 +77,7 @@ export interface MoveContext {
 
 /**
  * Moves boxes by (dx, dy). With a frame context (spec 0006 FR-9) a moved frame takes its members and
- * nested frames along, and the frames around a moved box grow so it stays inside.
+ * nested frames along, and the frames around a moved box grow so it stays inside. A bar moves its grid.
  */
 export function moveNodes(layout: Layout, keys: readonly string[], dx: number, dy: number, { rules, frames }: MoveContext): Layout {
   if (!frames) return moveBoxes(layout, keys, dx, dy, rules);

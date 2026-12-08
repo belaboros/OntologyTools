@@ -2,13 +2,14 @@
 // gridded canvas (spec 0002 X-10, FR-24), and turns draw.io-style gestures into selection, layout
 // edits, zoom and pan (spec 0001 FR-11 – FR-13, FR-23; spec 0002 FR-13 – FR-18, FR-22 – FR-24).
 // Every visual value comes from the design guide (spec 0007).
-import type { JSX } from "preact";
+import { Fragment, type JSX } from "preact";
 import { useMemo } from "preact/hooks";
-import { shapeKind, type DesignGuide, type EdgeLook, type ShapeKind, type TextMeasurer } from "../../guide/index.ts";
+import { shapeKind, type BarKind, type DesignGuide, type EdgeLook, type ShapeKind, type TextMeasurer } from "../../guide/index.ts";
 import { EMPTY_FRAME_TREE, type DiagramEdge, type DiagramGraph, type EdgeRoute, type FrameTree, type Layout } from "../../model/index.ts";
 import { frameContext, layoutRules, type FrameContext, type FrameHandle, type LayoutRules } from "../../layout/index.ts";
 import { canvasMeasurer } from "./browser.ts";
 import { isMac, useGestures, type PressTarget } from "./gestures.ts";
+import { GridShape } from "./GridShape.tsx";
 import { applyKey, keyCommand } from "./keys.ts";
 import { useWheel } from "./use-wheel.ts";
 import { EdgeShape, FrameShape, Markers, NodeShape } from "./shapes.tsx";
@@ -134,18 +135,27 @@ interface ContentProps {
   looks: ReadonlyMap<string, EdgeLook>;
 }
 
-/** Frames behind edges and nodes, outer first, so a nested frame lies on its parent (spec 0006 FR-6). */
+/** Keys of the frames and grids in drawing order, each grid followed by its columns and rows (spec 0021 FR-3). */
+const framesWithBars = (tree: FrameTree): string[] => tree.frames.flatMap(({ key, grid }) => (grid ? [key, ...grid.columns, ...grid.rows] : [key]));
+
+/** Frames and grids behind edges and nodes, outer first, so a nested frame lies on its parent (spec 0006 FR-6). */
 function Frames({ graph, layout, selection, gestures, frames, guide, scale }: ContentProps & { scale: number }) {
   const selected = new Set(selectedKeysOf(selection));
+  const selectedDot = selection?.kind === "crossing" ? selection : undefined;
   const byKey = new Map(graph.nodes.map((n) => [n.key, n]));
   return (
     <g class="frames">
-      {frames.tree.frames.map(({ key }) => {
+      {frames.tree.frames.map(({ key, grid }) => {
         const node = byKey.get(key);
         const box = layout.nodes[key];
         if (!node || !box) return null;
-        const start = (e: PointerEvent) => gestures.start({ kind: "node", key }, e);
-        return <FrameShape key={key} node={node} box={box} selected={selected.has(key)} guide={guide} rules={frames.rules.frame} labelWidth={frames.labelWidth(key)} scale={scale} onPointerDown={start} />;
+        const start = (pressed: string, e: PointerEvent) => gestures.start({ kind: "node", key: pressed }, e);
+        return (
+          <Fragment key={key}>
+            <FrameShape node={node} box={box} selected={selected.has(key)} guide={guide} rules={frames.rules.frame} labelWidth={frames.labelWidth(key)} scale={scale} onPointerDown={(e) => start(key, e)} />
+            {grid ? <GridShape owner={key} grid={grid} nodes={byKey} layout={layout} frames={frames} guide={guide} selected={selected} selectedDot={selectedDot} onBar={start} onDot={(dot, e) => gestures.start({ kind: "crossing", ...dot }, e)} /> : null}
+          </Fragment>
+        );
       })}
     </g>
   );
@@ -178,12 +188,12 @@ function Edges({ graph, layout, selection, gestures, guide, looks }: ContentProp
 
 function Nodes({ graph, layout, selection, gestures, frames, guide }: ContentProps) {
   const selected = new Set(selectedKeysOf(selection));
-  const isFrame = new Set(frames.tree.frames.map((f) => f.key));
+  const behind = new Set(framesWithBars(frames.tree));
   return (
     <g class="nodes">
       {graph.nodes.map((node) => {
         const box = layout.nodes[node.key];
-        if (!box || isFrame.has(node.key)) return null;
+        if (!box || behind.has(node.key)) return null;
         return <NodeShape key={node.key} node={node} box={box} guide={guide} selected={selected.has(node.key)} onPointerDown={(e) => gestures.start({ kind: "node", key: node.key }, e)} />;
       })}
     </g>
@@ -255,21 +265,29 @@ function useFrameContext(graph: DiagramViewProps["graph"], rules: LayoutRules, m
   return useMemo(() => frameContext({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames ?? EMPTY_FRAME_TREE }, measure ?? canvasMeasurer(), rules), [graph, rules, measure]);
 }
 
-/** Each edge's look: the line colour of its source shape (a frame's, if the source is drawn as one; FR-3). */
+/** The bars of all grids, as a column or a row. */
+function barKinds(tree: FrameTree): Map<string, BarKind> {
+  const bars = (keys: readonly string[] = [], kind: BarKind) => keys.map((key) => [key, kind] as const);
+  return new Map(tree.frames.flatMap(({ grid }) => [...bars(grid?.columns, "column"), ...bars(grid?.rows, "row")]));
+}
+
+/** Each edge's look: the line colour of its source shape (a frame's or a bar's, if the source is drawn as one; FR-3). */
 function useEdgeLooks(graph: DiagramViewProps["graph"], frames: FrameContext, guide: DesignGuide): Map<string, EdgeLook> {
   return useMemo(() => {
     const isFrame = new Set(frames.tree.frames.map((f) => f.key));
+    const bars = barKinds(frames.tree);
     const kinds = new Map(graph.nodes.map((n) => [n.key, n.kind]));
-    const sourceKind = (e: DiagramEdge): ShapeKind => shapeKind(kinds.get(e.source) ?? "external", isFrame.has(e.source));
+    const sourceKind = (e: DiagramEdge): ShapeKind => bars.get(e.source) ?? shapeKind(kinds.get(e.source) ?? "external", isFrame.has(e.source));
     return new Map(graph.edges.map((e) => [e.key, lookOf(guide, e.kind, sourceKind(e))]));
   }, [graph, frames, guide]);
 }
 
-/** Keys in drawing order (the last on top): frames outer first, then the other nodes. */
+/** Keys in drawing order (the last on top): frames and grids outer first, then the other nodes. */
 function useDrawOrder(graph: DiagramViewProps["graph"], frames: FrameContext): string[] {
   return useMemo(() => {
-    const isFrame = new Set(frames.tree.frames.map((f) => f.key));
-    return [...frames.tree.frames.map((f) => f.key), ...graph.nodes.map((n) => n.key).filter((k) => !isFrame.has(k))];
+    const behind = framesWithBars(frames.tree);
+    const drawn = new Set(behind);
+    return [...behind, ...graph.nodes.map((n) => n.key).filter((k) => !drawn.has(k))];
   }, [graph, frames]);
 }
 

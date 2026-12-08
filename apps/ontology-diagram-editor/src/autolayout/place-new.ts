@@ -4,13 +4,15 @@
 // through fitRoute, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10).
 // New edges get a routeBetween route in a lane that is still free. Elements not in the graph are dropped.
 // With frames (spec 0006 FR-8) a member that is new or lies outside goes inside its kept frame, new frames are fitted around
-// their members, and frames grow to keep their members inside (place-frames.ts).
+// their members, and frames grow to keep their members inside (place-frames.ts). The bars of a grid are never
+// placed: they are arranged in their grid (spec 0021).
 import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
-import type { Box, DiagramEdge, DiagramNode, EdgeRoute, FrameTree, Layout, Point } from "../model/index.ts";
-import { fitRoute, frameContext, isCleanRoute, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
+import { EMPTY_FRAME_TREE, treeKinds, type Box, type BoxKind, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
+import { fitRoute, frameContext, growGrids, isCleanRoute, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
 import { DEFAULT_LABEL_OFFSET, nodeSize } from "./elk.ts";
+import type { Near } from "./former-bars.ts";
 import { applyMemberships, type Release } from "./memberships.ts";
-import { frameKeys, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
+import { frameLists, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
 import { bounds, MARGIN, spiralSpot } from "./spots.ts";
 
 /** Lanes a new edge tries before it accepts a line that another edge uses. */
@@ -35,14 +37,19 @@ export interface PlaceOptions {
   savedNodes?: Layout["nodes"];
   /** Shapes whose membership was dropped; they move out of their former frame (spec 0019 FR-12). */
   released?: readonly Release[];
+  /** Where to look for a free spot for a shape without a box (former bars); these are placed first. */
+  near?: Near;
 }
 
 type Graph = { nodes: DiagramNode[]; edges: DiagramEdge[]; frames?: FrameTree };
 
+/** What is drawn as a frame, grid or bar. */
+type Kinds = ReadonlyMap<string, BoxKind>;
+
 /** A free spot for a new box near its neighbours (or right of the diagram). */
-function freeSpot(graph: Graph, key: string, size: { w: number; h: number }, nodes: Layout["nodes"]): Box {
+function freeSpot(graph: Graph, key: string, size: { w: number; h: number }, nodes: Layout["nodes"], near?: Near): Box {
   const placed = Object.values(nodes);
-  const centroid = neighbourCentroid(key, graph.edges, nodes);
+  const centroid = near?.get(key) ?? neighbourCentroid(key, graph.edges, nodes);
   const { right, top } = bounds(placed);
   const [cx, cy] = centroid ?? [right + MARGIN * 2 + size.w / 2, top + size.h / 2];
   return spiralSpot(cx, cy, size, placed);
@@ -52,7 +59,7 @@ function placeNode(graph: Graph, n: DiagramNode, nodes: Layout["nodes"], options
   const size = nodeSize(n, options.guide, options.measure);
   const inFrame = spotInFrame(ctx, n.key, nodes);
   if (inFrame?.centre) return spiralSpot(inFrame.centre[0], inFrame.centre[1], size, inFrame.obstacles);
-  return freeSpot(graph, n.key, size, nodes);
+  return freeSpot(graph, n.key, size, nodes, options.near);
 }
 
 function contextOf(graph: Graph, measure: TextMeasurer, rules: LayoutRules): FrameContext | undefined {
@@ -60,35 +67,50 @@ function contextOf(graph: Graph, measure: TextMeasurer, rules: LayoutRules): Fra
   return frames?.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure, rules) : undefined;
 }
 
-/** The kept boxes of the graph's nodes, with shapes moved in and out of kept frames (spec 0019). */
+/** The kept boxes of the graph's nodes, with the bars of kept grids arranged and shapes moved in and out of kept frames (spec 0019). */
 function keptLayout(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout {
   const nodes: Layout["nodes"] = {};
   for (const n of graph.nodes) if (kept.nodes[n.key]) nodes[n.key] = kept.nodes[n.key]!;
   const layout: Layout = { nodes, edges: kept.edges };
-  return ctx ? applyMemberships(layout, ctx, { entered: [], released: options.released ?? [] }) : layout;
+  return ctx ? applyMemberships(growGrids(layout, ctx), ctx, { entered: [], released: options.released ?? [] }) : layout;
 }
 
-function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined): Layout["nodes"] {
+/** The plain shapes of a graph, those with a place to start from first. */
+function shapesToPlace(graph: Graph, kinds: Kinds, near: Near = new Map()): DiagramNode[] {
+  const shapes = graph.nodes.filter((n) => !kinds.has(n.key));
+  const byKey = new Map(shapes.map((n) => [n.key, n]));
+  return [...[...near.keys()].flatMap((key) => byKey.get(key) ?? []), ...shapes.filter((n) => !near.has(n.key))];
+}
+
+function placeNodes(graph: Graph, kept: Layout, options: PlaceOptions, ctx: FrameContext | undefined, kinds: Kinds): Layout["nodes"] {
   const nodes = { ...kept.nodes };
-  const isFrame = new Set(ctx?.tree.frames.map((f) => f.key) ?? []);
-  for (const n of graph.nodes) {
-    if (!nodes[n.key] && !isFrame.has(n.key)) nodes[n.key] = placeNode(graph, n, nodes, options, ctx);
+  for (const n of shapesToPlace(graph, kinds, options.near)) {
+    if (!nodes[n.key]) nodes[n.key] = placeNode(graph, n, nodes, options, ctx);
   }
   if (!ctx) return nodes;
-  placeNewFrames(ctx, nodes, (key, size, current) => freeSpot(graph, key, size, current));
+  placeNewFrames(ctx, nodes, (key, size, current) => freeSpot(graph, key, size, current, options.near));
   return grownBoxes(ctx, nodes);
 }
 
 const sameBox = (a: Box | undefined, b: Box) => a !== undefined && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
+/** What a kept route is compared with. */
+interface Saved {
+  nodes: Layout["nodes"];
+  kinds: Kinds;
+}
+
+/** True if the box at an end is as saved. A layout file has no boxes of bars; then the route alone decides. */
+const isAsSaved = ({ nodes, kinds }: Saved, key: string, box: Box) => sameBox(nodes[key], box) || (!nodes[key] && kinds.get(key) === "bar");
+
 /**
  * A kept route: as saved when both its boxes are as saved and it is still clean (spec 0016 FR-7), so a
  * new parallel edge does not shift it. Otherwise it is fitted to its boxes; its bend points stay.
  */
-function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, saved: Layout["nodes"], rules: LayoutRules): EdgeRoute {
+function keptRoute(layout: Layout, edge: DiagramEdge, kept: EdgeRoute, saved: Saved, rules: LayoutRules): EdgeRoute {
   const source = layout.nodes[edge.source]!;
   const target = layout.nodes[edge.target]!;
-  const unchanged = sameBox(saved[edge.source], source) && sameBox(saved[edge.target], target);
+  const unchanged = isAsSaved(saved, edge.source, source) && isAsSaved(saved, edge.target, target);
   if (unchanged && isCleanRoute(kept.points, source, target, rules.lineShape)) return kept;
   return { ...kept, points: fitRoute(kept.points, source, target, laneOf(layout, edge.key), rules) };
 }
@@ -113,23 +135,28 @@ function newRoute(layout: Layout, edge: DiagramEdge, rules: LayoutRules): Point[
   return routeBetween(source, target, first, rules); // boxes too small for another line
 }
 
-export function placeNew(graph: Graph, saved: Layout, options: PlaceOptions): Layout {
-  const rules = layoutRules(options.guide);
-  const ctx = contextOf(graph, options.measure, rules);
-  const kept = keptLayout(graph, saved, options, ctx);
-  const nodes = placeNodes(graph, kept, options, ctx);
-  const frames = frameKeys(ctx, nodes);
-  const layout: Layout = frames ? { nodes, edges: {}, frames } : { nodes, edges: {} };
-  for (const e of graph.edges) layout.edges[e.key] = kept.edges[e.key] ?? { points: [] };
-  // Kept routes first: a new edge then avoids the lines they settle on.
+/** Every edge of the graph with a route: the kept ones first, so a new edge avoids the lines they settle on. */
+function routed(graph: Graph, unrouted: Layout, kept: Layout["edges"], saved: Saved, rules: LayoutRules): Layout {
+  const layout: Layout = { ...unrouted, edges: {} };
+  for (const e of graph.edges) layout.edges[e.key] = kept[e.key] ?? { points: [] };
   for (const e of graph.edges) {
-    const route = kept.edges[e.key];
-    if (route) layout.edges[e.key] = keptRoute(layout, e, route, options.savedNodes ?? saved.nodes, rules);
+    const route = kept[e.key];
+    if (route) layout.edges[e.key] = keptRoute(layout, e, route, saved, rules);
   }
   for (const e of graph.edges) {
-    if (kept.edges[e.key]) continue;
+    if (kept[e.key]) continue;
     const points = newRoute(layout, e, rules);
     layout.edges[e.key] = e.label ? { points, label: { ...DEFAULT_LABEL_OFFSET } } : { points };
   }
   return layout;
+}
+
+export function placeNew(graph: Graph, saved: Layout, options: PlaceOptions): Layout {
+  const rules = layoutRules(options.guide);
+  const ctx = contextOf(graph, options.measure, rules);
+  const kept = keptLayout(graph, saved, options, ctx);
+  const tree = ctx?.tree ?? EMPTY_FRAME_TREE;
+  const kinds = treeKinds(tree);
+  const nodes = placeNodes(graph, kept, options, ctx, kinds);
+  return routed(graph, { nodes, edges: {}, ...frameLists(tree, nodes) }, kept.edges, { nodes: options.savedNodes ?? saved.nodes, kinds }, rules);
 }

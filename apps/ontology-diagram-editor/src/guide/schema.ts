@@ -66,6 +66,28 @@ const frame = z.strictObject({
   external: frameColours,
 });
 
+/** A column or row of a crossing grid (spec 0021 FR-4). */
+const bar = z.strictObject({
+  fill: colour,
+  fillOpacity: z.number().min(0, { error: "must be 0 ... 1" }).max(1, { error: "must be 0 ... 1" }),
+  stroke,
+  cornerRadius: nonNegative,
+  text: font,
+});
+
+const grid = z.strictObject({
+  /** The strips with the names of the column class (top) and the row class (left). */
+  axis: z.strictObject({ band: positive, text: font }),
+  /** Between two bars, and from the last crossing to the end of a bar. */
+  gap: positive,
+  /** Preferred column width and row height of a new grid. */
+  cell: z.strictObject({ width: positive, height: positive }),
+  name: z.strictObject({ paddingX: nonNegative, paddingY: nonNegative }),
+  column: bar,
+  row: bar,
+  dot: z.strictObject({ radius: positive, fill: colour, stroke }),
+});
+
 const edgeKind = z.strictObject({
   arrowhead: z.enum(["triangle", "hollow-triangle", "open", "none"]),
   arrowSize: positive,
@@ -84,6 +106,7 @@ export const guideSchema = z.strictObject({
     individual: nodeShape(twoLines),
     external: nodeShape(oneLine),
     frame,
+    grid,
   }),
   lines: z.strictObject({
     lineShape: z.enum(LINE_SHAPES as [LineShapeLiteral, ...LineShapeLiteral[]]),

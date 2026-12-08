@@ -1,6 +1,6 @@
 # ADR-1012: Store which frames and members a level defines in layout file format v3, and still read v1 and v2
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1014](1014-layout-file-format-v4-with-grids.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-07
 - **Related:** spec 0019 (FR-7, FR-11, FR-13), plan 0019; [ADR-1013](1013-frames-from-the-users-choices-settled-across-levels.md); restates and supersedes [ADR-1007](1007-layout-file-format-v2-with-frames.md)

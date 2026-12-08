@@ -1,83 +1,66 @@
-// Layout file format v3 (ADR-1003, ADR-1012): sorted keys at every level, integer coordinates,
+// Layout file format v4 (ADR-1003, ADR-1014): sorted keys at every level, integer coordinates,
 // 2-space indent, points written inline, trailing newline, so an unchanged layout gives identical
-// bytes. `nodes` holds plain shapes and `frames` the box of every frame shown at the level, with what
-// the level defines: `made` and its added `members`, one line each (spec 0019 FR-11). In memory the
-// boxes are in `Layout.nodes`, `Layout.frames` lists the frame keys, and the choices are a separate
-// `LevelFrames`. Versions 1 (no frames) and 2 (frame boxes only) still read, without any choices.
-import type { Box, EdgeRoute, Layout, LevelFrames, Point } from "../model/index.ts";
+// bytes. `nodes` holds plain shapes, `frames` the box of every frame shown at the level with what
+// the level defines (`made` and its added `members`, one line each; spec 0019 FR-11), and `grids` the same
+// for crossing grids (grid-entries.ts). In memory the boxes are in `Layout.nodes`, `Layout.frames` and
+// `Layout.grids` say what they are, and the choices are a separate `LevelFrames`. Versions 1 (no frames),
+// 2 (frame boxes only, without any choices) and 3 (no grids) still read.
+import type { Box, EdgeRoute, GridChoice, Layout, LevelFrames, Point } from "../model/index.ts";
+import { gridJson, toGrid, type GridEntry } from "./grid-entries.ts";
+import { boxJson, entries, int, isInt, isObject, isStringList, toBox, write, type Json, type JsonObject } from "./json.ts";
 
 export const LAYOUT_FORMAT = "ontology-diagram-editor/layout";
-export const LAYOUT_VERSION = 3;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3];
-
-type Json = number | string | boolean | Json[] | { [key: string]: Json };
-
-const isNumberList = (value: Json[]) => value.every((v) => typeof v === "number");
-const isInline = (value: Json[]) => isNumberList(value) || value.every((v) => Array.isArray(v) && isNumberList(v));
-
-function write(value: Json, indent: string): string {
-  if (typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) {
-    if (isInline(value)) return `[${value.map((v) => write(v, "")).join(", ")}]`;
-    const inner = indent + "  ";
-    return `[\n${value.map((v) => inner + write(v, inner)).join(",\n")}\n${indent}]`;
-  }
-  const keys = Object.keys(value).sort();
-  if (!keys.length) return "{}";
-  const inner = indent + "  ";
-  return `{\n${keys.map((k) => `${inner}${JSON.stringify(k)}: ${write(value[k]!, inner)}`).join(",\n")}\n${indent}}`;
-}
-
-const int = Math.round;
+export const LAYOUT_VERSION = 4;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4];
 
 function routeJson(route: EdgeRoute): Json {
-  const json: { [key: string]: Json } = { points: route.points.map(([x, y]) => [int(x), int(y)]) };
+  const json: JsonObject = { points: route.points.map(([x, y]) => [int(x), int(y)]) };
   if (route.label) json.label = { dx: int(route.label.dx), dy: int(route.label.dy) };
   return json;
 }
 
-const boxJson = (b: Box) => ({ x: int(b.x), y: int(b.y), w: int(b.w), h: int(b.h) });
-
 /** A frame's box with what this level defines of it. */
 function frameJson(box: Box, key: string, frames: LevelFrames | undefined): Json {
-  const json: { [key: string]: Json } = boxJson(box);
+  const json: JsonObject = boxJson(box);
   if (frames?.made.includes(key)) json.made = true;
   const members = frames?.members[key];
   if (members?.length) json.members = [...members].sort();
   return json;
 }
 
-/** The file text of a level: its layout and the frame choices defined at it. */
+/** The section `grids`; a grid's bars have no other entry. */
+function gridsJson(layout: Layout, levelFrames: LevelFrames | undefined): JsonObject {
+  const json: JsonObject = {};
+  for (const [key, bars] of Object.entries(layout.grids ?? {})) {
+    const box = layout.nodes[key];
+    const choice = levelFrames?.grids?.[key];
+    if (box) json[key] = gridJson(choice ? { box, bars, choice } : { box, bars });
+  }
+  return json;
+}
+
+/** The file text of a level: its layout and the frame and grid choices defined at it. */
 export function serializeLayout(layout: Layout, levelFrames?: LevelFrames): string {
   const frameKeys = new Set(layout.frames ?? []);
-  const nodes: { [key: string]: Json } = {};
-  const frames: { [key: string]: Json } = {};
+  const inGrids = new Set(Object.entries(layout.grids ?? {}).flatMap(([grid, bars]) => [grid, ...bars]));
+  const nodes: JsonObject = {};
+  const frames: JsonObject = {};
   for (const [key, b] of Object.entries(layout.nodes)) {
     if (frameKeys.has(key)) frames[key] = frameJson(b, key, levelFrames);
-    else nodes[key] = boxJson(b);
+    else if (!inGrids.has(key)) nodes[key] = boxJson(b);
   }
-  const edges: { [key: string]: Json } = {};
+  const edges: JsonObject = {};
   for (const [key, route] of Object.entries(layout.edges)) edges[key] = routeJson(route);
-  return write({ format: LAYOUT_FORMAT, version: LAYOUT_VERSION, nodes, frames, edges }, "") + "\n";
+  return write({ format: LAYOUT_FORMAT, version: LAYOUT_VERSION, nodes, frames, grids: gridsJson(layout, levelFrames), edges }) + "\n";
 }
 
 export type ParsedLayout = { ok: true; layout: Layout; frames: LevelFrames } | { ok: false; problem: string };
-
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isInt = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-
-function toBox(value: unknown): Box | undefined {
-  if (!isObject(value) || ![value.x, value.y, value.w, value.h].every(isInt)) return undefined;
-  return { x: int(value.x as number), y: int(value.y as number), w: int(value.w as number), h: int(value.h as number) };
-}
 
 interface FrameEntry {
   box: Box;
   made: boolean;
   members: string[];
 }
-
-const isStringList = (v: unknown): v is string[] => Array.isArray(v) && v.every((m) => typeof m === "string");
 
 function toFrame(value: unknown): FrameEntry | undefined {
   const box = toBox(value);
@@ -97,6 +80,9 @@ function frameEntries(json: Record<string, unknown>): Record<string, FrameEntry>
   return entries(json.frames, json.version === 2 ? toFrameBox : toFrame);
 }
 
+/** Only v4 has grids. */
+const gridEntries = (json: Record<string, unknown>): Record<string, GridEntry> | undefined => (json.version === 4 ? entries(json.grids, toGrid) : {});
+
 function toPoint(value: unknown): Point | undefined {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(isInt)) return undefined;
   return [int(value[0] as number), int(value[1] as number)];
@@ -114,17 +100,6 @@ function toRoute(value: unknown): EdgeRoute | undefined {
   return route;
 }
 
-function entries<T>(value: unknown, convert: (v: unknown) => T | undefined): Record<string, T> | undefined {
-  if (!isObject(value)) return undefined;
-  const out: Record<string, T> = {};
-  for (const [key, item] of Object.entries(value)) {
-    const converted = convert(item);
-    if (!converted) return undefined;
-    out[key] = converted;
-  }
-  return out;
-}
-
 export function parseLayout(text: string): ParsedLayout {
   let json: unknown;
   try {
@@ -135,26 +110,50 @@ export function parseLayout(text: string): ParsedLayout {
   if (!isObject(json)) return { ok: false, problem: "The layout file is not a JSON object." };
   if (json.format !== LAYOUT_FORMAT) return { ok: false, problem: `The layout file has an unknown format (${String(json.format)}).` };
   if (!READABLE_VERSIONS.includes(json.version)) return { ok: false, problem: `The layout file has an unknown version ${String(json.version)}.` };
+  return parseSections(json);
+}
+
+function parseSections(json: Record<string, unknown>): ParsedLayout {
   const nodes = entries(json.nodes, toBox);
   const edges = entries(json.edges, toRoute);
   const frames = frameEntries(json);
-  if (!nodes || !edges || !frames) return { ok: false, problem: "The layout file has invalid node, frame or edge entries." };
-  return withFrames(nodes, frames, edges);
+  const grids = gridEntries(json);
+  if (!nodes || !edges || !frames || !grids) return { ok: false, problem: "The layout file has invalid node, frame, grid or edge entries." };
+  if (Object.keys(frames).some((k) => k in nodes)) return { ok: false, problem: "The layout file has a key in both nodes and frames." };
+  if (Object.keys(grids).some((k) => k in nodes)) return { ok: false, problem: "The layout file has a key in both nodes and grids." };
+  return { ok: true, layout: toLayout({ nodes, frames, grids, edges }), frames: toLevelFrames(frames, grids) };
 }
 
-/** What the frame entries define at their level. */
-function levelFrames(frames: Record<string, FrameEntry>, keys: string[]): LevelFrames {
+interface Sections {
+  nodes: Record<string, Box>;
+  frames: Record<string, FrameEntry>;
+  grids: Record<string, GridEntry>;
+  edges: Record<string, EdgeRoute>;
+}
+
+/** What the entries define at their level. */
+function toLevelFrames(frames: Sections["frames"], grids: Sections["grids"]): LevelFrames {
+  const keys = Object.keys(frames).sort();
   const members: LevelFrames["members"] = {};
   for (const k of keys) if (frames[k]!.members.length) members[k] = [...frames[k]!.members].sort();
-  return { made: keys.filter((k) => frames[k]!.made), members };
+  const chosen: Record<string, GridChoice> = {};
+  for (const [k, { choice }] of Object.entries(grids)) if (choice) chosen[k] = choice;
+  const made = keys.filter((k) => frames[k]!.made);
+  return Object.keys(chosen).length ? { made, members, grids: chosen } : { made, members };
 }
 
-/** Puts frame boxes into `nodes`, lists their keys in `frames`, and returns the choices beside them. */
-function withFrames(nodes: Record<string, Box>, frames: Record<string, FrameEntry>, edges: Record<string, EdgeRoute>): ParsedLayout {
-  const keys = Object.keys(frames).sort();
-  if (keys.some((k) => k in nodes)) return { ok: false, problem: "The layout file has a key in both nodes and frames." };
-  const choices = levelFrames(frames, keys);
-  if (!keys.length) return { ok: true, layout: { nodes, edges }, frames: choices };
-  const boxes = Object.fromEntries(keys.map((k) => [k, frames[k]!.box]));
-  return { ok: true, layout: { nodes: { ...nodes, ...boxes }, edges, frames: keys }, frames: choices };
+const boxesOf = (section: Record<string, { box: Box }>): [string, Box][] => Object.entries(section).map(([k, { box }]) => [k, box]);
+
+/**
+ * All boxes in `nodes`, with the lists that say which are frames and grids. A shape that is stored as both
+ * counts as a frame here; which of the two it is, is settled with the choices (ADR-1015).
+ */
+function toLayout({ nodes, frames, grids, edges }: Sections): Layout {
+  const layout: Layout = { nodes: { ...nodes, ...Object.fromEntries([...boxesOf(grids), ...boxesOf(frames)]) }, edges };
+  const frameKeys = Object.keys(frames).sort();
+  const gridKeys = Object.keys(grids).filter((k) => !(k in frames));
+  if (frameKeys.length) layout.frames = frameKeys;
+  // A bar that has a box of its own was stored as something else (a hand edit).
+  if (gridKeys.length) layout.grids = Object.fromEntries(gridKeys.map((k) => [k, grids[k]!.bars.filter((bar) => !(bar in layout.nodes))]));
+  return layout;
 }

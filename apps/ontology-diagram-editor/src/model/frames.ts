@@ -1,7 +1,11 @@
 // Frames (spec 0006, spec 0019; ADR-1008, ADR-1013): the frame tree of a level, built from the user's
-// settled choices. Only `visibleGraph` calls `frameTree`; everything else reads its result.
-import type { FrameChoices } from "./frame-choices.ts";
+// settled choices. A crossing grid is a frame whose members are its bars (spec 0021, ADR-1015). Only `visibleGraph` calls `frameTree`; everything else reads its result.
+import type { Taken } from "./claims.ts";
+import { takenAt, type FrameChoices } from "./frame-choices.ts";
 import type { DiagramNode, Level } from "./graph.ts";
+import { gridPart, type GridDirection, type GridPart } from "./grids.ts";
+import type { BoxKind } from "./layout.ts";
+import { linksAt, type GraphPart, type LevelPart } from "./links.ts";
 
 /** An owner drawn as a frame around its members (the shapes the user put inside). */
 export interface Frame {
@@ -13,6 +17,8 @@ export interface Frame {
   parent?: string;
   /** Number of ancestor frames: 0 for an outermost frame. */
   depth: number;
+  /** Only for a crossing grid: its classes, ordered bars and crossings. `members` are then its bars. */
+  grid?: GridPart;
 }
 
 export interface FrameTree {
@@ -42,25 +48,41 @@ function buildFrames(parent: ReadonlyMap<string, string>, owners: ReadonlySet<st
   return frames.sort((a, b) => a.depth - b.depth || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
+/** Grid -> what it holds at the level. */
+function shownGrids(graph: GraphPart, part: LevelPart, taken: Taken): Map<string, GridPart> {
+  const claimed = new Map<string, Map<string, GridDirection>>([...taken.grids.keys()].map((owner) => [owner, new Map()]));
+  for (const [bar, { grid, direction }] of taken.claims) claimed.get(grid)!.set(bar, direction);
+  return new Map([...taken.grids].map(([owner, { level, choice }]) => [owner, gridPart(graph, part, { owner, choice, definedAt: level, claimed: claimed.get(owner)! })]));
+}
+
 /**
- * The frame tree at `level` from settled choices: every frame made and every member added at this or
- * a less detailed level (spec 0019 FR-7).
+ * The frame tree at `level` from settled choices: every frame made, every member added and every grid
+ * made at this or a less detailed level (spec 0019 FR-7, spec 0021 FR-11).
  */
-export function frameTree(choices: FrameChoices, level: Level): FrameTree {
-  const owners = new Set<string>();
-  const parent = new Map<string, string>();
-  for (const at of [1, 2, 3, 4] as const) {
-    const own = at <= level ? choices[at] : undefined;
-    if (!own) continue;
-    for (const owner of own.made) owners.add(owner);
-    for (const [owner, members] of Object.entries(own.members)) for (const member of members) parent.set(member, owner);
-  }
-  return owners.size ? { frames: buildFrames(parent, owners), parent } : EMPTY_FRAME_TREE;
+export function frameTree(graph: GraphPart, level: Level, choices: FrameChoices, part: LevelPart = linksAt(graph, level)): FrameTree {
+  const taken = takenAt(graph, choices, level);
+  const grids = shownGrids(graph, part, taken);
+  const parent = new Map([...taken.parents].map(([member, { owner }]) => [member, owner]));
+  for (const [owner, { columns, rows }] of grids) for (const bar of [...columns, ...rows]) parent.set(bar, owner);
+  const owners = new Set([...taken.made.keys(), ...grids.keys()]);
+  if (!owners.size) return EMPTY_FRAME_TREE;
+  const frames = buildFrames(parent, owners).map((f): Frame => (grids.has(f.key) ? { ...f, grid: grids.get(f.key)! } : f));
+  return { frames, parent };
 }
 
 /** The frame whose owner is `key`, if `key` is drawn as a frame. */
 export function frameOf(tree: FrameTree, key: string): Frame | undefined {
   return tree.frames.find((f) => f.key === key);
+}
+
+/** What the shapes of a tree are drawn as; every other shape is a plain one. */
+export function treeKinds(tree: FrameTree): Map<string, BoxKind> {
+  const kinds = new Map<string, BoxKind>();
+  for (const { key, grid, members } of tree.frames) {
+    kinds.set(key, grid ? "grid" : "frame");
+    if (grid) for (const bar of members) kinds.set(bar, "bar");
+  }
+  return kinds;
 }
 
 /** The frames containing `key`, innermost first. */

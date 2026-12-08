@@ -2,7 +2,7 @@
 // the level's visible graph; else derived from the nearest higher, then nearest lower level that
 // has a valid file (only the entries of visible elements are kept, the rest is placed around them);
 // else an auto-layout of the visible elements only.
-import { settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type Layout, type Level, type SettledFrames, type VisibleGraph } from "../model/index.ts";
+import { isEmptyLevel, settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type Layout, type Level, type SettledFrames, type VisibleGraph } from "../model/index.ts";
 import { readOntology, type ParseError } from "../reader/index.ts";
 import { autoLayout, type Release } from "../autolayout/index.ts";
 import { parseLayout } from "./layout-file.ts";
@@ -30,15 +30,13 @@ export function readDocument(ttlText: string): { graph: DiagramGraph } | { parse
   return read.ok ? { graph: read.graph } : { parseError: read.error };
 }
 
-/** What the valid files of all levels define about frames, as written (not settled; ADR-1013). */
+/** What the valid files of all levels define about frames and grids, as written (not settled; ADR-1013). */
 export function fileChoices(files: LevelFiles): FrameChoices {
   const choices: FrameChoices = {};
   for (const level of [1, 2, 3, 4] as const) {
     const text = files[level];
     const parsed = text === undefined ? undefined : parseLayout(text);
-    if (!parsed?.ok) continue;
-    const { made, members } = parsed.frames;
-    if (made.length || Object.keys(members).length) choices[level] = parsed.frames;
+    if (parsed?.ok && !isEmptyLevel(parsed.frames)) choices[level] = parsed.frames;
   }
   return choices;
 }
@@ -52,8 +50,12 @@ function donorOrder(level: Level): Level[] {
 function onlyKeys(layout: Layout, nodeKeys: Set<string>, edgeKeys: Set<string>): Layout {
   const nodes = Object.fromEntries(Object.entries(layout.nodes).filter(([k]) => nodeKeys.has(k)));
   const edges = Object.fromEntries(Object.entries(layout.edges).filter(([k]) => edgeKeys.has(k)));
+  const part: Layout = { nodes, edges };
   const frames = layout.frames?.filter((k) => nodeKeys.has(k));
-  return frames?.length ? { nodes, edges, frames } : { nodes, edges };
+  const grids = Object.entries(layout.grids ?? {}).filter(([k]) => nodeKeys.has(k));
+  if (frames?.length) part.frames = frames;
+  if (grids.length) part.grids = Object.fromEntries(grids.map(([k, bars]) => [k, bars.filter((bar) => nodeKeys.has(bar))]));
+  return part;
 }
 
 function layoutOptions(options: LoadOptions) {

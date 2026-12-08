@@ -5,8 +5,12 @@ import { choicesOf } from "../../support/frames.ts";
 import { edgeKey, visibleGraph, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { labelPosition, moveLabel, moveNode, moveNodes, moveSegment, routeBetween } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
+import { arrangeBars, frameContext } from "../../../src/layout/index.ts";
+import { readOntology } from "../../../src/reader/index.ts";
+import { autoLayout } from "../../../src/autolayout/index.ts";
+import { c1, gridOf, gridTtl, r1, VIA, W } from "../../support/grids.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
-import { ORTHOGONAL, RULES, STRAIGHT, VARIANT_B, withGuide } from "../../support/guide.ts";
+import { measureText, ORTHOGONAL, RULES, STRAIGHT, VARIANT_B, withGuide } from "../../support/guide.ts";
 
 const A = "http://x#A";
 const B = "http://x#B";
@@ -351,5 +355,54 @@ describe("straight lines (spec 0007 FR-6, idea Q12)", () => {
     drag(nodeEl(container, A), [10, 10], [41, 22]);
     const box = onEdit.mock.calls[0]![0](layout).nodes[A]!;
     expect([box.x % 25, box.y % 25]).toEqual([0, 0]);
+  });
+});
+
+describe("gestures on a grid (spec 0021 FR-5, FR-10)", () => {
+  async function grid(selection?: Parameters<typeof DiagramView>[0]["selection"]) {
+    const read = readOntology(gridTtl(`${VIA}:r1 :via :c1 .\n`));
+    if (!read.ok) throw new Error("parse");
+    const graph = visibleGraph(read.graph, 1, gridOf(1));
+    const placed = await autoLayout(graph, { guide: VARIANT_B, measure: measureText });
+    return { graph, placed, ctx: frameContext(graph, measureText, STRAIGHT), ...setup({ guide: VARIANT_B, measure: measureText, graph, layout: placed, selection }) };
+  }
+  const crossing = { kind: "crossing" as const, grid: W, column: c1, row: r1 };
+
+  it.each(["a bar", "a dot"])("dragging %s moves the whole grid by one edit", async (what) => {
+    const { container, onEdit, placed, ctx } = await grid();
+    drag(container.querySelector(what === "a bar" ? `g.bar[data-key="${c1}"]` : "g.crossing")!, [10, 10], [50, 40]);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    const result = onEdit.mock.calls[0]![0](placed);
+    const [dx, dy] = [result.nodes[W]!.x - placed.nodes[W]!.x, result.nodes[W]!.y - placed.nodes[W]!.y];
+    expect([dx > 0, dy > 0]).toEqual([true, true]);
+    for (const k of [c1, r1]) expect(result.nodes[k]).toEqual({ ...placed.nodes[k]!, x: placed.nodes[k]!.x + dx, y: placed.nodes[k]!.y + dy });
+    expect(arrangeBars(result, ctx, W)).toBe(result);
+  });
+
+  it("a click on a bar selects its individual, one on the grid its owner, one on a dot the crossing", async () => {
+    const { container, onSelect, onEdit } = await grid();
+    const click = (el: Element) => drag(el, [10, 10], [10, 10]);
+    click(container.querySelector(`g.bar[data-key="${c1}"]`)!);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [c1] });
+    click(container.querySelector(`g.frame[data-key="${W}"] rect.frame-hit`)!);
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [W] });
+    click(container.querySelector("g.crossing")!);
+    expect(onSelect).toHaveBeenLastCalledWith(crossing);
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("Alt+click at a crossing selects the column behind the row", async () => {
+    const { container, onSelect } = await grid();
+    const at = container.querySelector("circle.dot")!;
+    const [clientX, clientY] = [Number(at.getAttribute("cx")), Number(at.getAttribute("cy"))];
+    fireEvent.pointerDown(at, { button: 0, clientX, clientY, altKey: true, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX, clientY, altKey: true, pointerId: 1 });
+    expect(onSelect).toHaveBeenLastCalledWith({ kind: "nodes", keys: [c1] });
+  });
+
+  it("a selected dot has an outline, and nothing else has", async () => {
+    const { container } = await grid(crossing);
+    expect(container.querySelectorAll(".selection-outline")).toHaveLength(1);
+    expect(container.querySelector("g.crossing.selected .overlay.selection-outline")).not.toBeNull();
   });
 });

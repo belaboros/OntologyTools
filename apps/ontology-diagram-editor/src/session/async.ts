@@ -6,10 +6,10 @@ import { BUILD_BANNERS, withoutBanners } from "./banners.ts";
 import { applyEdit } from "./history.ts";
 import { currentLayout, levelState, visibleAt, withPrunedSelection, type LevelState, type SessionState } from "./state.ts";
 
-/** Auto-layout of the elements visible at the level shown (FR-12): one undo step of that level. */
+/** Auto-layout of the elements visible at the level shown (FR-12): one undo step of that level. Grids keep their size (spec 0021 FR-10). */
 export async function autoLayoutSession(state: SessionState, options: LoadOptions): Promise<SessionState> {
   if (!state.graph || !levelState(state)) return state;
-  const next = await autoLayout(visibleAt(state), options);
+  const next = await autoLayout(visibleAt(state), { ...options, current: currentLayout(state) });
   return applyEdit(state, () => next);
 }
 

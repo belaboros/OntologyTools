@@ -1,7 +1,7 @@
-// Changes the frame choices of the document (spec 0019 FR-7 - FR-10, ADR-1013): settles them, and brings
-// the shown level and every more detailed one in line at once. Frame commands, undo and redo all go
+// Changes the frame and grid choices of the document (spec 0019 FR-7 - FR-10, spec 0021 FR-11; ADR-1013): settles them, and brings
+// the shown level and every more detailed one in line at once. Frame and grid commands, undo and redo all go
 // through `applyFrames`, which also returns the step that leads back.
-import { settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type FrameTree, type Layout, type Level, type LevelFrames } from "../model/index.ts";
+import { noFrames, settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type FrameTree, type Layout, type Level, type LevelFrames } from "../model/index.ts";
 import { reframe, type FrameChange } from "../autolayout/index.ts";
 import type { LoadOptions } from "../codec/index.ts";
 import { conflictBanners, withoutBanners } from "./banners.ts";
@@ -34,15 +34,16 @@ export function withLevelFrames(choices: FrameChoices, level: Level, own: LevelF
   return next;
 }
 
-/** The choices with dropped entries put back. */
-export function withRestored(choices: FrameChoices, dropped: readonly DroppedFrame[]): FrameChoices {
-  return dropped.reduce((all, { level, owner, member }) => {
-    const own = all[level] ?? { made: [], members: {} };
-    const restored: LevelFrames =
-      member === undefined ? { ...own, made: [...own.made, owner] } : { ...own, members: { ...own.members, [owner]: [...(own.members[owner] ?? []), member] } };
-    return { ...all, [level]: restored };
-  }, choices);
+/** What a level defines with one dropped entry put back. */
+function withEntry(own: LevelFrames, { owner, member, grid }: DroppedFrame): LevelFrames {
+  if (grid) return { ...own, grids: { ...own.grids, [owner]: grid } };
+  if (member === undefined) return { ...own, made: [...own.made, owner] };
+  return { ...own, members: { ...own.members, [owner]: [...(own.members[owner] ?? []), member] } };
 }
+
+/** The choices with dropped entries put back. */
+export const withRestored = (choices: FrameChoices, dropped: readonly DroppedFrame[]): FrameChoices =>
+  dropped.reduce((all, entry) => ({ ...all, [entry.level]: withEntry(all[entry.level] ?? noFrames(), entry) }), choices);
 
 /** Layouts to go back to, for undo and redo. */
 export interface Target {

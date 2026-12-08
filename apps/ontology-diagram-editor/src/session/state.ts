@@ -223,7 +223,8 @@ function reloadedLevels(state: SessionState, graph: DiagramGraph, settled: Settl
     levels[level] = { ...ls, layout: result.layout, history: { past: [], future: [] } };
     banners.push(...mergeBanner(level, result.report));
   }
-  return { levels, banners };
+  // A changed ontology can give a grid a part that a more detailed level has in a frame (spec 0021 FR-12).
+  return { levels, banners: [...banners, ...conflictBanners(graph, settled, ALL_LEVELS)] };
 }
 
 /** Reloads changed text, re-merging every loaded level (FR-19); a parse error keeps the last diagram. */
@@ -240,7 +241,8 @@ export async function reloadSession(state: SessionState, text: string, options: 
   }
   const settled = settleFrames(doc.graph, state.frames);
   const { levels, banners } = reloadedLevels(state, doc.graph, settled, options);
-  const next: SessionState = { ...state, text, graph: doc.graph, frames: settled.choices, parseError: undefined, levels, banners: [...kept, ...banners] };
+  const older = kept.filter((b) => !banners.some((n) => n.kind === b.kind && n.level === b.level));
+  const next: SessionState = { ...state, text, graph: doc.graph, frames: settled.choices, parseError: undefined, levels, banners: [...older, ...banners] };
   const lost = next.selection?.kind === "element" && !doc.graph.details.has(next.selection.key);
   return lost ? withSelection(next, undefined) : withPrunedSelection(next);
 }

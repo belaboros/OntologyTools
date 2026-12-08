@@ -4,6 +4,7 @@
 import type { FrameHandle } from "../../layout/index.ts";
 import type { CatchRule } from "./hit.ts";
 import { isToggle, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
+import type { CrossingKey } from "./types.ts";
 
 export type PressTarget =
   | { kind: "node"; key: string }
@@ -12,6 +13,8 @@ export type PressTarget =
   | { kind: "edge"; key: string }
   /** A resize handle of a selected frame (spec 0006 FR-10). */
   | { kind: "resize"; key: string; handle: FrameHandle }
+  /** The dot of a linked crossing (spec 0021 FR-5). */
+  | ({ kind: "crossing" } & CrossingKey)
   | { kind: "background" };
 
 export interface Press {
@@ -52,6 +55,14 @@ function onNode(p: Press, key: string): Gesture {
   return { kind: "move", keys: isToggle(mods) ? [...selected, key] : [key], onPress: click };
 }
 
+/** A dot lies on its grid: dragging it moves the grid, and only a click selects the dot (spec 0021 FR-5, FR-10). */
+function onCrossing({ mods, selected }: Press, { grid, column, row }: CrossingKey): Gesture {
+  if (mods.alt) return { kind: "rubberband", rule: "intersect", click: "behind" };
+  const click: SelectionAction = { type: "clickCrossing", grid, column, row };
+  if (isToggle(mods)) return { kind: "click", click };
+  return { kind: "move", keys: selected.includes(grid) ? [...selected] : [grid], click };
+}
+
 function onBackground(p: Press): Gesture {
   const { mods } = p;
   if (mods.alt && mods.shift) return p.selected.length ? { kind: "move", keys: [...p.selected] } : { kind: "none" };
@@ -59,19 +70,20 @@ function onBackground(p: Press): Gesture {
 }
 
 /** The gesture of a left-button press on an edge, a handle or a label. */
-function onEdgePart(t: Exclude<PressTarget, { kind: "node" } | { kind: "background" } | { kind: "resize" }>, straight: boolean): Gesture {
+function onEdgePart(t: Extract<PressTarget, { kind: "edge" | "segment" | "label" }>, straight: boolean): Gesture {
   if (t.kind === "segment" && !straight) return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
   if (t.kind === "label") return { kind: "label", key: t.key, click: { type: "clickEdge", key: t.key } };
   return { kind: "click", click: { type: "clickEdge", key: t.key } };
 }
 
-export function startGesture(p: Press): Gesture {
-  if (isPanTrigger(p)) return { kind: "pan" };
-  if (p.button !== 0 || (p.mods.alt && p.mods.shift && p.mods.toggle)) return { kind: "none" };
+/** The gesture of a left-button press. */
+function onTarget(p: Press): Gesture {
   const t = p.target;
   switch (t.kind) {
     case "node":
       return onNode(p, t.key);
+    case "crossing":
+      return onCrossing(p, t);
     case "resize":
       return { kind: "resize", key: t.key, handle: t.handle, click: { type: "clickShape", key: t.key, mods: NO_MODS } };
     case "background":
@@ -79,6 +91,12 @@ export function startGesture(p: Press): Gesture {
     default:
       return onEdgePart(t, p.straight ?? false);
   }
+}
+
+export function startGesture(p: Press): Gesture {
+  if (isPanTrigger(p)) return { kind: "pan" };
+  if (p.button !== 0 || (p.mods.alt && p.mods.shift && p.mods.toggle)) return { kind: "none" };
+  return onTarget(p);
 }
 
 /** Pointer movement in screen pixels up to which a press is still a click (drawio-reference: 4 px per axis). */

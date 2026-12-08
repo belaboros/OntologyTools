@@ -3,6 +3,7 @@
 import type { DiagramGraph } from "../model/index.ts";
 import { addExternalNodes, startBuild } from "./build.ts";
 import { addClasses } from "./classes.ts";
+import { collectClosedLists } from "./closed-lists.ts";
 import { collectDetails } from "./details.ts";
 import { addIndividuals } from "./individuals.ts";
 import { addPropertyEdges } from "./properties.ts";
@@ -41,6 +42,7 @@ export function readOntology(text: string): ReadResult {
       lineIndex: sourceMap.lineIndex,
       highlight: highlight(text),
       levels,
+      closedLists: collectClosedLists(build.index),
     },
   };
 }

@@ -1,7 +1,7 @@
 // The design guide values that layout edits need (spec 0007 FR-2, FR-6, FR-7; ADR-1011): the line
-// shape, the router's lane step and loop gap, and the frame geometry. Taken from the guide by the
+// shape, the router's lane step and loop gap, and the frame and grid geometry. Taken from the guide by the
 // caller and passed in, so every edit stays a pure function of its arguments.
-import type { DesignGuide, LabelLineFont } from "../guide/index.ts";
+import type { DesignGuide, LabelLineFont, MeasureFont } from "../guide/index.ts";
 import type { LineShape } from "../model/index.ts";
 
 export interface FrameRules {
@@ -21,6 +21,23 @@ export interface FrameRules {
   fonts: readonly [LabelLineFont, LabelLineFont];
 }
 
+/** The sizes of a crossing grid (spec 0021 FR-3). */
+export interface GridRules {
+  /** Height (top) and width (left) of the strips with the class names. */
+  band: number;
+  /** Between two bars, and from the last crossing to the end of a bar. */
+  gap: number;
+  /** Preferred column width and row height of a new grid. */
+  cell: { w: number; h: number };
+  /** Around the name of a bar. */
+  padding: { x: number; y: number };
+  fonts: { axis: MeasureFont; columns: MeasureFont; rows: MeasureFont };
+  /** Diameter of a dot with its line. */
+  dot: number;
+  /** Measured names are rounded up to this step, so small font differences don't change a grid. */
+  step: number;
+}
+
 /** What the router needs: the line shape, the offset between parallel edges and the loop clearance. */
 export interface RouteRules {
   lineShape: LineShape;
@@ -30,6 +47,20 @@ export interface RouteRules {
 
 export interface LayoutRules extends RouteRules {
   frame: FrameRules;
+  grid: GridRules;
+}
+
+function gridRules(guide: DesignGuide): GridRules {
+  const g = guide.shapes.grid;
+  return {
+    band: g.axis.band,
+    gap: g.gap,
+    cell: { w: g.cell.width, h: g.cell.height },
+    padding: { x: g.name.paddingX, y: g.name.paddingY },
+    fonts: { axis: g.axis.text, columns: g.column.text, rows: g.row.text },
+    dot: 2 * g.dot.radius + g.dot.stroke.width,
+    step: guide.spacing.grid,
+  };
 }
 
 export function layoutRules(guide: DesignGuide): LayoutRules {
@@ -47,6 +78,7 @@ export function layoutRules(guide: DesignGuide): LayoutRules {
       empty: { w: f.emptySize.width, h: f.emptySize.height },
       fonts: f.text,
     },
+    grid: gridRules(guide),
   };
 }
 

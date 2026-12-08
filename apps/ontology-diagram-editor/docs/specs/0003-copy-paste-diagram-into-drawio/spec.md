@@ -5,6 +5,7 @@
 - **Idea:** [0003-copy-paste-diagram-into-drawio](../../../../../docs/ideas/0003-copy-paste-diagram-into-drawio.md)
 - **Last updated:** 2026-11-30
 - **Builds on:** [spec 0001](../0001-ontology-drawing-app/spec.md) and [spec 0002](../0002-diagram-editor-visibility-levels-and-layout/spec.md) (both implemented). Where this spec changes one of their requirements, it says so.
+- **Extended by:** [spec 0021](../0021-crossing-grid-dual-view/spec.md) FR-17: crossing grids are copied as containers with their bars and dots.
 
 ## Problem
 An ontology author arranges a picture of the ontology in the diagram editor, per audience (spec 0002), but often has to put that picture into a draw.io diagram: to annotate it, combine it with other drawings, or hand it to people who work in draw.io. Today the only way out is an SVG export (spec 0001 FR-24), which draw.io treats as one picture: nothing in it can be moved or edited, and the link to the ontology is lost. Redrawing by hand is slow and drifts from the ontology.

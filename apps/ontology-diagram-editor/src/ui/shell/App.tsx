@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { svgNameFor, type SessionInfo } from "../../api/index.ts";
 import type { DesignGuide } from "../../guide/index.ts";
-import { canRedo, canUndo, currentLayout, framePanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
+import { canRedo, canUndo, crossingLinks, crossingPanel, currentLayout, framePanel, gridPanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
 import { DiagramView, downloadSvg, exportSvg, type DiagramSelection } from "../diagram/index.ts";
 import { SourceView } from "../source/index.ts";
 import type { ApiClient } from "./api-client.ts";
@@ -28,7 +28,7 @@ function initialPath(fromServer: string | undefined): string | undefined {
 }
 
 function highlighted(session: SessionState): SourceRange[] {
-  return session.graph ? highlightedRanges(session.graph, session.selection) : [];
+  return session.graph ? highlightedRanges(session.graph, session.selection, crossingLinks(visibleAt(session), session.selection)) : [];
 }
 
 function useShortcuts(editor: Editor) {
@@ -102,7 +102,7 @@ function DiagramPane({ editor, session, svg, look }: { editor: Editor; session: 
     );
   }
   const sel = session.selection;
-  const selection: DiagramSelection = sel?.kind === "nodes" || sel?.kind === "edge" ? sel : undefined;
+  const selection: DiagramSelection = sel?.kind === "nodes" || sel?.kind === "edge" || sel?.kind === "crossing" ? sel : undefined;
   return (
     <DiagramView
       graph={visibleAt(session)}
@@ -133,7 +133,9 @@ function Details({ editor, session }: { editor: Editor; session: SessionState })
   if (!session.graph) return null;
   const panel = framePanel(session);
   const frame = panel && { panel, onConvert: editor.convertFrame, onMember: editor.setMember };
-  return <DetailsPanel graph={session.graph} selection={session.selection} onSelect={(s: Selection) => editor.select(s)} frame={frame} />;
+  const gridContent = gridPanel(session);
+  const grid = gridContent && { panel: gridContent, ...editor.grid };
+  return <DetailsPanel graph={session.graph} selection={session.selection} onSelect={(s: Selection) => editor.select(s)} frame={frame} grid={grid} crossing={crossingPanel(session)} />;
 }
 
 function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {

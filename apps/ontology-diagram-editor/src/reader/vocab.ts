@@ -26,6 +26,8 @@ export const V = {
   allValuesFrom: `${OWL}allValuesFrom`,
   hasValue: `${OWL}hasValue`,
   unionOf: `${OWL}unionOf`,
+  oneOf: `${OWL}oneOf`,
+  equivalentClass: `${OWL}equivalentClass`,
 } as const;
 
 /** Types that make an IRI a property (never an individual). */

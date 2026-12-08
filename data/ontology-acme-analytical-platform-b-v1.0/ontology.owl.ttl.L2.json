@@ -1,160 +1,30 @@
 {
-  "edges": {
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#ACC": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[604, 400], [184, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#DEV": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[629, 400], [349, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#LAB": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[654, 400], [514, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#PRD": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[679, 400], [679, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#PS-A": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[704, 400], [844, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#PS-B": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[729, 400], [1009, 260]]
-    },
-    "assertion http://analytical.platform.acme.org#AcmeAnalyticalPlatform http://analytical.platform.acme.org#consistsOf http://analytical.platform.acme.org#PS-C": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[754, 400], [1174, 260]]
-    },
-    "type http://analytical.platform.acme.org#ACC http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[157, 210], [426, 70]]
-    },
-    "type http://analytical.platform.acme.org#DEV http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[322, 210], [451, 70]]
-    },
-    "type http://analytical.platform.acme.org#LAB http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[487, 210], [476, 70]]
-    },
-    "type http://analytical.platform.acme.org#PRD http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Environment": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[652, 210], [501, 70]]
-    },
-    "type http://analytical.platform.acme.org#PS-A http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#PlatformService": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[894, 210], [1034, 70]]
-    },
-    "type http://analytical.platform.acme.org#PS-B http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#PlatformService": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[1059, 210], [1059, 70]]
-    },
-    "type http://analytical.platform.acme.org#PS-C http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#PlatformService": {
-      "label": {
-        "dx": 0,
-        "dy": -10
-      },
-      "points": [[1224, 210], [1084, 70]]
-    }
-  },
+  "edges": {},
   "format": "ontology-diagram-editor/layout",
   "frames": {},
-  "nodes": {
-    "http://analytical.platform.acme.org#ACC": {
-      "h": 50,
-      "w": 150,
-      "x": 34,
-      "y": 210
-    },
+  "grids": {
     "http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
-      "h": 50,
-      "w": 212,
+      "bars": [
+        "http://analytical.platform.acme.org#ACC",
+        "http://analytical.platform.acme.org#DEV",
+        "http://analytical.platform.acme.org#LAB",
+        "http://analytical.platform.acme.org#PRD",
+        "http://analytical.platform.acme.org#PS-A",
+        "http://analytical.platform.acme.org#PS-B",
+        "http://analytical.platform.acme.org#PS-C"
+      ],
+      "h": 343,
+      "w": 622,
       "x": 573,
       "y": 400
-    },
-    "http://analytical.platform.acme.org#DEV": {
-      "h": 50,
-      "w": 150,
-      "x": 224,
-      "y": 210
-    },
+    }
+  },
+  "nodes": {
     "http://analytical.platform.acme.org#Environment": {
       "h": 50,
       "w": 150,
       "x": 399,
       "y": 20
-    },
-    "http://analytical.platform.acme.org#LAB": {
-      "h": 50,
-      "w": 150,
-      "x": 414,
-      "y": 210
-    },
-    "http://analytical.platform.acme.org#PRD": {
-      "h": 50,
-      "w": 150,
-      "x": 604,
-      "y": 210
-    },
-    "http://analytical.platform.acme.org#PS-A": {
-      "h": 50,
-      "w": 150,
-      "x": 794,
-      "y": 210
-    },
-    "http://analytical.platform.acme.org#PS-B": {
-      "h": 50,
-      "w": 150,
-      "x": 984,
-      "y": 210
-    },
-    "http://analytical.platform.acme.org#PS-C": {
-      "h": 50,
-      "w": 150,
-      "x": 1174,
-      "y": 210
     },
     "http://analytical.platform.acme.org#PlatformService": {
       "h": 50,
@@ -163,5 +33,5 @@
       "y": 20
     }
   },
-  "version": 3
+  "version": 4
 }

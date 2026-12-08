@@ -8,6 +8,8 @@ import {
   applyEdit,
   autoLayoutSession,
   convertToFrame,
+  convertGridToShape,
+  convertToGrid,
   convertToShape,
   rebaseAutoLayout,
   rebaseShowLevel,
@@ -17,12 +19,14 @@ import {
   isUnsaved,
   layoutText,
   markSaved,
+  moveBar,
   openSession,
   redo,
   reloadSession,
   saveFailed,
   select,
   selectFromSource,
+  setGridClass,
   setMember,
   showLevel,
   undo,
@@ -39,6 +43,7 @@ import {
 import { centerOn, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
 import type { ApiClient } from "./api-client.ts";
 import { copyForDrawio } from "./copy.ts";
+import type { GridCommands } from "./GridSection.tsx";
 
 export interface EditorOptions {
   client: ApiClient;
@@ -131,6 +136,17 @@ function fileCommands(ctx: Ctx) {
   return { openFile, save };
 }
 
+/** The commands of the panel's grid section (spec 0021). */
+function gridCommands(update: Ctx["update"], load: () => LoadOptions): GridCommands {
+  return {
+    onConvert: (grid) => update((s) => convertToGrid(s, grid, load())),
+    onShape: (owner) => update((s) => convertGridToShape(s, owner, load())),
+    onClass: (choice) => update((s) => setGridClass(s, choice, load())),
+    onMove: (move) => update((s) => moveBar(s, move, load())),
+    onCrossing: (dot) => update((s) => select(s, { kind: "crossing", ...dot })),
+  };
+}
+
 /** A short message that disappears by itself after NOTICE_MS. */
 function useNotice() {
   const [notice, setNotice] = useState<string | undefined>(undefined);
@@ -172,7 +188,7 @@ export function useEditor(options: EditorOptions) {
   const copy = async () => {
     const s = current.current;
     if (!s?.graph) return;
-    const result = await copyForDrawio(s, opts.current.load.guide, typeof navigator === "undefined" ? undefined : navigator.clipboard);
+    const result = await copyForDrawio(s, opts.current.load.guide, typeof navigator === "undefined" ? undefined : navigator.clipboard, opts.current.load.measure);
     if ("error" in result) setProblem(result.error);
     else notice.show(result.notice);
   };
@@ -202,6 +218,7 @@ export function useEditor(options: EditorOptions) {
     edit: (fn: (layout: Layout) => Layout) => update((s) => applyEdit(s, fn)),
     convertFrame: (key: string, toFrame: boolean) => update((s) => (toFrame ? convertToFrame : convertToShape)(s, key, opts.current.load)),
     setMember: (choice: MemberChoice) => update((s) => setMember(s, choice, opts.current.load)),
+    grid: gridCommands(update, () => opts.current.load),
     undo: () => update((s) => undo(s, opts.current.load)),
     redo: () => update((s) => redo(s, opts.current.load)),
     // Async commands apply their result to the state at the time they finish, so edits made

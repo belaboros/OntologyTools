@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-08",
+  "commit": "a5f1010e4fe37e59f7e13669079d0ac8fe8ce043",
+  "languages": [
+    "js-ts"
+  ],
+  "functions": {
+    "count": 1385,
+    "ccAvg": 2.46,
+    "ccMax": 10,
+    "overWarn": []
+  },
+  "components": [
+    {
+      "name": "diagram-model",
+      "ca": 9,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 3.22,
+      "abstractness": 0.72,
+      "distance": 0.28,
+      "externalDeps": [],
+      "modules": 9
+    },
+    {
+      "name": "design-guide",
+      "ca": 8,
+      "ce": 1,
+      "instability": 0.11,
+      "relationalCohesion": 1.33,
+      "abstractness": 0.13,
+      "distance": 0.76,
+      "externalDeps": [
+        "yaml",
+        "zod"
+      ],
+      "modules": 3
+    },
+    {
+      "name": "ontology-reader",
+      "ca": 1,
+      "ce": 1,
+      "instability": 0.5,
+      "relationalCohesion": 3.05,
+      "abstractness": 0.75,
+      "distance": 0.25,
+      "externalDeps": [
+        "n3"
+      ],
+      "modules": 20
+    },
+    {
+      "name": "layout-editing",
+      "ca": 3,
+      "ce": 2,
+      "instability": 0.4,
+      "relationalCohesion": 3,
+      "abstractness": 0.71,
+      "distance": 0.11,
+      "externalDeps": [],
+      "modules": 13
+    },
+    {
+      "name": "auto-layout",
+      "ca": 2,
+      "ce": 3,
+      "instability": 0.6,
+      "relationalCohesion": 2,
+      "abstractness": 0.63,
+      "distance": 0.23,
+      "externalDeps": [
+        "elkjs"
+      ],
+      "modules": 9
+    },
+    {
+      "name": "document-codec",
+      "ca": 1,
+      "ce": 4,
+      "instability": 0.8,
+      "relationalCohesion": 1.86,
+      "abstractness": 0.61,
+      "distance": 0.41,
+      "externalDeps": [],
+      "modules": 7
+    },
+    {
+      "name": "session",
+      "ca": 1,
+      "ce": 3,
+      "instability": 0.75,
+      "relationalCohesion": 2.87,
+      "abstractness": 0.83,
+      "distance": 0.58,
+      "externalDeps": [],
+      "modules": 15
+    },
+    {
+      "name": "diagram-view",
+      "ca": 1,
+      "ce": 3,
+      "instability": 0.75,
+      "relationalCohesion": 2.06,
+      "abstractness": 0.68,
+      "distance": 0.43,
+      "externalDeps": [
+        "elkjs",
+        "preact"
+      ],
+      "modules": 17
+    },
+    {
+      "name": "drawio-export",
+      "ca": 1,
+      "ce": 3,
+      "instability": 0.75,
+      "relationalCohesion": 1.6,
+      "abstractness": 1,
+      "distance": 0.75,
+      "externalDeps": [],
+      "modules": 5
+    },
+    {
+      "name": "source-view",
+      "ca": 1,
+      "ce": 1,
+      "instability": 0.5,
+      "relationalCohesion": 1,
+      "abstractness": 1,
+      "distance": 0.5,
+      "externalDeps": [
+        "preact"
+      ],
+      "modules": 2
+    },
+    {
+      "name": "app-shell",
+      "ca": 0,
+      "ce": 6,
+      "instability": 1,
+      "relationalCohesion": 1.5,
+      "abstractness": 0.7,
+      "distance": 0.7,
+      "externalDeps": [
+        "preact"
+      ],
+      "modules": 14
+    },
+    {
+      "name": "api-contract",
+      "ca": 2,
+      "ce": 1,
+      "instability": 0.33,
+      "relationalCohesion": 1,
+      "abstractness": 0.78,
+      "distance": 0.11,
+      "externalDeps": [],
+      "modules": 1
+    },
+    {
+      "name": "server",
+      "ca": 0,
+      "ce": 2,
+      "instability": 1,
+      "relationalCohesion": 1.8,
+      "abstractness": 0.55,
+      "distance": 0.55,
+      "externalDeps": [],
+      "modules": 10
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "api-contract",
+      "to": "design-guide",
+      "count": 1
+    },
+    {
+      "from": "design-guide",
+      "to": "diagram-model",
+      "count": 2
+    },
+    {
+      "from": "auto-layout",
+      "to": "design-guide",
+      "count": 2
+    },
+    {
+      "from": "auto-layout",
+      "to": "layout-editing",
+      "count": 7
+    },
+    {
+      "from": "auto-layout",
+      "to": "diagram-model",
+      "count": 8
+    },
+    {
+      "from": "layout-editing",
+      "to": "diagram-model",
+      "count": 12
+    },
+    {
+      "from": "layout-editing",
+      "to": "design-guide",
+      "count": 2
+    },
+    {
+      "from": "document-codec",
+      "to": "diagram-model",
+      "count": 6
+    },
+    {
+      "from": "document-codec",
+      "to": "ontology-reader",
+      "count": 3
+    },
+    {
+      "from": "ontology-reader",
+      "to": "diagram-model",
+      "count": 8
+    },
+    {
+      "from": "document-codec",
+      "to": "auto-layout",
+      "count": 3
+    },
+    {
+      "from": "document-codec",
+      "to": "design-guide",
+      "count": 2
+    },
+    {
+      "from": "drawio-export",
+      "to": "design-guide",
+      "count": 3
+    },
+    {
+      "from": "drawio-export",
+      "to": "layout-editing",
+      "count": 2
+    },
+    {
+      "from": "drawio-export",
+      "to": "diagram-model",
+      "count": 3
+    },
+    {
+      "from": "server",
+      "to": "design-guide",
+      "count": 3
+    },
+    {
+      "from": "server",
+      "to": "api-contract",
+      "count": 3
+    },
+    {
+      "from": "session",
+      "to": "auto-layout",
+      "count": 2
+    },
+    {
+      "from": "session",
+      "to": "document-codec",
+      "count": 9
+    },
+    {
+      "from": "session",
+      "to": "diagram-model",
+      "count": 15
+    },
+    {
+      "from": "diagram-view",
+      "to": "design-guide",
+      "count": 5
+    },
+    {
+      "from": "diagram-view",
+      "to": "layout-editing",
+      "count": 6
+    },
+    {
+      "from": "diagram-view",
+      "to": "diagram-model",
+      "count": 12
+    },
+    {
+      "from": "app-shell",
+      "to": "api-contract",
+      "count": 4
+    },
+    {
+      "from": "app-shell",
+      "to": "design-guide",
+      "count": 2
+    },
+    {
+      "from": "app-shell",
+      "to": "session",
+      "count": 8
+    },
+    {
+      "from": "app-shell",
+      "to": "diagram-view",
+      "count": 3
+    },
+    {
+      "from": "app-shell",
+      "to": "source-view",
+      "count": 1
+    },
+    {
+      "from": "source-view",
+      "to": "diagram-model",
+      "count": 1
+    },
+    {
+      "from": "app-shell",
+      "to": "drawio-export",
+      "count": 1
+    }
+  ],
+  "cycles": [],
+  "violations": [
+    {
+      "kind": "sdp",
+      "detail": "session (I=0.75) -> document-codec (I=0.8)"
+    }
+  ],
+  "result": "warn"
+}

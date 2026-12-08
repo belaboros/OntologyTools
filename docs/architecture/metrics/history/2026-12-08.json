@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-08",
+  "commit": "a5f1010e4fe37e59f7e13669079d0ac8fe8ce043",
+  "languages": [
+    "js-ts"
+  ],
+  "functions": {
+    "count": 5054,
+    "ccAvg": 1.8,
+    "ccMax": 10,
+    "overWarn": []
+  },
+  "components": [
+    {
+      "name": "ontology-diagram-editor",
+      "ca": 0,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 3.2,
+      "abstractness": 0.66,
+      "distance": 0.34,
+      "externalDeps": [
+        "@playwright/test",
+        "@testing-library/preact",
+        "elkjs",
+        "n3",
+        "preact",
+        "vitest",
+        "yaml",
+        "zod"
+      ],
+      "modules": 280
+    },
+    {
+      "name": "domain-ai-expert",
+      "ca": 0,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 2.45,
+      "abstractness": 0.69,
+      "distance": 0.31,
+      "externalDeps": [
+        "@anthropic-ai/sdk",
+        "@playwright/test",
+        "@testing-library/preact",
+        "mdast-util-from-markdown",
+        "mdast-util-gfm-table",
+        "micromark-extension-gfm-table",
+        "n3",
+        "preact",
+        "vitest",
+        "yaml",
+        "zod"
+      ],
+      "modules": 161
+    }
+  ],
+  "dependencies": [],
+  "cycles": [],
+  "violations": [],
+  "result": "pass"
+}
