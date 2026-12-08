@@ -12,7 +12,7 @@
         "dx": 29,
         "dy": -12
       },
-      "points": [[573, 857], [410, 849]]
+      "points": [[780, 660], [692, 502]]
     },
     "only http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#ACC_to_PRD": {
       "label": {
@@ -47,7 +47,21 @@
         "dx": 74,
         "dy": 9
       },
-      "points": [[1553, 997], [932, 575]]
+      "points": [[1553, 1022], [724, 572]]
+    },
+    "only http://analytical.platform.acme.org#PlatformTeam http://analytical.platform.acme.org#belongsToDepartment http://analytical.platform.acme.org#PlatformDepartment": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[670, 452], [608, 252]]
+    },
+    "only http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#belongsToDepartment http://analytical.platform.acme.org#ProductDepartment": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[686, 522], [774, 252]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#promotedBy http://analytical.platform.acme.org#Productionization": {
       "label": {
@@ -61,20 +75,21 @@
         "dx": 13,
         "dy": 15
       },
-      "points": [[589, 880], [410, 855]]
+      "points": [[628, 769], [674, 502]]
     },
     "property http://analytical.platform.acme.org#ProductTeam http://analytical.platform.acme.org#createsManagesShares http://analytical.platform.acme.org#PlatformResource": {
       "label": {
         "dx": 91,
         "dy": -17
       },
-      "points": [[910, 575], [1553, 1012]]
+      "points": [[699, 572], [1553, 1036]]
     },
-    "subclass http://analytical.platform.acme.org#PlatformTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[354, 820], [636, 450]]
-    },
-    "subclass http://analytical.platform.acme.org#ProductTeam http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Team": {
-      "points": [[847, 525], [703, 450]]
+    "property http://analytical.platform.acme.org#Team http://analytical.platform.acme.org#belongsToDepartment http://analytical.platform.acme.org#Department": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[681, 400], [685, 326]]
     },
     "type http://analytical.platform.acme.org#CONFIRMED http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://analytical.platform.acme.org#Status": {
       "label": {
@@ -158,11 +173,17 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[895, 575], [896, 660]]
+      "points": [[695, 572], [754, 660]]
     }
   },
   "format": "ontology-diagram-editor/layout",
   "frames": {
+    "http://analytical.platform.acme.org#Department": {
+      "h": 140,
+      "w": 375,
+      "x": 502,
+      "y": 186
+    },
     "http://analytical.platform.acme.org#PlatformResource": {
       "h": 262,
       "w": 364,
@@ -174,6 +195,12 @@
       "w": 736,
       "x": 1243,
       "y": 566
+    },
+    "http://analytical.platform.acme.org#Team": {
+      "h": 228,
+      "w": 189,
+      "x": 580,
+      "y": 400
     }
   },
   "grids": {
@@ -294,30 +321,36 @@
       "x": 1585,
       "y": 1006
     },
+    "http://analytical.platform.acme.org#PlatformDepartment": {
+      "h": 50,
+      "w": 165,
+      "x": 518,
+      "y": 202
+    },
     "http://analytical.platform.acme.org#PlatformTeam": {
       "h": 50,
       "w": 150,
-      "x": 260,
-      "y": 820
+      "x": 603,
+      "y": 452
+    },
+    "http://analytical.platform.acme.org#ProductDepartment": {
+      "h": 50,
+      "w": 158,
+      "x": 703,
+      "y": 202
     },
     "http://analytical.platform.acme.org#ProductTeam": {
       "h": 50,
       "w": 150,
-      "x": 820,
-      "y": 525
+      "x": 603,
+      "y": 522
     },
     "http://analytical.platform.acme.org#Status": {
       "h": 50,
       "w": 150,
       "x": 1080,
       "y": 390
-    },
-    "http://analytical.platform.acme.org#Team": {
-      "h": 50,
-      "w": 150,
-      "x": 580,
-      "y": 400
     }
   },
-  "version": 5
+  "version": 6
 }

@@ -120,3 +120,10 @@ Also written directly from the message, without a spec: [change-term](../../.cla
 **Options offered:** free text
 **A:** I accept ADR-1025
 **Effect:** ADR-1025 set to accepted
+
+### 2026-12-08 · modelling · Q2
+**Asked by:** Claude
+**Q:** [Claude] Should I stop saving the modelling chats? If yes, I would remove the "Save the chat" paragraph from the README, correct my memory note and delete today's saved chat.
+**Options offered:** free text
+**A:** yes, stop saving the modelling chats
+**Effect:** the modelling chats of `ontology-acme-analytical-platform-b-v1.0` are no longer saved, unlike the original idea asked. The instruction is removed from its `statements/README.md`; the chats saved and committed before stay
