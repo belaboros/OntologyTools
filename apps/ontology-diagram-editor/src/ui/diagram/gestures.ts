@@ -4,8 +4,9 @@
 // rubberband selects on release, a press that moves no more than the drag tolerance is a click,
 // Escape cancels, and dragging shapes near the pane's edge auto-scrolls.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { Box, Layout, Point } from "../../model/index.ts";
-import { moveLabel, moveNodes, moveSegment, resizeFrame, withDescendants, type FrameContext, type RouteRules } from "../../layout/index.ts";
+import type { Box, Layout, PlacedEnd, Point } from "../../model/index.ts";
+import { endsOf, moveEnd, moveLabel, moveNodes, moveSegment, resizeFrame, withDescendants, type FrameContext, type RouteRules } from "../../layout/index.ts";
+import { draggedEnd } from "./end-drag.ts";
 import { autoScrollStep, DRAG_TOLERANCE, startGesture, type Gesture, type PaneRect, type PressTarget } from "./gesture-start.ts";
 import { caught, normRect, shapesAt, worldRect } from "./hit.ts";
 import { nextSelection, nodeKeys, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
@@ -25,7 +26,7 @@ export interface GestureOptions {
   drawOrder: readonly string[];
   mac: boolean;
   /** Frames of the shown graph (spec 0006): moves take members along and grow enclosing frames. */
-  frames?: FrameContext | undefined;
+  frames: FrameContext;
   /** The guide's line shape and router values (spec 0007, ADR-1011). */
   rules: RouteRules;
   /** The guide's grid step for snapping (spec 0007 FR-7). */
@@ -45,6 +46,8 @@ interface Active {
   /** The viewport now (auto-scroll changes it during the drag). */
   vp: Viewport;
   moved: boolean;
+  /** The last place of a dragged end where the arrow had a length (spec 0023). */
+  placed?: PlacedEnd | undefined;
   timer?: ReturnType<typeof setInterval> | undefined;
 }
 
@@ -77,29 +80,38 @@ function drawnBoxes(layout: Layout, keys: readonly string[]): Record<string, Box
   return boxes;
 }
 
-/** The layout edit and guides of the current drag, or undefined for gestures that do not edit. */
+/** The edit of an end drag: to where the pointer is, or to the last place that worked; undefined if there was none. */
+function endEdit(a: Active, g: Extract<Gesture, { kind: "end" }>, o: GestureOptions, live: Mods): ((l: Layout) => Layout) | undefined {
+  const shape = endsOf(g.key)?.[g.end];
+  const box = shape && o.layout.nodes[shape];
+  if (!box) return undefined;
+  const to = draggedEnd({ pointer: toWorld(a.vp, local(a, a.last)), box, outline: o.frames.outlineOf(shape), scale: a.vp.scale, alt: live.alt });
+  if (moveEnd(o.layout, g.key, g.end, to, o.frames) !== o.layout) a.placed = to;
+  const { placed } = a;
+  return placed && ((l) => moveEnd(l, g.key, g.end, placed, o.frames));
+}
+
 /** The edit of a segment, label or resize drag (no snapping, no guides), or undefined for others. */
 function handleEdit(g: Gesture, o: GestureOptions, dx: number, dy: number): ((l: Layout) => Layout) | undefined {
-  if (g.kind === "segment") return (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx), o.rules);
+  if (g.kind === "segment") return (l) => moveSegment(l, g.key, g.index, Math.round(g.horizontal ? dy : dx), o.frames);
   if (g.kind === "label") return (l) => moveLabel(l, g.key, Math.round(dx), Math.round(dy));
-  const frames = o.frames;
   // Resizing does not snap to the grid (plan 0006).
-  if (g.kind === "resize" && frames) return (l) => resizeFrame(l, frames, { key: g.key, handle: g.handle, dx: Math.round(dx), dy: Math.round(dy) });
+  if (g.kind === "resize") return (l) => resizeFrame(l, o.frames, { key: g.key, handle: g.handle, dx: Math.round(dx), dy: Math.round(dy) });
   return undefined;
 }
 
+/** The layout edit and guides of the current drag, or undefined for gestures that do not edit. */
 function dragEdit(a: Active, o: GestureOptions, live: Mods): { edit: (l: Layout) => Layout; guides?: Guide[] } | undefined {
   const [dx, dy] = worldDelta(a);
   const g = a.gesture;
-  const edit = handleEdit(g, o, dx, dy);
+  const edit = g.kind === "end" ? endEdit(a, g, o, live) : handleEdit(g, o, dx, dy);
   if (edit) return { edit };
   if (g.kind !== "move") return undefined;
   const boxes = drawnBoxes(o.layout, o.drawOrder);
   // A moved frame's members move with it, so they are not snapping targets (spec 0006 FR-9).
-  const moving = o.frames ? withDescendants(o.frames, g.keys) : g.keys;
+  const moving = withDescendants(o.frames, g.keys);
   const snapped = snapMove({ boxes, moving, dx, dy, mods: live, scale: a.vp.scale, grid: o.grid });
-  const context = o.frames ? { rules: o.rules, frames: o.frames } : { rules: o.rules };
-  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy, context), guides: snapped.guides };
+  return { edit: (l) => moveNodes(l, g.keys, snapped.dx, snapped.dy, { frames: o.frames }), guides: snapped.guides };
 }
 
 function rubberbandRect(a: Active): Box {

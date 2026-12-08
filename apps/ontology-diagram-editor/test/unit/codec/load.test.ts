@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { load, serializeLayout } from "../../../src/codec/index.ts";
 import { moveLabel, moveNode, moveSegment } from "../../../src/layout/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 const acme = readFileSync(new URL("../../fixtures/acme-v2.owl.ttl", import.meta.url), "utf8");
@@ -26,10 +26,10 @@ describe("load (FR-16, FR-22)", () => {
     const first = await loaded(acme);
     const [n1, n2] = Object.keys(first.layout.nodes);
     const e1 = Object.keys(first.layout.edges)[0]!;
-    let edited = moveNode(first.layout, n1!, 37, -21, RULES);
-    edited = moveNode(edited, n2!, -90, 140, RULES);
+    let edited = moveNode(first.layout, n1!, 37, -21, routesOf(RULES));
+    edited = moveNode(edited, n2!, -90, 140, routesOf(RULES));
     edited = moveLabel(edited, e1, 12, 8);
-    edited = moveSegment(edited, e1, 0, 3, RULES);
+    edited = moveSegment(edited, e1, 0, 3, routesOf(RULES));
     const text = serializeLayout(edited);
     const again = await loaded(acme, text);
     expect(again.layout).toEqual(edited);

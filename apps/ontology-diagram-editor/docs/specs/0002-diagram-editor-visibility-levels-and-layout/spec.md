@@ -6,6 +6,8 @@
 - **Last updated:** 2026-11-30
 - **Builds on:** [spec 0001](../0001-ontology-drawing-app/spec.md) (implemented). Where this spec changes a 0001 requirement, it says so.
 
+> **Replaced in part (2026-12-08):** [spec 0023](../0023-movable-edge-connection-points/spec.md) replaces X-2 and the part of AC-25 about dragging an edge's end. Dragging an end now moves it along the outline of its own shape; it still never connects the edge to another shape.
+
 ## Problem
 The ACME ontology tags its elements with a `:level` (1 = core concepts for newcomers … 4 = technical / modelling elements), but the diagram editor always draws everything. An author who wants to explain the core to a newcomer, or the simplest happy path, has to look at the full, crowded picture. Each audience needs its own picture, arranged for that audience and kept between sessions. Arranging those pictures also needs better tools: room to work (the source and details panes take space), moving several shapes at once, and an auto-layout that packs only what is shown.
 

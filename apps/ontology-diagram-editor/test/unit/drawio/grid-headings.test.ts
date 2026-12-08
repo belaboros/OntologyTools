@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { cellValue, toDrawio, vertexStyle, type DrawioPart } from "../../../src/drawio/index.ts";
 import { nodeSize } from "../../../src/guide/index.ts";
+import { endPoint } from "../../../src/layout/index.ts";
 import { isOnBorder, nodeLines, visibleGraph, type Box, type Layout, type Point, type VisibleGraph } from "../../../src/model/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { C, c1, c2, G, gridOf, gridTtl, R, r1, r2, r3, rule, VIA, W, withShapes } from "../../support/grids.ts";
@@ -103,6 +104,18 @@ describe("a heading copied without its grid", () => {
       expect(all[0]).toMatchObject({ parent: "1", box: { x: 0, y: 0, ...size } });
       expect(all[0]!.style).toEqual(plainStyle(key, size.h));
     }
+  });
+
+  it("spec 0023: a placed end keeps its relative position on the plain shape", () => {
+    const key = graph.edges.find((e) => e.source === R)!.key;
+    const end = { side: "top", at: 0.25 } as const;
+    const placed: Layout = { ...layout, edges: { ...layout.edges, [key]: { ...layout.edges[key]!, placed: { source: end } } } };
+    const { all, of } = cells({ nodes: graph.nodes.filter((n) => [R, X].includes(n.key)), edges: graph.edges.filter((e) => e.key === key), layout: placed });
+    const { style } = all.find((c) => c.edge)!;
+    const b = of(R).box;
+    const [x, y] = endPoint(end, b, { spec: VARIANT_B.shapes.class.outline });
+    expect(Math.abs(b.x + Number(style["exitX"]) * b.w - x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.y + Number(style["exitY"]) * b.h - y)).toBeLessThanOrEqual(1);
   });
 
   it("its copied arrows end at its border again; the other shapes keep their places around its centre", () => {

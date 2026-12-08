@@ -3,7 +3,7 @@
 // app handles elsewhere (Cmd/Ctrl+S, Z) are left alone; Cmd/Ctrl+C is Copy for draw.io (spec 0003
 // FR-7); the other draw.io editing keys are swallowed.
 import type { Box, Layout } from "../../model/index.ts";
-import { moveNodes, type FrameContext, type RouteRules } from "../../layout/index.ts";
+import { moveNodes, type FrameContext } from "../../layout/index.ts";
 import { nextSelection, nodeKeys, type Direction } from "./selection.ts";
 import type { DiagramSelection } from "./types.ts";
 
@@ -67,9 +67,7 @@ export interface KeyContext {
   /** Keys of the drawn shapes. */
   drawn: readonly string[];
   /** Frames of the shown graph: a nudged frame takes its members along (spec 0006 FR-9). */
-  frames?: FrameContext | undefined;
-  /** The guide's route rules: routes at a nudged shape are fitted again. */
-  rules: RouteRules;
+  frames: FrameContext;
   onEdit: (edit: (layout: Layout) => Layout) => void;
   onSelect: (selection: DiagramSelection) => void;
 }
@@ -84,7 +82,7 @@ function drawnBoxes(c: KeyContext): Record<string, Box> {
 export function applyKey(cmd: KeyCommand, c: KeyContext): void {
   const keys = nodeKeys(c.selection);
   if (cmd.type === "nudge") {
-    if (keys.length) c.onEdit((l) => moveNodes(l, keys, cmd.dx, cmd.dy, c.frames ? { rules: c.rules, frames: c.frames } : { rules: c.rules }));
+    if (keys.length) c.onEdit((l) => moveNodes(l, keys, cmd.dx, cmd.dy, { frames: c.frames }));
   } else if (cmd.type === "selectAll") c.onSelect(nextSelection(c.selection, { type: "selectAll", keys: c.drawn }));
   else if (cmd.type === "clear") c.onSelect(undefined);
   else if (cmd.type === "nearest" && keys.length) c.onSelect(nextSelection(c.selection, { type: "nearest", direction: cmd.direction, boxes: drawnBoxes(c) }));

@@ -1,5 +1,5 @@
 // Small geometric helpers shared by the layout edits.
-import { isValidRoute, parseEdgeKey, type Box, type Layout, type LineShape, type Point } from "../model/index.ts";
+import { isValidRoute, parseEdgeKey, type Box, type Layout, type LineShape, type Point, type Side } from "../model/index.ts";
 
 export interface Ends {
   source: string;
@@ -12,9 +12,10 @@ export function endsOf(edgeKey: string): Ends | undefined {
   return parts ? { source: parts.subject, target: parts.object } : undefined;
 }
 
-type Side = "top" | "bottom" | "left" | "right";
+export const samePoint = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 
-function sidesOf([x, y]: Point, box: Box): Side[] {
+/** The sides of `box` that the point is on; two at a corner. */
+export function sidesOf([x, y]: Point, box: Box): Side[] {
   const sides: Side[] = [];
   if (y === box.y) sides.push("top");
   if (y === box.y + box.h) sides.push("bottom");
@@ -23,12 +24,15 @@ function sidesOf([x, y]: Point, box: Box): Side[] {
   return sides;
 }
 
+/** True if the segment from `end` to `next` points away from a shape with `end` on that side. */
+export function leavesSide(end: Point, next: Point, side: Side): boolean {
+  const [dx, dy] = [next[0] - end[0], next[1] - end[1]];
+  return (side === "top" && dy < 0) || (side === "bottom" && dy > 0) || (side === "left" && dx < 0) || (side === "right" && dx > 0);
+}
+
 /** True if the segment from `end` (on the border of `box`) to `next` points away from the box. */
 export function leavesBox(end: Point, next: Point, box: Box): boolean {
-  const [dx, dy] = [next[0] - end[0], next[1] - end[1]];
-  return sidesOf(end, box).some(
-    (side) => (side === "top" && dy < 0) || (side === "bottom" && dy > 0) || (side === "left" && dx < 0) || (side === "right" && dx > 0),
-  );
+  return sidesOf(end, box).some((side) => leavesSide(end, next, side));
 }
 
 /** The route invariant for the line shape plus: both end segments leave their box outward. */

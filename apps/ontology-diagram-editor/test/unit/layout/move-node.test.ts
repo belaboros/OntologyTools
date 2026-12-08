@@ -4,7 +4,7 @@ import { edgeKey, isValidRoute, type Box, type Layout } from "../../../src/model
 import { moveNode, normaliseRoute, routeBetween } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { gridLayout, invalidRoutes, randomInt, rng } from "./helpers.ts";
-import { RULES } from "../../support/guide.ts";
+import { RULES, routesOf } from "../../support/guide.ts";
 
 const a: Box = { x: 0, y: 0, w: 100, h: 40 };
 
@@ -63,29 +63,29 @@ describe("moveNode", () => {
   };
 
   it("moves the box to the drop position and nothing else", () => {
-    const moved = moveNode(base, "http://x#A", 30, 10, RULES);
+    const moved = moveNode(base, "http://x#A", 30, 10, routesOf(RULES));
     expect(moved.nodes["http://x#A"]).toEqual({ x: 30, y: 10, w: 100, h: 40 });
     expect(moved.nodes["http://x#B"]).toEqual(base.nodes["http://x#B"]);
     expect(moved.nodes["http://x#C"]).toEqual(base.nodes["http://x#C"]);
   });
 
   it("keeps attached edges ending on the border and orthogonal", () => {
-    const moved = moveNode(base, "http://x#A", 30, 10, RULES);
+    const moved = moveNode(base, "http://x#A", 30, 10, routesOf(RULES));
     expect(invalidRoutes(moved)).toEqual([]);
     expect(moved.edges[key]!.points[0]).toEqual([80, 50]);
   });
 
   it("keeps the label offset", () => {
-    expect(moveNode(base, "http://x#A", 30, 10, RULES).edges[key]!.label).toEqual({ dx: 5, dy: -5 });
+    expect(moveNode(base, "http://x#A", 30, 10, routesOf(RULES)).edges[key]!.label).toEqual({ dx: 5, dy: -5 });
   });
 
   it("only adjusts the bend next to the moved end when the shape still fits", () => {
-    const moved = moveNode(base, "http://x#A", 10, 0, RULES);
+    const moved = moveNode(base, "http://x#A", 10, 0, routesOf(RULES));
     expect(moved.edges[key]!.points).toEqual([[60, 40], [60, 120], [350, 120], [350, 200]]);
   });
 
   it("re-routes when the moved node passes its edge's first bend", () => {
-    const moved = moveNode(base, "http://x#A", 0, 300, RULES);
+    const moved = moveNode(base, "http://x#A", 0, 300, routesOf(RULES));
     expect(invalidRoutes(moved)).toEqual([]);
     const first = moved.edges[key]!.points[0]!;
     expect(first[1]).toBe(300); // now leaves A from its top towards B above it
@@ -93,12 +93,12 @@ describe("moveNode", () => {
 
   it("does not change its input", () => {
     const copy = structuredClone(base);
-    moveNode(base, "http://x#A", 30, 10, RULES);
+    moveNode(base, "http://x#A", 30, 10, routesOf(RULES));
     expect(base).toEqual(copy);
   });
 
   it("returns the layout unchanged for an unknown key", () => {
-    expect(moveNode(base, "http://x#nope", 5, 5, RULES)).toBe(base);
+    expect(moveNode(base, "http://x#nope", 5, 5, routesOf(RULES))).toBe(base);
   });
 
   it("property-based: random moves over the acme layout keep every route valid", () => {
@@ -111,7 +111,7 @@ describe("moveNode", () => {
       const keys = Object.keys(layout.nodes);
       for (let i = 0; i < 1000; i++) {
         const node = keys[randomInt(next, 0, keys.length - 1)]!;
-        layout = moveNode(layout, node, randomInt(next, -300, 300), randomInt(next, -300, 300), RULES);
+        layout = moveNode(layout, node, randomInt(next, -300, 300), randomInt(next, -300, 300), routesOf(RULES));
         const bad = invalidRoutes(layout);
         if (bad.length) throw new Error(`seed ${seed}, move ${i} of ${node} broke ${bad.join(", ")}`);
       }

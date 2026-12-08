@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isValidRoute, type Box, type Layout } from "../../../src/model/index.ts";
+import { isValidRoute, type Box, type EdgeRoute, type Layout } from "../../../src/model/index.ts";
 import { choicesOf } from "../../support/frames.ts";
 import { levelLayout, load, mergeLayout, reload, serializeLayout } from "../../../src/codec/index.ts";
 import { layoutRules, moveLabel, moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
-import { measureText, ORTHOGONAL, RULES, VARIANT_B } from "../../support/guide.ts";
+import { measureText, ORTHOGONAL, RULES, VARIANT_B, routesOf } from "../../support/guide.ts";
 
 const measure = (text: string) => text.length * 7;
 const NS = "http://analytical.platform.acme.org#";
@@ -80,7 +80,7 @@ describe("merge (FR-18)", () => {
 
   it("reload merges the in-memory layout, so unsaved moves survive", async () => {
     const first = await doc(acme);
-    const moved = moveNode(first.layout, `${NS}Dashboard`, 50, 50, RULES);
+    const moved = moveNode(first.layout, `${NS}Dashboard`, 50, 50, routesOf(RULES));
     const result = await reload(changed, moved, { guide: ORTHOGONAL, measure });
     if ("parseError" in result) throw new Error("parse");
     expect(result.layout.nodes[`${NS}Dashboard`]).toEqual(moved.nodes[`${NS}Dashboard`]);
@@ -161,7 +161,7 @@ describe("layouts saved before spec 0007 (FR-10, AC-11)", () => {
     expect(points.slice(1, -1)).toEqual([[50, 100], [350, 100]]);
     expect(isValidRoute(points, layout.nodes[B]!, layout.nodes[A]!, guide.lines.lineShape)).toBe(true);
     expect(JSON.parse(serializeLayout(layout)).version).toBe(JSON.parse(text).version);
-    expect(JSON.parse(text).version).toBe(5);
+    expect(JSON.parse(text).version).toBe(6);
   });
 });
 
@@ -201,7 +201,7 @@ describe("arrows of a union range added to a saved layout (spec 0016 FR-7)", () 
   it.each(guides)("spec 0016 AC-7: union arrows are added, everything saved is unchanged (%s)", async (_name, guide) => {
     const first = await open(base + parallel.split("\n")[0], guide);
     // The user moved a box and a label before saving.
-    const before = moveLabel(moveNode(first.layout, `${X}C`, 90, 70, layoutRules(guide)), q, 15, 25);
+    const before = moveLabel(moveNode(first.layout, `${X}C`, 90, 70, routesOf(layoutRules(guide))), q, 15, 25);
     const after = await open(base + parallel.split("\n")[0] + "\n" + union, guide, serializeLayout(before));
     expect(after.report).toEqual({ added: 2, removed: 0 });
     expectSavedUnchanged(after.layout, before);
@@ -220,5 +220,45 @@ describe("arrows of a union range added to a saved layout (spec 0016 FR-7)", () 
     const reopened = await open(base + parallel + union, guide, serializeLayout(after));
     expect(reopened.report).toEqual({ added: 0, removed: 0 });
     expect(reopened.layout).toEqual(after);
+  });
+});
+
+describe("placed ends (spec 0023 FR-13, AC-13)", () => {
+  const X = "http://x#";
+  const [A, B] = [`${X}A`, `${X}B`];
+  const key = `property ${A} ${X}p ${B}`;
+  const text = `@prefix : <${X}> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:A a owl:Class . :B a owl:Class . :p a owl:ObjectProperty ; rdfs:domain :A ; rdfs:range :B .
+`;
+  const boxes = { [A]: { x: 0, y: 0, w: 150, h: 50 }, [B]: { x: 400, y: 0, w: 150, h: 50 } };
+  const merge = (layout: Layout, guide = VARIANT_B, ttl = text) => {
+    const read = readOntology(ttl);
+    if (!read.ok) throw new Error("parse");
+    return mergeLayout(read.graph, layout, { guide, measure: measureText }).layout;
+  };
+
+  it("kept although it crosses its own shape: the automatic end does not move either", () => {
+    // Off the line from the centre of B, so fitting it again would move it.
+    const route: EdgeRoute = { points: [[0, 25], [400, 40]], label: { dx: 2, dy: 3 }, placed: { source: { side: "left", at: 0.5 } } };
+    expect(merge({ nodes: boxes, edges: { [key]: route } }).edges[key]).toEqual(route);
+  });
+
+  it("orthogonal: a settled route is kept", () => {
+    const route: EdgeRoute = { points: [[38, 0], [38, -90], [430, -90], [430, 0]], placed: { source: { side: "top", at: 0.25 } } };
+    expect(merge({ nodes: boxes, edges: { [key]: route } }, ORTHOGONAL).edges[key]).toEqual(route);
+  });
+
+  it.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("a hand-edited or outdated point goes back to its place (%s)", (_name, guide) => {
+    const route: EdgeRoute = { points: [[99, 0], [99, -90], [430, -90], [430, 0]], placed: { source: { side: "top", at: 0.5 } } };
+    const after = merge({ nodes: boxes, edges: { [key]: route } }, guide).edges[key]!;
+    expect(after.placed).toEqual(route.placed);
+    expect(after.points[0]).toEqual([75, 0]);
+  });
+
+  it.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("a longer label resizes the shape; the end keeps its relative position (%s)", (_name, guide) => {
+    const route: EdgeRoute = { points: [[38, 0], [38, -90], [430, -90], [430, 0]], placed: { source: { side: "top", at: 0.25 } } };
+    const after = merge({ nodes: boxes, edges: { [key]: route } }, guide, text.replace(":A a owl:Class", ':A a owl:Class ; rdfs:label "A class with a much longer label than before"'));
+    expect(after.nodes[A]!.w).toBeGreaterThan(250);
+    expect(after.edges[key]!.points[0]).toEqual([Math.round(after.nodes[A]!.w / 4), 0]);
   });
 });

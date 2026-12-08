@@ -131,3 +131,42 @@ test("dragging 60 selected shapes stays smooth", async ({ page, app }) => {
   expect(perMove).toBeLessThan(50);
   expect(await first.evaluate((r) => r.parentElement!.getAttribute("transform"))).not.toBe(before);
 });
+
+// Spec 0023 AC-18: dragging the end of an arrow around its shape, with all elements of the fixture drawn, has
+// the same budget.
+test("dragging an arrow's end stays smooth", async ({ page, app }) => {
+  const running = await app(["large.owl.ttl"]);
+  await page.goto(running.url);
+  await expect(page.locator("g.node").first()).toBeVisible();
+  await page.locator("select.level").selectOption("4");
+  await expect(page.locator("g.node")).toHaveCount(80);
+  await page.getByRole("button", { name: "Fit" }).click();
+  // The first label that nothing covers.
+  const key = await page.locator("g.edge:has(text.edge-label)").evaluateAll((edges) => {
+    const free = edges.find((g) => {
+      const r = g.querySelector("text.edge-label")!.getBoundingClientRect();
+      return g.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    return free?.getAttribute("data-key");
+  });
+  const edge = page.locator(`g.edge[data-key="${key}"]`);
+  await edge.locator("text.edge-label").click();
+  const handle = page.locator('.end-handle[data-end="target"]');
+  const b = await handle.boundingBox();
+  const [x, y] = [b!.x + b!.width / 2, b!.y + b!.height / 2];
+  const route = () => edge.locator("path.route").getAttribute("d");
+  const before = await route();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  const steps = 40;
+  const started = Date.now();
+  for (let i = 1; i <= steps; i++) {
+    const angle = (i / steps) * 2 * Math.PI;
+    await page.mouse.move(x + 60 * Math.sin(angle), y + 60 * (1 - Math.cos(angle)) + 10);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
+    if (i === steps / 2) expect(await route()).not.toBe(before);
+  }
+  const perMove = (Date.now() - started) / steps;
+  await page.mouse.up();
+  expect(perMove).toBeLessThan(50);
+});

@@ -2,7 +2,7 @@
 // of a route are the bends the user placed (or auto-layout made); an edit that moves or resizes a box
 // keeps them and recomputes only the two ends. Only when that gives no clean route is the edge
 // routed anew with routeBetween.
-import type { Box, Point } from "../model/index.ts";
+import type { Box, EdgeEnd, Point } from "../model/index.ts";
 import { isCleanRoute } from "./geometry.ts";
 import { normaliseRoute, routeBetween } from "./route.ts";
 import type { RouteRules } from "./rules.ts";
@@ -27,7 +27,7 @@ function axisOf(a: Point, b: Point): Axis | undefined {
 }
 
 /** Orthogonal: `end` slides along its segment towards `next` until it meets the border of `box`. */
-function slideEnd(end: Point, next: Point, box: Box): Point | undefined {
+export function slideEnd(end: Point, next: Point, box: Box): Point | undefined {
   const axis = axisOf(end, next);
   if (axis === undefined) return undefined;
   const other: Axis = axis === 0 ? 1 : 0;
@@ -46,6 +46,30 @@ function refitOrthogonal(points: readonly Point[], source: Box, target: Box): Po
   const end = slideEnd(points[n - 1]!, points[n - 2]!, target);
   if (!start || !end) return undefined;
   return normaliseRoute([start, ...points.slice(1, -1), end]);
+}
+
+/** A two-point route gets two bends in its middle, so one end can move without the other. */
+function withMiddleBends(points: readonly Point[]): Point[] {
+  if (points.length !== 2) return points.map((p) => [p[0], p[1]] as Point);
+  const [p0, p1] = points as [Point, Point];
+  const mid: Point = [Math.round((p0[0] + p1[0]) / 2), Math.round((p0[1] + p1[1]) / 2)];
+  return [p0, [...mid], [...mid], p1];
+}
+
+/** Moves the first point by (dx, dy) and slides its neighbour so the first segment keeps its direction. */
+function moveFirstEnd(points: Point[], dx: number, dy: number): Point[] {
+  const [p0, p1] = points as [Point, Point];
+  const horizontalFirst = p0[1] === p1[1];
+  points[0] = [p0[0] + dx, p0[1] + dy];
+  points[1] = horizontalFirst ? [p1[0], p1[1] + dy] : [p1[0] + dx, p1[1]];
+  return points;
+}
+
+/** Orthogonal: the route with one end moved by (dx, dy); the bend next to it slides along. */
+export function moveEndBy(route: readonly Point[], end: EdgeEnd, dx: number, dy: number): Point[] {
+  const points = withMiddleBends(route);
+  if (end === "source") return normaliseRoute(moveFirstEnd(points, dx, dy));
+  return normaliseRoute(moveFirstEnd(points.reverse(), dx, dy).reverse());
 }
 
 /**

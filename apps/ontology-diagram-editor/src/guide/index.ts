@@ -1,6 +1,6 @@
 // Public, browser-safe entry point of design-guide (plan 0007, ADR-1010): the guide's types and small
 // pure helpers. Imports only types from schema.ts, so neither `zod` nor `yaml` reaches the browser.
-import type { EdgeKind, LineShape, NodeKind } from "../model/index.ts";
+import type { Box, EdgeKind, LineShape, NodeKind } from "../model/index.ts";
 import type { DesignGuide } from "./schema.ts";
 
 export type { DesignGuide } from "./schema.ts";
@@ -49,6 +49,15 @@ export interface EdgeLook {
   arrowhead: Arrowhead;
   arrowSize: number;
 }
+
+/** Corner radius of an outline on a box: half the height for a pill. */
+export function cornerRadius(outline: OutlineSpec, box: Pick<Box, "h">): number | undefined {
+  if (outline.kind === "pill") return box.h / 2;
+  return outline.cornerRadius || undefined;
+}
+
+/** A bar of a grid as an outline: a box with the guide's corner radius (spec 0021). */
+export const barOutline = (spec: Pick<BarSpec, "cornerRadius">): OutlineSpec => ({ kind: "rect", cornerRadius: spec.cornerRadius });
 
 /** CSS `font` shorthand of a font, e.g. `600 13px Menlo, monospace` (canvas measuring). */
 export function fontCss(font: { family: string; size: number; weight: number }): string {

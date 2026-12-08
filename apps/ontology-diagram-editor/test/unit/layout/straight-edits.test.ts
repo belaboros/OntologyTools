@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { edgeKey, isValidRoute, type Layout, type Point } from "../../../src/model/index.ts";
 import { moveNode, moveNodes, moveSegment } from "../../../src/layout/index.ts";
-import { STRAIGHT } from "../../support/guide.ts";
+import { STRAIGHT, routesOf } from "../../support/guide.ts";
 
 const A = "http://x#A";
 const B = "http://x#B";
@@ -15,7 +15,7 @@ describe("straight: moving nodes", () => {
       nodes: { [A]: { x: 0, y: 0, w: 150, h: 50 }, [B]: { x: 400, y: 200, w: 150, h: 50 } },
       edges: { [key]: { points: [[150, 25], bend, [475, 200]] } },
     };
-    const after = moveNode(layout, A, 0, 40, STRAIGHT);
+    const after = moveNode(layout, A, 0, 40, routesOf(STRAIGHT));
     const points = after.edges[key]!.points;
     expect(points.slice(1, -1)).toEqual([bend]);
     expect(isValidRoute(points, after.nodes[A]!, after.nodes[B]!, "straight")).toBe(true);
@@ -26,7 +26,7 @@ describe("straight: moving nodes", () => {
       nodes: { [A]: { x: 0, y: 0, w: 150, h: 50 }, [B]: { x: 400, y: 200, w: 150, h: 50 } },
       edges: { [key]: { points: [[150, 40], [400, 210]] } },
     };
-    const after = moveNodes(layout, [A], 0, 100, { rules: STRAIGHT });
+    const after = moveNodes(layout, [A], 0, 100, routesOf(STRAIGHT));
     const points = after.edges[key]!.points;
     expect(points).toHaveLength(2);
     expect(isValidRoute(points, after.nodes[A]!, after.nodes[B]!, "straight")).toBe(true);
@@ -39,6 +39,6 @@ describe("straight: segment drags", () => {
       nodes: { [A]: { x: 0, y: 0, w: 100, h: 40 }, [B]: { x: 0, y: 200, w: 100, h: 40 } },
       edges: { [key]: { points: [[50, 40], [50, 200]] } },
     };
-    expect(moveSegment(layout, key, 0, 20, STRAIGHT)).toBe(layout);
+    expect(moveSegment(layout, key, 0, 20, routesOf(STRAIGHT))).toBe(layout);
   });
 });

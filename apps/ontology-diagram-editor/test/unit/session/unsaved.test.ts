@@ -4,7 +4,7 @@ import { serializeLayout } from "../../../src/codec/index.ts";
 import { applyEdit, isUnsaved, layoutText, markSaved, openSession, saveFailed, select, showLevel, undo, currentLayout } from "../../../src/session/index.ts";
 import { moveNode } from "../../../src/layout/index.ts";
 import { NS, acme, measure, opened, openedSaved } from "./helpers.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
 
 const v5 = readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8");
 const options = { guide: ORTHOGONAL, measure };
@@ -18,7 +18,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("edit sets unsaved, markSaved clears", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
     expect(isUnsaved(s)).toBe(true);
     const text = layoutText(s);
     expect(text).toBe(serializeLayout(currentLayout(s)));
@@ -28,7 +28,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("undoing back to the saved layout clears the flag", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
     s = undo(s, options);
     expect(isUnsaved(s)).toBe(false);
   });
@@ -48,7 +48,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("a failed save keeps the unsaved flag and shows a banner", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
     s = saveFailed(s, 1, "permission denied");
     expect(isUnsaved(s)).toBe(true);
     expect(s.banners.at(-1)).toEqual({ kind: "save-failed", level: 1, message: "Save of level 1 (core) failed: permission denied" });

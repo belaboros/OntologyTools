@@ -23,9 +23,27 @@ export interface LabelOffset {
   dy: number;
 }
 
+export type Side = "top" | "right" | "bottom" | "left";
+
+/** In the order that decides between equally near sides. */
+export const SIDES: readonly Side[] = ["top", "right", "bottom", "left"];
+
+/** An end the user placed (spec 0023, ADR-1019): how far along a side of the shape's box, 0 to 1 from the left or the top, 4 decimals. */
+export interface PlacedEnd {
+  side: Side;
+  at: number;
+}
+
+export type EdgeEnd = "source" | "target";
+
+/** The placed ends of an arrow, at least one; the other end is automatic. */
+export type PlacedEnds = Partial<Record<EdgeEnd, PlacedEnd>>;
+
 export interface EdgeRoute {
   points: Point[];
   label?: LabelOffset;
+  /** Absent: both ends are automatic. */
+  placed?: PlacedEnds;
 }
 
 export interface Layout {

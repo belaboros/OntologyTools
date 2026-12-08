@@ -1,6 +1,6 @@
 # ADR-1016: Store a grid's choice of class shapes as `classShapes` in layout file format v5, and still read v1 to v4
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1018](1018-layout-file-format-v6-with-placed-ends.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-08
 - **Related:** spec 0022 (FR-4, FR-10, FR-12, FR-13), plan 0022; [ADR-1017](1017-headings-as-arranged-members-of-a-grid.md); restates and supersedes [ADR-1014](1014-layout-file-format-v4-with-grids.md)

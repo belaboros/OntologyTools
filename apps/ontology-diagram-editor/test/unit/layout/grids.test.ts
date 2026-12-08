@@ -194,7 +194,7 @@ describe("edits of a layout with a grid", () => {
         () => moveNodes(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy, move),
         () => resizeFrame(l, s.ctx, { key: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
         () => moveLabel(l, pick(edgeKeys), dx, dy),
-        () => moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, s.ctx.rules),
+        () => moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, s.ctx),
       ];
       l = edits[randomInt(next, 0, 3)]!();
       expect(l.grids).toEqual(layout.grids);

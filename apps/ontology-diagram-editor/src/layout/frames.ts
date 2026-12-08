@@ -1,14 +1,13 @@
 // Frame-aware layout edits (spec 0006 FR-9, FR-10; ADR-1008). A frame's box is its owner's entry in
 // `Layout.nodes`. Every function is a pure Layout -> Layout edit: growFrames keeps members inside their
 // frames (never shrinking a frame), resizeFrame clamps to the minimum box, and routes at a changed box
-// are fitted again with fitRoute. The bars of a crossing grid (spec 0021, ADR-1015) are arranged in its box
+// are fitted again with fitEdge. The bars of a crossing grid (spec 0021, ADR-1015) are arranged in its box
 // by `arrangeBars` whenever that box or the bars may have changed.
 import { ancestorsOf, descendantsOf, frameOf, type Box, type FrameTree, type Layout, type Point } from "../model/index.ts";
-import { fitRoute } from "./fit.ts";
+import { fitEdge, type RouteContext } from "./fit-edge.ts";
 import type { FrameContext } from "./frame-context.ts";
-import { endsOf, laneOf } from "./geometry.ts";
+import { endsOf } from "./geometry.ts";
 import { arrangeBars, gridSize } from "./grids.ts";
-import type { RouteRules } from "./rules.ts";
 
 export type FrameHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 
@@ -70,23 +69,19 @@ const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w &&
 const samePoints = (a: readonly Point[], b: readonly Point[]) => a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
 
 /** The fitted route of an edge at a changed box, or undefined when it stays as it is. */
-function refitted(layout: Layout, edgeKey: string, keys: ReadonlySet<string>, rules: RouteRules): Layout["edges"][string] | undefined {
+function refitted(layout: Layout, edgeKey: string, keys: ReadonlySet<string>, ctx: RouteContext): Layout["edges"][string] | undefined {
   const ends = endsOf(edgeKey);
   if (!ends || !(keys.has(ends.source) || keys.has(ends.target))) return undefined;
-  const source = layout.nodes[ends.source];
-  const target = layout.nodes[ends.target];
-  const route = layout.edges[edgeKey]!;
-  if (!source || !target) return undefined;
-  const points = fitRoute(route.points, source, target, laneOf(layout, edgeKey), rules);
-  return samePoints(points, route.points) ? undefined : { ...route, points };
+  const route = fitEdge(layout, edgeKey, ctx);
+  return samePoints(route.points, layout.edges[edgeKey]!.points) ? undefined : route;
 }
 
-/** Fits the routes of the edges at the given boxes again (fitRoute: bend points are kept). */
-export function refitRoutes(layout: Layout, keys: ReadonlySet<string>, rules: RouteRules): Layout {
+/** Fits the routes of the edges at the given boxes again (fitEdge: bend points and placed ends are kept). */
+export function refitRoutes(layout: Layout, keys: ReadonlySet<string>, ctx: RouteContext): Layout {
   if (!keys.size) return layout;
   let edges: Layout["edges"] | undefined;
   for (const edgeKey of Object.keys(layout.edges)) {
-    const route = refitted(layout, edgeKey, keys, rules);
+    const route = refitted(layout, edgeKey, keys, ctx);
     if (!route) continue;
     edges ??= { ...layout.edges };
     edges[edgeKey] = route;
@@ -124,7 +119,7 @@ export function growFrames(layout: Layout, ctx: FrameContext, keys?: Iterable<st
   const frames = ctx.tree.frames.filter((f) => layout.nodes[f.key] && (!only || only.has(f.key)));
   const deepestFirst = [...frames].sort((a, b) => b.depth - a.depth);
   const next = deepestFirst.reduce((l, f) => grown(l, ctx, f.key), layout);
-  return refitRoutes(next, changedBoxes(layout, next), ctx.rules);
+  return refitRoutes(next, changedBoxes(layout, next), ctx);
 }
 
 /**
@@ -187,5 +182,5 @@ export function resizeFrame(layout: Layout, ctx: FrameContext, { key, handle, dx
   const next: Box = { x: e.l, y: e.t, w: e.r - e.l, h: e.b - e.t };
   if (sameBox(next, box)) return layout;
   const resized = arrangeBars({ ...layout, nodes: { ...layout.nodes, [key]: next } }, ctx, key);
-  return growFrames(refitRoutes(resized, changedBoxes(layout, resized), ctx.rules), ctx, ancestorsOf(ctx.tree, key));
+  return growFrames(refitRoutes(resized, changedBoxes(layout, resized), ctx), ctx, ancestorsOf(ctx.tree, key));
 }

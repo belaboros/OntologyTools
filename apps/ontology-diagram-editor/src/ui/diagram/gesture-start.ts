@@ -2,6 +2,7 @@
 // FR-16, FR-18, FR-22; drawio-reference S7, S11 - S16, S33 - S37, E6, E7). Pure, so the start
 // conditions are tested as a table; the pointer state machine in gestures.ts only carries them out.
 import type { FrameHandle } from "../../layout/index.ts";
+import type { EdgeEnd } from "../../model/index.ts";
 import type { CatchRule } from "./hit.ts";
 import { isToggle, NO_MODS, type Mods, type SelectionAction } from "./selection.ts";
 import type { CrossingKey } from "./types.ts";
@@ -11,6 +12,8 @@ export type PressTarget =
   | { kind: "segment"; key: string; index: number; horizontal: boolean }
   | { kind: "label"; key: string }
   | { kind: "edge"; key: string }
+  /** The handle at an end of the selected arrow (spec 0023 FR-1). */
+  | { kind: "end"; key: string; end: EdgeEnd }
   /** A resize handle of a selected frame (spec 0006 FR-10). */
   | { kind: "resize"; key: string; handle: FrameHandle }
   /** The dot of a linked crossing (spec 0021 FR-5). */
@@ -42,6 +45,7 @@ export type Gesture =
   | { kind: "click"; click: SelectionAction }
   | { kind: "segment"; key: string; index: number; horizontal: boolean; click: SelectionAction }
   | { kind: "label"; key: string; click: SelectionAction }
+  | { kind: "end"; key: string; end: EdgeEnd; click: SelectionAction }
   | { kind: "resize"; key: string; handle: FrameHandle; click: SelectionAction };
 
 const isPanTrigger = (p: Press) => p.button === 1 || p.button === 2 || p.space || (p.mac && p.ctrl && !p.mods.shift);
@@ -70,8 +74,9 @@ function onBackground(p: Press): Gesture {
 }
 
 /** The gesture of a left-button press on an edge, a handle or a label. */
-function onEdgePart(t: Extract<PressTarget, { kind: "edge" | "segment" | "label" }>, straight: boolean): Gesture {
+function onEdgePart(t: Extract<PressTarget, { kind: "edge" | "segment" | "label" | "end" }>, straight: boolean): Gesture {
   if (t.kind === "segment" && !straight) return { kind: "segment", key: t.key, index: t.index, horizontal: t.horizontal, click: { type: "clickEdge", key: t.key } };
+  if (t.kind === "end") return { kind: "end", key: t.key, end: t.end, click: { type: "clickEdge", key: t.key } };
   if (t.kind === "label") return { kind: "label", key: t.key, click: { type: "clickEdge", key: t.key } };
   return { kind: "click", click: { type: "clickEdge", key: t.key } };
 }

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { isValidRoute, visibleGraph, type Box, type DiagramEdge, type DiagramNode, type FrameChoices, type Layout } from "../../../src/model/index.ts";
 import { nodeSize, placeNew, reframe, type FrameChange } from "../../../src/autolayout/index.ts";
-import { layoutRules } from "../../../src/layout/index.ts";
+import { endPoint, fitEdge, isSettled, layoutRules, outlinesOf } from "../../../src/layout/index.ts";
 import { choicesOf } from "../../support/frames.ts";
 import { ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
 
@@ -118,6 +118,26 @@ describe.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("r
     expectValid(next, {});
     expectUnmoved(next, full, ["A"]);
     expect(next.nodes.A).toEqual({ ...size, x: full.nodes.A!.x, y: full.nodes.A!.y });
+  });
+
+  it("spec 0023 AC-7: a placed end keeps its relative position when its shape becomes a frame, and back", () => {
+    const key = "property A p P";
+    const end = { side: "top", at: 0.25 } as const;
+    const contextOf = (choices: FrameChoices) => ({ rules, outlineOf: outlinesOf(visible(choices), rules) });
+    const before: Layout = { ...plain, edges: { ...plain.edges, [key]: { ...plain.edges[key]!, placed: { source: end } } } };
+    const start: Layout = { ...before, edges: { ...before.edges, [key]: fitEdge(before, key, contextOf({})) } };
+    const inFrame = choicesOf(1, { A: ["B"] });
+    const framed = reframe(start, visible(inFrame), { entered: ["B"], released: [] }, options);
+    expect(framed.nodes.A).not.toEqual(start.nodes.A);
+    expect(reframe(start, visible({}), none, options)).toBe(start);
+    expect(reframe(framed, visible(inFrame), none, options)).toBe(framed);
+    const back = reframe(framed, visible({}), { entered: [], released: [{ member: "B", from: "A" }] }, options);
+    for (const [layout, choices] of [[framed, inFrame], [back, {}]] as const) {
+      const ctx = contextOf(choices);
+      expect(layout.edges[key]!.placed).toEqual({ source: end });
+      expect(layout.edges[key]!.points[0]).toEqual(endPoint(end, layout.nodes.A!, ctx.outlineOf("A")));
+      expect(isSettled(layout, key, ctx)).toBe(true);
+    }
   });
 
   it("returns the same layout when nothing differs", () => {

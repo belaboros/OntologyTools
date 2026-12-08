@@ -3,15 +3,15 @@
 // (AC-3 conversion, AC-9, AC-10, AC-12, AC-15 determinism).
 import { describe, expect, it } from "vitest";
 import { toDrawioXml } from "../../../src/drawio/index.ts";
-import { labelPosition, routeLength } from "../../../src/layout/index.ts";
-import { edgeKey, nodeLines, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
+import { endPoint, fitEdge, labelPosition, layoutRules, outlinesOf, routeLength } from "../../../src/layout/index.ts";
+import { EMPTY_FRAME_TREE, edgeKey, nodeLines, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
 import { currentLayout } from "../../../src/session/index.ts";
 import { levelLayout, readDocument } from "../../../src/codec/index.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NS, opened } from "../session/helpers.ts";
 import { readModel, styleMap, valueLines, type Connector, type Vertex } from "./helpers.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
 
 const RDFS_SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf";
 const EPS = 1e-9;
@@ -190,5 +190,25 @@ describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
     expect(strip(byKind("value"))).toEqual(strip(byKind("some")));
     expect(strip(byKind("value"))).toEqual(strip(byKind("only")));
     expect(labelStyle(byKind("value"))).toEqual(labelStyle(byKind("some")));
+  });
+});
+
+describe("placed ends (spec 0023 FR-15, AC-16)", () => {
+  it.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("the exit and entry points are the ends in the editor, also on the round part of a pill (%s)", (_name, guide) => {
+    const nodes = ["a", "b"].map((key): DiagramNode => ({ key, kind: "individual", label: key, iri: key, level: 1 }));
+    const key = edgeKey("assertion", "a", "p", "b");
+    const edges: DiagramEdge[] = [{ key, kind: "assertion", source: "a", target: "b", predicate: "p", label: "p", definedBy: "a" }];
+    const placed = { source: { side: "top", at: 0.02 }, target: { side: "right", at: 0.9 } } as const;
+    const unfitted: Layout = { nodes: { a: { x: 10, y: 20, w: 150, h: 50 }, b: { x: 400, y: 300, w: 150, h: 50 } }, edges: { [key]: { points: [], placed } } };
+    const ctx = { rules: layoutRules(guide), outlineOf: outlinesOf({ nodes, frames: EMPTY_FRAME_TREE }, layoutRules(guide)) };
+    const layout: Layout = { ...unfitted, edges: { [key]: fitEdge(unfitted, key, ctx) } };
+    const { connectors } = readModel(toDrawioXml({ nodes, edges, layout }, guide));
+    const { style } = connectors[0]!;
+    for (const [end, shape, name] of [["source", "a", "exit"], ["target", "b", "entry"]] as const) {
+      const box = layout.nodes[shape]!;
+      const [x, y] = endPoint(placed[end], box, { spec: { kind: "pill" } });
+      expect(Math.abs(box.x + Number(style[`${name}X`]) * box.w - x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.y + Number(style[`${name}Y`]) * box.h - y)).toBeLessThanOrEqual(1);
+    }
   });
 });

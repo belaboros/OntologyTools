@@ -158,7 +158,7 @@ describe("edits of a layout with headings", () => {
       const pick = (keys: string[]) => keys[randomInt(next, 0, keys.length - 1)]!;
       const [nodeKeys, edgeKeys] = [Object.keys(first.nodes), Object.keys(first.edges)];
       const handles: FrameHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
-      const ctx = { rules, frames: t.ctx };
+      const ctx = { frames: t.ctx };
       let l = first;
       for (let i = 0; i < 400; i++) {
         const [dx, dy] = [randomInt(next, -80, 80), randomInt(next, -80, 80)];
@@ -166,7 +166,7 @@ describe("edits of a layout with headings", () => {
           () => moveNodes(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy, ctx),
           () => resizeFrame(l, t.ctx, { key: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
           () => moveLabel(l, pick(edgeKeys), dx, dy),
-          () => (shape === "orthogonal" ? moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, rules) : l),
+          () => (shape === "orthogonal" ? moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, t.ctx) : l),
         ];
         l = edits[randomInt(next, 0, 3)]!();
         expect(l.grids).toEqual(first.grids);

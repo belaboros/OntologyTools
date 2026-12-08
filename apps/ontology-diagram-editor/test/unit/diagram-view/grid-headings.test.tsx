@@ -120,7 +120,7 @@ describe("AC-8 gestures", () => {
     const [dx, dy] = [moved.nodes[W]!.x - layout.nodes[W]!.x, moved.nodes[W]!.y - layout.nodes[W]!.y];
     expect([dx !== 0, dy !== 0]).toEqual([true, true]);
     const rules = layoutRules(VARIANT_B);
-    expect(moved).toEqual(moveNodes(layout, [W], dx, dy, { rules, frames: frameContext(graph, measureText, rules) }));
+    expect(moved).toEqual(moveNodes(layout, [W], dx, dy, { frames: frameContext(graph, measureText, rules) }));
   });
 });
 

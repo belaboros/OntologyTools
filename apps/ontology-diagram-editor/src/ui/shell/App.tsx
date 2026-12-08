@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { svgNameFor, type SessionInfo } from "../../api/index.ts";
 import type { DesignGuide } from "../../guide/index.ts";
-import { canRedo, canUndo, crossingLinks, crossingPanel, currentLayout, framePanel, gridPanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
+import { canRedo, canUndo, connectionPanel, crossingLinks, crossingPanel, currentLayout, framePanel, gridPanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
 import { DiagramView, downloadSvg, exportSvg, type DiagramSelection } from "../diagram/index.ts";
 import { SourceView } from "../source/index.ts";
 import type { ApiClient } from "./api-client.ts";
@@ -135,7 +135,19 @@ function Details({ editor, session }: { editor: Editor; session: SessionState })
   const frame = panel && { panel, onConvert: editor.convertFrame, onMember: editor.setMember };
   const gridContent = gridPanel(session);
   const grid = gridContent && { panel: gridContent, ...editor.grid };
-  return <DetailsPanel graph={session.graph} selection={session.selection} onSelect={(s: Selection) => editor.select(s)} frame={frame} grid={grid} crossing={crossingPanel(session)} />;
+  const connectionContent = connectionPanel(session);
+  const connection = connectionContent && { panel: connectionContent, onReset: editor.resetConnections };
+  return (
+    <DetailsPanel
+      graph={session.graph}
+      selection={session.selection}
+      onSelect={(s: Selection) => editor.select(s)}
+      frame={frame}
+      grid={grid}
+      crossing={crossingPanel(session)}
+      connection={connection}
+    />
+  );
 }
 
 function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {

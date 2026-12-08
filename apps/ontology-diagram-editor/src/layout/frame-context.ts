@@ -2,6 +2,7 @@
 // need. The caller gives the measurer; layout-editing never measures text itself.
 import { frameTypeLine, nodeLines, type DiagramNode, type FrameTree, type GridPart, type VisibleGraph } from "../model/index.ts";
 import type { MeasureFont, TextMeasurer } from "../guide/index.ts";
+import { outlinesOf, type Outline } from "./outline.ts";
 import type { GridRules, LayoutRules } from "./rules.ts";
 
 /** The room that the text of a heading needs along its edge, and across it. */
@@ -29,6 +30,8 @@ export interface FrameContext {
   gridNames: ReadonlyMap<string, GridNames>;
   /** The guide's line shape, router, frame and grid values. */
   rules: LayoutRules;
+  /** The outline a shape is drawn with. */
+  outlineOf: (key: string) => Outline;
 }
 
 /** Height of the text lines of a shape: the view draws two of them 0.6 of the other's font size off the middle. */
@@ -73,5 +76,5 @@ export function frameContext(graph: VisibleGraph, measure: TextMeasurer, rules: 
     widths.set(f.key, Math.ceil(width));
     if (f.grid) names.set(f.key, gridNames(f.grid, byKey, measure, rules.grid));
   }
-  return { tree: graph.frames, labelWidth: (key) => widths.get(key) ?? 0, gridNames: names, rules };
+  return { tree: graph.frames, labelWidth: (key) => widths.get(key) ?? 0, gridNames: names, rules, outlineOf: outlinesOf(graph, rules) };
 }

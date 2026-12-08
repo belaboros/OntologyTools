@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { applyEdit, canUndo, convertToFrame, fileDeleted, isUnsaved, openSession, reloadSession, setMember, currentLayout } from "../../../src/session/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
+import { moveEnd, moveNode } from "../../../src/layout/index.ts";
 import type { Box } from "../../../src/model/index.ts";
-import { A, C, frames, openAt, options, parents, ttl, visit } from "./frame-helpers.ts";
+import { A, B, C, frames, openAt, options, parents, ttl, visit } from "./frame-helpers.ts";
 import { NS, acme, measure, opened } from "./helpers.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { ORTHOGONAL, RULES, routesOf, STRAIGHT, VARIANT_B } from "../../support/guide.ts";
 
 describe("reload (FR-19, FR-22)", () => {
   it("shows the changed source and diagram, keeps unsaved moves, clears the history", async () => {
     let s = await opened();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, RULES));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
     const moved = currentLayout(s).nodes[`${NS}Dashboard`];
     const changed = acme + "\n:Brand a owl:Class ; :level 1 .\n";
     s = await reloadSession(s, changed, { guide: ORTHOGONAL, measure });
@@ -43,6 +43,25 @@ describe("reload (FR-19, FR-22)", () => {
     const s = fileDeleted(await opened());
     expect(s.banners).toEqual([{ kind: "deleted", message: expect.stringMatching(/deleted or moved/) }]);
     expect(s.graph).toBeDefined();
+  });
+});
+
+describe("placed ends when the ontology changes (spec 0023 FR-14)", () => {
+  it.each([["straight", VARIANT_B, STRAIGHT], ["orthogonal", ORTHOGONAL, RULES]] as const)("AC-15 %s: one arrow removed, a class added", async (_, guide, rules) => {
+    const load = { guide, measure };
+    const [kept, gone] = [B, C].map((k) => `subclass ${k} http://www.w3.org/2000/01/rdf-schema#subClassOf ${A}`) as [string, string];
+    let s = await openSession({ path: "x.owl.ttl", text: ttl }, load);
+    for (const key of [kept, gone]) {
+      s = applyEdit(s, (l) => moveEnd(l, key, "source", { side: "left", at: 0.25 }, routesOf(rules)));
+      s = applyEdit(s, (l) => moveEnd(l, key, "target", { side: "right", at: 0.75 }, routesOf(rules)));
+    }
+    const before = currentLayout(s).edges;
+    expect([before[kept]!.placed, before[gone]!.placed]).toEqual(Array(2).fill({ source: { side: "left", at: 0.25 }, target: { side: "right", at: 0.75 } }));
+    const changed = ttl.replace(":C a owl:Class ; rdfs:label \"C\" ; :level 1 ; rdfs:subClassOf :A , :B", ":C a owl:Class ; rdfs:label \"C\" ; :level 1 ; rdfs:subClassOf :B") + ":New a owl:Class ; :level 1 .\n";
+    s = await reloadSession(s, changed, load);
+    expect(currentLayout(s).nodes["http://x#New"]).toBeDefined();
+    expect(currentLayout(s).edges[kept]).toEqual(before[kept]);
+    expect(currentLayout(s).edges[gone]).toBeUndefined();
   });
 });
 

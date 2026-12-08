@@ -1,12 +1,12 @@
 {
   "date": "2026-12-08",
-  "commit": "bb76e53d80a4d6139f418c1e50430456e552f651",
+  "commit": "3c947d4d862cd03af336b2dc4df00f96c1278f73",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 5404,
-    "ccAvg": 1.8,
+    "count": 5722,
+    "ccAvg": 1.81,
     "ccMax": 10,
     "overWarn": []
   },
@@ -16,7 +16,7 @@
       "ca": 0,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 3.3,
+      "relationalCohesion": 3.39,
       "abstractness": 0.67,
       "distance": 0.33,
       "externalDeps": [
@@ -29,7 +29,7 @@
         "yaml",
         "zod"
       ],
-      "modules": 292
+      "modules": 308
     },
     {
       "name": "domain-ai-expert",

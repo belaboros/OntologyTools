@@ -6,7 +6,7 @@ import { moveNode } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { largeOntology, type LargeOptions } from "../../fixtures/generate-large.ts";
 import { invalidRoutes } from "../layout/helpers.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
 import { budget } from "../../support/perf-budget.ts";
 
 const measure = (text: string) => text.length * 7;
@@ -89,7 +89,7 @@ describe("autoLayout (FR-10)", () => {
     const graph = read(largeOntology().text);
     const first = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     let moved = first;
-    for (const key of Object.keys(first.nodes).slice(0, 10)) moved = moveNode(moved, key, 500, 500, RULES);
+    for (const key of Object.keys(first.nodes).slice(0, 10)) moved = moveNode(moved, key, 500, 500, routesOf(RULES));
     expect(moved).not.toEqual(first);
     const again = await autoLayout(graph, { guide: ORTHOGONAL, measure });
     expect(again).toEqual(first);

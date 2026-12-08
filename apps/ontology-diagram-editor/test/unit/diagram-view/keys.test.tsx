@@ -8,7 +8,7 @@ import { type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import { moveNodes } from "../../../src/layout/index.ts";
 import { DiagramView } from "../../../src/ui/diagram/index.ts";
 import { keyCommand } from "../../../src/ui/diagram/keys.ts";
-import { RULES, ORTHOGONAL } from "../../support/guide.ts";
+import { RULES, ORTHOGONAL, routesOf } from "../../support/guide.ts";
 
 const keys = ["A", "B", "C"];
 const nodes: DiagramNode[] = keys.map((k) => ({ key: k, kind: "class", label: k, iri: k, level: 1 }));
@@ -66,8 +66,8 @@ describe("diagram keyboard (AC-15, AC-25, AC-26)", () => {
     fireEvent.keyDown(svg, { key: "ArrowRight" });
     fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true });
     expect(onEdit).toHaveBeenCalledTimes(2);
-    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 1, 0, { rules: RULES }));
-    expect(onEdit.mock.calls[1]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 10, 0, { rules: RULES }));
+    expect(onEdit.mock.calls[0]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 1, 0, routesOf(RULES)));
+    expect(onEdit.mock.calls[1]![0](layout)).toEqual(moveNodes(layout, ["A", "B"], 10, 0, routesOf(RULES)));
   });
 
   it("S28: arrows without selected shapes move nothing", () => {
