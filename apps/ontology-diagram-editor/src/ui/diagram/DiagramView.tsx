@@ -5,7 +5,7 @@
 import { Fragment, type JSX } from "preact";
 import { useMemo } from "preact/hooks";
 import { shapeKind, type BarKind, type DesignGuide, type EdgeLook, type ShapeKind, type TextMeasurer } from "../../guide/index.ts";
-import { EMPTY_FRAME_TREE, type DiagramEdge, type DiagramGraph, type EdgeRoute, type FrameTree, type Layout } from "../../model/index.ts";
+import { EMPTY_FRAME_TREE, headingsOf, type DiagramEdge, type DiagramGraph, type EdgeRoute, type FrameTree, type Layout } from "../../model/index.ts";
 import { frameContext, layoutRules, type FrameContext, type FrameHandle, type LayoutRules } from "../../layout/index.ts";
 import { canvasMeasurer } from "./browser.ts";
 import { isMac, useGestures, type PressTarget } from "./gestures.ts";
@@ -135,8 +135,8 @@ interface ContentProps {
   looks: ReadonlyMap<string, EdgeLook>;
 }
 
-/** Keys of the frames and grids in drawing order, each grid followed by its columns and rows (spec 0021 FR-3). */
-const framesWithBars = (tree: FrameTree): string[] => tree.frames.flatMap(({ key, grid }) => (grid ? [key, ...grid.columns, ...grid.rows] : [key]));
+/** Keys of the frames and grids in drawing order, each grid followed by its headings, columns and rows (spec 0021 FR-3, spec 0022). */
+const framesWithBars = (tree: FrameTree): string[] => tree.frames.flatMap(({ key, grid }) => (grid ? [key, ...headingsOf(grid), ...grid.columns, ...grid.rows] : [key]));
 
 /** Frames and grids behind edges and nodes, outer first, so a nested frame lies on its parent (spec 0006 FR-6). */
 function Frames({ graph, layout, selection, gestures, frames, guide, scale }: ContentProps & { scale: number }) {

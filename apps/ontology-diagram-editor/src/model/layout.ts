@@ -33,10 +33,11 @@ export interface Layout {
   edges: Record<string, EdgeRoute>;
   /** Sorted keys of the boxes in `nodes` that are frames (spec 0006, ADR-1007). Absent: none. */
   frames?: string[];
-  /** Grid -> its bars, sorted (spec 0021, ADR-1014). The boxes of both are in `nodes`. Absent: none. */
+  /** Grid -> what is arranged in it, sorted: its bars and headings (spec 0021, spec 0022; ADR-1016). The boxes of both are in `nodes`. Absent: none. */
   grids?: Record<string, string[]>;
 }
 
+/** `bar`: arranged in a grid, as a column, a row or a heading (ADR-1017). */
 export type BoxKind = "shape" | "frame" | "grid" | "bar";
 
 /** What each box in `nodes` is. */

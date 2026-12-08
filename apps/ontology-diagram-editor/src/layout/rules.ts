@@ -2,7 +2,7 @@
 // shape, the router's lane step and loop gap, and the frame and grid geometry. Taken from the guide by the
 // caller and passed in, so every edit stays a pure function of its arguments.
 import type { DesignGuide, LabelLineFont, MeasureFont } from "../guide/index.ts";
-import type { LineShape } from "../model/index.ts";
+import type { LineShape, NodeKind } from "../model/index.ts";
 
 export interface FrameRules {
   /** Member box to frame border, on the sides without the label band. */
@@ -21,10 +21,27 @@ export interface FrameRules {
   fonts: readonly [LabelLineFont, LabelLineFont];
 }
 
+/** The text of a class shape of one kind, as its plain shape has it. */
+export interface HeadingText {
+  fonts: readonly MeasureFont[];
+  /** At both ends of the widest line. */
+  paddingX: number;
+}
+
+/** The class shapes at the edges of a grid (spec 0022 FR-2). */
+export interface HeadingRules {
+  /** On both sides of the text lines. */
+  paddingY: number;
+  /** Between a heading and the bars. */
+  gap: number;
+  text: Record<NodeKind, HeadingText>;
+}
+
 /** The sizes of a crossing grid (spec 0021 FR-3). */
 export interface GridRules {
   /** Height (top) and width (left) of the strips with the class names. */
   band: number;
+  heading: HeadingRules;
   /** Between two bars, and from the last crossing to the end of a bar. */
   gap: number;
   /** Preferred column width and row height of a new grid. */
@@ -52,8 +69,10 @@ export interface LayoutRules extends RouteRules {
 
 function gridRules(guide: DesignGuide): GridRules {
   const g = guide.shapes.grid;
+  const text = (kind: NodeKind): HeadingText => ({ fonts: guide.shapes[kind].text, paddingX: guide.shapes[kind].size.paddingX });
   return {
     band: g.axis.band,
+    heading: { paddingY: g.heading.paddingY, gap: g.heading.gap, text: { class: text("class"), individual: text("individual"), external: text("external") } },
     gap: g.gap,
     cell: { w: g.cell.width, h: g.cell.height },
     padding: { x: g.name.paddingX, y: g.name.paddingY },

@@ -1,7 +1,7 @@
 # 0013 · Creates, manages and shares move to level 4
 
 - **Date:** 2026-12-08
-- **Status:** CONFIRMED <!-- DRAFT | CONFIRMED | REPLACED by NNNN | WITHDRAWN -->
+- **Status:** REPLACED by 0023 <!-- DRAFT | CONFIRMED | REPLACED by NNNN | WITHDRAWN -->
 
 ## Original statement
 

@@ -1,9 +1,10 @@
 // Frames (spec 0006, spec 0019; ADR-1008, ADR-1013): the frame tree of a level, built from the user's
-// settled choices. A crossing grid is a frame whose members are its bars (spec 0021, ADR-1015). Only `visibleGraph` calls `frameTree`; everything else reads its result.
+// settled choices. A crossing grid is a frame whose members are its bars (spec 0021, ADR-1015)
+// and, with class shapes, its two classes (spec 0022, ADR-1017). Only `visibleGraph` calls `frameTree`; everything else reads its result.
 import type { Taken } from "./claims.ts";
 import { takenAt, type FrameChoices } from "./frame-choices.ts";
 import type { DiagramNode, Level } from "./graph.ts";
-import { gridPart, type GridDirection, type GridPart } from "./grids.ts";
+import { gridPart, headingsOf, type GridDirection, type GridPart } from "./grids.ts";
 import type { BoxKind } from "./layout.ts";
 import { linksAt, type GraphPart, type LevelPart } from "./links.ts";
 
@@ -17,7 +18,7 @@ export interface Frame {
   parent?: string;
   /** Number of ancestor frames: 0 for an outermost frame. */
   depth: number;
-  /** Only for a crossing grid: its classes, ordered bars and crossings. `members` are then its bars. */
+  /** Only for a crossing grid: its classes, ordered bars and crossings. `members` are then everything arranged in it: its bars and headings. */
   grid?: GridPart;
 }
 
@@ -63,7 +64,7 @@ export function frameTree(graph: GraphPart, level: Level, choices: FrameChoices,
   const taken = takenAt(graph, choices, level);
   const grids = shownGrids(graph, part, taken);
   const parent = new Map([...taken.parents].map(([member, { owner }]) => [member, owner]));
-  for (const [owner, { columns, rows }] of grids) for (const bar of [...columns, ...rows]) parent.set(bar, owner);
+  for (const [owner, grid] of grids) for (const key of [...grid.columns, ...grid.rows, ...headingsOf(grid)]) parent.set(key, owner);
   const owners = new Set([...taken.made.keys(), ...grids.keys()]);
   if (!owners.size) return EMPTY_FRAME_TREE;
   const frames = buildFrames(parent, owners).map((f): Frame => (grids.has(f.key) ? { ...f, grid: grids.get(f.key)! } : f));
@@ -80,7 +81,7 @@ export function treeKinds(tree: FrameTree): Map<string, BoxKind> {
   const kinds = new Map<string, BoxKind>();
   for (const { key, grid, members } of tree.frames) {
     kinds.set(key, grid ? "grid" : "frame");
-    if (grid) for (const bar of members) kinds.set(bar, "bar");
+    if (grid) for (const key of members) kinds.set(key, "bar");
   }
   return kinds;
 }

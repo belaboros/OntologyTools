@@ -1,9 +1,11 @@
-// What the details panel shows about crossing grids (spec 0021 FR-1, FR-2, FR-5, FR-6, FR-9, FR-11 - FR-13):
+// What the details panel shows about crossing grids (spec 0021 FR-1, FR-2, FR-5, FR-6, FR-9, FR-11 - FR-13; spec 0022
+// FR-3, FR-5, FR-7, FR-10):
 // for one selected shape whether it can be converted, and for a grid its classes, bars, hidden links, dots and
 // the parts that are missing; for a selected dot the links behind it. The panel only draws this.
-import { frameOf, gridClasses, gridDefinedAt, linksAt, partsOf, typesOf, whyNoBar, type DiagramGraph, type GridClass, type GridPart, type LevelPart, type NoBar, type Taken } from "../model/index.ts";
+import { classInUse, frameOf, gridClasses, gridDefinedAt, headingsOf, linksAt, partsOf, takenAt, typesOf, usedAs, type DiagramGraph, type GridClass, type GridPart, type LevelPart, type Taken, type Use } from "../model/index.ts";
+import { classUseText } from "./banners.ts";
 import { takenHere } from "./choose.ts";
-import { barReason, definedElsewhere, offer, type Offer } from "./reasons.ts";
+import { arrangedReason, definedElsewhere, offer, type Offer } from "./reasons.ts";
 import { relationsOf } from "./relations.ts";
 import { selectedNodeKeys } from "./selection.ts";
 import { visibleAt, type SessionState } from "./state.ts";
@@ -33,8 +35,10 @@ export interface GridPanel {
   rows?: string;
   /** Whether classes and order can be changed at the shown level. */
   edit: Offer;
+  /** Only for a grid: whether it shows class shapes or grey text, and whether that can be changed here. */
+  classShapes?: Offer & { on: boolean };
   bars: { columns: PanelBar[]; rows: PanelBar[] };
-  /** The links between the owner and its bars, in words. */
+  /** The links between the owner and its bars and headings, in words. */
   hiddenLinks: string[];
   crossings: PanelCrossing[];
   /** Parts that are no bars, and parts of both classes. */
@@ -65,7 +69,7 @@ function tooFewClasses(classes: readonly GridClass[], name: string): string | un
 
 function shapePanel(state: SessionState, key: string, classes: GridClass[], label: Label): GridPanel {
   const isFrame = takenHere(state)?.made.has(key);
-  const reason = isFrame ? `${label(key)} is a frame.` : (barReason(state, key, label) ?? tooFewClasses(classes, label(key)));
+  const reason = isFrame ? `${label(key)} is a frame.` : (arrangedReason(state, key, label) ?? tooFewClasses(classes, label(key)));
   const [columns, rows] = classes;
   return {
     key,
@@ -82,9 +86,9 @@ function shapePanel(state: SessionState, key: string, classes: GridClass[], labe
   };
 }
 
-function whereItIs(why: NoBar, label: Label): string {
-  if (why.kind === "member") return `it is in the frame ${label(why.owner)}`;
-  return why.kind === "bar" ? `it is in the grid ${label(why.grid)}` : `it is a ${why.kind}`;
+function whereItIs(use: Use, label: Label): string {
+  if (!("owner" in use)) return `it is a ${use.kind}`;
+  return `it is in the ${use.kind === "member" ? "frame" : "grid"} ${label(use.owner)}`;
 }
 
 /** FR-12, FR-13: every part of the two classes that is not where one would look for it. */
@@ -95,8 +99,8 @@ function notesOf(part: LevelPart, taken: Taken, owner: string, grid: GridPart, l
   return partsOf(part, owner).flatMap(({ key }) => {
     const own = classes.filter((cls) => types.get(key)?.has(cls));
     if (bars.has(key)) return own.length === 2 ? [`${label(key)} is ${own.map((cls) => withArticle(label(cls))).join(" and ")}; it is drawn as a column.`] : [];
-    const why = own.length ? whyNoBar(taken, key, owner) : undefined;
-    return why ? [`${label(key)} is not in the grid: ${whereItIs(why, label)}.`] : [];
+    const use = own.length ? usedAs(taken, key, owner) : undefined;
+    return use ? [`${label(key)} is not in the grid: ${whereItIs(use, label)}.`] : [];
   });
 }
 
@@ -108,7 +112,15 @@ const withChosen = (classes: GridClass[], grid: GridPart, label: Label): GridCla
 
 const crossingLabel = (label: Label, { column, row }: { column: string; row: string }) => `${label(row)} × ${label(column)}`;
 
-function panelOfGrid(state: SessionState, key: string, grid: GridPart, part: LevelPart, label: Label): GridPanel {
+/** Why the grid can't have class shapes: something uses one of the classes, at whatever level. */
+function classReason(state: SessionState, graph: DiagramGraph, key: string, grid: GridPart, label: Label): string | undefined {
+  const taken = takenAt(graph, state.frames, 4);
+  const use = classInUse(taken, key, [grid.columnClass, grid.rowClass]);
+  return use && `${classUseText(use, taken, label)}.`;
+}
+
+function panelOfGrid(state: SessionState, graph: DiagramGraph, key: string, grid: GridPart, label: Label): GridPanel {
+  const part = linksAt(graph, state.level);
   const edit = offer(definedElsewhere(state, gridDefinedAt(state.frames, key)));
   const bars = (keys: readonly string[]): PanelBar[] => keys.map((bar, i) => ({ key: bar, label: label(bar), earlier: edit.enabled && i > 0, later: edit.enabled && i < keys.length - 1 }));
   const relations = relationsOf(part.edges, key);
@@ -121,8 +133,9 @@ function panelOfGrid(state: SessionState, key: string, grid: GridPart, part: Lev
     columns: grid.columnClass,
     rows: grid.rowClass,
     edit,
+    classShapes: { on: grid.classShapes === true, ...(edit.enabled ? offer(classReason(state, graph, key, grid, label)) : edit) },
     bars: { columns: bars(grid.columns), rows: bars(grid.rows) },
-    hiddenLinks: [...grid.columns, ...grid.rows].flatMap((bar) => (relations.get(bar) ?? []).map((words) => `${words} ${label(bar)}`)),
+    hiddenLinks: [...grid.columns, ...grid.rows, ...headingsOf(grid)].flatMap((member) => (relations.get(member) ?? []).map((words) => `${words} ${label(member)}`)),
     crossings: grid.crossings.map(({ column, row }) => ({ column, row, label: crossingLabel(label, { column, row }) })),
     notes: taken ? notesOf(part, taken, key, grid, label) : [],
   };
@@ -135,7 +148,7 @@ export function gridPanel(state: SessionState): GridPanel | undefined {
   if (!part.nodes.some((n) => n.key === key)) return undefined;
   const label = labelsOf(state.graph);
   const grid = frameOf(visibleAt(state).frames, key)?.grid;
-  return grid ? panelOfGrid(state, key, grid, part, label) : shapePanel(state, key, gridClasses(part, key), label);
+  return grid ? panelOfGrid(state, state.graph, key, grid, label) : shapePanel(state, key, gridClasses(part, key), label);
 }
 
 /** The links behind the selected dot. */

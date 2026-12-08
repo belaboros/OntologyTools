@@ -15,9 +15,12 @@ export const offer = (reason: string | undefined): Offer => (reason === undefine
 export const definedElsewhere = (state: SessionState, at: Level | undefined): string | undefined =>
   at !== undefined && at < state.level ? `Defined at ${levelName(at)}.` : undefined;
 
-/** Says of which grid the shape is a bar, at the shown level or only at a more detailed one (spec 0021 FR-12). */
-export function barReason(state: SessionState, key: string, label: (key: string) => string): string | undefined {
-  const claim = takenHere(state)?.claims.get(key);
+/** Says of which grid the shape is a heading (spec 0022 FR-6), or a bar, at the shown level or only at a more detailed one (spec 0021 FR-12). */
+export function arrangedReason(state: SessionState, key: string, label: (key: string) => string): string | undefined {
+  const taken = takenHere(state);
+  const heading = taken?.headings.get(key);
+  if (heading) return `A heading of the grid ${label(heading.grid)}.`;
+  const claim = taken?.claims.get(key);
   if (!claim) return undefined;
   const first = ALL_LEVELS.find((level) => level >= state.level && frameOf(visibleAt(state, level).frames, claim.grid)?.members.includes(key));
   const what = `${barName(claim.direction)} of the grid ${label(claim.grid)}`;

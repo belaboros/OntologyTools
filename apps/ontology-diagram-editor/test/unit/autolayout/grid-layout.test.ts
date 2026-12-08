@@ -4,7 +4,7 @@ import { autoLayout, type ElkLike } from "../../../src/autolayout/index.ts";
 import { arrangeBars, frameContext, gridSize, layoutRules } from "../../../src/layout/index.ts";
 import { isValidRoute, settleFrames, visibleGraph, type Box, type FrameChoices, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { c1, c2, G, gridOf, gridTtl, individual, r1, r2, r3, VIA, W, withGrid } from "../../support/grids.ts";
+import { C, c1, c2, G, gridOf, gridTtl, individual, R, r1, r2, r3, rule, VIA, W, withGrid, withShapes } from "../../support/grids.ts";
 import { measureText, ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
 import { readText } from "../reader/helpers.ts";
 
@@ -57,4 +57,21 @@ describe("auto-layout with a grid", () => {
       expect(overlaps(layout.nodes[P]!, layout.nodes[X]!)).toBe(false);
     }
   });
+});
+
+describe("auto-layout with headings (spec 0022 FR-8)", () => {
+  for (const guide of [VARIANT_B, ORTHOGONAL]) {
+    it(`AC-8 one block with its headings (${guide.lines.lineShape})`, async () => {
+      const linked = readText(gridTtl(`${VIA}:X a owl:Class ; rdfs:label "X" ; :level 1 .\n${rule("R", "via", "X")}${rule("C", "via", "R")}${rule("X", "via", "C")}:c1 :via :X .\n`));
+      const visible = visibleGraph(linked, 1, withShapes(gridOf(1)));
+      const layout = await autoLayout(visible, { guide, measure: measureText });
+      const ctx = frameContext(visible, measureText, layoutRules(guide));
+      expect(layout.grids).toEqual({ [W]: [C, R, ...bars] });
+      expect(arrangeBars(layout, ctx, W)).toBe(layout);
+      expect(layout.nodes[W]).toMatchObject(gridSize(ctx, W).preferred);
+      for (const key of [C, R]) expect(contains(layout.nodes[W]!, layout.nodes[key]!)).toBe(true);
+      expect(overlaps(layout.nodes[X]!, layout.nodes[W]!)).toBe(false);
+      for (const e of visible.edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, guide.lines.lineShape), e.key).toBe(true);
+    });
+  }
 });

@@ -5,6 +5,7 @@
 - **Idea:** [0021-crossing-grid-dual-view](../../../../../docs/ideas/0021-crossing-grid-dual-view.md)
 - **Last updated:** 2026-12-08
 - **Builds on:** [spec 0019](../0019-frames-in-the-layout-files/spec.md) (frames chosen by the user). Frames keep working as they do, except where a grid and a frame compete for the same shape (FR-12).
+- **Partly replaced by:** [spec 0022](../0022-grid-axes-as-class-shapes/spec.md). In a grid with class shapes, the two classes are drawn inside the grid in place of the class names at the edges (FR-3) and no longer stay outside (FR-7). For grids with grey text, both still apply as written.
 
 ## Problem
 Some wholes are split in two ways at once. The AcmeAnalyticalPlatform consists of four Environments, and the same platform consists of three PlatformServices. The editor draws this as seven `consistsOf` arrows plus seven "a" (is an instance of) arrows. A reader sees seven separate parts, not one platform seen from two sides.

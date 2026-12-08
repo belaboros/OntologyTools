@@ -4,6 +4,7 @@ import type { EdgeKind, LineShape, NodeKind } from "../model/index.ts";
 import type { DesignGuide } from "./schema.ts";
 
 export type { DesignGuide } from "./schema.ts";
+export { nodeSize, type MeasureFont, type TextMeasurer } from "./node-size.ts";
 
 /**
  * A shape: a node box of a kind, a frame or grid whose owner is a node of that kind (`class-frame`, ...), or
@@ -38,12 +39,6 @@ export type LabelFontSpec = DesignGuide["lines"]["label"];
 export type SpacingSpec = DesignGuide["spacing"];
 export type CanvasSpec = DesignGuide["canvas"];
 export type { LineShape };
-
-/** The parts of a font that decide a text's width. */
-export type MeasureFont = Pick<FontSpec, "family" | "size" | "weight">;
-
-/** Width of a text in pixels in a font (canvas measureText in the browser, an estimate in tests). */
-export type TextMeasurer = (text: string, font: MeasureFont) => number;
 
 /** What an edge looks like: its source shape's line colour (FR-3) and its kind's arrowhead and dash (FR-5). */
 export interface EdgeLook {

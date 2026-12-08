@@ -26,6 +26,7 @@ import {
   saveFailed,
   select,
   selectFromSource,
+  setClassShapes,
   setGridClass,
   setMember,
   showLevel,
@@ -142,6 +143,7 @@ function gridCommands(update: Ctx["update"], load: () => LoadOptions): GridComma
     onConvert: (grid) => update((s) => convertToGrid(s, grid, load())),
     onShape: (owner) => update((s) => convertGridToShape(s, owner, load())),
     onClass: (choice) => update((s) => setGridClass(s, choice, load())),
+    onShapes: (choice) => update((s) => setClassShapes(s, choice, load())),
     onMove: (move) => update((s) => moveBar(s, move, load())),
     onCrossing: (dot) => update((s) => select(s, { kind: "crossing", ...dot })),
   };

@@ -17,6 +17,8 @@ export interface GridChoice {
   rows: GridAxis;
   /** In which order the grids of one level were made; absent: 1. */
   rank?: number;
+  /** The two classes are drawn in the grid (spec 0022); absent: their names stand there as grey text. */
+  classShapes?: true;
 }
 
 /** A column and a row with at least one link between them; drawn as a dot. */
@@ -34,7 +36,12 @@ export interface GridPart {
   columns: string[];
   rows: string[];
   crossings: Crossing[];
+  /** The shapes of the two classes are the headings of the columns and the rows (spec 0022); absent: grey text. */
+  classShapes?: true;
 }
+
+/** The classes drawn in the grid: the column class and the row class, or none with grey text. */
+export const headingsOf = ({ classShapes, columnClass, rowClass }: GridPart): string[] => (classShapes ? [columnClass, rowClass] : []);
 
 /** The other ends of the links of `key`. */
 export function linkedTo(edges: readonly DiagramEdge[], key: string): Set<string> {
@@ -90,6 +97,11 @@ export function gridClasses(part: LevelPart, owner: string): GridClass[] {
 
 const other = (direction: GridDirection): GridDirection => (direction === "columns" ? "rows" : "columns");
 
+/** The choice with class shapes, or with grey text. */
+export function withClassShapes({ classShapes: _, ...grey }: GridChoice, on: boolean): GridChoice {
+  return on ? { ...grey, classShapes: true } : grey;
+}
+
 /** The choice with another class for one direction; the class of the other direction swaps the two (FR-2). */
 export function withAxisClass(choice: GridChoice, direction: GridDirection, cls: string): GridChoice {
   if (choice[direction].class === cls) return choice;
@@ -144,5 +156,6 @@ export function gridPart(graph: GraphPart, part: LevelPart, { owner, choice, def
   const early = new Set(partsOf(linksAt(graph, definedAt), owner).map((n) => n.key));
   const along = (direction: GridDirection) => inOrder(graph, choice[direction], bars.filter((key) => claimed.get(key) === direction), early);
   const [columns, rows] = [along("columns"), along("rows")];
-  return { columnClass: choice.columns.class, rowClass: choice.rows.class, columns, rows, crossings: crossingsOf(part.edges, columns, rows) };
+  const grid: GridPart = { columnClass: choice.columns.class, rowClass: choice.rows.class, columns, rows, crossings: crossingsOf(part.edges, columns, rows) };
+  return choice.classShapes ? { ...grid, classShapes: true } : grid;
 }

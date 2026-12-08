@@ -1,7 +1,7 @@
 // Spec 0021 FR-14: undo, redo and unsaved changes of the grid commands.
 import { describe, expect, it } from "vitest";
-import { convertGridToShape, convertToFrame, layoutText, moveBar, redo, setGridClass, setMember, undo, unsavedLevels, visibleAt, type SessionState } from "../../../src/session/index.ts";
-import { c1, G, individual, R, r1, VIA, W } from "../../support/grids.ts";
+import { convertGridToShape, convertToFrame, layoutText, moveBar, redo, setClassShapes, setGridClass, setMember, undo, unsavedLevels, visibleAt, type SessionState } from "../../../src/session/index.ts";
+import { C, c1, G, individual, R, r1, VIA, W } from "../../support/grids.ts";
 import { options, visit } from "./frame-helpers.ts";
 import { bars, makeGrid, openGrid } from "./grid-helpers.ts";
 
@@ -64,5 +64,52 @@ describe("AC-14 conflict undone at both levels", () => {
     const undone = undo(s, options);
     expect(bars(undone, 3)![1]).toEqual(["r2", "r1", "r3"]);
     expect(undone.levels[3]!.layout).toEqual(start.levels[3]!.layout);
+  });
+});
+
+describe("spec 0022 AC-11: class shapes", () => {
+  const F = `${G}F`;
+  const IN_F = `${VIA}${individual("F")}:F :hosts :C , :W .\n`;
+  const turn = (s: SessionState, on: boolean) => setClassShapes(s, { owner: W, on }, options);
+  const all = (s: SessionState) => visit(s, 2, 3, 4, 1);
+
+  it("AC-11 one undo for four levels, and redo", async () => {
+    const before = await all(makeGrid(await openGrid(1)));
+    const after = turn(before, false);
+    expect(after.levels[1]!.history.past).toHaveLength(before.levels[1]!.history.past.length + 1);
+    const undone = undo(after, options);
+    expect([undone.frames, texts(undone), layouts(undone)]).toEqual([before.frames, texts(before), layouts(before)]);
+    const redone = redo(undone, options);
+    expect([redone.frames, texts(redone), layouts(redone)]).toEqual([after.frames, texts(after), layouts(after)]);
+  });
+
+  it("AC-11 switching on: the former places of the two class boxes come back at every level", async () => {
+    const grey = turn(await all(makeGrid(await openGrid(1))), false);
+    const undone = undo(turn(grey, true), options);
+    expect(layouts(undone)).toEqual(layouts(grey));
+  });
+
+  it("AC-11 unsaved levels", async () => {
+    const s = await openGrid(2);
+    expect(unsavedLevels(turn(makeGrid(s), false))).toEqual([2, 3, 4]);
+  });
+
+  it("a step never changes a less detailed level", async () => {
+    // Level 3 puts C in F and takes it back; then level 1 makes C a heading; then level 3 redoes its step.
+    const framed = setMember(convertToFrame(await openGrid(3, IN_F), F, options), { frame: F, member: C, inside: true }, options);
+    const start = await visit(makeGrid(await visit(undo(framed, options), 1)), 3);
+    const s = redo(start, options);
+    expect(s.frames[1]).toEqual(start.frames[1]);
+    expect(s.levels[1]).toBe(start.levels[1]);
+    expect(visibleAt(s).frames.parent.get(C)).toBe(W);
+    expect(s.banners).toContainEqual({ kind: "frame-conflict", level: 3, message: "Level 3 (detailed): C left the frame F, because level 1 (core) makes it a heading of the grid W" });
+  });
+
+  it("a step that would make a heading a frame leaves it out too", async () => {
+    const framed = convertToFrame(await openGrid(3, IN_F), C, options);
+    const start = await visit(makeGrid(await visit(undo(framed, options), 1)), 3);
+    const s = redo(start, options);
+    expect(s.frames).toEqual(start.frames);
+    expect(s.banners).toContainEqual({ kind: "frame-conflict", level: 3, message: "Level 3 (detailed): C is no longer a frame, because level 1 (core) makes it a heading of the grid W" });
   });
 });

@@ -19,7 +19,7 @@ test("Save writes `<name>.owl.ttl.L1.json`; `.ttl` sha256 unchanged", async ({ p
   expect(existsSync(layoutFile)).toBe(true);
   const json = JSON.parse(readFileSync(layoutFile, "utf8"));
   expect(json.format).toBe("ontology-diagram-editor/layout");
-  expect(json.version).toBe(4); // spec 0021 FR-15, ADR-1014
+  expect(json.version).toBe(5); // spec 0022 FR-12, ADR-1016
   expect(json.frames).toEqual({});
   expect(Object.keys(json.nodes)).toContain(`${NS}Dashboard`);
   expect(sha(ttl)).toBe(before);

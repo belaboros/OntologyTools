@@ -1,14 +1,15 @@
-// The "Grid" section of the details panel (spec 0021 FR-1, FR-2, FR-5, FR-6, FR-9, FR-11): converts the
-// selected shape to a crossing grid and back, chooses its two classes, moves columns and rows, and lists the
+// The "Grid" section of the details panel (spec 0021 FR-1, FR-2, FR-5, FR-6, FR-9, FR-11; spec 0022 FR-3): converts the
+// selected shape to a crossing grid and back, chooses its two classes and how they are shown, moves columns and rows, and lists the
 // hidden links and the dots. Native controls, so it works with the keyboard alone. The session decides
 // everything it shows.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { BarMove, GridClassChoice, GridPanel, NewGrid, PanelBar } from "../../session/index.ts";
+import type { BarMove, ClassShapesChoice, GridClassChoice, GridPanel, NewGrid, PanelBar } from "../../session/index.ts";
 
 export interface GridCommands {
   onConvert: (grid: NewGrid) => void;
   onShape: (owner: string) => void;
   onClass: (choice: GridClassChoice) => void;
+  onShapes: (choice: ClassShapesChoice) => void;
   onMove: (move: BarMove) => void;
   onCrossing: (dot: { grid: string; column: string; row: string }) => void;
 }
@@ -113,7 +114,30 @@ function Bars({ panel, onMove }: { panel: GridPanel } & Pick<GridCommands, "onMo
   );
 }
 
-function GridControls({ panel, onShape, onClass, onMove, onCrossing }: { panel: GridPanel } & Omit<GridCommands, "onConvert">) {
+const LOOKS: readonly [boolean, string][] = [
+  [true, "Class shapes"],
+  [false, "Grey text"],
+];
+
+/** Class shapes or grey text at the edges. A reason that the section already shows is not repeated. */
+function ClassNames({ panel, onShapes }: { panel: GridPanel } & Pick<GridCommands, "onShapes">) {
+  const { classShapes, convert } = panel;
+  if (!classShapes) return null;
+  return (
+    <fieldset class="grid-names" disabled={!classShapes.enabled}>
+      <legend>Class names</legend>
+      {LOOKS.map(([on, name]) => (
+        <label key={name}>
+          <input type="radio" name="grid-class-names" checked={classShapes.on === on} disabled={!classShapes.enabled} onChange={() => onShapes({ owner: panel.key, on })} />
+          {name}
+        </label>
+      ))}
+      {classShapes.reason && classShapes.reason !== convert.reason ? <p class="frame-reason">{classShapes.reason}</p> : null}
+    </fieldset>
+  );
+}
+
+function GridControls({ panel, onShape, onClass, onShapes, onMove, onCrossing }: { panel: GridPanel } & Omit<GridCommands, "onConvert">) {
   const chosen = { ...(panel.columns && { columns: panel.columns }), ...(panel.rows && { rows: panel.rows }) };
   return (
     <>
@@ -121,6 +145,7 @@ function GridControls({ panel, onShape, onClass, onMove, onCrossing }: { panel: 
         Convert to shape
       </button>
       <ClassChoices panel={panel} chosen={chosen} onPick={(axis, cls) => onClass({ owner: panel.key, axis, class: cls })} />
+      <ClassNames panel={panel} onShapes={onShapes} />
       <Bars panel={panel} onMove={onMove} />
       {panel.crossings.length ? (
         <>

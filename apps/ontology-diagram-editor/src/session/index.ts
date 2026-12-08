@@ -29,7 +29,7 @@ export {
 export { applyEdit, canRedo, canUndo, redo, undo } from "./history.ts";
 export { autoLayoutSession, rebaseAutoLayout, rebaseShowLevel } from "./async.ts";
 export { convertToFrame, convertToShape, setMember, type MemberChoice } from "./frames.ts";
-export { convertGridToShape, convertToGrid, moveBar, setGridClass, type BarMove, type GridClassChoice, type NewGrid } from "./grids.ts";
+export { convertGridToShape, convertToGrid, moveBar, setClassShapes, setGridClass, type BarMove, type ClassShapesChoice, type GridClassChoice, type NewGrid } from "./grids.ts";
 export { crossingLinks, pruneSelection, selectedNodeKeys, type CrossingSelection } from "./selection.ts";
 export { framePanel, type FramePanel, type FramePanelMember } from "./frame-panel.ts";
 export { crossingPanel, gridPanel, type CrossingPanel, type GridPanel, type PanelBar, type PanelCrossing } from "./grid-panel.ts";

@@ -1,7 +1,7 @@
 # ontology-diagram-editor · Architecture
 
 - **Last updated:** 2026-12-08
-- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames per [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added), of [plan 0019](../specs/0019-frames-in-the-layout-files/plan.md) (frames chosen by the user and stored in the layout files, per [ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)), and of [plan 0021](../specs/0021-crossing-grid-dual-view/plan.md) (crossing grids per [ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md), layout file format v4 per [ADR-1014](adr/1014-layout-file-format-v4-with-grids.md))
+- **Reflects:** the code of [plan 0001](../specs/0001-ontology-drawing-app/plan.md) as implemented (tasks T1–T28), and of [plan 0002](../specs/0002-diagram-editor-visibility-levels-and-layout/plan.md) as implemented (tasks T1–T23: visibility levels, a layout file per level, resizable panes, draw.io-style selection and gestures per [ADR-1005](adr/1005-drawio-interaction-parity-by-reimplementation.md)), of [plan 0003](../specs/0003-copy-paste-diagram-into-drawio/plan.md) (Copy for draw.io per [ADR-1006](adr/1006-copy-for-drawio-as-generated-graph-model-xml.md)), of [plan 0006](../specs/0006-draw-containers-from-annotation/plan.md) (frames per [ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)), of [plan 0007](../specs/0007-diagram-design-guides/plan.md) (design guides per [ADR-1010](adr/1010-design-guides-as-checked-yaml-loaded-by-the-server.md), line shape in the route invariant per [ADR-1011](adr/1011-line-shape-in-the-route-invariant.md)), of [plan 0016](../specs/0016-draw-union-domains-and-ranges/plan.md) (union domains and ranges as property edges; saved routes stay when new edges are added), of [plan 0019](../specs/0019-frames-in-the-layout-files/plan.md) (frames chosen by the user and stored in the layout files, per [ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)), of [plan 0021](../specs/0021-crossing-grid-dual-view/plan.md) (crossing grids per [ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md), layout file format v4 per [ADR-1014](adr/1014-layout-file-format-v4-with-grids.md)), and of [plan 0022](../specs/0022-grid-axes-as-class-shapes/plan.md) (class shapes as headings of a grid per [ADR-1017](adr/1017-headings-as-arranged-members-of-a-grid.md), layout file format v5 per [ADR-1016](adr/1016-layout-file-format-v5-with-class-shapes.md))
 - **Part of:** the system described in the [root architecture](../../../../docs/architecture/architecture.md)
 - **Decisions:** [app ADRs](adr/README.md) · [root ADRs](../../../../docs/architecture/adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
@@ -80,10 +80,10 @@ flowchart TB
 | Component | Responsibility (one sentence) | May depend on | Code location |
 |-----------|-------------------------------|---------------|---------------|
 | diagram-model | Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with the frames and grids the user chose. | — | `src/model/` |
-| design-guide | Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason. | diagram-model | `src/guide/` |
+| design-guide | Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason; gives the size of a node's box in the guide's look. | diagram-model | `src/guide/` |
 | ontology-reader | Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses and closed lists of classes), its element details and source line ranges, or a parse error with its line. | diagram-model | `src/reader/` |
-| layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame and grid resizes, the arrangement of a grid's bars, route fitting that keeps bend points, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
-| auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames and grids as blocks with ELK, box sizes from the guide's text lines, or new elements and changed frames and grids around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
+| layout-editing | Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points, and simple straight or orthogonal routes. | diagram-model, design-guide | `src/layout/` |
+| auto-layout | Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames and grids as blocks with ELK, or new elements and changed frames and grids around a kept layout. | diagram-model, layout-editing, design-guide | `src/autolayout/` |
 | document-codec | Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout with the level's frame and grid choices back into layout-file text. | diagram-model, ontology-reader, auto-layout, design-guide | `src/codec/` |
 | session | Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including which shapes and edges a copy takes. | diagram-model, document-codec, layout-editing, auto-layout, design-guide | `src/session/` |
 | diagram-view | Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes. | diagram-model, layout-editing, design-guide | `src/ui/diagram/` |
@@ -112,8 +112,8 @@ flowchart LR
     api_contract["api-contract<br/>2·1·0.33"]
     server["server<br/>0·2·1"]
     api_contract -->|1| design_guide
-    design_guide -->|2| diagram_model
-    auto_layout -->|2| design_guide
+    design_guide -->|3| diagram_model
+    auto_layout -->|5| design_guide
     auto_layout -->|7| layout_editing
     auto_layout -->|8| diagram_model
     layout_editing -->|12| diagram_model
@@ -177,7 +177,7 @@ Layout edits get the guide's `LayoutRules` (line shape, lane step, loop gap, fra
 
 The user chooses the frames in the details panel ([spec 0019](../specs/0019-frames-in-the-layout-files/spec.md)): convert a shape to a frame and back, and tick which linked shapes are inside. The ontology has no say in it; a `drawAs` annotation has no effect. The choices (`FrameChoices`) belong to the level where they were made and also hold at every more detailed level. `settleFrames` in diagram-model checks the choices of all levels against the graph, drops what is stale, conflicting or redundant (the less detailed level wins) and reports it ([ADR-1013](adr/1013-frames-from-the-users-choices-settled-across-levels.md)). `visibleGraph(graph, level, choices)` takes settled choices, builds the frame tree (one parent per node, no cycles, outer frames first) and leaves the links between a frame and its members out of `edges`.
 
-Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (plain shape, frame, grid or bar) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames`. The layout file's `frames` object stores the box together with the choices of that level: `made` and `members` ([ADR-1014](adr/1014-layout-file-format-v4-with-grids.md)).
+Every consumer gets the same frames from there: auto-layout lays them out as ELK compound nodes, document-codec keeps a layout entry only while its kind (plain shape, frame, grid or bar) still matches, diagram-view draws them behind edges and nodes, and drawio-export writes them as containers ([ADR-1008](adr/1008-frames-in-the-visible-graph-and-the-layout.md)). A frame's box is its owner's entry in `Layout.nodes`, marked in `Layout.frames`. The layout file's `frames` object stores the box together with the choices of that level: `made` and `members` ([ADR-1016](adr/1016-layout-file-format-v5-with-class-shapes.md)).
 
 A **crossing grid** ([spec 0021](../specs/0021-crossing-grid-dual-view/spec.md)) draws one whole that is split two ways. The user picks a column class and a row class; the parts of the owner in these classes become its **bars**. A grid is a `Frame` with a `grid` part ([ADR-1015](adr/1015-grids-as-frames-with-arranged-members.md)), so moving, nesting, levels and undo work as for frames. It differs in four points:
 - **Members by class.** `settleFrames` also settles grids. A grid claims its parts for its own and every more detailed level (`claims.ts`); a part that is already a frame, a grid, a member or a bar elsewhere stays there. The order follows the closed list (`owl:oneOf`), then the file, until the user changes it.
@@ -185,15 +185,20 @@ A **crossing grid** ([spec 0021](../specs/0021-crossing-grid-dual-view/spec.md))
 - **Hidden arrows and dots.** `visibleGraph` hides the links between owner and bars, the bars' "a" arrows to their class, and links between a column and a row. The last ones are kept as `crossings` and drawn as dots, which can be selected.
 - **One block.** Auto-layout gives a grid to ELK as one shape with its current size, with the arrows of its bars attached to the grid.
 
+A grid shows its two classes as grey text or as **class shapes** ([spec 0022](../specs/0022-grid-axes-as-class-shapes/spec.md)). With class shapes, the two classes are **headings**: the column class along the top edge, and the row class, turned, along the left edge ([ADR-1017](adr/1017-headings-as-arranged-members-of-a-grid.md)).
+- **Arranged like bars.** Headings are members of the grid in the frame tree and have the box kind `bar`. `arrangeBars` sets their boxes, too. The links between a heading and the owner are hidden; every other arrow of the class ends at its heading. Code that means only columns and rows uses `grid.columns` and `grid.rows`.
+- **A class has one place.** `usedAs` in `claims.ts` says what uses a shape. Any other use of a class wins over a heading, whatever the level. `settleFrames` (`class-shapes.ts`) then gives the grid grey text, reports it and settles again. Between two grids with the same class, the less detailed level wins, then the grid made first.
+- **The choice belongs to the grid.** It is stored as `classShapes` in the file of the defining level and holds at every more detailed level. A new grid has class shapes if both classes are free.
+
 ```mermaid
 flowchart LR
-    files["Layout files v4: made, members, grids per level"] --> codec["document-codec: read choices, kind-aware merge"]
+    files["Layout files v5: made, members, grids per level"] --> codec["document-codec: read choices, kind-aware merge"]
     panel["app-shell: frame and grid controls"] --> session["session: FrameChoices of all levels"]
     codec --> session
     session --> settle["diagram-model: settleFrames(graph, choices)"]
     settle --> vg["diagram-model: visibleGraph(graph, level, choices) → nodes, edges, frames"]
     vg --> auto["auto-layout: ELK compound nodes, grids as blocks, reframe"]
-    vg --> view["diagram-view: frames, bars and dots, hit band, resize handles"]
+    vg --> view["diagram-view: frames, headings, bars and dots, hit band, resize handles"]
     vg --> drawio["drawio-export: containers"]
 ```
 
@@ -206,18 +211,18 @@ sequenceDiagram
     participant Se as session
     participant M as diagram-model
     participant A as auto-layout
-    U->>Sh: Convert to frame / grid / shape, tick a shape, choose a class, or move a column or row
-    Sh->>Se: convertToFrame / convertToShape / setMember, or convertToGrid / convertGridToShape / setGridClass / moveBar, at the shown level
+    U->>Sh: Convert to frame / grid / shape, tick a shape, choose a class, switch between class shapes and grey text, or move a column or row
+    Sh->>Se: convertToFrame / convertToShape / setMember, or convertToGrid / convertGridToShape / setGridClass / setClassShapes / moveBar, at the shown level
     Se->>M: settleFrames(graph, new choices)
     M-->>Se: settled choices, dropped ones
     loop the shown level and every more detailed level that is loaded or has a valid layout file
-        Se->>A: reframe(layout, visibleGraph(level), change): members move inside, released shapes and former bars move out, bars are arranged, the rest stays
+        Se->>A: reframe(layout, visibleGraph(level), change): members move inside, released shapes, former bars and former headings move out, bars and headings are arranged, the rest stays
         A-->>Se: layout
     end
     Se-->>Sh: state with one undo step at the shown level; choices dropped by a conflict are reported in a banner
 ```
 
-Undo and redo bring the choices and the affected layouts of all these levels back together. An auto-layout that finishes after the frames or grids changed is dropped. `framePanel`, `gridPanel` and `crossingPanel` in session decide everything the details panel offers and says, including the reasons for what is disabled.
+Undo and redo bring the choices and the affected layouts of all these levels back together. They never change a less detailed level: a choice that would use a heading of such a level is left out and reported. An auto-layout that finishes after the frames or grids changed is dropped. `framePanel`, `gridPanel` and `crossingPanel` in session decide everything the details panel offers and says, including the reasons for what is disabled.
 
 ### Open a file
 
@@ -311,14 +316,14 @@ sequenceDiagram
     U->>Sh: Copy for draw.io button
     U->>V: or Cmd/Ctrl+C on the focused diagram (not while dragging)
     V->>Sh: onCopy()
-    Sh->>Se: partToCopy(state): selected shapes (a grid with its bars) and the edges between them, or the whole visible level
+    Sh->>Se: partToCopy(state): selected shapes (a grid with its bars and headings) and the edges between them, or the whole visible level
     alt edge or dot selected, or nothing visible
         Se-->>Sh: refusal
         Sh->>Sh: notice; clipboard untouched
     else
         Se-->>Sh: shapes, edges, the level's frame tree, current (possibly unsaved) layout
         Sh->>D: toDrawio(part, guide, measure)
-        D-->>Sh: <mxGraphModel> text (copied frames as containers with their copied members as children, a grid's class names, bars and dots inside its container)
+        D-->>Sh: <mxGraphModel> text (copied frames as containers with their copied members as children, a grid's class names or headings, bars and dots inside its container; a heading without its grid as a plain shape)
         Sh->>C: writeText(xml)
         C-->>Sh: ok → notice "Copied N shapes and M edges for draw.io" (4 s) / refused → error banner
     end

@@ -27,7 +27,7 @@ const grid: GridPanel = {
 };
 
 function show(panel: GridPanel) {
-  const commands = { onConvert: vi.fn(), onShape: vi.fn(), onClass: vi.fn(), onMove: vi.fn(), onCrossing: vi.fn() };
+  const commands = { onConvert: vi.fn(), onShape: vi.fn(), onClass: vi.fn(), onMove: vi.fn(), onShapes: vi.fn(), onCrossing: vi.fn() };
   const { rerender } = render(<GridSection panel={panel} {...commands} />);
   return { ...commands, again: (next: GridPanel) => rerender(<GridSection panel={next} {...commands} />) };
 }
@@ -96,6 +96,40 @@ describe("GridSection of a grid", () => {
     expect([button("Convert to shape").disabled, choice("Columns").disabled, choice("Rows").disabled, button("Move LAB later").disabled]).toEqual([true, true, true, true]);
     expect(screen.getAllByText(here.reason)).toHaveLength(1);
     expect(button("A × LAB").disabled).toBe(false);
+  });
+});
+
+describe("class names (spec 0022 FR-3, FR-5, FR-10)", () => {
+  const radio = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name });
+
+  it("AC-3 two radio buttons in a named group", () => {
+    const { onShapes, again } = show({ ...grid, classShapes: { on: true, enabled: true } });
+    screen.getByRole("group", { name: "Class names" });
+    expect([radio("Class shapes").checked, radio("Grey text").checked]).toEqual([true, false]);
+    fireEvent.click(radio("Grey text"));
+    expect(onShapes).toHaveBeenLastCalledWith({ owner: "W", on: false });
+    again({ ...grid, classShapes: { on: false, enabled: true } });
+    expect([radio("Class shapes").checked, radio("Grey text").checked]).toEqual([false, true]);
+    fireEvent.click(radio("Class shapes"));
+    expect(onShapes).toHaveBeenLastCalledWith({ owner: "W", on: true });
+  });
+
+  it("AC-5 disabled with the reason", () => {
+    show({ ...grid, classShapes: { on: false, enabled: false, reason: "C is a frame at level 3 (detailed)." } });
+    expect([radio("Class shapes").disabled, radio("Grey text").disabled]).toEqual([true, true]);
+    screen.getByText("C is a frame at level 3 (detailed).");
+  });
+
+  it("AC-10 the defining level is named once", () => {
+    const here = { enabled: false, reason: "Defined at level 2 (basic)." };
+    show({ ...grid, convert: here, edit: here, classShapes: { on: true, ...here } });
+    expect(radio("Class shapes").disabled).toBe(true);
+    expect(screen.getAllByText(here.reason)).toHaveLength(1);
+  });
+
+  it("not for a shape that is no grid", () => {
+    show(shape);
+    expect(screen.queryByRole("radio")).toBeNull();
   });
 });
 

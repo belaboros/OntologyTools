@@ -6,7 +6,7 @@ import { applyEdit, autoLayoutSession, convertGridToShape, convertToFrame, conve
 import { C, c1, c2, G, individual, R, r1, r2, r3, VIA, W } from "../../support/grids.ts";
 import { budget } from "../../support/perf-budget.ts";
 import { options } from "./frame-helpers.ts";
-import { bars, box, makeGrid, openGrid } from "./grid-helpers.ts";
+import { bars, box, makeGreyGrid, makeGrid, openGrid } from "./grid-helpers.ts";
 
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const ALL = [c1, c2, r1, r2, r3];
@@ -18,11 +18,12 @@ const routesMatch = (s: SessionState) => expect(Object.keys(currentLayout(s).edg
 
 describe("convert to a grid", () => {
   it("keeps the corner, hides the arrows and moves no other shape", async () => {
-    const before = await openGrid(1);
+    const X = `${G}X`;
+    const before = await openGrid(1, individual("X"));
     const s = makeGrid(before);
     expect(bars(s)).toEqual([["c1", "c2"], ["r1", "r2", "r3"]]);
     expect(box(s, W)).toMatchObject({ x: box(before, W).x, y: box(before, W).y });
-    expect([box(s, C), box(s, R)]).toEqual([box(before, C), box(before, R)]);
+    expect(box(s, X)).toEqual(box(before, X));
     expect(visibleAt(s).edges).toEqual([]);
     routesMatch(s);
   });
@@ -69,7 +70,7 @@ describe("change a grid", () => {
     expect(bars(s)![1]).toEqual(["r3", "r1", "r2"]);
     expect(moveBar(s, { owner: W, bar: r3, by: -1 }, options)).toBe(s);
     expect(moveBar(s, { owner: W, bar: r2, by: 1 }, options)).toBe(s);
-    expect(s.frames[1]!.grids![W]).toEqual({ columns: { class: C }, rows: { class: R, order: [r3, r1, r2] } });
+    expect(s.frames[1]!.grids![W]).toEqual({ classShapes: true, columns: { class: C }, rows: { class: R, order: [r3, r1, r2] } });
   });
 
   it("a part that is in a frame for now keeps its place in the order", async () => {
@@ -86,7 +87,7 @@ describe("AC-2 convert to a shape", () => {
   it("in a crowded layout", async () => {
     // 24 more shapes in a ring close around the grid, where the former bars would go first.
     const names = Array.from({ length: 24 }, (_, i) => `n${i}`);
-    const made = makeGrid(await openGrid(1, names.map((n) => individual(n)).join("")));
+    const made = makeGreyGrid(await openGrid(1, names.map((n) => individual(n)).join("")));
     const w = box(made, W);
     const around = names.map((n, i) => {
       const [side, at] = [i % 4, Math.floor(i / 4)];

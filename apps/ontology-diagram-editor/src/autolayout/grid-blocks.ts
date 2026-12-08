@@ -1,6 +1,6 @@
 // The graph that ELK sees (spec 0021 FR-10, ADR-1015): a grid is one leaf with its current size (a new one
-// with its preferred size), and an arrow of a bar is laid out as if it ended at the grid. ELK can't keep the
-// positions of the bars, which overlap each other; they are arranged afterwards.
+// with its preferred size), and an arrow of a bar or heading is laid out as if it ended at the grid. ELK can't keep the
+// positions of the bars, which overlap each other, or of the headings; they are arranged afterwards.
 import { descendantsOf, treeKinds, type DiagramEdge, type DiagramNode, type FrameTree, type Layout } from "../model/index.ts";
 import { gridSize, type FrameContext, type Size } from "../layout/index.ts";
 
@@ -25,7 +25,7 @@ export function gridBlocks(graph: { nodes: DiagramNode[]; edges: DiagramEdge[] }
   const blockOf = new Map(grids.flatMap((f) => descendantsOf(ctx.tree, f.key).map((bar) => [bar, f.key])));
   const edges = graph.edges.flatMap((e) => {
     const [source, target] = [blockOf.get(e.source) ?? e.source, blockOf.get(e.target) ?? e.target];
-    const inside = source === target && e.source !== e.target; // between two bars of one grid
+    const inside = source === target && e.source !== e.target; // between two bars or headings of one grid
     return inside ? [] : [{ ...e, source, target }];
   });
   return {

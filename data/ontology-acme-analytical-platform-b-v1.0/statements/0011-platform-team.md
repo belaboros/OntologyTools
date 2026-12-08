@@ -213,6 +213,7 @@ Alternative H ("owns" is general, the rule is on PlatformService) for the second
 - Added two rules to `:PlatformService` (statement 0003): it is owned by exactly one PlatformTeam, and only by PlatformTeams.
 - Added [uat-statement-0011-platform-team.yaml](../UAT/uat-statement-0011-platform-team.yaml): `Q1-what-does-a-platform-team-do`, `S1-platform-team-is-a-team`, `S2-owned-by-exactly-one`, `S3-owner-is-a-platform-team`.
 - "Can own" is in the definition only. Open: which team owns which service, who owns other things, and whether a Team can be both a PlatformTeam and a ProductTeam.
+- Partly changed by 0022: the arrow of the "only" rule is hidden; `:serviceOwnedBy` draws the ownership at level 4. The rules still hold.
 
 ## Q&A log
 

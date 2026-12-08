@@ -1,7 +1,7 @@
-// Changes the frame and grid choices of the document (spec 0019 FR-7 - FR-10, spec 0021 FR-11; ADR-1013): settles them, and brings
+// Changes the frame and grid choices of the document (spec 0019 FR-7 - FR-10, spec 0021 FR-11, spec 0022 FR-11; ADR-1013): settles them, and brings
 // the shown level and every more detailed one in line at once. Frame and grid commands, undo and redo all go
 // through `applyFrames`, which also returns the step that leads back.
-import { noFrames, settleFrames, visibleGraph, type DiagramGraph, type DroppedFrame, type FrameChoices, type FrameTree, type Layout, type Level, type LevelFrames } from "../model/index.ts";
+import { noFrames, settleFrames, visibleGraph, withClassShapes, type ClassUse, type DiagramGraph, type DroppedFrame, type FrameChoices, type FrameTree, type Layout, type Level, type LevelFrames } from "../model/index.ts";
 import { reframe, type FrameChange } from "../autolayout/index.ts";
 import type { LoadOptions } from "../codec/index.ts";
 import { conflictBanners, withoutBanners } from "./banners.ts";
@@ -34,8 +34,16 @@ export function withLevelFrames(choices: FrameChoices, level: Level, own: LevelF
   return next;
 }
 
+/** What a level defines with the class shapes of a grid put back, if the grid still has the class. */
+function withShapesBack(own: LevelFrames, owner: string, { class: cls }: ClassUse): LevelFrames {
+  const grid = own.grids?.[owner];
+  const isSame = grid !== undefined && [grid.columns.class, grid.rows.class].includes(cls);
+  return isSame ? { ...own, grids: { ...own.grids, [owner]: withClassShapes(grid, true) } } : own;
+}
+
 /** What a level defines with one dropped entry put back. */
-function withEntry(own: LevelFrames, { owner, member, grid }: DroppedFrame): LevelFrames {
+function withEntry(own: LevelFrames, { owner, member, grid, classUse }: DroppedFrame): LevelFrames {
+  if (classUse) return withShapesBack(own, owner, classUse);
   if (grid) return { ...own, grids: { ...own.grids, [owner]: grid } };
   if (member === undefined) return { ...own, made: [...own.made, owner] };
   return { ...own, members: { ...own.members, [owner]: [...(own.members[owner] ?? []), member] } };
@@ -64,8 +72,15 @@ function startOf(current: Snapshot, level: Level, shown: Level, target: Target |
   return other?.from === current.layout ? other.to : current;
 }
 
+export interface ApplyExtras {
+  /** For undo and redo. */
+  target?: Target;
+  /** What the caller left out of the choices because of a conflict, to be reported with the rest. */
+  leftOut?: readonly DroppedFrame[];
+}
+
 /** Sets the choices of the document, settled, and brings the loaded levels from the shown one upwards in line. */
-export function applyFrames(before: SessionState, graph: DiagramGraph, choices: FrameChoices, options: LoadOptions, target?: Target): AppliedFrames {
+export function applyFrames(before: SessionState, graph: DiagramGraph, choices: FrameChoices, options: LoadOptions, { target, leftOut = [] }: ApplyExtras = {}): AppliedFrames {
   const state = withFileLevels({ ...before, banners: withoutBanners(before.banners, ["frame-conflict"]) }, graph, options);
   const settled = settleFrames(graph, choices);
   const levels = { ...state.levels };
@@ -79,7 +94,7 @@ export function applyFrames(before: SessionState, graph: DiagramGraph, choices: 
     levels[level] = { ...ls, layout };
     if (level !== state.level) others[level] = { from: layout, to: current };
   }
-  const conflicts = conflictBanners(graph, settled, ALL_LEVELS);
+  const conflicts = conflictBanners(graph, { ...settled, dropped: [...settled.dropped, ...leftOut] }, ALL_LEVELS);
   const kept = state.banners.filter((b) => !conflicts.some((c) => c.kind === b.kind && c.level === b.level));
   return {
     state: withPrunedSelection({ ...state, frames: settled.choices, levels, banners: [...kept, ...conflicts] }),

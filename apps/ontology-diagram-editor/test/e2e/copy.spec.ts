@@ -146,6 +146,7 @@ test("AC-17 (spec 0021) a selected grid is copied with its bars, a selected dot 
   await openWithCli(page, app, "mine.owl.ttl");
   await nodeLocator(page, W).click();
   await page.getByRole("button", { name: "Convert to grid" }).click();
+  await page.getByRole("radio", { name: "Grey text" }).check();
   await page.getByRole("button", { name: "Copy for draw.io" }).click();
   await expect(page.locator(".banner-info")).toHaveText("Copied 6 shapes and 0 edges for draw.io");
   const { vertices } = await readCopied(page, await readClipboard(page));

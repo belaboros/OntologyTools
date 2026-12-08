@@ -4,12 +4,12 @@
 // through fitRoute, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10).
 // New edges get a routeBetween route in a lane that is still free. Elements not in the graph are dropped.
 // With frames (spec 0006 FR-8) a member that is new or lies outside goes inside its kept frame, new frames are fitted around
-// their members, and frames grow to keep their members inside (place-frames.ts). The bars of a grid are never
-// placed: they are arranged in their grid (spec 0021).
-import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
+// their members, and frames grow to keep their members inside (place-frames.ts). The bars and headings of a
+// grid are never placed: they are arranged in their grid (spec 0021, spec 0022).
+import { nodeSize, type DesignGuide, type TextMeasurer } from "../guide/index.ts";
 import { EMPTY_FRAME_TREE, treeKinds, type Box, type BoxKind, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
 import { fitRoute, frameContext, growGrids, isCleanRoute, laneOf, layoutRules, routeBetween, type FrameContext, type LayoutRules } from "../layout/index.ts";
-import { DEFAULT_LABEL_OFFSET, nodeSize } from "./elk.ts";
+import { DEFAULT_LABEL_OFFSET } from "./elk.ts";
 import type { Near } from "./former-bars.ts";
 import { applyMemberships, type Release } from "./memberships.ts";
 import { frameLists, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";

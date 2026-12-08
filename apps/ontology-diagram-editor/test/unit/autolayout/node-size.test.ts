@@ -2,11 +2,16 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramNode } from "../../../src/model/index.ts";
 import { nodeSize } from "../../../src/autolayout/index.ts";
+import { nodeSize as fromGuide } from "../../../src/guide/index.ts";
 import { measureText, VARIANT_B } from "../../support/guide.ts";
 
 const n = (extra: Partial<DiagramNode> & Pick<DiagramNode, "kind" | "label">): DiagramNode => ({ key: "k", iri: "k", level: 1, ...extra });
 
 describe("nodeSize (FR-4)", () => {
+  it("is owned by design-guide and still exported by auto-layout (plan 0022)", () => {
+    expect(nodeSize).toBe(fromGuide);
+  });
+
   it("a short node has the guide's minimum width and height", () => {
     const shape = VARIANT_B.shapes.individual;
     expect(nodeSize(n({ kind: "individual", label: ":x", types: [":T"] }), VARIANT_B, measureText)).toEqual({ w: shape.size.minWidth, h: shape.size.height });

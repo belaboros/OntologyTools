@@ -1,12 +1,12 @@
 {
   "date": "2026-12-08",
-  "commit": "a5f1010e4fe37e59f7e13669079d0ac8fe8ce043",
+  "commit": "bb76e53d80a4d6139f418c1e50430456e552f651",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 1385,
-    "ccAvg": 2.46,
+    "count": 1435,
+    "ccAvg": 2.48,
     "ccMax": 10,
     "overWarn": []
   },
@@ -16,25 +16,25 @@
       "ca": 9,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 3.22,
-      "abstractness": 0.72,
-      "distance": 0.28,
+      "relationalCohesion": 3.5,
+      "abstractness": 0.74,
+      "distance": 0.26,
       "externalDeps": [],
-      "modules": 9
+      "modules": 10
     },
     {
       "name": "design-guide",
       "ca": 8,
       "ce": 1,
       "instability": 0.11,
-      "relationalCohesion": 1.33,
+      "relationalCohesion": 1.5,
       "abstractness": 0.13,
       "distance": 0.76,
       "externalDeps": [
         "yaml",
         "zod"
       ],
-      "modules": 3
+      "modules": 4
     },
     {
       "name": "ontology-reader",
@@ -55,8 +55,8 @@
       "ce": 2,
       "instability": 0.4,
       "relationalCohesion": 3,
-      "abstractness": 0.71,
-      "distance": 0.11,
+      "abstractness": 0.76,
+      "distance": 0.16,
       "externalDeps": [],
       "modules": 13
     },
@@ -65,7 +65,7 @@
       "ca": 2,
       "ce": 3,
       "instability": 0.6,
-      "relationalCohesion": 2,
+      "relationalCohesion": 1.89,
       "abstractness": 0.63,
       "distance": 0.23,
       "externalDeps": [
@@ -89,9 +89,9 @@
       "ca": 1,
       "ce": 3,
       "instability": 0.75,
-      "relationalCohesion": 2.87,
-      "abstractness": 0.83,
-      "distance": 0.58,
+      "relationalCohesion": 3,
+      "abstractness": 0.85,
+      "distance": 0.6,
       "externalDeps": [],
       "modules": 15
     },
@@ -100,7 +100,7 @@
       "ca": 1,
       "ce": 3,
       "instability": 0.75,
-      "relationalCohesion": 2.06,
+      "relationalCohesion": 2.12,
       "abstractness": 0.68,
       "distance": 0.43,
       "externalDeps": [
@@ -178,12 +178,12 @@
     {
       "from": "design-guide",
       "to": "diagram-model",
-      "count": 2
+      "count": 3
     },
     {
       "from": "auto-layout",
       "to": "design-guide",
-      "count": 2
+      "count": 5
     },
     {
       "from": "auto-layout",

@@ -74,6 +74,7 @@ shapes:
     axis:                                         # names of the column class (top edge) and row class (left edge)
       band: 22                                    # height (top) and width (left) of the strip that holds the name
       text: { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 600, color: "#5a6574" }
+    heading: { paddingY: 6, gap: 8 }              # class shapes in place of the names: above and below their text lines, and to the bars
     gap: 16                                       # between two bars, and from the last crossing to the end of a bar
     cell: { width: 110, height: 56 }              # preferred column width and row height of a new grid
     name: { paddingX: 12, paddingY: 10 }          # around the name of a bar

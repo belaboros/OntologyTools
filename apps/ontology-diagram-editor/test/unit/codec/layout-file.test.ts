@@ -18,7 +18,7 @@ const layout: Layout = {
   },
 };
 
-describe("layout file (FR-15, AC-26; v4 per spec 0021 ADR-1014)", () => {
+describe("layout file (FR-15, AC-26; v5 per spec 0022 ADR-1016)", () => {
   const text = serializeLayout(layout);
 
   it("has format, version, IRI keys", () => {
@@ -26,7 +26,7 @@ describe("layout file (FR-15, AC-26; v4 per spec 0021 ADR-1014)", () => {
     expect(json.format).toBe(LAYOUT_FORMAT);
     expect(json.version).toBe(LAYOUT_VERSION);
     expect(LAYOUT_FORMAT).toBe("ontology-diagram-editor/layout");
-    expect(LAYOUT_VERSION).toBe(4);
+    expect(LAYOUT_VERSION).toBe(5);
     expect(json.frames).toEqual({});
     expect(json.grids).toEqual({});
     expect(Object.keys(json.nodes)).toEqual([A, B, R]);
@@ -59,7 +59,7 @@ describe("layout file (FR-15, AC-26; v4 per spec 0021 ADR-1014)", () => {
   it("reports invalid JSON, an unknown format or version, and a bad shape", () => {
     expect(parseLayout("{ nope")).toMatchObject({ ok: false, problem: expect.stringMatching(/not valid JSON/) });
     expect(parseLayout(JSON.stringify({ format: "other", version: 1, nodes: {}, edges: {} }))).toMatchObject({ ok: false, problem: expect.stringMatching(/format/) });
-    expect(parseLayout(JSON.stringify({ format: LAYOUT_FORMAT, version: 5, nodes: {}, frames: {}, grids: {}, edges: {} }))).toMatchObject({ ok: false, problem: expect.stringMatching(/version 5/) });
+    expect(parseLayout(JSON.stringify({ format: LAYOUT_FORMAT, version: 6, nodes: {}, frames: {}, grids: {}, edges: {} }))).toMatchObject({ ok: false, problem: expect.stringMatching(/version 6/) });
     expect(parseLayout(JSON.stringify({ format: LAYOUT_FORMAT, version: 1, nodes: { a: { x: "1" } }, edges: {} }))).toMatchObject({ ok: false });
     expect(parseLayout(JSON.stringify({ format: LAYOUT_FORMAT, version: 1, nodes: {}, edges: { e: { points: [[1, 2]] } } }))).toMatchObject({ ok: false });
     expect(parseLayout("[]")).toMatchObject({ ok: false });
@@ -77,7 +77,7 @@ describe("layout file with frame choices (spec 0019 FR-11, AC-11)", () => {
   it("round trip: a frame made here, and an inherited one with an added member", () => {
     const text = serializeLayout(withFrames, choices);
     const json = JSON.parse(text);
-    expect(json.version).toBe(4);
+    expect(json.version).toBe(5);
     expect(json.frames).toEqual({ [G]: { ...box, members: [R] }, [F]: { ...box, made: true, members: [A, B] } });
     expect(Object.keys(json.nodes)).toEqual([A, B, R]);
     const parsed = parseLayout(text);
@@ -104,8 +104,8 @@ describe("layout file with frame choices (spec 0019 FR-11, AC-11)", () => {
     expect(parseLayout(v3)).toEqual({ ok: true, layout: { ...layout, nodes: { ...layout.nodes, [F]: box }, frames: [F] }, frames: { made: [F], members: { [F]: [A] } } });
   });
 
-  it("unknown version 5 is reported", () => {
-    expect(parseLayout(JSON.stringify({ ...base, version: 5, frames: {}, grids: {} }))).toEqual({ ok: false, problem: "The layout file has an unknown version 5." });
+  it("unknown version 6 is reported", () => {
+    expect(parseLayout(JSON.stringify({ ...base, version: 6, frames: {}, grids: {} }))).toEqual({ ok: false, problem: "The layout file has an unknown version 6." });
   });
 
   it.each([2, 3])("v%i needs a valid frames object, and a key in both nodes and frames is invalid", (version) => {
@@ -171,5 +171,42 @@ describe("layout file v4 with grids (spec 0021 FR-15, ADR-1014)", () => {
     const own = { columns: { class: "http://x#C" }, rows: { class: "http://x#R" } };
     const parsed = parseLayout(gridFile(own, { frames: { [W]: { ...bar, made: true } } }));
     expect(parsed).toEqual({ ok: true, layout: { nodes: { [W]: bar }, edges: {}, frames: [W] }, frames: { made: [W], members: {}, grids: { [W]: own } } });
+  });
+});
+
+describe("layout file v5 with class shapes (spec 0022 FR-12, ADR-1016)", () => {
+  const [W, V, C, D] = ["W", "V", "C", "D"].map((k) => `http://x#${k}`) as [string, string, string, string];
+  const box = { x: 10, y: 20, w: 600, h: 300 };
+  const axes = { columns: { class: C }, rows: { class: D } };
+  const stored: Layout = { nodes: { [W]: box, [V]: box }, edges: {}, grids: { [V]: [], [W]: [C, D, "http://x#c1"] } };
+  const choices: LevelFrames = { made: [], members: {}, grids: { [W]: { ...axes, classShapes: true }, [V]: { ...axes, rank: 2 } } };
+  const file = (version: number, classShapes: unknown) => JSON.stringify({ format: LAYOUT_FORMAT, version, nodes: {}, edges: {}, frames: {}, grids: { [W]: { ...box, bars: ["a"], ...axes, classShapes } } });
+
+  it("v5 round trip: a grid with class shapes and one with grey text; the classes are listed in `bars`, not in `nodes`", () => {
+    const text = serializeLayout({ ...stored, nodes: { ...stored.nodes, [C]: box, [D]: box } }, choices);
+    const json = JSON.parse(text);
+    expect(json.grids).toEqual({ [V]: { ...box, bars: [], ...axes, rank: 2 }, [W]: { ...box, bars: [C, D, "http://x#c1"], classShapes: true, ...axes } });
+    expect(json.nodes).toEqual({});
+    const parsed = parseLayout(text);
+    expect(parsed).toEqual({ ok: true, layout: stored, frames: choices });
+    expect(parsed.ok && serializeLayout(parsed.layout, parsed.frames)).toBe(text);
+  });
+
+  it("only the defining level says it", () => {
+    expect(JSON.parse(serializeLayout(stored)).grids[W]).toEqual({ ...box, bars: [C, D, "http://x#c1"] });
+  });
+
+  it("false is grey text; anything else than a boolean is invalid", () => {
+    expect(parseLayout(file(5, true))).toMatchObject({ ok: true, frames: { grids: { [W]: { classShapes: true } } } });
+    const off = parseLayout(file(5, false));
+    expect(off.ok && off.frames.grids![W]).toEqual(axes);
+    for (const bad of ["yes", 1, null]) expect(parseLayout(file(5, bad))).toMatchObject({ ok: false });
+  });
+
+  it("AC-4 v4 has grey text, whatever it says", () => {
+    for (const value of [true, "yes"]) {
+      const parsed = parseLayout(file(4, value));
+      expect(parsed.ok && parsed.frames.grids![W]).toEqual(axes);
+    }
   });
 });

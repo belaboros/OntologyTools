@@ -1,10 +1,10 @@
 // What the "Frame" section of the details panel shows for one selected shape (spec 0019 FR-1 - FR-5,
 // FR-7): whether it can be converted, and for a frame every shape with a link to it, its relations in
-// words, whether it is inside, and why its checkbox is disabled. A grid and its bars are no frames (spec 0021
-// FR-12). The panel only draws this.
+// words, whether it is inside, and why its checkbox is disabled. A grid, its bars and its headings are no frames
+// (spec 0021 FR-12, spec 0022 FR-6). The panel only draws this.
 import { definedAt, frameOf, linksAt } from "../model/index.ts";
 import { obstacleTo } from "./frames.ts";
-import { barReason, definedElsewhere, offer, type Offer } from "./reasons.ts";
+import { arrangedReason, definedElsewhere, offer, type Offer } from "./reasons.ts";
 import { relationsOf } from "./relations.ts";
 import { selectedNodeKeys } from "./selection.ts";
 import { visibleAt, type SessionState } from "./state.ts";
@@ -38,14 +38,14 @@ export function framePanel(state: SessionState): FramePanel | undefined {
   const tree = visibleAt(state).frames;
   const frame = frameOf(tree, key);
   if (!frame || frame.grid) {
-    const reason = frame ? `${label(key)} is a grid.` : barReason(state, key, label);
+    const reason = frame ? `${label(key)} is a grid.` : arrangedReason(state, key, label);
     return { key, isFrame: false, convert: offer(reason ?? (relations.size ? undefined : `No other shape has a link to ${label(key)} at this level.`)), members: [] };
   }
   const blocked = (member: string): string | undefined => {
     const obstacle = obstacleTo(tree, key, member);
     if (obstacle?.kind === "contains") return "Contains this frame.";
-    const bar = barReason(state, member, label);
-    if (bar) return bar;
+    const arranged = arrangedReason(state, member, label);
+    if (arranged) return arranged;
     if (obstacle) return `In the frame ${label(obstacle.owner)}.`;
     return tree.parent.get(member) === key ? definedElsewhere(state, definedAt(state.frames, key, member)) : undefined;
   };

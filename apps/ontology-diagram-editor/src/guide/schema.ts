@@ -78,6 +78,8 @@ const bar = z.strictObject({
 const grid = z.strictObject({
   /** The strips with the names of the column class (top) and the row class (left). */
   axis: z.strictObject({ band: positive, text: font }),
+  /** The class shapes in place of the names (spec 0022 FR-2): above and below their text lines, and to the bars. */
+  heading: z.strictObject({ paddingY: nonNegative, gap: nonNegative }),
   /** Between two bars, and from the last crossing to the end of a bar. */
   gap: positive,
   /** Preferred column width and row height of a new grid. */
