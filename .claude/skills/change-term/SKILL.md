@@ -1,6 +1,6 @@
 ---
 name: change-term
-description: Change an existing term of the active ontology - rename its ID, or change its label, synonyms, definition, level, status, rules or UATs. Shows the impact, including the affected UATs, changes only after the user approves, lets the user validate the result in the diagram editor or the file, and then asks whether to set the status to CONFIRMED. Use when the user runs /change-term or asks to rename, reword, move to another level or otherwise change an existing class or individual of the ontology.
+description: "Change an existing term of the active ontology: its ID, label, synonyms, definition, level, status, rules or UATs. Use when the user asks to rename, reword or otherwise change a term."
 argument-hint: <name of the term> "<description of the expected change>"
 ---
 

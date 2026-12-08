@@ -1,6 +1,6 @@
 ---
 name: define-term
-description: Define a term in the active ontology - a class, a named individual, a group of things or a synonym. Checks what exists, shows modelling alternatives and proposed UATs, applies what the user picks, and shows the change for approval. Use when the user runs /define-term or asks to add or define a term or concept of the ontology. To rename or change an existing term, use change-term.
+description: Define a new term (class, individual, group or synonym) in the active ontology. Use when the user asks to add or define a term or concept.
 argument-hint: <name of the term> [description of the term]
 ---
 

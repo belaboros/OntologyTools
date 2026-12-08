@@ -1,6 +1,6 @@
 ---
 name: define-relation
-description: Define a relation between existing terms of the active ontology. Checks what exists, asks what the relation means (every or some, can or must, how many), shows modelling alternatives and proposed UATs, applies what the user picks, and shows the change for approval. Use when the user runs /define-relation or asks to connect classes or individuals of the ontology. To rename or change an existing relation, use change-relation.
+description: Define a new relation between existing terms of the active ontology. Use when the user asks to connect two terms.
 argument-hint: <name of the relation> [description of the relation]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: add-statement
-description: Add a plain-language statement to the active ontology. Saves it as a DRAFT, checks it for contradictions, shows modelling alternatives and proposed UATs, applies what the user picks, and shows the change for approval. Use when the user runs /add-statement or gives a statement about the domain that should become part of the ontology.
+description: Add a plain-language statement to the active ontology. Use when the user states a fact or rule about the domain that should become part of it.
 argument-hint: <ontology statement, in your own words>
 ---
 
