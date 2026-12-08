@@ -1,6 +1,6 @@
 ---
 name: set-active-ontology
-description: Show the ontologies under data/ and let the user pick the active one, which /add-statement, /define-term, /define-relation, /change-term, /change-relation and /remove-relation then change. Use when the user runs /set-active-ontology, asks which ontologies there are or which one is active, or wants to switch to another ontology.
+description: Show the available ontologies and pick the active one. Use when the user asks which ontologies exist, which one is active, or wants to switch.
 argument-hint: "[ontology directory or part of its name]"
 ---
 

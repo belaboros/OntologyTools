@@ -1,6 +1,6 @@
 ---
 name: change-relation
-description: Change an existing relation between two terms of the active ontology - rename its ID, or change its label, definition, level, status, ends, rules (every or some, only, how many) or UATs. Shows the impact, including the affected UATs and the other terms that share the relation, changes only after the user approves, lets the user validate the result, and then asks whether to set the status to CONFIRMED. Use when the user runs /change-relation or asks to rename, reword, move to another level or otherwise change an existing relation of the ontology.
+description: "Change an existing relation between two terms of the active ontology: its ID, label, definition, level, status, ends, rules or UATs. Use when the user asks to rename, reword or otherwise change a relation."
 argument-hint: <from term> "<relation>" <to term> "<description of the expected change>"
 ---
 

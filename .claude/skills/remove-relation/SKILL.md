@@ -1,6 +1,6 @@
 ---
 name: remove-relation
-description: Remove a relation between two terms of the active ontology, together with the UATs that depend on it. Lists the impacted UATs and everything else that would change, and removes only after the user approves. Use when the user runs /remove-relation or asks to delete, drop or disconnect a relation between classes or individuals of the ontology.
+description: Remove a relation between two terms of the active ontology, and the UATs that depend on it. Use when the user asks to delete a relation or disconnect two terms.
 argument-hint: <from-term> <relation> <to-term>
 ---
 
