@@ -11,7 +11,7 @@ import { ROOT } from "./acme-check.mjs";
 const PRINT_GRIDS = path.join(ROOT, "apps/ontology-diagram-editor/test/support/print-grids.ts");
 const NS = "http://analytical.platform.acme.org#";
 const COLUMNS = ["LAB", "DEV", "ACC", "PRD"].map((k) => NS + k);
-const ROWS = ["PS-A", "PS-B", "PS-C"].map((k) => NS + k);
+const ROWS = ["AWS", "Databricks", "PowerBI"].map((k) => NS + k);
 
 /** The newest version of the ontology: data/ontology-acme-analytical-platform-b-v<MAJOR>.<MINOR>. */
 function newestDirectory() {

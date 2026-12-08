@@ -13,7 +13,7 @@ const NS = "http://analytical.platform.acme.org#";
 
 /** The table of spec 0019 FR-16: [owner, level, members, members added at level 3]. */
 const TABLE = [
-  ["PlatformResource", 1, ["DataProduct", "Dashboard", "AnalyticalApplication", "MLModel", "AIModel", "AIApplication"], ["TeamPlatformResource", "FundedPlatformResource", "PersonalPlatformResource"]],
+  ["PlatformResource", 1, ["DataProduct", "Dashboard", "AnalyticalApp", "MLModel", "AIModel", "AIApp"], ["TeamPlatformResource", "FundedPlatformResource", "PersonalPlatformResource"]],
   ["Environment", 2, ["LAB", "DEV", "ACC", "PRD"], []],
   ["Productionization", 2, ["LAB_to_DEV", "DEV_to_ACC", "ACC_to_PRD", "Approval1", "Approval2", "Approval3"], []],
   ["Budget", 3, ["WorkloadBudget", "CollectiveLabBudget", "PersonalEngineerBudget"], []],

@@ -7,31 +7,31 @@
   kind: question
   input: Which PlatformServices does the AcmeAnalyticalPlatform consist of?
   level: 1
-  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":PS-A", ":PS-B", ":PS-C"]
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":AWS", ":Databricks", ":PowerBI"]
 - id: S1-consists-of-the-three
   kind: statement
-  input: The AcmeAnalyticalPlatform consists of PS-A, PS-B and PS-C.
+  input: The AcmeAnalyticalPlatform consists of AWS, Databricks and Power BI.
   level: 1
   expect: { overall: "True", parts: ["True"] }
   reference:
     - claim:
-        - ":AcmeAnalyticalPlatform :consistsOf :PS-A"
-        - ":AcmeAnalyticalPlatform :consistsOf :PS-B"
-        - ":AcmeAnalyticalPlatform :consistsOf :PS-C"
-  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":PS-A", ":PS-B", ":PS-C"]
-- id: S2-ps-a-is-part-of-the-platform
+        - ":AcmeAnalyticalPlatform :consistsOf :AWS"
+        - ":AcmeAnalyticalPlatform :consistsOf :Databricks"
+        - ":AcmeAnalyticalPlatform :consistsOf :PowerBI"
+  requiredIris: [":AcmeAnalyticalPlatform", ":consistsOf", ":AWS", ":Databricks", ":PowerBI"]
+- id: S2-aws-is-part-of-the-platform
   kind: statement
-  input: PS-A is part of the AcmeAnalyticalPlatform.
+  input: AWS is part of the AcmeAnalyticalPlatform.
   level: 1
   expect: { overall: "True", parts: ["True"] }
   reference:
-    - claim: [":PS-A :partOf :AcmeAnalyticalPlatform"]
-  requiredIris: [":PS-A", ":AcmeAnalyticalPlatform"]
-- id: S3-ps-a-is-an-environment
+    - claim: [":AWS :partOf :AcmeAnalyticalPlatform"]
+  requiredIris: [":AWS", ":AcmeAnalyticalPlatform"]
+- id: S3-aws-is-an-environment
   kind: statement
-  input: PS-A is an Environment.
+  input: AWS is an Environment.
   level: 1
   expect: { overall: "False", parts: ["False"] }
   reference:
-    - claim: [":PS-A a :Environment"]
-  requiredIris: [":PS-A", ":Environment"]
+    - claim: [":AWS a :Environment"]
+  requiredIris: [":AWS", ":Environment"]

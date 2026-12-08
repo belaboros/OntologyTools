@@ -1,0 +1,37 @@
+# UAT set for statement 0018 (PlatformResource created in LAB), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+# S3 is False because a PlatformResource is created in one Environment only, and LAB is not PRD.
+
+- id: Q1-where-created
+  kind: question
+  input: Where is a PlatformResource created?
+  level: 1
+  requiredIris: [":PlatformResource", ":createdIn", ":LAB"]
+- id: S1-created-in-lab
+  kind: statement
+  input: Every PlatformResource is created in LAB.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :PlatformResource"]
+      claim: ["_:x :createdIn :LAB"]
+  requiredIris: [":PlatformResource", ":createdIn", ":LAB"]
+- id: S2-dashboard-created-in-lab
+  kind: statement
+  input: A Dashboard is created in LAB.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :Dashboard"]
+      claim: ["_:x :createdIn :LAB"]
+  requiredIris: [":Dashboard", ":createdIn", ":LAB"]
+- id: S3-created-in-prd
+  kind: statement
+  input: A PlatformResource can be created in PRD.
+  level: 1
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :PlatformResource"]
+      claim: ["_:x :createdIn :PRD"]
+  requiredIris: [":PlatformResource", ":createdIn", ":PRD"]

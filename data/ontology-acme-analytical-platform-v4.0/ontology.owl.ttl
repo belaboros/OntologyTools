@@ -169,7 +169,7 @@
 
 :ProductTeam a owl:Class ;
     rdfs:label "ProductTeam"@en ;
-    skos:definition "User of the AcmeAnalyticalPlatform are called as ProductTeams. They build PlatformResources: DataProducts, Dashboards, AnalyticalApplications, ... via the exposed PlatformServices."@en ;
+    skos:definition "User of the AcmeAnalyticalPlatform are called as ProductTeams. They build PlatformResources: DataProducts, Dashboards, AnalyticalApps, ... via the exposed PlatformServices."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
@@ -211,9 +211,9 @@
     :level 1 ;
     :status :CONFIRMED .
 
-:AnalyticalApplication a owl:Class ;
+:AnalyticalApp a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
-    rdfs:label "Analytical application"@en ;
+    rdfs:label "AnalyticalApp"@en ;
     skos:definition "An application that runs on the Platform to do analysis and/or trigger activities based on the outcome."@en ;
     :level 1 ;
     :status :CONFIRMED .
@@ -225,10 +225,10 @@
     :level 1 ;
     :status :CONFIRMED .
 
-:AIApplication a owl:Class ;
+:AIApp a owl:Class ;
     rdfs:subClassOf :PlatformResource ;
-    rdfs:label "AI application"@en ;
-    skos:definition "An application built on top of one or more AI models."@en ;
+    rdfs:label "AI App"@en ;
+    skos:definition "An AI application built on top of one or more AI models."@en ;
     :level 1 ;
     :status :CONFIRMED .
 

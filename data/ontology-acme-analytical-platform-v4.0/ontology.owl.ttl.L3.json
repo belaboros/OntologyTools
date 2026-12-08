@@ -392,7 +392,7 @@
       "x": 540,
       "y": 780
     },
-    "http://analytical.platform.acme.org#AIApplication": {
+    "http://analytical.platform.acme.org#AIApp": {
       "h": 50,
       "w": 150,
       "x": -573,
@@ -410,7 +410,7 @@
       "x": 233,
       "y": 290
     },
-    "http://analytical.platform.acme.org#AnalyticalApplication": {
+    "http://analytical.platform.acme.org#AnalyticalApp": {
       "h": 50,
       "w": 197,
       "x": -408,

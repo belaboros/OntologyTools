@@ -15,6 +15,8 @@ The layout (name, contents, the hook, the script, the version rules) is describe
 
 ## ACME checks
 
+The baseline lists in `fixtures/acme-v3-subjects-*.json` follow later renames: `:AnalyticalApplication` is listed as `:AnalyticalApp` and `:AIApplication` as `:AIApp` (2026-12-08).
+
 | Script | What it checks | Run |
 |--------|----------------|-----|
 | [check-departments.mjs](check-departments.mjs) | The ACME ontology (default `data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl`) against spec [0010](../../docs/specs/0010-departments-and-lab-budget/spec.md): AC-1 … AC-9 (departments, team membership, the CollectiveLabBudget). It checks structure, IRIs, the two synonyms and that the scope notes exist, never the wording. AC-1 compares with the subjects of v3 at commit `689b1f0` ([fixtures/acme-v3-subjects-689b1f0.json](fixtures/acme-v3-subjects-689b1f0.json)) | `npm run check:departments [-- --ontology <file>]` |

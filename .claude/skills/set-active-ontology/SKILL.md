@@ -1,6 +1,6 @@
 ---
 name: set-active-ontology
-description: Show the ontologies under data/ and let the user pick the active one, which /add-statement then changes. Use when the user runs /set-active-ontology, asks which ontologies there are or which one is active, or wants to switch to another ontology.
+description: Show the ontologies under data/ and let the user pick the active one, which /add-statement, /define-term, /define-relation, /change-term, /change-relation and /remove-relation then change. Use when the user runs /set-active-ontology, asks which ontologies there are or which one is active, or wants to switch to another ontology.
 argument-hint: "[ontology directory or part of its name]"
 ---
 
@@ -17,4 +17,4 @@ The active ontology is stored in `.active-ontology.json` at the repo root: `{ "d
 
    Ask with AskUserQuestion when there are 2 to 4 candidates. With more, ask for a number from the table. If the user asked only what is available or active, answer and change nothing.
 4. **Store** the choice in `.active-ontology.json`, replacing the file.
-5. **Report** the active ontology and suggest `/add-statement <statement>`.
+5. **Report** the active ontology and suggest `/add-statement <statement>`, `/define-term <name> [description]`, `/define-relation <name> [description]`, `/change-term <name> "<change>"`, `/change-relation <from-term> "<relation>" <to-term> "<change>"` or `/remove-relation <from-term> <relation> <to-term>`.

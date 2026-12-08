@@ -50,6 +50,68 @@ Second message, 2026-12-07:
 
 The first two skills, written directly from this message without a spec: [set-active-ontology](../../.claude/skills/set-active-ontology/SKILL.md) and [add-statement](../../.claude/skills/add-statement/SKILL.md) ([ADR-1025](../architecture/adr/1025-build-ontologies-from-statements.md)). The chats are saved in [docs/sessions/](../sessions/README.md), with `ontology-acme-analytical-platform-b` in the file name; the first one, where this way of working was agreed, is [intention-to-build-ontology-via-statements](../sessions/20261207-213054-intention-to-build-ontology-via-statements-d421e452.md).
 
+Third message, 2026-12-08:
+
+> Create a new "/define-term <name of the term> [Description of the term]" which
+> - defines a new term, class, named individual, thing or group of things
+>
+> Intended usage:
+> - the user calls the define-term skill
+> - the skill checks existing terms, classes, things, ... and proposes creating or modifying a term, concept, class, thing, named individual, ... 
+> - the skill proposes modelling alternatives how to modell the term: as a class, as a thing, named individual, union of ..., 
+> - the skill shows the change
+> - the user approves it or may request additional modifications
+>
+> Create a new "/define-relation <name of the relation> [description of the relation] which
+> connects one or some of the existing terms, concepts, classes, individuals, ... in the ontology
+>
+> Intended usage:
+> - the user calls the define-relation skill
+> - the skill checks the existing relations, and proposes creating or modifying a relation
+> - the skill asks clarification questions: any, every, 
+> - the skill proposes the modelling alternatives
+> - the skill shows the change
+> - the user approves it or may request additional modifications
+
+Also written directly from the message, without a spec: [define-term](../../.claude/skills/define-term/SKILL.md) and [define-relation](../../.claude/skills/define-relation/SKILL.md). They are variants of `add-statement` and keep their record in the same `statements/` files (ADR-1025).
+
+Fourth message, 2026-12-08:
+
+> Let's create a new skill:
+>
+> /remove-relation <from-term> <relation> <to-term>
+>
+> expected usage:
+> * the skill lists the impacted UATs
+> * the user approves or cancels the deletion
+> * the skill removes the relation and the impacted UATs.
+
+Also written directly from the message, without a spec: [remove-relation](../../.claude/skills/remove-relation/SKILL.md). The user approves once, before the removal, because the exact change is already shown then.
+
+Fifth message, 2026-12-08:
+
+> Create new skill
+>
+> /change-term <name of the term> "description of the expected change"
+>
+> intended use:
+> * the user uses this skill to rename a term (the ID of the term) , change its label, description, level, status, UATs, ...
+> * the skill shows the impact: UATs 
+> * the user acknowledges or cancels the change
+> * the user validates the change (in the UI or in the ontology.owl.ttl file)
+> * the user sets the status to confirmed or leaves it as it was.
+>
+> /change-relation <from term> "relation" <to term> "description of the expected change"
+>
+> intended use:
+> * the user uses this skill to rename or change relations: ID, label, description, status, level, UATs, ...
+> * the skill shows the impact: UATs
+> * the user acknowledges or cancels the change
+> * the user validates the change (in the UI or in the ontology.owl.ttl file)
+> * the user sets the status to confirmed or leaves it as it was.
+
+Also written directly from the message, without a spec: [change-term](../../.claude/skills/change-term/SKILL.md) and its variant [change-relation](../../.claude/skills/change-relation/SKILL.md). `define-term` and `define-relation` now hand over to them when the term or relation already exists.
+
 ## Q&A log
 
 ### 2026-12-07 · architecture · Q1

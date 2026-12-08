@@ -74,7 +74,7 @@ function checkEngineerAc2({ v3 }) {
 }
 
 const RESOURCE_KINDS = [":TeamPlatformResource", ":PersonalPlatformResource"];
-const PLATFORM_RESOURCE_KINDS = [":DataProduct", ":Dashboard", ":MLModel", ":AnalyticalApplication", ":AIModel", ":AIApplication"];
+const PLATFORM_RESOURCE_KINDS = [":DataProduct", ":Dashboard", ":MLModel", ":AnalyticalApp", ":AIModel", ":AIApp"];
 
 /** `:PlatformResource` has no restriction with owl:onClass :ProductTeam (they moved to :TeamPlatformResource). */
 function noProductTeamOnPlatformResource(store) {
