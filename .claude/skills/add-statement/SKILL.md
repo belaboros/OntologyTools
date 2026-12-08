@@ -26,7 +26,15 @@ Create `<dir>/statements/NNNN-slug.md` from [statement-template.md](statement-te
 If the text holds several independent statements, save one file each and take them through steps 3–8 one at a time, in order. Keep parts together when one makes no sense without the other.
 
 ## 3. Understand it
-Read `ontology.owl.ttl`, every file in `statements/` (ignore REPLACED and WITHDRAWN ones) and the files in `UAT/`. Then write down, for the user:
+Read `ontology.owl.ttl` and the files in `UAT/`. From the older statements, read only the status, the words and the notes on later changes:
+
+```bash
+awk 'FNR==1{p=1} /^## /{p=/^## (Original statement|Refinements)/} p||/Partly (changed|removed) by/' <dir>/statements/[0-9]*.md
+```
+
+Ignore REPLACED and WITHDRAWN ones. Open a statement in full only if it shares a term with the new one and its words and the ontology do not explain why it was modelled that way, or if it clashes with the new one (step 4). Do not read all of them in full: they are long, and there are more each time.
+
+Then write down, for the user:
 - the concepts, relations and rules in the statement, and which terms already exist (same label, synonym or meaning: reuse, do not duplicate);
 - what is ambiguous in a way that changes the model: every or some, at least one or exactly one, can or must, only, one kind or several.
 
