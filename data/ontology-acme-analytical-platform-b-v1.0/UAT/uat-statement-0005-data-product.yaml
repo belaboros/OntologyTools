@@ -1,0 +1,27 @@
+# UAT set for statement 0005 (DataProduct), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+# S2 stays open on purpose: there may be other kinds of PlatformResource.
+
+- id: Q1-what-is-a-data-product
+  kind: question
+  input: What is a DataProduct?
+  level: 1
+  requiredIris: [":DataProduct"]
+- id: S1-data-product-is-a-resource
+  kind: statement
+  input: A DataProduct is a PlatformResource.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":DataProduct rdfs:subClassOf :PlatformResource"]
+  requiredIris: [":DataProduct", ":PlatformResource"]
+- id: S2-every-resource-is-a-data-product
+  kind: statement
+  input: Every PlatformResource is a DataProduct.
+  level: 1
+  expect: { overall: "Unknown", parts: ["Unknown"] }
+  reference:
+    - given: ["_:x a :PlatformResource"]
+      claim: ["_:x a :DataProduct"]
+  requiredIris: [":PlatformResource", ":DataProduct"]

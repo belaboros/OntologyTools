@@ -1,0 +1,17 @@
+# UAT set for statement 0007 (AnalyticalApp), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+
+- id: Q1-what-is-an-analytical-app
+  kind: question
+  input: What is an AnalyticalApp?
+  level: 1
+  requiredIris: [":AnalyticalApp"]
+- id: S1-analytical-app-is-a-resource
+  kind: statement
+  input: An AnalyticalApp is a PlatformResource.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":AnalyticalApp rdfs:subClassOf :PlatformResource"]
+  requiredIris: [":AnalyticalApp", ":PlatformResource"]

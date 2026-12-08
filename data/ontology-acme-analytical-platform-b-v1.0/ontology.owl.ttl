@@ -111,36 +111,265 @@
 
 :AcmeAnalyticalPlatform :consistsOf :LAB , :DEV , :ACC , :PRD .
 
-# Statement 0003
-# Closed list: these three are all the platform services there are. None of them is an Environment.
+# Statement 0003, names from statement 0014
+# Closed list: these five are all the platform services there are. None of them is an Environment.
 :PlatformService a owl:Class ;
     rdfs:label "PlatformService"@en ;
-    skos:definition "A service of the ACME analytical platform: PS-A, PS-B or PS-C."@en ;
+    skos:definition "A service of the ACME analytical platform: AWS, Databricks, Power BI, Snowflake or IDPP."@en ;
     owl:equivalentClass [ a owl:Class ;
-        owl:oneOf ( :PS-A :PS-B :PS-C ) ] ;
+        owl:oneOf ( :AWS :Databricks :PowerBI :Snowflake :IDPP ) ] ;
     owl:disjointWith :Environment ;
     :level 1 ;
     :status :CONFIRMED .
 
-:PS-A a owl:NamedIndividual , :PlatformService ;
-    rdfs:label "PS-A"@en ;
-    skos:definition "The platform service PS-A of the ACME analytical platform."@en ;
+:AWS a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "AWS"@en ;
+    skos:definition "The platform service AWS of the ACME analytical platform."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
-:PS-B a owl:NamedIndividual , :PlatformService ;
-    rdfs:label "PS-B"@en ;
-    skos:definition "The platform service PS-B of the ACME analytical platform."@en ;
+:Databricks a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "Databricks"@en ;
+    skos:definition "The platform service Databricks of the ACME analytical platform."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
-:PS-C a owl:NamedIndividual , :PlatformService ;
-    rdfs:label "PS-C"@en ;
-    skos:definition "The platform service PS-C of the ACME analytical platform."@en ;
+:PowerBI a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "Power BI"@en ;
+    skos:definition "The platform service Power BI of the ACME analytical platform."@en ;
     :level 1 ;
     :status :CONFIRMED .
 
 [] a owl:AllDifferent ;
-    owl:distinctMembers ( :PS-A :PS-B :PS-C ) .
+    owl:distinctMembers ( :AWS :Databricks :PowerBI :Snowflake :IDPP ) .
 
-:AcmeAnalyticalPlatform :consistsOf :PS-A , :PS-B , :PS-C .
+:AcmeAnalyticalPlatform :consistsOf :AWS , :Databricks , :PowerBI .
+
+# Statement 0004
+:Team a owl:Class ;
+    rdfs:label "Team"@en ;
+    skos:definition "A group of people who work together."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ProductTeam a owl:Class ;
+    rdfs:label "ProductTeam"@en ;
+    skos:definition "A Team that can use the ACME analytical platform to create, manage and share PlatformResources."@en ;
+    rdfs:subClassOf :Team ,
+        # Every ProductTeam can use the platform. The level on the restriction draws it as an arrow.
+        [ a owl:Restriction ;
+          owl:onProperty :canUse ;
+          owl:hasValue :AcmeAnalyticalPlatform ;
+          :level 1 ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    skos:definition "Something that a ProductTeam creates, manages or shares by using the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Nothing is two of these at once
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Team :PlatformResource :PlatformService :Environment ) .
+
+:canUse a owl:ObjectProperty ;
+    rdfs:label "can use"@en ;
+    skos:definition "Relates a possible user to what it can use, whether or not it does."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Whoever uses something can use it
+:uses a owl:ObjectProperty ;
+    rdfs:label "uses"@en ;
+    skos:definition "Relates a user to what it uses."@en ;
+    rdfs:subPropertyOf :canUse ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Whoever uses the platform is a ProductTeam. One direction only: a ProductTeam can use it, but does not have to.
+[] a owl:Restriction ;
+    owl:onProperty :uses ;
+    owl:hasValue :AcmeAnalyticalPlatform ;
+    rdfs:subClassOf :ProductTeam .
+
+# Creating, managing and sharing are ways of using the platform. Stated here and not as a second rdfs:domain,
+# because the diagram editor does not draw a property with an unnamed domain.
+[] a owl:Restriction ;
+    owl:onProperty :creates ;
+    owl:someValuesFrom owl:Thing ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
+
+[] a owl:Restriction ;
+    owl:onProperty :manages ;
+    owl:someValuesFrom owl:Thing ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
+
+[] a owl:Restriction ;
+    owl:onProperty :shares ;
+    owl:someValuesFrom owl:Thing ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :uses ; owl:hasValue :AcmeAnalyticalPlatform ] .
+
+:creates a owl:ObjectProperty ;
+    rdfs:label "creates"@en ;
+    skos:definition "Relates a ProductTeam to a PlatformResource that it creates by using the ACME analytical platform."@en ;
+    rdfs:domain :ProductTeam ;
+    rdfs:range :PlatformResource ;
+    :level 4 ;
+    :status :CONFIRMED .
+
+:manages a owl:ObjectProperty ;
+    rdfs:label "manages"@en ;
+    skos:definition "Relates a ProductTeam to a PlatformResource that it manages by using the ACME analytical platform."@en ;
+    rdfs:domain :ProductTeam ;
+    rdfs:range :PlatformResource ;
+    :level 4 ;
+    :status :CONFIRMED .
+
+:shares a owl:ObjectProperty ;
+    rdfs:label "shares"@en ;
+    skos:definition "Relates a ProductTeam to a PlatformResource that it shares by using the ACME analytical platform."@en ;
+    rdfs:domain :ProductTeam ;
+    rdfs:range :PlatformResource ;
+    :level 4 ;
+    :status :CONFIRMED .
+
+# Statement 0005
+:DataProduct a owl:Class ;
+    rdfs:label "DataProduct"@en ;
+    skos:definition "A trustable data with contract, owner, metadata, built by automated (ingestion and/or processing) data pipeline(s)."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0006
+:Dashboard a owl:Class ;
+    rdfs:label "Dashboard"@en ;
+    skos:definition "A visual report of data, built on the platform."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0007
+:AnalyticalApp a owl:Class ;
+    rdfs:label "AnalyticalApp"@en ;
+    skos:definition "An application that runs on the Platform to do analysis and/or trigger activities based on its outcome."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0008
+:MLModel a owl:Class ;
+    rdfs:label "ML model"@en ;
+    skos:definition "A machine learning model trained/served on the platform."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0009
+:AIModel a owl:Class ;
+    rdfs:label "AI model"@en ;
+    skos:definition "An AI model (for example a large language model) used on the platform."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0010
+:AIApp a owl:Class ;
+    rdfs:label "AI App"@en ;
+    skos:definition "An application built on top of one or more AI models."@en ;
+    rdfs:subClassOf :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Statement 0011
+:PlatformTeam a owl:Class ;
+    rdfs:label "PlatformTeam"@en ;
+    skos:definition "A kind of Team that can own a PlatformService. Each PlatformService is owned by exactly one PlatformTeam."@en ;
+    rdfs:subClassOf :Team ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:owns a owl:ObjectProperty ;
+    rdfs:label "owns"@en ;
+    skos:definition "Relates an owner to what it owns."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    skos:definition "Relates something to its owner."@en ;
+    owl:inverseOf :owns ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Each PlatformService is owned by exactly one PlatformTeam, and by nothing else.
+# Stated here and not as domain and range of :owns, so that other things can have other owners.
+:PlatformService rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:allValuesFrom :PlatformTeam ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :PlatformTeam ] .
+
+# Statement 0012
+# Each PlatformResource is owned by exactly one ProductTeam, and by nothing else.
+:PlatformResource rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:allValuesFrom :ProductTeam ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :ProductTeam ] .
+
+# Statement 0015
+:Snowflake a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "Snowflake"@en ;
+    skos:definition "The EDW (Enterprise Data Warehouse) platform service of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AcmeAnalyticalPlatform :consistsOf :Snowflake .
+
+# Statement 0016
+:IDPP a owl:NamedIndividual , :PlatformService ;
+    rdfs:label "IDPP"@en ;
+    skos:altLabel "Internal Developer Platform and Portal"@en ;
+    skos:definition "The Internal Developer Platform and Portal: the platform service that allows a self-service way of working for the users of the ACME analytical platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AcmeAnalyticalPlatform :consistsOf :IDPP .
+
+# Statement 0018
+# Functional: a PlatformResource is created in one Environment only, so created in PRD contradicts the rule below.
+# No rdfs:range, so that the diagram draws only the arrow to LAB. That the target is an Environment follows from the rule.
+:createdIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "created in"@en ;
+    skos:definition "Relates a PlatformResource to the one Environment it is created in."@en ;
+    rdfs:domain :PlatformResource ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# Every PlatformResource is created in LAB. The level on the restriction draws it as an arrow.
+:PlatformResource rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :createdIn ;
+      owl:hasValue :LAB ;
+      :level 1 ] .
+
+# Statement 0020
+# The platform is owned by one or more PlatformTeams, and by nothing else.
+# Not every PlatformTeam has to be one of its owners.
+:AcmeAnalyticalPlatform a
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:allValuesFrom :PlatformTeam ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :ownedBy ;
+      owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :PlatformTeam ] .

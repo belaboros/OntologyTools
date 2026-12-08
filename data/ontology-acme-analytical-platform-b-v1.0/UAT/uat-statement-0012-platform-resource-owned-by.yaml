@@ -1,0 +1,17 @@
+# UAT set for statement 0012 (PlatformResource owned by ProductTeam), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+
+- id: Q1-who-owns-a-resource
+  kind: question
+  input: Who owns a PlatformResource?
+  level: 1
+  requiredIris: [":PlatformResource", ":ownedBy", ":ProductTeam"]
+- id: S1-owned-by-exactly-one
+  kind: statement
+  input: Every PlatformResource is owned by exactly one ProductTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":PlatformResource rdfs:subClassOf (:ownedBy exactly 1 :ProductTeam)"]
+  requiredIris: [":PlatformResource", ":ownedBy", ":ProductTeam"]

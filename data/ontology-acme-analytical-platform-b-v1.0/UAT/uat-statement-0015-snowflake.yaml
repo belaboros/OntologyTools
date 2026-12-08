@@ -1,0 +1,25 @@
+# UAT set for statement 0015 (Snowflake), in the golden format of apps/domain-ai-expert/eval/golden.yaml,
+# run against ../ontology.owl.ttl. Every item is asked at teacher level 1.
+# S2 follows only through the inverse of :consistsOf.
+
+- id: Q1-what-is-snowflake
+  kind: question
+  input: What is Snowflake?
+  level: 1
+  requiredIris: [":Snowflake", ":PlatformService"]
+- id: S1-snowflake-is-a-platform-service
+  kind: statement
+  input: Snowflake is a PlatformService.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Snowflake a :PlatformService"]
+  requiredIris: [":Snowflake", ":PlatformService"]
+- id: S2-snowflake-is-part-of-the-platform
+  kind: statement
+  input: Snowflake is part of the AcmeAnalyticalPlatform.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Snowflake :partOf :AcmeAnalyticalPlatform"]
+  requiredIris: [":Snowflake", ":AcmeAnalyticalPlatform"]

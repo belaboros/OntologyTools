@@ -1,0 +1,26 @@
+# UAT set for statement 0020 (AcmeAnalyticalPlatform owned by PlatformTeams), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1. The answer to Q1 is judged in the live run only.
+
+- id: Q1-who-owns-the-platform
+  kind: question
+  input: Who owns the ACME analytical platform?
+  level: 1
+  requiredIris: [":AcmeAnalyticalPlatform", ":ownedBy", ":PlatformTeam"]
+- id: S1-owned-by-at-least-one
+  kind: statement
+  input: The ACME analytical platform is owned by at least one PlatformTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":AcmeAnalyticalPlatform a (:ownedBy min 1 :PlatformTeam)"]
+  requiredIris: [":AcmeAnalyticalPlatform", ":ownedBy", ":PlatformTeam"]
+- id: S2-owner-is-a-platform-team
+  kind: statement
+  input: Whoever owns the ACME analytical platform is a PlatformTeam.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x :owns :AcmeAnalyticalPlatform"]
+      claim: ["_:x a :PlatformTeam"]
+  requiredIris: [":AcmeAnalyticalPlatform", ":owns", ":PlatformTeam"]

@@ -1,0 +1,25 @@
+# UAT set for statement 0016 (IDPP), in the golden format of apps/domain-ai-expert/eval/golden.yaml,
+# run against ../ontology.owl.ttl. Every item is asked at teacher level 1.
+# S2 follows only through the inverse of :consistsOf.
+
+- id: Q1-what-is-idpp
+  kind: question
+  input: What is IDPP?
+  level: 1
+  requiredIris: [":IDPP", ":PlatformService"]
+- id: S1-idpp-is-a-platform-service
+  kind: statement
+  input: IDPP is a PlatformService.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":IDPP a :PlatformService"]
+  requiredIris: [":IDPP", ":PlatformService"]
+- id: S2-idpp-is-part-of-the-platform
+  kind: statement
+  input: IDPP is part of the AcmeAnalyticalPlatform.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":IDPP :partOf :AcmeAnalyticalPlatform"]
+  requiredIris: [":IDPP", ":AcmeAnalyticalPlatform"]

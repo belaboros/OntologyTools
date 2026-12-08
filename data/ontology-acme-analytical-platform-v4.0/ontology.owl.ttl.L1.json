@@ -77,9 +77,9 @@
       "h": 247,
       "made": true,
       "members": [
-        "http://analytical.platform.acme.org#AIApplication",
+        "http://analytical.platform.acme.org#AIApp",
         "http://analytical.platform.acme.org#AIModel",
-        "http://analytical.platform.acme.org#AnalyticalApplication",
+        "http://analytical.platform.acme.org#AnalyticalApp",
         "http://analytical.platform.acme.org#Dashboard",
         "http://analytical.platform.acme.org#DataProduct",
         "http://analytical.platform.acme.org#MLModel"
@@ -96,7 +96,7 @@
       "x": 381,
       "y": -80
     },
-    "http://analytical.platform.acme.org#AIApplication": {
+    "http://analytical.platform.acme.org#AIApp": {
       "h": 50,
       "w": 150,
       "x": -469,
@@ -114,7 +114,7 @@
       "x": 261,
       "y": -240
     },
-    "http://analytical.platform.acme.org#AnalyticalApplication": {
+    "http://analytical.platform.acme.org#AnalyticalApp": {
       "h": 50,
       "w": 197,
       "x": -300,

@@ -1,4 +1,4 @@
-# Modelling guide for /add-statement
+# Modelling guide for /add-statement, /define-term, /define-relation, /change-term, /change-relation and /remove-relation
 
 ## Patterns
 
@@ -41,6 +41,24 @@
 - **Different names can be the same thing,** and classes overlap unless declared disjoint. Most expected `False` verdicts need disjointness or `AllDifferent`.
 - **Two `rdfs:domain` values mean both at once.** For "a team or an engineer" use one `owl:unionOf`.
 - **OWL 2 DL:** a transitive property or one with a chain must not be functional, inverse functional, asymmetric or irreflexive, and must not be used in a cardinality restriction.
+
+## What the diagram draws
+
+A correct relation can be invisible in the diagram editor. Tell the user before they pick.
+
+| Model | Arrow |
+|-------|-------|
+| `rdfs:domain` and `rdfs:range`, both named classes or an `owl:unionOf` of named classes | yes, one per pair. One other value, such as a restriction as a second domain, hides all of them |
+| Only a domain, only a range, or only `owl:inverseOf` | no |
+| Named class `rdfs:subClassOf` a `some` or `only` restriction with a named class | yes, labelled `<relation> some` or `only`. An annotation on the restriction, such as `:level`, hides it |
+| Named class `rdfs:subClassOf` an `owl:hasValue` restriction | only if the restriction itself has a `:level`; labelled `<relation> value` |
+| Cardinality restriction, or a restriction inside `owl:equivalentClass` | no |
+| A rule that starts from an unnamed class (`[ … ] rdfs:subClassOf :X`) | no |
+| A fact between two individuals | yes |
+
+Both ends, and the relation if it has a `:level`, must be at or below the shown level. A term without a `:level` counts as level 4. A frame or grid in the diagram shows its parts by position, without arrows.
+
+"Can" has no OWL construct. Leaving out the "every" rule leaves it open; domain and range still draw the arrow between two classes. From a class to one named thing there is no such arrow, so it needs "every … uses" or a separate relation such as `:canUse` (statement 0004 of the ACME "b" ontology).
 
 ## Writing UATs
 

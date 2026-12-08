@@ -1,0 +1,12 @@
+# UAT set for statement 0006 (Dashboard), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 1.
+
+- id: S1-dashboard-is-a-resource
+  kind: statement
+  input: A Dashboard is a PlatformResource.
+  level: 1
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Dashboard rdfs:subClassOf :PlatformResource"]
+  requiredIris: [":Dashboard", ":PlatformResource"]
