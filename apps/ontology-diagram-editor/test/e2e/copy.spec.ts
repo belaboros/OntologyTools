@@ -1,6 +1,9 @@
 // Spec 0003 T10: Copy for draw.io in the real app and browser (AC-1, AC-2, AC-4, AC-5, AC-6, AC-14,
 // AC-15). Clipboard tests run in Chromium only (useClipboard).
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { c1, c2, G, gridTtl, r1, r2, r3, VIA, W } from "../support/grids.ts";
 import { NS, dragBy, expect, geometry, nodeLocator, openWithCli, readClipboard, readCopied, test, useClipboard, writeClipboard } from "./support.ts";
 
 const notice = (page: Page) => page.locator(".banner-info");
@@ -136,4 +139,20 @@ test("AC-15: 200-element fixture at level 4: written within 1 s, twice identical
   const copied = await readCopied(page, first);
   expect(copied.vertices).toHaveLength(Object.keys(drawn.nodes).length);
   expect(copied.connectors).toBe(Object.keys(drawn.edges).length);
+});
+
+test("AC-17 (spec 0021) a selected grid is copied with its bars, a selected dot is refused", async ({ page, app, root }) => {
+  writeFileSync(join(root, "mine.owl.ttl"), gridTtl(`${VIA}:r1 :via :c1 .\n`));
+  await openWithCli(page, app, "mine.owl.ttl");
+  await nodeLocator(page, W).click();
+  await page.getByRole("button", { name: "Convert to grid" }).click();
+  await page.getByRole("button", { name: "Copy for draw.io" }).click();
+  await expect(page.locator(".banner-info")).toHaveText("Copied 6 shapes and 0 edges for draw.io");
+  const { vertices } = await readCopied(page, await readClipboard(page));
+  expect(vertices.map((v) => v.iri).sort()).toEqual([W, c1, c2, r1, r2, r3, `${G}via`].sort());
+  await writeClipboard(page, "before");
+  await page.locator("g.crossing circle.dot").click();
+  await page.locator("svg.diagram").press("ControlOrMeta+c");
+  await expect(page.locator(".banner-info")).toContainText("A dot cannot be copied on its own.");
+  expect(await readClipboard(page)).toBe("before");
 });

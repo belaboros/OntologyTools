@@ -68,6 +68,29 @@ shapes:
     individual: { fill: "#f2fafc", stroke: { color: "#0e7490", width: 1.6, dash: none }, textColors: ["#0e7490", "#5a6574"] }
     external:   { fill: "#ffffff", stroke: { color: "#8a94a3", width: 1.6, dash: "5 4" }, textColors: ["#1b2330", "#5a6574"] }
 
+  # Crossing grids: shapes whose parts are drawn as columns and rows (spec 0021). The outline, the label and
+  # the colours of the grid itself come from `frame` above.
+  grid:
+    axis:                                         # names of the column class (top edge) and row class (left edge)
+      band: 22                                    # height (top) and width (left) of the strip that holds the name
+      text: { family: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif', size: 11, weight: 600, color: "#5a6574" }
+    gap: 16                                       # between two bars, and from the last crossing to the end of a bar
+    cell: { width: 110, height: 56 }              # preferred column width and row height of a new grid
+    name: { paddingX: 12, paddingY: 10 }          # around the name of a bar
+    column:
+      fill: "#ddf1f6"
+      fillOpacity: 1                              # 0 ... 1
+      stroke: { color: "#0e7490", width: 1.5, dash: none }
+      cornerRadius: 4
+      text: { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#0e7490" }
+    row:                                          # drawn over the columns, which show through
+      fill: "#a5d8e4"
+      fillOpacity: 0.75
+      stroke: { color: "#0e7490", width: 1.5, dash: none }
+      cornerRadius: 4
+      text: { family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace', size: 13, weight: 600, color: "#0e7490" }
+    dot: { radius: 7, fill: "#0e7490", stroke: { color: "#ffffff", width: 2, dash: none } }   # a linked row and column
+
 # ---------------------------------------------------------------------------------------------------
 # Lines. An edge's line, arrowhead and label take the line colour of its source shape (FR-3).
 # ---------------------------------------------------------------------------------------------------

@@ -2,7 +2,8 @@
 // that both `visibleGraph` and the rules for frame choices use.
 import type { DiagramEdge, DiagramGraph, DiagramNode, Level } from "./graph.ts";
 
-export type GraphPart = Pick<DiagramGraph, "nodes" | "edges">;
+/** `ranges` and `closedLists` only give the order of a grid's columns and rows (spec 0021 FR-9). */
+export type GraphPart = Pick<DiagramGraph, "nodes" | "edges"> & Partial<Pick<DiagramGraph, "ranges" | "closedLists">>;
 
 export interface LevelPart {
   nodes: DiagramNode[];

@@ -17,5 +17,7 @@ Create one with `/adr --app ontology-diagram-editor <decision>`, from [the templ
 | [1009](1009-whole-frame-takes-pointer-events.md) | Let the whole frame take pointer events, as a draw.io container (supersedes ADR-1008's hit-testing point) | accepted | 2026-12-01 |
 | [1010](1010-design-guides-as-checked-yaml-loaded-by-the-server.md) | Keep the diagram look in YAML design guides, checked by the server at start-up with `yaml` and `zod` | accepted | 2026-12-01 |
 | [1011](1011-line-shape-in-the-route-invariant.md) | Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing | accepted | 2026-12-01 |
-| [1012](1012-layout-file-format-v3-with-frame-choices.md) | Store which frames and members a level defines in layout file format v3, and still read v1 and v2 | accepted | 2026-12-07 |
+| [1012](1012-layout-file-format-v3-with-frame-choices.md) | Store which frames and members a level defines in layout file format v3, and still read v1 and v2 | superseded by [1014](1014-layout-file-format-v4-with-grids.md) | 2026-12-07 |
 | [1013](1013-frames-from-the-users-choices-settled-across-levels.md) | Decide frames from the user's choices, settled across levels by one function, and carry a change to the more detailed levels at once (supersedes ADR-1008's first point) | accepted | 2026-12-07 |
+| [1014](1014-layout-file-format-v4-with-grids.md) | Store crossing grids in a `grids` section of layout file format v4, with the bars by name only, and still read v1 to v3 | accepted | 2026-12-07 |
+| [1015](1015-grids-as-frames-with-arranged-members.md) | Treat a crossing grid as a frame whose members are chosen by class and arranged by one function, and settle grids together with frames | accepted | 2026-12-07 |

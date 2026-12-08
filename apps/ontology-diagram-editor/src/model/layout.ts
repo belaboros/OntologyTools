@@ -33,6 +33,21 @@ export interface Layout {
   edges: Record<string, EdgeRoute>;
   /** Sorted keys of the boxes in `nodes` that are frames (spec 0006, ADR-1007). Absent: none. */
   frames?: string[];
+  /** Grid -> its bars, sorted (spec 0021, ADR-1014). The boxes of both are in `nodes`. Absent: none. */
+  grids?: Record<string, string[]>;
+}
+
+export type BoxKind = "shape" | "frame" | "grid" | "bar";
+
+/** What each box in `nodes` is. */
+export function boxKinds(layout: Layout): Map<string, BoxKind> {
+  const kinds = new Map<string, BoxKind>(Object.keys(layout.nodes).map((key) => [key, "shape"]));
+  for (const key of layout.frames ?? []) kinds.set(key, "frame");
+  for (const [grid, bars] of Object.entries(layout.grids ?? {})) {
+    kinds.set(grid, "grid");
+    for (const bar of bars) kinds.set(bar, "bar");
+  }
+  return kinds;
 }
 
 export const EMPTY_LAYOUT: Layout = { nodes: {}, edges: {} };

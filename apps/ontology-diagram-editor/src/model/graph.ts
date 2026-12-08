@@ -130,6 +130,8 @@ export interface DiagramGraph {
   highlight: HighlightSpan[][];
   /** Effective level of every IRI that has a valid level value; absent means level 4 (FR-1). */
   levels: Map<string, Level>;
+  /** Class IRI -> the individuals of its closed list (`owl:oneOf`), in the order of the list (spec 0021 FR-9). */
+  closedLists: Map<string, string[]>;
 }
 
 export interface EdgeKeyParts {

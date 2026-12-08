@@ -2,12 +2,12 @@
 // visual value is an SVG presentation attribute computed from the guide, so the component tests can
 // read the drawn colours and an exported SVG looks exactly like the screen (spec 0001 FR-24). The
 // inline <style> keeps only rules without visual values.
-import { edgeLook, strokeOf, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
+import { edgeLook, strokeOf, type BarSpec, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
 import type { Box, EdgeKind } from "../../model/index.ts";
 
 export const SVG_STYLE = `
-.node text, .frame text { pointer-events: none; }
-.node text { dominant-baseline: central; text-anchor: middle; }
+.node text, .frame text, .grid text { pointer-events: none; }
+.node text, .grid text { dominant-baseline: central; text-anchor: middle; }
 .edge text.edge-label { text-anchor: middle; dominant-baseline: central; paint-order: stroke; }
 `;
 
@@ -37,6 +37,26 @@ export function shapeAttrs(spec: { outline: OutlineSpec; fill: string; stroke: S
     "stroke-width": spec.stroke.width,
     "stroke-dasharray": dashOf(spec.stroke.dash),
   };
+}
+
+/** A bar of a grid as an outline: a box with the guide's corner radius (spec 0021). */
+export const barOutline = (spec: BarSpec): OutlineSpec => ({ kind: "rect", cornerRadius: spec.cornerRadius });
+
+/** Outline, fill and stroke of a column or row (spec 0021 FR-4). */
+export function barAttrs(spec: BarSpec, box: Box): Attrs {
+  return { ...shapeAttrs({ outline: barOutline(spec), fill: spec.fill, stroke: spec.stroke }, box), "fill-opacity": spec.fillOpacity };
+}
+
+/** The dot of a linked crossing. */
+export function dotAttrs(guide: DesignGuide): Attrs {
+  const { radius, fill, stroke } = guide.shapes.grid.dot;
+  return { r: radius, fill, stroke: stroke.color, "stroke-width": stroke.width, "stroke-dasharray": dashOf(stroke.dash) };
+}
+
+/** The selection outline around a dot. */
+export function dotSelectionAttrs(guide: DesignGuide): Attrs {
+  const { color, width } = guide.canvas.selection;
+  return { r: guide.shapes.grid.dot.radius + width, fill: "none", stroke: color, "stroke-width": width };
 }
 
 /** The selection outline drawn over a selected box (FR-11). */

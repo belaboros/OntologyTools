@@ -4,7 +4,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, openV5AtLevel2, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
+import { gridTtl, individual, VIA, W } from "../support/grids.ts";
+import { expect, nodeLocator, openV5AtLevel2, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
 
 const DRAWIO = "/Applications/draw.io.app/Contents/MacOS/draw.io";
 
@@ -54,3 +55,27 @@ test("renders a copy with frames", async ({ page, app, root, browserName }) => {
   for (const label of ["productionization", "Process", "Environment", "promotion LAB → DEV", "LAB environment"]) expect(texts, label).toContain(label);
 });
 
+// Spec 0021 AC-17: a copy with a crossing grid (class names, bars and a dot in a container) renders too.
+test("AC-17 renders a copy with a grid", async ({ page, app, root, browserName }) => {
+  test.skip(!existsSync(DRAWIO), `draw.io desktop is not installed at ${DRAWIO}`);
+  test.setTimeout(90_000);
+  await useClipboard(page, browserName);
+  writeFileSync(join(root, "mine.owl.ttl"), gridTtl(`${VIA}${individual("X")}:r1 :via :c1 , :X .\n`));
+  await openWithCli(page, app, "mine.owl.ttl");
+  await nodeLocator(page, W).click();
+  await page.getByRole("button", { name: "Convert to grid" }).click();
+  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.locator("rect.background").click({ position: { x: 5, y: 5 } });
+  await page.getByRole("button", { name: "Copy for draw.io" }).click();
+  await expect(page.locator(".banner-info")).toHaveText("Copied 9 shapes and 1 edge for draw.io");
+  const input = join(root, "grid.drawio");
+  const output = join(root, "grid.svg");
+  writeFileSync(input, await readClipboard(page));
+  execFileSync(DRAWIO, ["-x", "-f", "svg", "-o", output, input], { timeout: 60_000, stdio: "pipe" });
+  const drawn = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    return { texts: [...doc.querySelectorAll("text, foreignObject")].map((t) => (t.textContent ?? "").trim()), dots: doc.querySelectorAll("ellipse").length };
+  }, readFileSync(output, "utf8"));
+  for (const label of ["C", "R", "c1", "c2", "r1", "r2", "r3", "via"]) expect(drawn.texts, label).toContain(label);
+  expect(drawn.dots).toBe(1);
+});

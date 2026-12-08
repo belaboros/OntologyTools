@@ -1,8 +1,8 @@
 // The selection rules of the reference draw.io version (spec 0002 FR-13 - FR-15, FR-22;
 // drawio-reference S1 - S13, S27 - S32, S44) as one pure reducer. Multi-selections hold shapes only;
-// an edge is only ever selected alone (X-1).
+// an edge is only ever selected alone (X-1), and so is the dot of a grid (spec 0021 FR-5).
 import type { Box } from "../../model/index.ts";
-import type { DiagramSelection } from "./types.ts";
+import type { CrossingKey, DiagramSelection } from "./types.ts";
 
 /** Modifier keys of a gesture: `toggle` is Cmd on macOS and Ctrl elsewhere. */
 export interface Mods {
@@ -18,6 +18,7 @@ export type Direction = "left" | "right" | "up" | "down";
 export type SelectionAction =
   | { type: "clickShape"; key: string; mods: Mods }
   | { type: "clickEdge"; key: string }
+  | ({ type: "clickCrossing" } & CrossingKey)
   | { type: "clickEmpty"; mods: Mods }
   | { type: "rubberband"; keys: readonly string[]; mods: Mods }
   | { type: "selectAll"; keys: readonly string[] }
@@ -71,6 +72,7 @@ type Handlers = { [T in SelectionAction["type"]]: (selection: DiagramSelection, 
 const HANDLERS: Handlers = {
   clickShape: (s, a) => (isToggle(a.mods) ? toggled(s, [a.key]) : shapes([a.key])),
   clickEdge: (_s, a) => ({ kind: "edge", key: a.key }),
+  clickCrossing: (_s, { grid, column, row }) => ({ kind: "crossing", grid, column, row }),
   clickEmpty: (s, a) => (isToggle(a.mods) ? s : undefined),
   rubberband: (s, a) => (isToggle(a.mods) ? toggled(s, a.keys) : shapes(a.keys)),
   selectAll: (_s, a) => shapes(a.keys),

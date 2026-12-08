@@ -1,8 +1,8 @@
 // Prints, per level, the frames that the editor shows for a file and its layout files, as JSON (spec 0019):
 //   node apps/ontology-diagram-editor/test/support/print-frames.ts <file.ttl>
 // { "<level>": [{ owner, box, definedAt, members: [{ key, box, definedAt }] }] }, sorted by owner and member.
-// The caller names the file, so the app knows no particular ontology (root ADR-1022). Started as a child
-// process by tools/ontology/acme-frames.test.mjs.
+// Crossing grids are left out (spec 0021). The caller names the file, so the app knows no particular ontology
+// (root ADR-1022). Started as a child process by tools/ontology/acme-frames.test.mjs.
 import fs from "node:fs";
 import { levelLayout, readDocument, readFrames, type LevelFiles } from "../../src/codec/index.ts";
 import { definedAt, LEVELS, visibleGraph } from "../../src/model/index.ts";
@@ -24,7 +24,7 @@ try {
   const printed: Record<string, unknown> = {};
   for (const { level } of LEVELS) {
     const { layout } = await levelLayout(doc.graph, level, files, { guide: VARIANT_B, measure: measureText });
-    const frames = [...visibleGraph(doc.graph, level, choices).frames.frames].sort((a, b) => (a.key < b.key ? -1 : 1));
+    const frames = visibleGraph(doc.graph, level, choices).frames.frames.filter((f) => !f.grid).sort((a, b) => (a.key < b.key ? -1 : 1));
     printed[level] = frames.map(({ key: owner, members }) => ({
       owner,
       box: layout.nodes[owner],

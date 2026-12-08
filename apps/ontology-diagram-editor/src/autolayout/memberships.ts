@@ -48,12 +48,15 @@ function isOutside(nodes: Layout["nodes"], member: string, owner: string): boole
   return x < frame.x || x > frame.x + frame.w || y < frame.y || y > frame.y + frame.h;
 }
 
-/** The members to put in their frames: those that just entered and those that lie outside, deepest frames first. */
+/**
+ * The members to put in their frames: those that just entered and those that lie outside, deepest frames
+ * first. The bars of a grid are arranged, not moved (spec 0021).
+ */
 function entering(layout: Layout, tree: FrameTree, entered: readonly string[]): string[] {
   const asked = new Set(entered);
   const deepestFirst = [...tree.frames].sort((a, b) => b.depth - a.depth);
   return deepestFirst.flatMap((f) =>
-    layout.nodes[f.key] ? f.members.filter((m) => layout.nodes[m] && (asked.has(m) || isOutside(layout.nodes, m, f.key))) : [],
+    layout.nodes[f.key] && !f.grid ? f.members.filter((m) => layout.nodes[m] && (asked.has(m) || isOutside(layout.nodes, m, f.key))) : [],
   );
 }
 

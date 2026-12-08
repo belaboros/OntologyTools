@@ -127,9 +127,9 @@ describe("reloadLevel", () => {
   });
 });
 
-/** The text of a version 3 file without frames, as the older versions wrote it. */
-const asV1 = (text: string) => text.replace('"version": 3', '"version": 1').replace(/\n {2}"frames": \{\},/, "");
-const asV2 = (text: string) => text.replace('"version": 3', '"version": 2').replace(/\n {6}"made": true,/g, "").replace(/\n {6}"members": \[[^\]]*\],/g, "");
+/** The text of a file without grids, as the older versions wrote it. */
+const asV1 = (text: string) => text.replace('"version": 4', '"version": 1').replace(/\n {2}"grids": \{\},/, "").replace(/\n {2}"frames": \{\},/, "");
+const asV2 = (text: string) => text.replace('"version": 4', '"version": 2').replace(/\n {2}"grids": \{\},/, "").replace(/\n {6}"made": true,/g, "").replace(/\n {6}"members": \[[^\]]*\],/g, "");
 
 describe("files of versions 1 and 2 (spec 0019 FR-11, AC-11)", () => {
   const v5 = graphOf(readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8"));

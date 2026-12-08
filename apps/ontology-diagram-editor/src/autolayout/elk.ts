@@ -5,12 +5,14 @@
 // a straight route with the default label offset (FR-6), so every route satisfies the invariant. Frames (spec 0006
 // FR-8, ADR-1008) are ELK compound nodes with their members as children, in root coordinates; if
 // ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
+// Crossing grids are blocks with a fixed size (spec 0021, grid-blocks.ts).
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { DesignGuide, TextMeasurer } from "../guide/index.ts";
 import { EMPTY_FRAME_TREE, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
 import {
   frameContext,
   growFrames,
+  growGrids,
   isCleanRoute,
   labelAnchor,
   laneOf,
@@ -20,7 +22,10 @@ import {
   routeBetween,
   type FrameContext,
   type LayoutRules,
+  type Size,
 } from "../layout/index.ts";
+import { gridBlocks } from "./grid-blocks.ts";
+import { frameLists } from "./place-frames.ts";
 
 export type { TextMeasurer } from "../guide/index.ts";
 
@@ -33,6 +38,8 @@ export interface AutoLayoutOptions {
   measure: TextMeasurer;
   /** ELK instance; the browser passes one backed by a Web Worker. Default: the bundled build. */
   elk?: ElkLike;
+  /** The layout shown now: its grids keep their size (spec 0021 FR-10). */
+  current?: Layout;
 }
 
 /** Room around an edge label: its height is its font size plus this, its width the text plus this. */
@@ -75,6 +82,8 @@ interface Run {
   guide: DesignGuide;
   measure: TextMeasurer;
   rules: LayoutRules;
+  /** Fixed sizes of the grids. */
+  sizes: ReadonlyMap<string, Size>;
 }
 
 /** The graph auto-layout takes: a visible graph, frames optional. */
@@ -106,7 +115,7 @@ function frameOptions(ctx: FrameContext, key: string): Record<string, string> {
 function elkNode(n: DiagramNode, run: Run, ctx: FrameContext | undefined, children: Map<string, ElkNode[]>): ElkNode {
   const kids = children.get(n.key);
   if (!ctx || !kids) {
-    const size = nodeSize(n, run.guide, run.measure);
+    const size = run.sizes.get(n.key) ?? nodeSize(n, run.guide, run.measure);
     return { id: n.key, width: size.w, height: size.h };
   }
   return { id: n.key, layoutOptions: frameOptions(ctx, n.key), children: kids };
@@ -205,9 +214,9 @@ function collectEdges(node: ElkNode, into: Map<string, ElkExtendedEdge>): void {
 }
 
 /** Frame context of a graph with frames, or undefined without. */
-function contextOf(graph: LayoutGraph, run: Run): FrameContext | undefined {
+function contextOf(graph: LayoutGraph, { measure, rules }: Run): FrameContext | undefined {
   const frames = graph.frames ?? EMPTY_FRAME_TREE;
-  return frames.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, run.measure, run.rules) : undefined;
+  return frames.frames.length ? frameContext({ nodes: graph.nodes, edges: graph.edges, frames }, measure, rules) : undefined;
 }
 
 async function runElk(elk: ElkLike, graph: LayoutGraph, run: Run, ctx: FrameContext | undefined): Promise<ElkNode> {
@@ -219,10 +228,12 @@ async function runElk(elk: ElkLike, graph: LayoutGraph, run: Run, ctx: FrameCont
   }
 }
 
+/** ELK's result for the whole graph: the bars are arranged in their grids, and their arrows routed to them. */
 function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undefined, rules: LayoutRules): Layout {
-  const layout: Layout = { nodes: {}, edges: {} };
-  collectBoxes(result, layout.nodes);
-  if (ctx) layout.frames = ctx.tree.frames.map((f) => f.key).sort();
+  const nodes: Layout["nodes"] = {};
+  collectBoxes(result, nodes);
+  const placed: Layout = { nodes, edges: {}, ...(ctx ? frameLists(ctx.tree, nodes) : {}) };
+  const layout = ctx ? growGrids(placed, ctx) : placed;
   // Every edge key goes in first, so lanes of fallback routes are counted over all parallel edges.
   for (const edge of graph.edges) layout.edges[edge.key] = { points: [] };
   const byId = new Map<string, ElkExtendedEdge>();
@@ -231,11 +242,19 @@ function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undef
   return layout;
 }
 
+/** Lays out a graph with frames or grids: ELK sees the grids as blocks. */
+async function layoutFramed(elk: ElkLike, graph: LayoutGraph, run: Run, ctx: FrameContext, current: Layout | undefined): Promise<Layout> {
+  const blocks = gridBlocks(graph, ctx, current);
+  const outer = blocks.tree.frames.length ? { ...ctx, tree: blocks.tree } : undefined;
+  const result = await runElk(elk, blocks, { ...run, sizes: blocks.sizes }, outer);
+  return growFrames(toLayout(result, graph, ctx, run.rules), ctx);
+}
+
 export async function autoLayout(graph: LayoutGraph, options: AutoLayoutOptions): Promise<Layout> {
   if (!graph.nodes.length) return { nodes: {}, edges: {} };
   const elk = options.elk ?? (await bundledElk());
-  const run: Run = { guide: options.guide, measure: options.measure, rules: layoutRules(options.guide) };
+  const run: Run = { guide: options.guide, measure: options.measure, rules: layoutRules(options.guide), sizes: new Map() };
   const ctx = contextOf(graph, run);
-  const layout = toLayout(await runElk(elk, graph, run, ctx), graph, ctx, run.rules);
-  return ctx ? growFrames(layout, ctx) : layout;
+  if (ctx) return layoutFramed(elk, graph, run, ctx, options.current);
+  return toLayout(await runElk(elk, graph, run, undefined), graph, undefined, run.rules);
 }

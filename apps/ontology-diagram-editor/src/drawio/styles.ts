@@ -3,8 +3,8 @@
 // structure. Later keys win in draw.io, so per-kind keys follow the common ones. Where draw.io has
 // no equivalent of a guide value, the closest one is used: the label halo becomes the label's
 // background colour (draw.io has no halo width).
-import { frameLook, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type StrokeSpec } from "../guide/index.ts";
-import type { NodeKind } from "../model/index.ts";
+import { frameLook, type BarKind, type DesignGuide, type EdgeLook, type FontSpec, type LabelFontSpec, type OutlineSpec, type StrokeSpec } from "../guide/index.ts";
+import type { Box, NodeKind } from "../model/index.ts";
 
 /** Fixed connection points of a connector, as fractions of its end shapes' boxes. */
 export interface ExitEntry {
@@ -70,6 +70,31 @@ export function frameStyle(guide: DesignGuide, kind: NodeKind, height: number): 
     `container=1;collapsible=0;recursiveResize=0;html=1;whiteSpace=wrap;${outlineKeys(look.outline, height)}${strokeKeys(look.fill, look.stroke)}` +
     `align=left;verticalAlign=${vertical};spacingLeft=${frame.label.inset};spacingBottom=6;spacingTop=6;`
   );
+}
+
+/**
+ * A column or row of a grid (spec 0021 FR-17). draw.io centres a label in the box less its spacing, so the
+ * spacing on the far side puts the name in `name`, the part of the bar that no crossing covers.
+ */
+export function barStyle(guide: DesignGuide, kind: BarKind, box: Box, name: Box): string {
+  const spec = guide.shapes.grid[kind];
+  const outline = outlineKeys({ kind: "rect", cornerRadius: spec.cornerRadius }, box.h);
+  return (
+    `whiteSpace=nowrap;align=center;verticalAlign=middle;html=0;${fontKeys(spec.text, spec.text.color)}${outline}${strokeKeys(spec.fill, spec.stroke)}` +
+    `fillOpacity=${Math.round(spec.fillOpacity * 100)};spacingRight=${box.w - name.w};spacingBottom=${box.h - name.h};`
+  );
+}
+
+/** The name of a grid's column class, or of its row class, which reads upwards. */
+export function axisStyle(guide: DesignGuide, axis: "columns" | "rows"): string {
+  const { text } = guide.shapes.grid.axis;
+  return `text;html=0;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;${fontKeys(text, text.color)}${axis === "rows" ? "horizontal=0;" : ""}`;
+}
+
+/** The dot of a linked crossing. */
+export function dotStyle(guide: DesignGuide): string {
+  const { fill, stroke } = guide.shapes.grid.dot;
+  return `ellipse;aspect=fixed;html=0;${strokeKeys(fill, stroke)}`;
 }
 
 const ARROW_KEYS: Record<EdgeLook["arrowhead"], string> = {

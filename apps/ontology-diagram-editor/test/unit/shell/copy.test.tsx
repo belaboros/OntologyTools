@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openSession, select, visibleGraph, type SessionState } from "../../../src/session/index.ts";
 import { App } from "../../../src/ui/shell/index.ts";
 import { copyForDrawio } from "../../../src/ui/shell/copy.ts";
+import { c1, r1, VIA, W } from "../../support/grids.ts";
+import { makeGrid, openGrid } from "../session/grid-helpers.ts";
 import { readModel } from "../drawio/helpers.ts";
 import { FakeServer, NS, acme, button, chooseLevel, dragNode, levelSelect, measure, seedLevel, startApp } from "./support.tsx";
 import { ORTHOGONAL } from "../../support/guide.ts";
@@ -52,6 +54,18 @@ describe("copyForDrawio (T8)", () => {
     const edge = visibleGraph(s.graph!, 1).edges[0]!;
     expect(await copyForDrawio(select(s, { kind: "edge", key: edge.key }), ORTHOGONAL, clipboard)).toEqual({ ok: false, notice: "An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
     expect(clipboard.writeText).not.toHaveBeenCalled();
+  });
+
+  it("AC-17 message (spec 0021): counts the grid and its bars, not the dot; a selected dot is refused", async () => {
+    const s = makeGrid(await openGrid(1, `${VIA}:r1 :via :c1 .\n`));
+    const clipboard = fakeClipboard();
+    const measured = vi.fn((text: string) => text.length * 7);
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), ORTHOGONAL, clipboard, measured)).toEqual({ ok: true, notice: "Copied 6 shapes and 0 edges for draw.io" });
+    expect(clipboard.writeText.mock.calls[0]![0]).toContain('kind="crossing"');
+    expect(measured).toHaveBeenCalled();
+    const dot = select(s, { kind: "crossing", grid: W, column: c1, row: r1 });
+    expect(await copyForDrawio(dot, ORTHOGONAL, clipboard, measured)).toEqual({ ok: false, notice: "A dot cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
+    expect(clipboard.writeText).toHaveBeenCalledTimes(1);
   });
 
   it("AC-5: empty level: no write, notice names the level", async () => {

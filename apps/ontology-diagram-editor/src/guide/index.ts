@@ -5,8 +5,12 @@ import type { DesignGuide } from "./schema.ts";
 
 export type { DesignGuide } from "./schema.ts";
 
-/** A shape: a node box of a kind, or a frame whose owner is a node of that kind (`class-frame`, ...). */
-export type ShapeKind = NodeKind | `${NodeKind}-frame`;
+/**
+ * A shape: a node box of a kind, a frame or grid whose owner is a node of that kind (`class-frame`, ...), or
+ * a bar of a grid (spec 0021).
+ */
+export type ShapeKind = NodeKind | `${NodeKind}-frame` | BarKind;
+export type BarKind = "column" | "row";
 
 /** The shape kind of a node of `kind`, drawn as a frame or as a box. */
 export function shapeKind(kind: NodeKind, frame: boolean): ShapeKind {
@@ -17,6 +21,8 @@ export type StrokeSpec = DesignGuide["shapes"]["class"]["stroke"];
 export type OutlineSpec = DesignGuide["shapes"]["class"]["outline"];
 export type NodeShapeSpec = DesignGuide["shapes"]["class"] | DesignGuide["shapes"]["individual"] | DesignGuide["shapes"]["external"];
 export type FrameSpec = DesignGuide["shapes"]["frame"];
+export type GridSpec = DesignGuide["shapes"]["grid"];
+export type BarSpec = GridSpec[BarKind];
 /** The fonts of a frame label line, without a colour. */
 export type LabelLineFont = FrameSpec["text"][0];
 
@@ -62,8 +68,11 @@ export function frameLook(guide: DesignGuide, kind: NodeKind): FrameLook {
   return { outline: f.outline, fill: c.fill, stroke: c.stroke, text: [{ ...name, color: c.textColors[0] }, { ...type, color: c.textColors[1] }] };
 }
 
-/** The line colour of a shape: a node box's, or the frame colour of its kind. */
+const isBar = (shape: ShapeKind): shape is BarKind => shape === "column" || shape === "row";
+
+/** The line colour of a shape: a node box's, the frame colour of its kind, or a bar's. */
 export function strokeOf(guide: DesignGuide, shape: ShapeKind): string {
+  if (isBar(shape)) return guide.shapes.grid[shape].stroke.color;
   if (shape.endsWith("-frame")) return guide.shapes.frame[shape.slice(0, -"-frame".length) as NodeKind].stroke.color;
   return guide.shapes[shape as NodeKind].stroke.color;
 }

@@ -1,32 +1,14 @@
 // Frame-aware layout edits (spec 0006 FR-9, FR-10; ADR-1008). A frame's box is its owner's entry in
-// `Layout.nodes`. A frame context holds the frame tree and each frame's label width, measured by
-// the caller (layout-editing never measures text), and the design guide's frame values (padding,
-// label band, empty size; spec 0007 FR-2). Every function is a pure Layout -> Layout edit:
-// growFrames keeps members inside their frames (never shrinking a frame), resizeFrame clamps to the
-// minimum box, and routes at a changed box are fitted again with fitRoute.
-import {
-  ancestorsOf,
-  descendantsOf,
-  frameOf,
-  frameTypeLine,
-  type Box,
-  type FrameTree,
-  type Layout,
-  type Point,
-  type VisibleGraph,
-} from "../model/index.ts";
-import type { TextMeasurer } from "../guide/index.ts";
+// `Layout.nodes`. Every function is a pure Layout -> Layout edit: growFrames keeps members inside their
+// frames (never shrinking a frame), resizeFrame clamps to the minimum box, and routes at a changed box
+// are fitted again with fitRoute. The bars of a crossing grid (spec 0021, ADR-1015) are arranged in its box
+// by `arrangeBars` whenever that box or the bars may have changed.
+import { ancestorsOf, descendantsOf, frameOf, type Box, type FrameTree, type Layout, type Point } from "../model/index.ts";
 import { fitRoute } from "./fit.ts";
+import type { FrameContext } from "./frame-context.ts";
 import { endsOf, laneOf } from "./geometry.ts";
-import type { LayoutRules, RouteRules } from "./rules.ts";
-
-export interface FrameContext {
-  tree: FrameTree;
-  /** Width of a frame's label (the wider of its two lines), as the view draws it. */
-  labelWidth: (key: string) => number;
-  /** The guide's line shape, router and frame values. */
-  rules: LayoutRules;
-}
+import { arrangeBars, gridSize } from "./grids.ts";
+import type { RouteRules } from "./rules.ts";
 
 export type FrameHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 
@@ -36,19 +18,6 @@ export interface FrameResize {
   handle: FrameHandle;
   dx: number;
   dy: number;
-}
-
-/** The frame context of a visible graph; `measure` gives a text's width in a label line's font. */
-export function frameContext(graph: VisibleGraph, measure: TextMeasurer, rules: LayoutRules): FrameContext {
-  const widths = new Map<string, number>();
-  const byKey = new Map(graph.nodes.map((n) => [n.key, n]));
-  const [nameFont, typeFont] = rules.frame.fonts;
-  for (const f of graph.frames.frames) {
-    const node = byKey.get(f.key);
-    const width = node ? Math.max(measure(node.label, nameFont), measure(frameTypeLine(node), typeFont)) : 0;
-    widths.set(f.key, Math.ceil(width));
-  }
-  return { tree: graph.frames, labelWidth: (key) => widths.get(key) ?? 0, rules };
 }
 
 const right = (b: Box) => b.x + b.w;
@@ -61,10 +30,16 @@ function union(boxes: readonly Box[]): Box | undefined {
   return { x, y, w: Math.max(...boxes.map(right)) - x, h: Math.max(...boxes.map(bottom)) - y };
 }
 
+const isGrid = (ctx: FrameContext, key: string) => frameOf(ctx.tree, key)?.grid !== undefined;
+
 const minWidth = (ctx: FrameContext, key: string) => ctx.labelWidth(key) + ctx.rules.frame.labelMargin;
 
-/** Minimum size of a frame regardless of members: label width, and the empty size without members. */
+/**
+ * Minimum size of a frame regardless of where its members are: the label width, the empty size without
+ * members, and for a grid the room for its names and dots. `empty`: no member keeps a side in place.
+ */
 function minSize(layout: Layout, ctx: FrameContext, key: string): { w: number; h: number; empty: boolean } {
+  if (isGrid(ctx, key)) return { ...gridSize(ctx, key).min, empty: true };
   const members = (frameOf(ctx.tree, key)?.members ?? []).filter((m) => layout.nodes[m]);
   if (members.length) return { w: minWidth(ctx, key), h: 0, empty: false };
   const empty = ctx.rules.frame.empty;
@@ -74,13 +49,13 @@ function minSize(layout: Layout, ctx: FrameContext, key: string): { w: number; h
 /**
  * The smallest box the frame may have: its members' box plus padding and the label band (below the
  * members for a bottom-left label, above them for a top-left one), at least the label width plus the
- * label margin wide. An empty frame: the default size at the frame's current position.
+ * label margin wide. An empty frame, and a grid: its smallest size at its current position.
  */
 export function minFrameBox(layout: Layout, ctx: FrameContext, key: string): Box {
   const members = (frameOf(ctx.tree, key)?.members ?? []).flatMap((m) => (layout.nodes[m] ? [layout.nodes[m]] : []));
   const content = union(members);
   const size = minSize(layout, ctx, key);
-  if (!content) {
+  if (!content || size.empty) {
     const at = layout.nodes[key] ?? { x: 0, y: 0 };
     return { x: at.x, y: at.y, w: size.w, h: size.h };
   }
@@ -129,33 +104,46 @@ function withAncestors(tree: FrameTree, keys: Iterable<string>): Set<string> {
   return out;
 }
 
+/** The keys whose boxes differ between two layouts with the same boxes or more. */
+const changedBoxes = (before: Layout, after: Layout): Set<string> => new Set(before.nodes === after.nodes ? [] : Object.keys(after.nodes).filter((k) => before.nodes[k] !== after.nodes[k]));
+
+/** One frame grown around its members; a grid to its smallest size, with its bars arranged. */
+function grown(layout: Layout, ctx: FrameContext, key: string): Layout {
+  const current = layout.nodes[key]!;
+  const box = union([current, minFrameBox(layout, ctx, key)])!;
+  const next = sameBox(box, current) ? layout : { ...layout, nodes: { ...layout.nodes, [key]: box } };
+  return arrangeBars(next, ctx, key);
+}
+
 /**
- * Grows frames so their members stay inside with padding (FR-9), deepest first, never shrinking.
- * With `keys`, only those frames and their ancestors; without, every frame.
+ * Grows frames so their members stay inside with padding (FR-9), deepest first, never shrinking, and
+ * arranges the bars of grids. With `keys`, only those frames and their ancestors; without, every frame.
  */
 export function growFrames(layout: Layout, ctx: FrameContext, keys?: Iterable<string>): Layout {
   const only = keys ? withAncestors(ctx.tree, keys) : undefined;
   const frames = ctx.tree.frames.filter((f) => layout.nodes[f.key] && (!only || only.has(f.key)));
   const deepestFirst = [...frames].sort((a, b) => b.depth - a.depth);
-  let nodes: Layout["nodes"] | undefined;
-  const changed = new Set<string>();
-  for (const f of deepestFirst) {
-    const current = (nodes ?? layout.nodes)[f.key]!;
-    const grown = union([current, minFrameBox({ ...layout, nodes: nodes ?? layout.nodes }, ctx, f.key)])!;
-    if (sameBox(grown, current)) continue;
-    nodes ??= { ...layout.nodes };
-    nodes[f.key] = grown;
-    changed.add(f.key);
-  }
-  return nodes ? refitRoutes({ ...layout, nodes }, changed, ctx.rules) : layout;
+  const next = deepestFirst.reduce((l, f) => grown(l, ctx, f.key), layout);
+  return refitRoutes(next, changedBoxes(layout, next), ctx.rules);
 }
 
-/** A frame key with every member and nested frame inside it (FR-9: they move together). */
+/**
+ * Grows the grids that have a box to their smallest size and arranges their bars. The routes stay as they
+ * are, so a saved route that still fits its bar can be kept.
+ */
+export const growGrids = (layout: Layout, ctx: FrameContext): Layout => ctx.tree.frames.reduce((l, f) => (f.grid && l.nodes[f.key] ? grown(l, ctx, f.key) : l), layout);
+
+/**
+ * The keys with every member and nested frame inside them (FR-9: they move together). A bar stands for its
+ * grid: it can't be moved alone (spec 0021 FR-10).
+ */
 export function withDescendants(ctx: FrameContext, keys: readonly string[]): string[] {
   const out = new Set<string>();
   for (const k of keys) {
-    out.add(k);
-    for (const d of descendantsOf(ctx.tree, k)) out.add(d);
+    const parent = ctx.tree.parent.get(k);
+    const moved = parent !== undefined && isGrid(ctx, parent) ? parent : k;
+    out.add(moved);
+    for (const d of descendantsOf(ctx.tree, moved)) out.add(d);
   }
   return [...out];
 }
@@ -190,7 +178,7 @@ function clamped(e: Edges, handle: FrameHandle, min: Box, size: { w: number; h: 
   return out;
 }
 
-/** Resizes a frame by dragging one of its 8 handles (FR-10), clamped to its minimum box. */
+/** Resizes a frame or grid by dragging one of its 8 handles (FR-10), clamped to its minimum box. */
 export function resizeFrame(layout: Layout, ctx: FrameContext, { key, handle, dx, dy }: FrameResize): Layout {
   const box = layout.nodes[key];
   if (!box || !frameOf(ctx.tree, key)) return layout;
@@ -198,6 +186,6 @@ export function resizeFrame(layout: Layout, ctx: FrameContext, { key, handle, dx
   const e = clamped(dragged(box, handle, Math.round(dx), Math.round(dy)), handle, minFrameBox(layout, ctx, key), size);
   const next: Box = { x: e.l, y: e.t, w: e.r - e.l, h: e.b - e.t };
   if (sameBox(next, box)) return layout;
-  const resized = refitRoutes({ ...layout, nodes: { ...layout.nodes, [key]: next } }, new Set([key]), ctx.rules);
-  return growFrames(resized, ctx, ancestorsOf(ctx.tree, key));
+  const resized = arrangeBars({ ...layout, nodes: { ...layout.nodes, [key]: next } }, ctx, key);
+  return growFrames(refitRoutes(resized, changedBoxes(layout, resized), ctx.rules), ctx, ancestorsOf(ctx.tree, key));
 }

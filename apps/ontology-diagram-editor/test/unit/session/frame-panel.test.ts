@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { convertToFrame, framePanel, openSession, select, setMember, type SessionState } from "../../../src/session/index.ts";
 import { A, B, C, LONE, openAt, options, visit, X, Y } from "./frame-helpers.ts";
+import { makeGrid, openGrid } from "./grid-helpers.ts";
+import { c1, G, individual, r1, VIA, W } from "../../support/grids.ts";
 
 const panelOf = (s: SessionState, ...keys: string[]) => framePanel(select(s, { kind: "nodes", keys }));
 const entry = (s: SessionState, frame: string, member: string) => panelOf(s, frame)!.members.find((m) => m.key === member);
@@ -59,5 +61,30 @@ describe("framePanel", () => {
     expect([...entry(s, A, B)!.relations].sort()).toEqual(["made by some →", "made by →", "subclass", "← makes", "← makes only"].sort());
     expect([...entry(s, A, "http://x#x")!.relations].sort()).toEqual(["instance", "made by value →"]);
     expect(Object.keys(s.levels[1]!.layout.edges)).toEqual([]);
+  });
+});
+
+describe("AC-12 reasons for bars and grids (spec 0021 FR-12)", () => {
+  const P = `${G}P`;
+  const IN_P = `${VIA}${individual("P")}:P :hosts :W , :c1 .\n`;
+
+  it("a grid and its bars can't become frames", async () => {
+    const s = makeGrid(await openGrid(1));
+    expect(panelOf(s, W)).toEqual({ key: W, isFrame: false, convert: { enabled: false, reason: "W is a grid." }, members: [] });
+    expect(panelOf(s, c1)!.convert).toEqual({ enabled: false, reason: "A column of the grid W." });
+    expect(panelOf(s, r1)!.convert).toEqual({ enabled: false, reason: "A row of the grid W." });
+  });
+
+  it("a grid can be ticked in a frame, a bar can't", async () => {
+    const s = convertToFrame(makeGrid(await openGrid(1, IN_P)), P, options);
+    expect(entry(s, P, W)).toMatchObject({ inside: false, enabled: true });
+    expect(entry(s, P, c1)).toMatchObject({ inside: false, enabled: false, reason: "A column of the grid W." });
+  });
+
+  it("a shape that becomes a bar only at a more detailed level", async () => {
+    const late = `${VIA}${individual("P")}:late a owl:ObjectProperty ; rdfs:label "late" ; :level 4 .\n${individual("c9", "C")}:P :hosts :c9 .\n:W :late :c9 .\n`;
+    const s = convertToFrame(await visit(makeGrid(await openGrid(2, late)), 3), P, options);
+    expect(entry(s, P, `${G}c9`)).toMatchObject({ enabled: false, reason: "A column of the grid W from level 4 (technical) on." });
+    expect(panelOf(s, `${G}c9`)!.convert).toEqual({ enabled: false, reason: "A column of the grid W from level 4 (technical) on." });
   });
 });

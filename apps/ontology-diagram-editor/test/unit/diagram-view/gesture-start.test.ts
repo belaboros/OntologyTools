@@ -35,6 +35,24 @@ const table: [string, Partial<Press>, unknown][] = [
   ["spec 0006 a right-button press on a resize handle pans", { target: { kind: "resize", key: "A", handle: "w" }, button: 2 }, { kind: "pan" }],
 ];
 
+const dot = { kind: "crossing", grid: "W", column: "c", row: "r" } as const;
+const clickDot = { type: "clickCrossing", grid: "W", column: "c", row: "r" };
+const gridTable: [string, Partial<Press>, unknown][] = [
+  ["a bar starts like any shape: it is selected on press, and moving it moves its grid", { target: node("c") }, { kind: "move", keys: ["c"], onPress: { type: "clickShape", key: "c", mods: NO_MODS } }],
+  ["a dot: dragging moves the grid, a click selects the crossing", { target: dot }, { kind: "move", keys: ["W"], click: clickDot }],
+  ["a dot of a selected grid moves the whole selection", { target: dot, selected: ["W", "A"] }, { kind: "move", keys: ["W", "A"], click: clickDot }],
+  ["Shift or Cmd on a dot only clicks it: a dot is selected alone, as an edge", { target: dot, mods: shift }, { kind: "click", click: clickDot }],
+  ["Cmd on a dot", { target: dot, mods: cmd }, { kind: "click", click: clickDot }],
+  ["Alt+click on a dot selects the shape behind the row: the column", { target: dot, mods: alt }, { kind: "rubberband", rule: "intersect", click: "behind" }],
+  ["the right button on a dot pans", { target: dot, button: 2 }, { kind: "pan" }],
+];
+
+describe("AC-10 bar and dot (spec 0021 FR-5, FR-10)", () => {
+  it.each(gridTable)("%s", (_name, p, expected) => {
+    expect(startGesture(press(p))).toEqual(expected);
+  });
+});
+
 describe("gesture start conditions (spec 0002 FR-13, FR-16, FR-18, FR-22)", () => {
   it.each(table)("%s", (_name, p, expected) => {
     expect(startGesture(press(p))).toEqual(expected);
