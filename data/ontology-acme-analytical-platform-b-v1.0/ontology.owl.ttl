@@ -172,7 +172,7 @@
 
 # Nothing is two of these at once
 [] a owl:AllDisjointClasses ;
-    owl:members ( :Team :PlatformResource :PlatformService :Environment :Productionization :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 :Department ) .
+    owl:members ( :Team :PlatformResource :PlatformService :Environment :Productionization :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD :Approval1 :Approval2 :Approval3 :Department :Budget :Engineer ) .
 
 :canUse a owl:ObjectProperty ;
     rdfs:label "can use"@en ;
@@ -188,11 +188,12 @@
     :level 1 ;
     :status :CONFIRMED .
 
-# Whoever uses the platform is a ProductTeam. One direction only: a ProductTeam can use it, but does not have to.
+# Whoever uses the platform is a ProductTeam or an Engineer (statement 0035), so a Team that uses it is a ProductTeam.
+# One direction only: a ProductTeam can use it, but does not have to.
 [] a owl:Restriction ;
     owl:onProperty :uses ;
     owl:hasValue :AcmeAnalyticalPlatform ;
-    rdfs:subClassOf :ProductTeam .
+    rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :ProductTeam :Engineer ) ] .
 
 # Statement 0023, from statement 0004
 # Creating, managing and sharing are ways of using the platform. Stated here and not as a second rdfs:domain,
@@ -593,3 +594,130 @@
 # No Team is both. This follows from the rules above; stated because the reasoner of this repo
 # does not see it while the Department of a Team is not known.
 :PlatformTeam owl:disjointWith :ProductTeam .
+
+# Statement 0033
+# The rules about periods, balances and running in an environment are in the scope note only.
+:WorkloadBudget a owl:Class ;
+    rdfs:label "WorkloadBudget"@en ;
+    skos:definition "Money that a ProductDepartment allocates for one period to pay for running PlatformResources of its ProductTeams in LAB, DEV, ACC and PRD."@en ;
+    skos:scopeNote "The ProductDepartment allocates a new WorkloadBudget for each period, typically a quarter; it may choose a shorter or longer period (validFrom, validTo). Approval1 validates the WorkloadBudget a PlatformResource requests before it leaves LAB. The budgets of later periods are the ProductDepartment's call and need no new Approval1, unless there are major changes. When the costs of running a PlatformResource change, its owning ProductTeam requests an adjustment of the budget. The PlatformResources a WorkloadBudget pays for are owned by ProductTeams of the same ProductDepartment. A PlatformResource has at most one WorkloadBudget per period. A PlatformResource can run in DEV, ACC or PRD only while it has a WorkloadBudget for the current period. In LAB, a PlatformResource that has a WorkloadBudget is paid only from it, not from the CollectiveLabBudget. A balance of 0 is a hard stop in every environment: policy and automation stop the PlatformResources it pays for, after FinOps monitoring has warned several times."@en ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:allocatedBy a owl:ObjectProperty ;
+    rdfs:label "allocated by"@en ;
+    skos:definition "Relates a budget to the Department that allocates it."@en ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:paysFor a owl:ObjectProperty ;
+    rdfs:label "pays for"@en ;
+    skos:definition "Relates a budget to what it pays for."@en ;
+    :level 4 ;
+    :status :CONFIRMED .
+
+# Each WorkloadBudget is allocated by exactly one ProductDepartment, and pays only for PlatformResources.
+# Stated here and not as domain and range, so that other budgets can have other rules.
+:WorkloadBudget rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :allocatedBy ;
+      owl:allValuesFrom :ProductDepartment ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :allocatedBy ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :ProductDepartment ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :paysFor ;
+      owl:allValuesFrom :PlatformResource ] .
+
+# Statement 0034
+# Not a closed list: other kinds of Budget can follow.
+:Budget a owl:Class ;
+    rdfs:label "Budget"@en ;
+    skos:definition "Money that a Department allocates to pay for the use of the ACME analytical platform by its teams and/or engineers."@en ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:WorkloadBudget rdfs:subClassOf :Budget ;
+    owl:disjointWith :CollectiveLabBudget .
+
+# "Quarterly" and "shared by all its ProductTeams" (all of them) are in the definition only.
+:CollectiveLabBudget a owl:Class ;
+    rdfs:label "CollectiveLabBudget"@en ;
+    skos:definition "A quarterly Budget of one ProductDepartment, shared by all its ProductTeams, that pays for their use of the LAB environment (for experimentation)."@en ;
+    rdfs:subClassOf :Budget ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+# Each CollectiveLabBudget is allocated by exactly one ProductDepartment, and by nothing else.
+:CollectiveLabBudget rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :allocatedBy ;
+      owl:allValuesFrom :ProductDepartment ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :allocatedBy ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :ProductDepartment ] .
+
+:sharedBy a owl:ObjectProperty ;
+    rdfs:label "shared by"@en ;
+    skos:definition "Relates a budget to a Team that shares it with other teams."@en ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+# Only ProductTeams share it. It pays for LAB and for no other Environment; PlatformResources stay possible,
+# because statement 0033 implies that it pays for some of them in LAB.
+# The level on the LAB restriction draws it as an arrow.
+:CollectiveLabBudget rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :sharedBy ;
+      owl:allValuesFrom :ProductTeam ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :paysFor ;
+      owl:hasValue :LAB ;
+      :level 4 ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :paysFor ;
+      owl:allValuesFrom [ a owl:Class ; owl:unionOf ( :PlatformResource [ a owl:Class ; owl:oneOf ( :LAB ) ] ) ] ;
+      :level 4 ] .
+
+# Statement 0035
+:Engineer a owl:Class ;
+    rdfs:label "Engineer"@en ;
+    skos:definition "An employee at ACME. Engineers may use the AcmeAnalyticalPlatform. An Engineer works in exactly one Department and is a member of one or more Teams, of any kind."@en ;
+    rdfs:subClassOf
+        # Every Engineer can use the platform. The level on the restriction draws it as an arrow.
+        [ a owl:Restriction ;
+          owl:onProperty :canUse ;
+          owl:hasValue :AcmeAnalyticalPlatform ;
+          :level 3 ] ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:worksIn a owl:ObjectProperty ;
+    rdfs:label "works in"@en ;
+    skos:definition "Relates an Engineer to the one Department they work in."@en ;
+    rdfs:domain :Engineer ;
+    rdfs:range :Department ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of"@en ;
+    skos:definition "Relates an Engineer to a Team they are a member of."@en ;
+    rdfs:domain :Engineer ;
+    rdfs:range :Team ;
+    :level 3 ;
+    :status :CONFIRMED .
+
+# Every Engineer works in exactly one Department and is a member of one or more Teams, of any kind.
+# Not stated: that these Teams belong to the Department the Engineer works in.
+:Engineer rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty :worksIn ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Department ] ,
+    [ a owl:Restriction ;
+      owl:onProperty :memberOf ;
+      owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass :Team ] .

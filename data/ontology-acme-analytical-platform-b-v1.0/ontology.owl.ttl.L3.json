@@ -24,6 +24,20 @@
       },
       "points": [[556, 90], [557, -46]]
     },
+    "only http://analytical.platform.acme.org#CollectiveLabBudget http://analytical.platform.acme.org#allocatedBy http://analytical.platform.acme.org#ProductDepartment": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[-17, -366], [210, -318]]
+    },
+    "only http://analytical.platform.acme.org#CollectiveLabBudget http://analytical.platform.acme.org#sharedBy http://analytical.platform.acme.org#ProductTeam": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[-72, -360], [258, -98]]
+    },
     "only http://analytical.platform.acme.org#DEV_to_ACC http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#ACC_to_PRD": {
       "label": {
         "dx": 0,
@@ -73,6 +87,27 @@
       },
       "points": [[289, -98], [289, -276]]
     },
+    "only http://analytical.platform.acme.org#WorkloadBudget http://analytical.platform.acme.org#allocatedBy http://analytical.platform.acme.org#ProductDepartment": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[-231, -341], [210, -307]]
+    },
+    "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#memberOf http://analytical.platform.acme.org#Team": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[54, -178], [223, -121]]
+    },
+    "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#worksIn http://analytical.platform.acme.org#Department": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[55, -217], [190, -241]]
+    },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#promotedBy http://analytical.platform.acme.org#Productionization": {
       "label": {
         "dx": 0,
@@ -92,6 +127,12 @@
         "dy": -10
       },
       "points": [[429, -121], [430, -220]]
+    },
+    "subclass http://analytical.platform.acme.org#CollectiveLabBudget http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Budget": {
+      "points": [[-76, -410], [-3, -475], [-3, -574], [-215, -574], [-215, -550]]
+    },
+    "subclass http://analytical.platform.acme.org#WorkloadBudget http://www.w3.org/2000/01/rdf-schema#subClassOf http://analytical.platform.acme.org#Budget": {
+      "points": [[-293, -372], [-228, -500]]
     },
     "value http://analytical.platform.acme.org#ACC_to_PRD http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#ACC": {
       "label": {
@@ -126,6 +167,13 @@
         "dy": -10
       },
       "points": [[418, 690], [449, 459]]
+    },
+    "value http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#canUse http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[-2, -178], [192, 90]]
     },
     "value http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
@@ -285,6 +333,18 @@
       "x": 581,
       "y": 840
     },
+    "http://analytical.platform.acme.org#Budget": {
+      "h": 50,
+      "w": 150,
+      "x": -290,
+      "y": -550
+    },
+    "http://analytical.platform.acme.org#CollectiveLabBudget": {
+      "h": 50,
+      "w": 173,
+      "x": -190,
+      "y": -410
+    },
     "http://analytical.platform.acme.org#DEV_to_ACC": {
       "h": 50,
       "w": 150,
@@ -302,6 +362,12 @@
       "w": 150,
       "x": -298,
       "y": -178
+    },
+    "http://analytical.platform.acme.org#Engineer": {
+      "h": 50,
+      "w": 150,
+      "x": -95,
+      "y": -228
     },
     "http://analytical.platform.acme.org#LAB_to_DEV": {
       "h": 50,
@@ -338,6 +404,12 @@
       "w": 150,
       "x": 214,
       "y": -98
+    },
+    "http://analytical.platform.acme.org#WorkloadBudget": {
+      "h": 50,
+      "w": 150,
+      "x": -381,
+      "y": -372
     }
   },
   "version": 6

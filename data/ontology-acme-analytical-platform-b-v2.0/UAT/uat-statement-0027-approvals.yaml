@@ -1,0 +1,18 @@
+# UAT set for statement 0027 (Approval1, Approval2 and Approval3), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 2, the level of the approvals. The answer to Q1 is judged in the live run only.
+
+- id: Q1-what-the-approvals-check
+  kind: question
+  input: What is checked in Approval1, Approval2 and Approval3?
+  level: 2
+  requiredIris: [":Approval1", ":Approval2", ":Approval3"]
+- id: S1-approval-is-promotion
+  kind: statement
+  input: An Approval1 is a LAB_to_DEV.
+  level: 2
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :Approval1"]
+      claim: ["_:x a :LAB_to_DEV"]
+  requiredIris: [":Approval1", ":LAB_to_DEV"]

@@ -1,0 +1,39 @@
+# UAT set for statement 0035 (Engineer), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 3, the level of :Engineer and its relations.
+
+- id: S1-can-use-platform
+  kind: statement
+  input: An Engineer can use the AcmeAnalyticalPlatform.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:e a :Engineer"]
+      claim: ["_:e :canUse :AcmeAnalyticalPlatform"]
+  requiredIris: [":Engineer", ":canUse", ":AcmeAnalyticalPlatform"]
+- id: S2-engineer-is-team
+  kind: statement
+  input: An Engineer can be a Team.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:e a :Engineer"]
+      claim: ["_:e a :Team"]
+  requiredIris: [":Engineer", ":Team"]
+- id: S3-two-departments
+  kind: statement
+  input: An Engineer can work in two different Departments.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:e a :Engineer", "_:e :worksIn _:d1", "_:d1 owl:differentFrom _:d2"]
+      claim: ["_:e :worksIn _:d2"]
+  requiredIris: [":Engineer", ":worksIn", ":Department"]
+- id: S4-at-least-one-team
+  kind: statement
+  input: Every Engineer is a member of at least one Team.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":Engineer rdfs:subClassOf (:memberOf min 1 :Team)"]
+  requiredIris: [":Engineer", ":memberOf", ":Team"]

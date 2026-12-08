@@ -1,0 +1,22 @@
+# UAT set for statement 0031 (Department), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 3, the level of :Department and its two kinds.
+
+- id: S1-both-kinds-at-once
+  kind: statement
+  input: One Department can be both a PlatformDepartment and a ProductDepartment.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :PlatformDepartment"]
+      claim: ["_:x a :ProductDepartment"]
+  requiredIris: [":PlatformDepartment", ":ProductDepartment"]
+- id: S2-department-is-team
+  kind: statement
+  input: A Department can be a Team.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :Department"]
+      claim: ["_:x a :Team"]
+  requiredIris: [":Department", ":Team"]

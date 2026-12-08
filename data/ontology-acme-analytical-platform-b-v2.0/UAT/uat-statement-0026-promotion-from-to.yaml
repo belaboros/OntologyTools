@@ -1,0 +1,40 @@
+# UAT set for statement 0026 (promotions go from one environment to the next), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 2, the level of the promotions and of :fromEnvironment and :toEnvironment.
+
+- id: S1-lab-to-dev-path
+  kind: statement
+  input: A LAB_to_DEV goes from LAB to DEV.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :LAB_to_DEV"]
+      claim: ["_:x :fromEnvironment :LAB", "_:x :toEnvironment :DEV"]
+  requiredIris: [":LAB_to_DEV", ":fromEnvironment", ":toEnvironment", ":LAB", ":DEV"]
+- id: S2-dev-to-acc-path
+  kind: statement
+  input: A DEV_to_ACC goes from DEV to ACC.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :DEV_to_ACC"]
+      claim: ["_:x :fromEnvironment :DEV", "_:x :toEnvironment :ACC"]
+  requiredIris: [":DEV_to_ACC", ":fromEnvironment", ":toEnvironment", ":DEV", ":ACC"]
+- id: S3-acc-to-prd-path
+  kind: statement
+  input: A ACC_to_PRD goes from ACC to PRD.
+  level: 2
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - given: ["_:x a :ACC_to_PRD"]
+      claim: ["_:x :fromEnvironment :ACC", "_:x :toEnvironment :PRD"]
+  requiredIris: [":ACC_to_PRD", ":fromEnvironment", ":toEnvironment", ":ACC", ":PRD"]
+- id: S4-dev-to-acc-to-prd
+  kind: statement
+  input: A DEV_to_ACC can lead to PRD.
+  level: 2
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:x a :DEV_to_ACC"]
+      claim: ["_:x :toEnvironment :PRD"]
+  requiredIris: [":DEV_to_ACC", ":toEnvironment", ":PRD"]

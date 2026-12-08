@@ -1,0 +1,30 @@
+# UAT set for statement 0033 (WorkloadBudget), in the golden format of
+# apps/domain-ai-expert/eval/golden.yaml, run against ../ontology.owl.ttl.
+# Every item is asked at teacher level 3, the level of :WorkloadBudget and its relations.
+
+- id: S1-platform-department-allocates
+  kind: statement
+  input: A PlatformDepartment can allocate a WorkloadBudget.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget", "_:d a :PlatformDepartment"]
+      claim: ["_:b :allocatedBy _:d"]
+  requiredIris: [":WorkloadBudget", ":allocatedBy", ":ProductDepartment"]
+- id: S2-exactly-one-product-department
+  kind: statement
+  input: Every WorkloadBudget is allocated by exactly one ProductDepartment.
+  level: 3
+  expect: { overall: "True", parts: ["True"] }
+  reference:
+    - claim: [":WorkloadBudget rdfs:subClassOf (:allocatedBy exactly 1 :ProductDepartment)"]
+  requiredIris: [":WorkloadBudget", ":allocatedBy", ":ProductDepartment"]
+- id: S3-budget-is-resource
+  kind: statement
+  input: A WorkloadBudget can be a PlatformResource.
+  level: 3
+  expect: { overall: "False", parts: ["False"] }
+  reference:
+    - given: ["_:b a :WorkloadBudget"]
+      claim: ["_:b a :PlatformResource"]
+  requiredIris: [":WorkloadBudget", ":PlatformResource"]
