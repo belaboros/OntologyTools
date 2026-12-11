@@ -18,7 +18,7 @@
     "lint": "npm run typecheck && eslint --max-warnings=-1 . && cd ../.. && depcruise --config .dependency-cruiser.cjs apps/domain-ai-expert"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.16.0",
+    "@anthropic-ai/sdk": "1.17.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm-table": "2.0.1",
     "micromark-extension-gfm-table": "2.1.2",
