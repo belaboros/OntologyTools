@@ -1,0 +1,74 @@
+name: e2e
+
+# Browser tests of every app that has them, on GitHub's macOS machines (ADR-1026, spec 0026).
+# No trigger path filter: a required check whose workflow never starts blocks the pull request forever.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Browser tests (${{ matrix.app }})
+    runs-on: macos-26   # pinned, not macos-latest: the screenshots depend on the system's fonts
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: ontology-diagram-editor
+            browsers: chromium webkit
+            project: all          # Chromium and WebKit
+          - app: domain-ai-expert
+            browsers: chromium
+            project: chromium     # recorded model replies: no API key, no cost
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install browsers
+        env:
+          BROWSERS: ${{ matrix.browsers }}
+        run: |
+          read -ra browsers <<<"$BROWSERS"
+          npx playwright install "${browsers[@]}"
+      - name: Run browser tests
+        env:
+          APP: ${{ matrix.app }}
+          PROJECT: ${{ matrix.project }}
+        run: npm run e2e -w "apps/$APP" -- "--project=$PROJECT"
+      - name: Keep traces and screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/test-results/
+          retention-days: 7
+
+  # The one check that main requires (tools/bootstrap-github.sh), whatever the matrix holds.
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    needs: browser
+    if: always()
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every app passed
+        env:
+          RESULT: ${{ needs.browser.result }}
+        run: test "$RESULT" = success
