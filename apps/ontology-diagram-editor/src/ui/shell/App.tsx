@@ -236,10 +236,11 @@ function EditorApp({ client, measure, elk, confirm = (m) => window.confirm(m), i
     else void editor.openFile(path).then((opened) => opened || setBrowsing(true));
   }, [client]);
   const session = editor.session;
-  // Fit once the panes of a newly opened file exist (the pane has no size before that).
+  // Fit once a newly opened file or another level (spec 0029) is on the page: only then are the panes there, and as
+  // high as the banners leave them.
   useLayoutEffect(() => {
     if (session?.graph) editor.fit();
-  }, [session?.path, Boolean(session?.graph)]);
+  }, [session?.path, session?.level, Boolean(session?.graph)]);
   const pick = async (path: string) => {
     if (await editor.openFile(path)) setBrowsing(false);
   };

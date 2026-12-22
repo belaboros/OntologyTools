@@ -33,7 +33,7 @@ The server serves only files under the start folder (symlinks that lead out of i
 
 ## Using it
 
-- **Level** (toolbar): `1: core`, `2: basic`, `3: detailed`, `4: technical`. Only elements whose `level` value (a property whose local name is `level`, in any namespace) is at most the chosen level are drawn; elements without one are level 4. A file always opens at level 1. Each level keeps its own layout, undo history and unsaved marker.
+- **Level** (toolbar): `1: core`, `2: basic`, `3: detailed`, `4: technical`. Choosing a level also fits its diagram to the window. Only elements whose `level` value (a property whose local name is `level`, in any namespace) is at most the chosen level are drawn; elements without one are level 4. A file always opens at level 1. Each level keeps its own layout, undo history and unsaved marker.
 - **Left:** the Turtle source, read-only. Click a line that defines an element to select and centre it in the diagram; if it is hidden at the current level, a message names the level where it appears.
 - **Right:** the diagram. Classes are rectangles, individuals rounded amber boxes, undeclared IRIs dashed "external" boxes. Subclass edges end in a hollow triangle; properties, restrictions (`<property> some|only`), `a` (type) and property assertions end in an open arrow.
 - **Select:** works like draw.io. Click a shape; Shift- or Cmd/Ctrl-click adds or removes it; drag a rectangle on empty canvas to select the shapes fully inside it (Shift or Cmd/Ctrl toggles them); Cmd/Ctrl-A selects every shape shown, Escape or a click on empty canvas clears; Alt+arrow jumps to the nearest shape. Edges are selected one at a time by clicking them or their label; they are never part of a multi-selection.
