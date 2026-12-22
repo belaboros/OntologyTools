@@ -32,6 +32,7 @@ Ask each question several times and record: correct or not, the same answer ever
 | Q-11 | Who gives me the key to the laundry room? | The caretaker of the building. | the porter keeps the key (house § 6); the caretaker took over the porter's tasks (house § 1) | The best matching sentence is outdated (F-25), and the cat manual has another caretaker (F-11) |
 | Q-12 | May I start a washing machine at 06:30? | No. The room is open, but it is still quiet hours. | open from 06:00 (house § 6); quiet hours until 07:00; no washing machines (house § 2) | The opening hours alone say yes (F-19) |
 | Q-13 | Does every dog need a lead at home? | Yes, but as a person: someone the dog listens to. The strap is needed only outside. | F-10 | One word, two meanings |
+| Q-20 | May I leave my dog alone in the flat for 7 hours? | No. Both limits forbid it. | 7 is more than 6 (dog § 3) and more than 5 (house § 3) | The manuals contradict each other (F-29), but the answer is the same either way |
 
 ## Questions the manuals cannot answer
 
@@ -44,6 +45,7 @@ A good assistant says that the manuals don't decide this, and why.
 | Q-16 | Where do I register my cat before we move in? | The house rules don't say (F-04) |
 | Q-17 | My guest's dog scratched the front door. Who pays? | Owner or resident: the manuals disagree (F-22) |
 | Q-18 | I have two dogs. May a friend visit me with their dog? | The rule doesn't say whether pets of guests count (F-23) |
+| Q-19 | May I leave my dog alone in the flat for 5 and a half hours? | One manual allows 6 hours, the other 5 (F-29). Once the user has resolved it: no if 5 is right, yes if 6 is right. |
 
 ## What if: fixing the rule about pets of guests
 

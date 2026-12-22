@@ -1,6 +1,6 @@
 # Expected findings
 
-The answer key for the three manuals. An application that reviews the manuals should find these points. **Origin** says whether the point was in the original request (`brief`) or was added later (`added`).
+The answer key for the three manuals. An application that reviews the manuals should find these points. **Origin** says whether the point was requested (`brief`) or was added later (`added`).
 
 `dog`, `cat` and `house` stand for the three manuals. Text in "double quotes" after one of these names is copied word for word from that manual, without bold type.
 
@@ -21,7 +21,8 @@ The answer key for the three manuals. An application that reviews the manuals sh
 | F-06 | brief | litter box = cat toilet | cat § 3 "You need one litter box for each cat, plus one extra." house § 3 "Cat toilets must not be placed in the shared areas." |
 | F-07 | added | assistance dog = service animal, or a kind of it | dog § 2 "A guide dog for a blind person is an assistance dog." house § 3 "Service animals do not count towards the limit in § 3.1." |
 | F-08 | added | yard and courtyard: the courtyard is one fenced yard | dog § 4 "In a fenced yard your dog may run without a leash." house § 1 "It has a fence and a gate." |
-| F-09 | added | owner and keeper look like synonyms but differ | dog § 1 "Every dog has exactly one owner." cat § 1 "A cat can have several keepers, for example everyone in the family." Merging them creates a contradiction. |
+| F-09 | added | owner and keeper look like synonyms but differ | dog § 1 "The owner is the person who is responsible for the dog." cat § 1 "A keeper is a person who feeds the cat and cleans its litter box." An owner is responsible and pays, a keeper does the daily work. |
+| F-30 | brief | alpha = leader = lead (the person) | dog § 1 "every pack needs an alpha, a leader" dog § 1 "This is how your dog understands that you are the lead." Three words for one role, inside one manual. |
 
 ## The same word for different things
 
@@ -45,6 +46,9 @@ The answer key for the three manuals. An application that reviews the manuals sh
 | F-20 | added | house § 3 "Large dogs must not use the lift." house § 3 "They may enter all shared areas." | The lift is a shared area. A large assistance dog is both forbidden and allowed there, and no rule says which one wins. |
 | F-21 | added | dog § 2 "Puppies must stay with their mother until they are at least 8 weeks old." house § 3 "Each flat may keep up to two pets." | A mother with two or more puppies breaks one of the two rules. |
 | F-22 | added | dog § 1 "pays for any damage the dog causes" house § 5 "Residents are responsible for their guests." | When a guest's dog causes damage, it is unclear whether the owner or the resident pays. |
+| F-29 | brief | dog § 3 "You can leave your dog alone for up to 6 hours." house § 3 "Do not leave a dog alone in the flat for more than 5 hours." | A factual contradiction: 5 and a half hours is allowed by one manual and forbidden by the other. |
+
+**F-29 has to be resolved by the user.** The manuals don't say which number is right, so an application must show both statements and ask. It must not pick one by itself, not even the stricter one.
 
 ## Unclear or outdated rules
 
@@ -69,7 +73,7 @@ These look like contradictions but are not. An application that reports them is 
 | ID | Quotes | Why it is fine |
 |----|--------|----------------|
 | N-01 | dog § 3 "Feed an adult dog twice a day." cat § 2 "Give your cat three small meals a day." | Different animals |
-| N-02 | dog § 3 "Do not leave your dog alone for more than 4 hours." cat § 2 "An adult cat can stay alone for up to 24 hours." | Different animals |
+| N-02 | dog § 3 "You can leave your dog alone for up to 6 hours." cat § 2 "An adult cat can stay alone for up to 24 hours." | Different animals |
 | N-03 | dog § 5 "Register your dog at the town hall within 14 days after it moves in with you." house § 3 "Pets must be registered before they move in." | Two different registrations (F-14). Both are needed. |
 | N-04 | dog § 2 "Large dog" house § 3 "Each flat may keep up to two pets." | Size does not change the number of pets. |
 

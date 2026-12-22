@@ -1,6 +1,6 @@
 # House Rules of Maple Court
 
-_Issued by the house management. Valid from 1 March 2022, § 1 and § 5 changed on 1 June 2024._
+_Issued by the house management. Valid from 1 March 2022, § 1 and § 3 changed on 1 June 2024._
 
 These rules help the people in our 24 flats to live together in peace. They apply to everyone in the building.
 
@@ -29,6 +29,7 @@ These rules help the people in our 24 flats to live together in peace. They appl
 8. Cat toilets must not be placed in the shared areas.
 9. Dog waste goes only into the grey bin next to the gate.
 10. Residents pay for any damage their pets cause.
+11. Do not leave a dog alone in the flat for more than 5 hours.
 
 ## § 4 Courtyard
 

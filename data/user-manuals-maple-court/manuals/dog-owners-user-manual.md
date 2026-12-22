@@ -8,9 +8,11 @@ This manual is for everyone who has a dog or is about to get one. It tells you w
 
 A dog needs company, exercise and clear rules every day.
 
-The **owner** is the person who is responsible for the dog. The owner pays for its food and its vet, and pays for any damage the dog causes. Every dog has exactly one owner.
+The **owner** is the person who is responsible for the dog. The owner pays for its food and its vet, and pays for any damage the dog causes. In a family, a dog can have several owners.
 
-Every dog also needs a **lead**. The lead is the person the dog listens to and follows. The lead sets the rules at home and on the walk. In most families the owner is also the lead, but another member of the family can be the lead instead. The lead must be at least 16 years old.
+Every dog also needs a **lead**. The lead is the person the dog listens to and follows. The lead sets the rules at home and on the walk. The lead is the owner, or one of the owners in the family. Only one person can be the lead, and the lead must be at least 16 years old.
+
+For your dog, the family is its pack, and every pack needs an alpha, a leader. Teach your dog that people leave the flat first and that the dog may come out last. This is how your dog understands that you are the lead.
 
 A **dog sitter** looks after your dog while you are away. You remain the owner during that time.
 
@@ -33,7 +35,7 @@ An **assistance dog** has finished a special training and helps a person with a 
 - Feed an adult dog twice a day. Feed a puppy three or four times a day.
 - Always have fresh water ready.
 - Go for a walk at least three times a day.
-- Do not leave your dog alone for more than 4 hours.
+- You can leave your dog alone for up to 6 hours.
 - See the vet for a check-up once a year.
 - Never give your dog chocolate. It is poisonous for dogs.
 
