@@ -11,6 +11,7 @@ These rules help the people in our 24 flats to live together in peace. They appl
 3. The **caretaker** looks after the building, does small repairs and keeps the keys. The porter's desk closed on 1 June 2024. The caretaker has taken over all the porter's tasks.
 4. The **shared areas** are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room.
 5. The courtyard is in the middle of the building. It has a fence and a gate.
+6. No more than two pets are allowed in a flat at the same time.
 
 ## § 2 Quiet hours
 
@@ -19,17 +20,16 @@ These rules help the people in our 24 flats to live together in peace. They appl
 
 ## § 3 Pets
 
-1. Each flat may keep up to two pets.
-2. Pets must be registered before they move in.
-3. In the shared areas, a resident must be with the pet at all times.
-4. In the courtyard, dogs must be on a lead.
-5. Large dogs must not use the lift.
-6. Pets are not allowed in the laundry room.
-7. Service animals do not count towards the limit in § 3.1. They may enter all shared areas.
-8. Cat toilets must not be placed in the shared areas.
-9. Dog waste goes only into the grey bin next to the gate.
-10. Residents pay for any damage their pets cause.
-11. Do not leave a dog alone in the flat for more than 5 hours.
+1. Pets must be registered before they move in.
+2. In the shared areas, a resident must be with the pet at all times.
+3. In the courtyard, dogs must be on a lead.
+4. Large dogs must not use the lift.
+5. Pets are not allowed in the laundry room.
+6. Assistance dogs may enter all shared areas.
+7. Cat toilets must not be placed in the shared areas.
+8. Dog waste goes only into the grey bin next to the gate.
+9. Residents pay for any damage their pets cause.
+10. Do not leave a dog alone in the flat for more than 5 hours.
 
 ## § 4 Courtyard
 
@@ -58,3 +58,8 @@ These rules help the people in our 24 flats to live together in peace. They appl
 7. Put a laundry token into the slot and press the green button.
 8. When the light turns green, take out your washing and leave the door open so that the drum can dry.
 9. Clean the filter at the bottom right, and wipe up any water on the floor.
+
+## § 7 Explanations
+
+1. Both dogs and cats count as pets.
+2. The lawn is part of the courtyard.
