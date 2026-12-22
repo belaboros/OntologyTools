@@ -17,7 +17,9 @@ concurrency:
 jobs:
   browser:
     name: Browser tests (${{ matrix.app }})
-    runs-on: macos-26   # pinned, not macos-latest: the screenshots depend on the system's fonts
+    # Pinned, not macos-latest: the screenshots depend on the system's fonts. Intel, because GitHub often
+    # has no free arm64 Mac and then cancels the job after 15 minutes (ADR-1026).
+    runs-on: macos-26-intel
     timeout-minutes: 30
     permissions:
       contents: read

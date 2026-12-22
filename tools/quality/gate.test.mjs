@@ -147,7 +147,7 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
 
   it("AC-2: runs every app with an e2e script on a pinned macOS version, the editor in WebKit too", () => {
     const { browser } = workflow().jobs;
-    assert.match(browser["runs-on"], /^macos-\d+$/);
+    assert.match(browser["runs-on"], /^macos-\d+(-intel)?$/);
     const rows = browser.strategy.matrix.include;
     assert.deepEqual(rows.map((r) => r.app).sort(), appsWithBrowserTests().sort());
     const editor = rows.find((r) => r.app === "ontology-diagram-editor");
