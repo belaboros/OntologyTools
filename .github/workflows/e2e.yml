@@ -30,10 +30,13 @@ jobs:
         include:
           - app: ontology-diagram-editor
             browser: chromium
+            script: e2e
           - app: ontology-diagram-editor
             browser: webkit
+            script: e2e:webkit
           - app: domain-ai-expert
-            browser: chromium     # recorded model replies: no API key, no cost
+            browser: chromium
+            script: e2e           # recorded model replies: no API key, no cost
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,8 +53,8 @@ jobs:
       - name: Run browser tests
         env:
           APP: ${{ matrix.app }}
-          BROWSER: ${{ matrix.browser }}
-        run: npm run e2e -w "apps/$APP" -- "--project=$BROWSER"
+          SCRIPT: ${{ matrix.script }}
+        run: npm run "$SCRIPT" -w "apps/$APP"
       - name: Keep the traces
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

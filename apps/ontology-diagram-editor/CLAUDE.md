@@ -14,7 +14,7 @@ Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in 
 | Build | `npm run build -w apps/ontology-diagram-editor` |
 | Run | `tools/env/with-env.sh ontology-diagram-editor -- npm start -w apps/ontology-diagram-editor -- [<file.ttl>] [--root <dir>]` (another design guide: set `DIAGRAM_EDITOR_GUIDE_FILE`; a bad guide exits with code 78) |
 | Unit tests | `npm test -w apps/ontology-diagram-editor` |
-| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too). Skipped specs and screenshot baselines: `test/CLAUDE.md` |
+| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (only WebKit: `npm run e2e:webkit`; both: add `-- --project=all`). Skipped specs and screenshot baselines: `test/CLAUDE.md` |
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:

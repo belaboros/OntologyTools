@@ -153,6 +153,10 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
     assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
     const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
     assert.deepEqual(editor.sort(), ["chromium", "webkit"]);
+    for (const { app, browser: name, script } of rows) {
+      const command = JSON.parse(read(`apps/${app}/package.json`)).scripts[script];
+      assert.match(command, new RegExp(`--project=${name}$`), `${app}: ${script} runs only ${name}`);
+    }
   });
 
   it("AC-6: every screenshot test runs nightly on a pinned macOS version, not on pull requests", () => {

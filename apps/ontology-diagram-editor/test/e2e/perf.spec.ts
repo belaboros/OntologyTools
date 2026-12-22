@@ -145,16 +145,17 @@ test("dragging an arrow's end stays smooth", async ({ page, app }) => {
   await page.locator("select.level").selectOption("4");
   await expect(page.locator(SHAPE)).toHaveCount(80);
   await page.getByRole("button", { name: "Fit" }).click();
-  // The first label that nothing covers.
-  const key = await page.locator("g.edge:has(.edge-label)").evaluateAll((edges) => {
-    const free = edges.find((g) => {
+  // The first label that nothing covers at its centre, clicked at exactly that point.
+  const label = await page.locator("g.edge:has(.edge-label)").evaluateAll((edges) => {
+    for (const g of edges) {
       const r = g.querySelector(".edge-label text")!.getBoundingClientRect();
-      return g.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    });
-    return free?.getAttribute("data-id");
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      if (g.contains(document.elementFromPoint(x, y))) return { key: g.getAttribute("data-id"), x, y };
+    }
+    return undefined;
   });
-  const edge = page.locator(`g.edge[data-id="${key}"]`);
-  await edge.locator(".edge-label text").click();
+  const edge = page.locator(`g.edge[data-id="${label!.key}"]`);
+  await page.mouse.click(label!.x, label!.y);
   const handle = page.locator('.end-handle[data-end="target"]');
   const b = await handle.boundingBox();
   const [x, y] = [b!.x + b!.width / 2, b!.y + b!.height / 2];
