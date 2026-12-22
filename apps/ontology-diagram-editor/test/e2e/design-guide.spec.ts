@@ -6,7 +6,7 @@ import { CANVAS, expect, openV5AtLevel2, test } from "./support.ts";
 
 test.use({ viewport: { width: 1600, height: 1100 } });
 
-test("ACME v4 promotion steps in variant-b", async ({ page, app, root, browserName }) => {
+test("ACME v4 promotion steps in variant-b", { tag: "@mac-screenshot" }, async ({ page, app, root, browserName }) => {
   test.skip(process.platform !== "darwin" || browserName !== "chromium", "the baseline is for Chromium on macOS (plan 0007)");
   await openV5AtLevel2(page, app, root);
   await page.getByRole("button", { name: "Hide the source pane" }).click();

@@ -145,14 +145,26 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
     assert.doesNotMatch(read(".github/workflows/e2e.yml"), /secrets\./);
   });
 
-  it("AC-2: runs every app with an e2e script on a pinned macOS version, the editor in WebKit too", () => {
+  it("AC-2: runs every app with an e2e script on Linux, the editor in both browsers", () => {
     const { browser } = workflow().jobs;
-    assert.match(browser["runs-on"], /^macos-\d+(-intel)?$/);
+    assert.match(browser["runs-on"], /^ubuntu-/);
     const rows = browser.strategy.matrix.include;
-    assert.deepEqual(rows.map((r) => r.app).sort(), appsWithBrowserTests().sort());
-    const editor = rows.find((r) => r.app === "ontology-diagram-editor");
-    assert.equal(editor.project, "all");
-    assert.equal(editor.browsers, "chromium webkit");
+    assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
+    const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
+    assert.deepEqual(editor.sort(), ["chromium", "webkit"]);
+  });
+
+  it("AC-6: every screenshot test runs nightly on a pinned macOS version, not on pull requests", () => {
+    const { on, jobs } = yaml(".github/workflows/mac-screenshots.yml");
+    assert.deepEqual(Object.keys(on).sort(), ["schedule", "workflow_dispatch"]);
+    assert.match(jobs.screenshots["runs-on"], /^macos-\d+(-intel)?$/);
+    assert.ok(jobs.screenshots.steps.some((s) => s.run?.endsWith("--project=chromium --grep @mac-screenshot")));
+    const dir = "apps/ontology-diagram-editor/test/e2e";
+    const count = (text, pattern) => (text.match(pattern) ?? []).length;
+    for (const file of fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith(".spec.ts"))) {
+      const text = read(`${dir}/${file}`);
+      assert.equal(count(text, /tag: "@mac-screenshot"/g), count(text, /toHaveScreenshot\(/g), `${file}: one tag per screenshot`);
+    }
   });
 
   it("AC-3: one check that always reports is required on main", () => {
