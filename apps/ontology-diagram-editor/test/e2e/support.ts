@@ -207,6 +207,25 @@ export async function dragBy(page: Page, locator: Locator, dx: number, dy: numbe
 }
 
 /**
+ * The first arrow label with nothing over its middle, and that point. Fonts decide which labels overlap, and
+ * WebKit rounds the mouse to whole pixels, so a few pixels around the point have to be free too.
+ */
+export async function freeLabel(page: Page): Promise<{ key: string; x: number; y: number }> {
+  const label = await page.locator("g.edge:has(.edge-label)").evaluateAll((edges) => {
+    const around = [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]] as const;
+    for (const g of edges) {
+      const r = g.querySelector(".edge-label text")!.getBoundingClientRect();
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      const key = g.getAttribute("data-id");
+      if (key && around.every(([dx, dy]) => g.contains(document.elementFromPoint(x + dx, y + dy)))) return { key, x, y };
+    }
+    return undefined;
+  });
+  if (!label) throw new Error("no free label in the layout");
+  return label;
+}
+
+/**
  * Spec 0003: lets the page read and write the system clipboard. Playwright can grant clipboard
  * access only in Chromium, so clipboard tests are skipped in other browsers (Safari: manual check).
  */
