@@ -1,6 +1,6 @@
 # Plan 0028 · Layout Edges button with both center-to-center algorithms
 
-- **Status:** draft
+- **Status:** approved
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-22
 

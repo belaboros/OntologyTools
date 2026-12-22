@@ -1,6 +1,6 @@
 # 0029 · Fit the diagram when another level is chosen
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-22
 - **Spec:** [spec 0029](../../apps/ontology-diagram-editor/docs/specs/0029-fit-when-the-level-changes/spec.md)

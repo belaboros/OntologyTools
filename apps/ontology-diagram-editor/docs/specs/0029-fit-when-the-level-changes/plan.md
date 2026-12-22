@@ -1,6 +1,6 @@
 # Plan 0029 · Fit the diagram when another level is chosen
 
-- **Status:** draft
+- **Status:** approved
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-22
 

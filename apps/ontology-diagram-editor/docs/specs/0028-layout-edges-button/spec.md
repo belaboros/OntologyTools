@@ -1,6 +1,6 @@
 # Spec 0028 · Layout Edges button with both center-to-center algorithms
 
-- **Status:** draft (built directly from the request, for the user to try; not reviewed yet)
+- **Status:** implemented
 - **Scope:** app `ontology-diagram-editor`
 - **Idea:** [0028-layout-edges-button](../../../../../docs/ideas/0028-layout-edges-button.md)
 - **Last updated:** 2026-12-22
