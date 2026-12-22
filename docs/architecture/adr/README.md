@@ -51,3 +51,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1024](1024-one-directory-per-ontology-version-gated-by-its-uats.md) | Keep each ontology version in its own directory, and block commits that break its UATs (amends 1022) | accepted | 2026-12-05 |
 | [1025](1025-build-ontologies-from-statements.md) | Build ontologies from statements, with the statement file in place of a spec | accepted | 2026-12-07 |
 | [1026](1026-run-browser-tests-on-linux-and-mac-screenshots-nightly.md) | Run the browser tests on Linux for every pull request, and the Mac screenshot tests nightly | accepted | 2026-12-22 |
+| [1027](1027-run-webkit-tests-in-playwrights-image.md) | Run the WebKit tests in Playwright's image, in two parts (changes the setup of 1026) | accepted | 2026-12-22 |

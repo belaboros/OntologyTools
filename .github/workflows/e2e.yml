@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   browser:
-    name: Browser tests (${{ matrix.app }}, ${{ matrix.browser }})
+    name: Browser tests (${{ matrix.app }}, ${{ matrix.browser }}${{ matrix.part && format(' {0}', matrix.part) }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
     permissions:
       contents: read
     env:
@@ -34,6 +34,11 @@ jobs:
           - app: ontology-diagram-editor
             browser: webkit
             script: e2e:webkit
+            part: 1/2             # the slowest tests, split over two machines
+          - app: ontology-diagram-editor
+            browser: webkit
+            script: e2e:webkit
+            part: 2/2
           - app: domain-ai-expert
             browser: chromium
             script: e2e           # recorded model replies: no API key, no cost
@@ -45,21 +50,45 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Install the browser
-        env:
-          BROWSER: ${{ matrix.browser }}
-        run: npx playwright install --with-deps "$BROWSER"
-      - name: Run browser tests
+      # No apt-get here: Ubuntu's package server once took 13 minutes for WebKit's 180 packages (ADR-1027).
+      # GitHub's machine has all that Chromium needs; Playwright's own image has all that WebKit needs.
+      - name: Install (Chromium)
+        if: matrix.browser == 'chromium'
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install chromium
+      - name: Run browser tests (Chromium)
+        if: matrix.browser == 'chromium'
         env:
           APP: ${{ matrix.app }}
           SCRIPT: ${{ matrix.script }}
         run: npm run "$SCRIPT" -w "apps/$APP"
+      - name: Install (WebKit)
+        if: matrix.browser == 'webkit'
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          version="$(jq -r '.devDependencies["@playwright/test"]' "apps/$APP/package.json")"
+          image="mcr.microsoft.com/playwright:v$version-noble"
+          echo "IMAGE=$image" >>"$GITHUB_ENV"
+          docker pull --quiet "$image" &
+          npm ci --ignore-scripts
+          wait $!
+      - name: Run browser tests (WebKit)
+        if: matrix.browser == 'webkit'
+        env:
+          APP: ${{ matrix.app }}
+          SCRIPT: ${{ matrix.script }}
+          PART: ${{ matrix.part }}
+        # As this user, not root: root may write read-only files, which a test checks.
+        run: |
+          docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" --env HOME=/tmp --env CI --env PERF_BUDGET_FACTOR \
+            --volume "$PWD:$PWD" --workdir "$PWD" "$IMAGE" npm run "$SCRIPT" -w "apps/$APP" -- "--shard=$PART"
       - name: Keep the traces
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: e2e-${{ matrix.app }}-${{ matrix.browser }}
+          name: e2e-${{ matrix.app }}-${{ matrix.browser }}-${{ strategy.job-index }}
           path: apps/${{ matrix.app }}/test-results/
           retention-days: 7
 
