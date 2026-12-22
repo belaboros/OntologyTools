@@ -14,7 +14,7 @@ The app keeps its own `Layout` (the saved file, undo, levels, frame choices). `d
 ## Components and files
 | Path | New/changed | Responsibility |
 |------|-------------|----------------|
-| `src/ui/diagram/to-diagram.ts`, `grid-sizes.ts` | new | Layout and guide to `Diagram`: roles, looks, texts, sizes of frames and grids |
+| `src/ui/diagram/to-diagram.ts` | new | Layout and guide to `Diagram`: roles, looks, texts, sizes of frames and grids |
 | `src/ui/diagram/from-diagram.ts` | new | An edit of the package back into a `Layout`, in whole units |
 | `src/ui/diagram/DiagramView.tsx` | rewritten | `DiagramEditor` with the app's selection, colours and extra keys |
 | `src/ui/diagram/keys.ts`, `selection.ts`, `viewport.ts`, `export.ts` | reduced | Only what the package doesn't do |
@@ -42,13 +42,14 @@ The app keeps its own `Layout` (the saved file, undo, levels, frame choices). `d
 | AC-1 | `test/unit/packages.test.ts`; `npm ci` and `npm run build` |
 | AC-2 | `test/unit/diagram-view/edits.test.tsx`, `guide-look.test.tsx`, `grid.test.tsx`, `grid-headings.test.tsx` |
 | AC-3 | `test/e2e/edit.spec.ts`, `frames.spec.ts`, `grid.spec.ts`, `connection-points.spec.ts`; `test/unit/diagram-view/edits.test.tsx` |
-| AC-4 | `test/unit/layout/routing.test.ts`, `test/unit/autolayout/full-layout.test.ts`, `test/unit/session/connections.test.ts` |
+| AC-4 | `test/unit/layout/routing.test.ts`, `test/unit/autolayout/full-layout.test.ts`, `test/unit/session/connections.test.ts`, `test/unit/autolayout/edge-layouter-routes.test.ts` |
 | AC-5 | `test/unit/session/connections.test.ts`, `test/e2e/connection-points.spec.ts` |
 | AC-6 | `test/unit/guide/load.test.ts`, `guide-startup.test.ts`, `no-orthogonal.test.ts` |
 | AC-7 | `test/unit/autolayout/full-layout.test.ts` |
 | AC-8 | `test/unit/codec/old-versions.test.ts`, `committed-layouts.test.ts` |
 | AC-9 | `test/unit/shell/`, `test/unit/diagram-view/keys.test.tsx`, `export.test.tsx`, `test/unit/drawio/` |
 | AC-10 | the gate; `test/unit/packages.test.ts` |
+| Edge case "`edge-layouter` rejects an input" | `test/unit/shell/routing-refused.test.tsx` |
 | AC-11 | `test/e2e/perf.spec.ts`; `npm run e2e -- --project=all` |
 
 ## Risks and mitigations

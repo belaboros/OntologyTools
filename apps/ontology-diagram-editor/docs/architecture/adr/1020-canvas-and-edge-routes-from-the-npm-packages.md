@@ -28,5 +28,5 @@ What stays from the older ADRs: the pure `Layout` model of ADR-1002, the draw.io
 ## Consequences
 - **Positive:** one place to fix drawing, gestures and routing; about 2,200 lines of source code fewer in this app; new routing algorithms become available by a version update.
 - **Negative / trade-offs:** the behaviour of the canvas follows the package. Spec 0025 lists what was lost with version 0.2.0 (clickable dots, IRI tooltips, some bend points, four Alt gestures). A missing gesture now needs a DiagramLayout release.
-- **Negative / trade-offs:** some guide values no longer change the canvas (arrow size, label halo width, label inset, selection width, grid size, loop gap); `design-guides/variant-b.yaml` says so at each value.
+- **Negative / trade-offs:** some guide values no longer change the canvas (arrow size, label halo and hollow arrowhead fill, frame label inset, selection width, snap grid, loop gap); `design-guides/variant-b.yaml` says so at each value.
 - **Follow-up:** when the package handles the `contextmenu` event of a right-button pan itself, remove the handler in `DiagramView.tsx`.

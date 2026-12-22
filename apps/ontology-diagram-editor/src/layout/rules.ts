@@ -10,7 +10,6 @@ export interface FrameRules {
   /** Where the two label lines go; the label band is on that side. */
   labelPosition: "bottom-left" | "top-left";
   /** Left inset of the label lines. */
-  labelInset: number;
   /** Height of the strip that holds the two label lines. */
   labelBand: number;
   /** A frame is at least its label width plus this wide. */
@@ -103,7 +102,6 @@ export function layoutRules(guide: DesignGuide): LayoutRules {
     frame: {
       padding: f.padding,
       labelPosition: f.label.position,
-      labelInset: f.label.inset,
       labelBand: f.label.band,
       labelMargin: f.label.margin,
       empty: { w: f.emptySize.width, h: f.emptySize.height },

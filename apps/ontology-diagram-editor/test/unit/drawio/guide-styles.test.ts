@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Spec 0007 FR-9, AC-10: the draw.io XML exported from the test ontology takes the design guide's
-// look: shapes, frames, edges, arrowheads, dashes and line shape. Plus label escaping in HTML values.
+// look: shapes, frames, edges, arrowheads and dashes. Plus label escaping in HTML values.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

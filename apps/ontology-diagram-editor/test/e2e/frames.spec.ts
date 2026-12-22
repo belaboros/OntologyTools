@@ -2,7 +2,7 @@
 // Screen points on a frame's border band or its empty interior are found with elementFromPoint, so
 // the tests do not depend on where auto-layout puts edges or on the zoom.
 import type { Page } from "@playwright/test";
-import { CANVAS, FRAME, OUTLINE, SELECTED_SHAPE, boxesOf, expect, geometry, nodeLocator, onBorder, openV5AtLevel2, test, type RunningApp } from "./support.ts";
+import { CANVAS, FRAME, OUTLINE, SELECTED_SHAPE, boxesOf, dragBy, expect, expectOneUndo, geometry, nodeLocator, onBorder, openV5AtLevel2, test, type RunningApp } from "./support.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -178,6 +178,20 @@ test.describe("frames (spec 0006)", () => {
     await expect.poll(() => frameBox(page, P)).toEqual(grown);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => frameBox(page, P)).toEqual(original);
+  });
+
+  test("spec 0025 AC-3: moving and resizing a frame, and moving several shapes, are one undo step each", async ({ page, app, root }) => {
+    await openV5Level2(page, app, root);
+    await expectOneUndo(page, async () => {
+      const [x, y] = await interiorPoint(page, E, "bottom-right");
+      await dragMouse(page, [x, y], [x + 60, y + 40]);
+    });
+    await frameLocator(page, P).locator("text").first().click();
+    await expectOneUndo(page, () => dragBy(page, page.locator('.resize-handle[data-handle="se"]'), 60, 40));
+    await nodeLocator(page, ENVS[0]!).click();
+    await nodeLocator(page, STEPS[0]!).click({ modifiers: ["Shift"] });
+    await expect(page.locator(SELECTED_SHAPE)).toHaveCount(2);
+    await expectOneUndo(page, () => dragBy(page, nodeLocator(page, ENVS[0]!), 50, 30));
   });
 
   test("AC-11: frame selection", async ({ page, app, root }) => {

@@ -127,8 +127,8 @@ flowchart LR
     auto_layout -->|5| design_guide
     auto_layout -->|7| layout_editing
     auto_layout -->|8| diagram_model
-    layout_editing -->|16| diagram_model
     layout_editing -->|3| design_guide
+    layout_editing -->|8| diagram_model
     document_codec -->|6| diagram_model
     document_codec -->|3| ontology_reader
     ontology_reader -->|8| diagram_model
@@ -143,9 +143,9 @@ flowchart LR
     session -->|10| document_codec
     session -->|15| diagram_model
     session -->|1| layout_editing
-    diagram_view -->|5| design_guide
-    diagram_view -->|7| layout_editing
-    diagram_view -->|14| diagram_model
+    diagram_view -->|3| design_guide
+    diagram_view -->|3| layout_editing
+    diagram_view -->|5| diagram_model
     app_shell -->|4| api_contract
     app_shell -->|2| design_guide
     app_shell -->|9| session

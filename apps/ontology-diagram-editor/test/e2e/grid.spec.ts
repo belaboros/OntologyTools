@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { C, c1, c2, G, gridTtl, individual, R, r1, r2, r3, VIA, W } from "../support/grids.ts";
-import { SHAPE, FRAME, OUTLINE, NS, box, boxesOf, dragBy, expect, nodeLocator, openWithCli, test, type Rect, type RunningApp } from "./support.ts";
+import { SHAPE, FRAME, OUTLINE, NS, box, boxesOf, dragBy, expect, expectOneUndo, nodeLocator, openWithCli, test, type Rect, type RunningApp } from "./support.ts";
 
 const FILE = "mine.owl.ttl";
 const FACTS = `${VIA}:r1 :via :c1 .\n:c1 :hosts :r1 .\n`;
@@ -174,6 +174,13 @@ test("AC-10 drag, resize and click", async ({ page, app, root }) => {
   await expect.poll(async () => (await boxes(page))[W]!.x !== smallest[W]!.x || (await boxes(page))[W]!.y !== smallest[W]!.y).toBe(true);
   const { w, h } = (await boxes(page))[W]!;
   expect([w, h]).toEqual([smallest[W]!.w, smallest[W]!.h]);
+});
+
+test("spec 0025 AC-3: resizing a grid is one undo step", async ({ page, app, root }) => {
+  await open(page, app, root);
+  await makeGrid(page);
+  await clickAt(page, frame(page).locator("text").first());
+  await expectOneUndo(page, () => dragBy(page, page.locator('.resize-handle[data-handle="se"]'), 83, 61));
 });
 
 test("AC-15 save and reopen", async ({ page, app, root }) => {

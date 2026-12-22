@@ -8,7 +8,7 @@
 
 > **Replaced in part (2026-12-08):** [spec 0023](../0023-movable-edge-connection-points/spec.md) replaces the part of FR-6 about where a straight edge ends, for ends that the user placed. All other ends still follow FR-6.
 
-> **Replaced in part (2026-12-22):** [spec 0025](../0025-npm-diagram-components/spec.md) removes the choice of line shape in FR-6. Arrows are always straight, and a guide with the key `lineShape` is refused.
+> **Replaced in part (2026-12-22):** [spec 0025](../0025-npm-diagram-components/spec.md) removes the choice of line shape in FR-6. Arrows are always straight, and a guide with the key `lineShape` is refused. On the canvas, some guide values no longer have an effect, such as the arrow size and the halo of FR-5; spec 0025 lists them.
 
 ## Problem
 The diagrams the editor draws look messy: small one-line boxes, colours that carry no meaning, and orthogonal lines with several bends where one straight line would do. The user liked the look of *Variant B* on the research page [Productionization Process Options](../../../../../docs/research/02_ProductionizationProcessAlternatives/Productionization%20Process%20Options.html) (its rules are in the [style note](../../../../../docs/research/notes/ontology-diagram-style/2026-11-30-promotion-diagrams.md)): pill-shaped individuals with their name and type on two lines, square classes, light fills, straight arrows in the colour of the shape they start from.

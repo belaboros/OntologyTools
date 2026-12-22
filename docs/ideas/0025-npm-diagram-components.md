@@ -1,6 +1,6 @@
 # 0025 · Use the diagram editor and edge layouter from npm, drop the orthogonal layouter
 
-- **Status:** specified
+- **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-22
 - **Spec:** [spec 0025](../../apps/ontology-diagram-editor/docs/specs/0025-npm-diagram-components/spec.md)

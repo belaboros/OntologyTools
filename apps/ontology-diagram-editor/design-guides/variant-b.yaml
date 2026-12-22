@@ -101,9 +101,9 @@ lines:
     family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace'
     size: 11.5
     weight: 400
-    halo: { color: "#ffffff", width: 4 }          # outline behind the label text, for legibility; its
-                                                  # colour also fills hollow arrowheads. The canvas
-                                                  # and the draw.io copy fix the width
+    halo: { color: "#ffffff", width: 4 }          # outline behind the label text, for legibility.
+                                                  # The draw.io copy uses the colour; the canvas
+                                                  # fixes both at these values
   kinds:                                          # arrowhead: triangle | hollow-triangle | open | none;
                                                   # arrowSize: draw.io copy only, the canvas fixes it
     subclass:  { arrowhead: hollow-triangle, arrowSize: 9, dash: none }
@@ -124,7 +124,7 @@ spacing:
   edgeEdge: 12          # between two edges
   laneStep: 12          # sideways offset between parallel edges
   loopGap: 24           # not used: the edge layouter decides how far a self-loop reaches out
-  grid: 10              # not used: the canvas snaps to and draws a grid of 10
+  grid: 10              # step for the sizes of grids; the canvas always snaps to and draws a grid of 10
 
 # ---------------------------------------------------------------------------------------------------
 # Canvas chrome: grid lines, selection, rubberband, alignment guides.

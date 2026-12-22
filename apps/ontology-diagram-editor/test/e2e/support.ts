@@ -176,10 +176,23 @@ export function onBorder([x, y]: [number, number], b: Rect, radius = b.h / 2): b
   return Math.min(across, down) <= 1 || (across < radius && down < radius && Math.hypot(radius - across, radius - down) >= radius - 1);
 }
 
+/** Spec 0025 AC-3: after saving, the edit marks only the shown level as unsaved, and one undo takes all of it back. */
+export async function expectOneUndo(page: Page, edit: () => Promise<void>): Promise<void> {
+  const drawn = async () => ({ ...(await geometry(page)), frames: await boxesOf(page, ".shape") });
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".unsaved")).toHaveCount(0);
+  const before = await drawn();
+  await edit();
+  await expect(page.locator(".unsaved.current")).toHaveText(/^\s*● unsaved\s*$/);
+  expect(await drawn()).not.toEqual(before);
+  await page.locator(CANVAS).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(drawn).toEqual(before);
+}
+
 /**
  * Drags from the locator's centre by (dx, dy) screen pixels. With `exact`, Alt is held once the drag
- * has started, which turns grid snapping and guides off (spec 0002 FR-24, drawio-reference S19);
- * Alt at the press would start a rubberband instead (S7).
+ * has started, which turns grid snapping and guides off (spec 0002 FR-24, drawio-reference S19).
  */
 export async function dragBy(page: Page, locator: Locator, dx: number, dy: number, options: { exact?: boolean } = {}): Promise<void> {
   const b = await box(locator);

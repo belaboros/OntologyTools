@@ -119,7 +119,7 @@ describe("moving frames (FR-9, AC-9)", () => {
   });
 });
 
-describe("resizeFrame (FR-10, AC-10)", () => {
+describe("resizing a frame in the canvas (FR-10, AC-10)", () => {
   const min = minFrameBox(layout, ctx, "inner");
   const handles = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
