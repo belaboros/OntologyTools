@@ -1,12 +1,21 @@
 // The routes of the arrows (spec 0025 FR-4, ADR-1020). This is the only file that calls edge-layouter. A layout
 // holds whole units, as its file does, so every route is rounded here.
-import { attachEnds, layoutEdges, nearestEnd, pointOfEnd, rerouteEdges, type LayoutEdge, type LayoutInput, type LayoutShape, type Outline } from "@diagram-layout/edge-layouter";
+import { attachEnds, layoutEdges, listAlgorithms, nearestEnd, pointOfEnd, rerouteEdges, type LayoutEdge, type LayoutInput, type LayoutShape, type Outline } from "@diagram-layout/edge-layouter";
 import { hasNoZeroSegment, isOnBorder, parseEdgeKey, type Box, type EdgeRoute, type Layout, type PlacedEnd, type Point } from "../model/index.ts";
 import { middleOf } from "./label.ts";
 import type { RouteRules } from "./rules.ts";
 
-/** The algorithm of edge-layouter, also for the routes that DiagramEditor makes during a drag (spec 0025 FR-4). */
+/** The algorithm of edge-layouter for every route the app makes itself, and the first choice of Layout Edges (spec 0025 FR-4). */
 export const ROUTING_ALGORITHM = "center-to-center";
+
+/** An algorithm the user can choose for Layout Edges (spec 0028). */
+export interface RoutingAlgorithm {
+  id: string;
+  name: string;
+}
+
+export const routingAlgorithms = (): readonly RoutingAlgorithm[] => listAlgorithms();
+
 /** How far an end may be from its place: rounding moves a point by up to 0.71 in the file and again after an edit. */
 const TOLERANCE = 1.5;
 /** How far rounding moves a point. */

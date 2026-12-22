@@ -43,7 +43,7 @@ import {
   type SessionState,
   type Selection,
 } from "../../session/index.ts";
-import { centerOn, drawnDiagram, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
+import { centerOn, drawnDiagram, fitView, IDENTITY, layOutEdges, ROUTING_ALGORITHM, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
 import type { ApiClient } from "./api-client.ts";
 import { copyForDrawio } from "./copy.ts";
 import type { GridCommands } from "./GridSection.tsx";
@@ -192,6 +192,16 @@ function stateCommands(current: Ctx["current"], show: Ctx["setSession"], setProb
   return { setSession, update, attempt };
 }
 
+/** Layout Edges (spec 0028) and its chosen algorithm, which also routes the arrows of a dragged shape. */
+function useLayoutEdges(update: Ctx["update"], load: () => LoadOptions) {
+  const [algorithm, setAlgorithm] = useState(ROUTING_ALGORITHM);
+  const routeAll = (chosen: string) => {
+    setAlgorithm(chosen);
+    update((s) => applyEdit(s, (layout) => layOutEdges(visibleAt(s), layout, load(), chosen)));
+  };
+  return { algorithm, layOutEdges: routeAll };
+}
+
 export function useEditor(options: EditorOptions) {
   const [session, setSessionState] = useState<SessionState | undefined>(undefined);
   const [viewport, setViewport] = useState<Viewport>(IDENTITY);
@@ -203,6 +213,7 @@ export function useEditor(options: EditorOptions) {
   const unwatch = useRef<(() => void) | undefined>(undefined);
 
   const { setSession, update, attempt } = stateCommands(current, setSessionState, setProblem);
+  const routing = useLayoutEdges(update, () => opts.current.load);
   const fit = () => {
     const pane = opts.current.paneSize();
     const s = current.current;
@@ -233,6 +244,7 @@ export function useEditor(options: EditorOptions) {
   return {
     session,
     viewport,
+    ...routing,
     problem,
     notice: notice.notice,
     copy,

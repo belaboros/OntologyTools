@@ -111,6 +111,7 @@ function DiagramPane({ editor, session, look }: { editor: Editor; session: Sessi
       guide={look.guide}
       measure={look.measure}
       selection={selection}
+      algorithm={editor.algorithm}
       viewport={editor.viewport}
       onSelect={(s: DiagramSelection) => editor.select(s)}
       onEdit={editor.edit}
@@ -177,11 +178,13 @@ function toolbarProps(editor: Editor, onOpen: () => void, onExport: () => void):
     level: session?.level ?? 1,
     unsavedLevels: session ? unsavedLevels(session) : [],
     hasDiagram: Boolean(session?.graph),
+    algorithm: editor.algorithm,
     canUndo: session ? canUndo(session) : false,
     canRedo: session ? canRedo(session) : false,
     onOpen,
     onLevel: (level) => void editor.showLevel(level),
     onAutoLayout: () => void editor.autoLayout(),
+    onLayoutEdges: editor.layOutEdges,
     onUndo: editor.undo,
     onRedo: editor.redo,
     onSave: () => void editor.save(),

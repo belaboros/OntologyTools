@@ -2,7 +2,7 @@
 // the app makes itself: frames that grow around their members, boxes that enter or leave them, and the
 // arrangement of a grid's bars and headings (ADR-1015, ADR-1017).
 export { outlinesOf, type Outline } from "./outline.ts";
-export { endsOf, fitEdges, hasRoutedCorners, isSettled, resetEnds, routeEdges, ROUTING_ALGORITHM, wholeRoute, type RouteContext } from "./routing.ts";
+export { endsOf, fitEdges, hasRoutedCorners, isSettled, resetEnds, routeEdges, ROUTING_ALGORITHM, routingAlgorithms, wholeRoute, type RouteContext, type RoutingAlgorithm } from "./routing.ts";
 export { layoutRules, type FrameRules, type GridRules, type LayoutRules, type OutlineRules, type RouteRules } from "./rules.ts";
 export { moveNodes } from "./move-nodes.ts";
 export { labelPosition, middleOf } from "./label.ts";
