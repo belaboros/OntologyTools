@@ -16,7 +16,7 @@ Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in 
 | Run with live reload | `./12_dev_OntologyEditor.sh [<file.ttl>] [--root <dir>]` (`npm run dev`, spec 0027): shows a saved change at once, on port 5173 or the next free one |
 | Unit tests a change affects | `npm run test:changed -w apps/ontology-diagram-editor` (uncommitted changes; add `-- origin/main` for the whole branch) |
 | Unit tests | `npm test -w apps/ontology-diagram-editor` |
-| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (add `-- --project=all` for WebKit too). Skipped specs and screenshot baselines: `test/CLAUDE.md` |
+| End-to-end tests | `npm run e2e -w apps/ontology-diagram-editor` (only WebKit: `npm run e2e:webkit`; both: add `-- --project=all`). Skipped specs and screenshot baselines: `test/CLAUDE.md` |
 | Lint | `npm run lint -w apps/ontology-diagram-editor` |
 
 App rules:

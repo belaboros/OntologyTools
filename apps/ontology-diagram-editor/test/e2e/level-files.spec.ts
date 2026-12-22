@@ -65,6 +65,8 @@ test("read-only L2.json: error names level 2, L1 saved, L2 stays unsaved", async
   const l2 = join(root, "acme-v2.owl.ttl.L2.json");
   await openWithCli(page, app);
   await page.locator("select.level").selectOption("2");
+  // Level 2 is laid out in the background; a save before that would leave it unsaved.
+  await expect(page.locator(".unsaved.current")).toContainText("also L1");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const saved = readFileSync(l2, "utf8");

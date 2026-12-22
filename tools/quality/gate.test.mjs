@@ -130,3 +130,53 @@ describe("Dependabot (spec 0012, AC-8)", () => {
     assert.deepEqual(rule["update-types"], ["version-update:semver-major"]);
   });
 });
+
+describe("browser tests in CI (spec 0026, ADR-1026)", () => {
+  const workflow = () => yaml(".github/workflows/e2e.yml");
+  const appsWithBrowserTests = () => fs.readdirSync(path.join(ROOT, "apps"))
+    .filter((app) => fs.existsSync(path.join(ROOT, "apps", app, "package.json")))
+    .filter((app) => JSON.parse(read(`apps/${app}/package.json`)).scripts?.e2e);
+
+  it("AC-1: runs for every pull request, without a path filter or secrets", () => {
+    const { on } = workflow();
+    assert.ok("pull_request" in on);
+    assert.equal(on.pull_request, null, "no filter: a required check that never starts blocks the pull request");
+    assert.equal("pull_request_target" in on, false);
+    assert.doesNotMatch(read(".github/workflows/e2e.yml"), /secrets\./);
+  });
+
+  it("AC-2: runs every app with an e2e script on Linux, the editor in both browsers", () => {
+    const { browser } = workflow().jobs;
+    assert.match(browser["runs-on"], /^ubuntu-/);
+    assert.ok(Number(browser.env.PERF_BUDGET_FACTOR) > 1, "speed limits scale on shared machines (ADR-1023)");
+    const rows = browser.strategy.matrix.include;
+    assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
+    const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
+    assert.deepEqual(editor.sort(), ["chromium", "webkit"]);
+    for (const { app, browser: name, script } of rows) {
+      const command = JSON.parse(read(`apps/${app}/package.json`)).scripts[script];
+      assert.match(command, new RegExp(`--project=${name}$`), `${app}: ${script} runs only ${name}`);
+    }
+  });
+
+  it("AC-6: every screenshot test runs nightly on a pinned macOS version, not on pull requests", () => {
+    const { on, jobs } = yaml(".github/workflows/mac-screenshots.yml");
+    assert.deepEqual(Object.keys(on).sort(), ["schedule", "workflow_dispatch"]);
+    assert.match(jobs.screenshots["runs-on"], /^macos-\d+(-intel)?$/);
+    assert.ok(jobs.screenshots.steps.some((s) => s.run?.endsWith("--project=chromium --grep @mac-screenshot")));
+    const dir = "apps/ontology-diagram-editor/test/e2e";
+    const count = (text, pattern) => (text.match(pattern) ?? []).length;
+    for (const file of fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith(".spec.ts"))) {
+      const text = read(`${dir}/${file}`);
+      assert.equal(count(text, /tag: "@mac-screenshot"/g), count(text, /toHaveScreenshot\(/g), `${file}: one tag per screenshot`);
+    }
+  });
+
+  it("AC-3: one check that always reports is required on main", () => {
+    const { e2e } = workflow().jobs;
+    assert.equal(e2e.name, "E2E tests");
+    assert.equal(e2e.if, "always()");
+    assert.equal(e2e.needs, "browser");
+    assert.match(read("tools/bootstrap-github.sh"), /contexts: \[[^\]]*"E2E tests"[^\]]*\]/);
+  });
+});

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { c1, c2, G, gridTtl, r1, r2, r3, VIA, W } from "../support/grids.ts";
 import { CANVAS, SHAPE, OUTLINE, SELECTED_EDGE, NS, dragBy, expect, geometry, nodeLocator, openWithCli, readClipboard, readCopied, writeClipboard, useClipboard, test } from "./support.ts";
+import { budget } from "../support/perf-budget.ts";
 
 const notice = (page: Page) => page.locator(".banner-info");
 const copyButton = (page: Page) => page.getByRole("button", { name: "Copy for draw.io" });
@@ -130,8 +131,8 @@ test("AC-15: 200-element fixture at level 4: written within 1 s, twice identical
   await writeClipboard(page, "before");
   const started = Date.now();
   await copyButton(page).click();
-  await expect(notice(page)).toBeVisible({ timeout: 1000 });
-  expect(Date.now() - started).toBeLessThan(1000);
+  await expect(notice(page)).toBeVisible({ timeout: budget(1000) });
+  expect(Date.now() - started).toBeLessThan(budget(1000));
   const first = await readClipboard(page);
   expect(first.startsWith("<mxGraphModel>")).toBe(true);
   await copyButton(page).click();

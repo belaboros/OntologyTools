@@ -225,7 +225,7 @@ test("AC-15 save and reopen", async ({ page, app, root }) => {
   expect(files()).toEqual(saved);
 });
 
-test("AC-3 screenshot", async ({ page, app, browserName }) => {
+test("AC-3 screenshot", { tag: "@mac-screenshot" }, async ({ page, app, browserName }) => {
   test.skip(process.platform !== "darwin" || browserName !== "chromium", "the baseline is for Chromium on macOS, as in spec 0006");
   await openWithCli(page, app, "acme-b.owl.ttl");
   const platform = `${NS}AcmeAnalyticalPlatform`;

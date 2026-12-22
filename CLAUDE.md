@@ -45,7 +45,7 @@ No code gets written until there is an approved spec for it: `/idea` → `/spec`
 
 ## Conventions
 
-- Run every check: `pre-commit run --all-files`. It is the one gate for every language, and CI runs the same hooks (ADR-0019).
+- Run every check: `pre-commit run --all-files`. It is the one gate for every language, and CI runs the same hooks (ADR-0019). Browser tests run only in CI (`e2e.yml`, check `E2E tests`) and by hand; the Mac screenshot tests run nightly (`mac-screenshots.yml`, ADR-1026).
 - Branching: follow the strategy in [.bb-git-workflow.json](.bb-git-workflow.json); don't assume another one. Only the user changes it, with `/bb-git-workflow:select-branching-strategy`; then run `tools/bootstrap-github.sh` again (ADR-0025).
 - Only the user changes `.bb-session-tools.json`, which decides whether sessions are saved (ADR-0026).
 - Never edit `.copier-answers.yml` by hand.
