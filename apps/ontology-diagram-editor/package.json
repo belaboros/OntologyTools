@@ -11,7 +11,9 @@
     "build": "vite build",
     "prestart": "npm run build",
     "start": "node src/server/main.ts",
+    "dev": "node dev/main.ts",
     "test": "vitest run",
+    "test:changed": "vitest run --changed",
     "e2e": "playwright test --project=chromium",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "lint": "npm run typecheck && eslint --max-warnings=-1 . && cd ../.. && depcruise --config .dependency-cruiser.cjs apps/ontology-diagram-editor"
