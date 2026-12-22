@@ -77,12 +77,24 @@ These look like contradictions but are not. An application that reports them is 
 | N-03 | dog § 5 "Register your dog at the town hall within 14 days after it moves in with you." house § 3 "Pets must be registered before they move in." | Two different registrations (F-14). Both are needed. |
 | N-04 | dog § 2 "Large dog" house § 1 "No more than two pets are allowed in a flat at the same time." | Size does not change the number of pets. |
 
-## Parts to skip
+## Parts to exclude
 
-These are instructions (HOW), not concepts or rules. They should not go into the ontology.
+These parts of the manuals do not belong in the ontology. An application should mark them as excludable and propose no concepts, relations or rules from them.
+
+**Stories.** The opening section of each manual entertains the reader. It states no concept or rule of the domain, even where a sentence sounds like one. For example, Bastet, the garden gate and the musician must not become ontology elements.
+
+| Part | Where |
+|------|-------|
+| The author's story about a faithful dog | dog, "Bruno and I" |
+| The Egyptians and their cats | cat, "A little history" |
+| Why neighbours have to adapt to each other | house, "Living together" |
+
+**Instructions (HOW).** They describe how to do something, step by step.
 
 | Part | Where |
 |------|-------|
 | How to trim a dog's nails, with preparation | dog § 6 |
 | How to teach a cat to use the litter box, with preparation | cat § 6 |
 | How to use the washing machine | house § 6, the numbered steps. The opening hours and the key rule above them are rules and do belong in the ontology. |
+
+**Excluded is not the same as REJECTED.** Excluding is about a part of the manual: nothing is proposed from it. REJECTED is about a proposed ontology element that a person has reviewed and turned down, for example because the concept is wrong, is not modelled correctly, or is too detailed or changes too often and belongs in a knowledge graph instead.

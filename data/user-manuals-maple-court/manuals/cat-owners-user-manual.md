@@ -2,6 +2,12 @@
 
 _Written by the volunteers of the Cat Friends Circle. Last updated in September 2024._
 
+## A little history
+
+Thousands of years ago, the people of ancient Egypt admired cats like gods. Their goddess Bastet was often shown as a woman with the head of a cat. When a cat died, the whole family was sad, and some people even shaved off their eyebrows. Many cats were made into mummies, just like kings. Your cat at home seems to remember all of this very well.
+
+## Welcome
+
 Congratulations, a cat has chosen you! This little manual helps the two of you to live happily together.
 
 ## 1. Meet your cat

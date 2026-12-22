@@ -2,6 +2,12 @@
 
 _Published by the Town Dog Club. Third edition, May 2025._
 
+## Bruno and I
+
+When I was nine, my grandfather came home with a small brown dog under his coat, and we called him Bruno. Every afternoon Bruno sat at the garden gate and waited for me, in sunshine, rain and snow. Once I got lost in the forest, and it was Bruno who found me and brought me home before dark. He has been gone for many years, but I still look at the gate when I come home.
+
+## About this manual
+
 This manual is for everyone who has a dog or is about to get one. It tells you what your dog needs, what you have to do, and how to do it.
 
 ## 1. You and your dog

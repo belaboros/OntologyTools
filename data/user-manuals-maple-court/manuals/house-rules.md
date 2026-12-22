@@ -2,6 +2,12 @@
 
 _Issued by the house management. Valid from 1 March 2022, § 1 and § 3 changed on 1 June 2024._
 
+## Living together
+
+In the first winter of Maple Court, the heating broke down and nobody knew their neighbours. A musician from the top floor knocked on every door and invited everyone to share soup and blankets. That evening the early risers met the night owls, and the quiet people met the loud ones. They found out that nobody has to change completely, but everybody has to move a little towards the others. Since then we say that a house is built of stone, but a home is built of small compromises.
+
+## About these rules
+
 These rules help the people in our 24 flats to live together in peace. They apply to everyone in the building.
 
 ## § 1 The building and its people
