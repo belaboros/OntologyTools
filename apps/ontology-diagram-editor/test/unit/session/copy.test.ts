@@ -4,13 +4,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { serializeLayout } from "../../../src/codec/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
 import { applyEdit, convertToFrame, currentLayout, partToCopy, select, setMember, showLevel, visibleAt, visibleGraph, type CopyPart, type SessionState } from "../../../src/session/index.ts";
 import { C, c1, c2, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withShapes } from "../../support/grids.ts";
 import { options } from "./frame-helpers.ts";
 import { makeGreyGrid, makeGrid, openGrid } from "./grid-helpers.ts";
 import { NS, measure, opened } from "./helpers.ts";
-import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { moveNode, plainContext } from "../../support/edits.ts";
 
 const fixture = (name: string) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures", name), "utf8");
 const keys = (items: readonly { key: string }[]) => items.map((i) => i.key);
@@ -48,7 +48,7 @@ describe("partToCopy (spec 0003 FR-1 - FR-5)", () => {
   it("FR-1: takes the current, unsaved layout of the shown level", async () => {
     const s = await opened();
     const key = s.graph!.nodes.find((n) => n.level === 1)!.key;
-    const moved = applyEdit(s, (l) => moveNode(l, key, 40, 30, routesOf(RULES)));
+    const moved = applyEdit(s, (l) => moveNode(l, key, 40, 30, plainContext(RULES)));
     expect(asPart(partToCopy(moved)).layout).toBe(currentLayout(moved));
     expect(asPart(partToCopy(moved)).layout.nodes[key]).not.toEqual(currentLayout(s).nodes[key]);
   });
@@ -90,7 +90,7 @@ describe("partToCopy (spec 0003 FR-1 - FR-5)", () => {
   });
 
   it("a level shown later is copied from its own layout", async () => {
-    const s = await showLevel(await opened(), 4, { guide: ORTHOGONAL, measure });
+    const s = await showLevel(await opened(), 4, { guide: VARIANT_B, measure });
     const part = asPart(partToCopy(s));
     expect(part.level).toBe(4);
     expect(keys(part.nodes)).toEqual(keys(visibleGraph(s.graph!, 4).nodes));

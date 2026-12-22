@@ -2,8 +2,9 @@
 // Spec 0003 T5: visible shapes and edges with their layout -> draw.io graph-model XML
 // (AC-3 conversion, AC-9, AC-10, AC-12, AC-15 determinism).
 import { describe, expect, it } from "vitest";
+import { pointOfEnd } from "@diagram-layout/edge-layouter";
 import { toDrawioXml } from "../../../src/drawio/index.ts";
-import { endPoint, fitEdge, labelPosition, layoutRules, outlinesOf, routeLength } from "../../../src/layout/index.ts";
+import { fitEdges, labelPosition, layoutRules, outlinesOf } from "../../../src/layout/index.ts";
 import { EMPTY_FRAME_TREE, edgeKey, nodeLines, visibleGraph, type DiagramEdge, type DiagramNode, type Layout, type Point } from "../../../src/model/index.ts";
 import { currentLayout } from "../../../src/session/index.ts";
 import { levelLayout, readDocument } from "../../../src/codec/index.ts";
@@ -11,18 +12,19 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NS, opened } from "../session/helpers.ts";
 import { readModel, styleMap, valueLines, type Connector, type Vertex } from "./helpers.ts";
-import { ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
 
 const RDFS_SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf";
 const EPS = 1e-9;
 
 /** The unrounded point at half the route's length. */
 function midpoint(points: readonly Point[]): Point {
-  let remaining = routeLength(points) / 2;
+  const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i]![0], p[1] - points[i]![1]));
+  let remaining = lengths.reduce((sum, length) => sum + length, 0) / 2;
   for (let i = 1; i < points.length; i++) {
     const [x0, y0] = points[i - 1]!;
     const [x1, y1] = points[i]!;
-    const length = Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    const length = lengths[i - 1]!;
     if (remaining <= length && length > 0) return [x0 + ((x1 - x0) * remaining) / length, y0 + ((y1 - y0) * remaining) / length];
     remaining -= length;
   }
@@ -48,7 +50,7 @@ function checkConnector(c: Connector, edge: DiagramEdge, layout: Layout, byId: M
   expect(Math.abs(src.y + Number(c.style.exitY) * src.h - (y0 - shift[1]))).toBeLessThan(EPS);
   expect(Math.abs(tgt.x + Number(c.style.entryX) * tgt.w - (xn - shift[0]))).toBeLessThan(EPS);
   expect(Math.abs(tgt.y + Number(c.style.entryY) * tgt.h - (yn - shift[1]))).toBeLessThan(EPS);
-  expect(c.style).toMatchObject({ exitPerimeter: "0", entryPerimeter: "0", edgeStyle: "orthogonalEdgeStyle" });
+  expect(c.style).toMatchObject({ exitPerimeter: "0", entryPerimeter: "0", edgeStyle: "none" });
   expect(c.points).toEqual(route.slice(1, -1).map(([x, y]) => [x - shift[0], y - shift[1]]));
   if (!edge.label) return expect(c.label).toBeUndefined();
   const shifted = route.map(([x, y]) => [x - shift[0], y - shift[1]] as Point);
@@ -61,7 +63,7 @@ function checkConnector(c: Connector, edge: DiagramEdge, layout: Layout, byId: M
 
 describe("toDrawioXml: acme-v2 at level 1", async () => {
   const part = await acmeLevel1();
-  const xml = toDrawioXml(part, ORTHOGONAL);
+  const xml = toDrawioXml(part, VARIANT_B);
   const model = readModel(xml);
   const vertexOf = new Map(model.vertices.map((v) => [v.data.iri!, v]));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
@@ -109,7 +111,7 @@ describe("toDrawioXml: acme-v2 at level 1", async () => {
   });
 
   it("AC-15: the same input twice gives identical text", () => {
-    expect(toDrawioXml(part, ORTHOGONAL)).toBe(xml);
+    expect(toDrawioXml(part, VARIANT_B)).toBe(xml);
   });
 });
 
@@ -135,7 +137,7 @@ describe("toDrawioXml: hand-built routes", () => {
   };
   const nodes = [node(A), node(B, 3), node(C)];
   const edges = [straight, p1, p2, loop];
-  const model = readModel(toDrawioXml({ nodes, edges, layout }, ORTHOGONAL));
+  const model = readModel(toDrawioXml({ nodes, edges, layout }, VARIANT_B));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
   const shift: Point = [90, 30];
 
@@ -150,7 +152,7 @@ describe("toDrawioXml: hand-built routes", () => {
   });
 
   it("AC-3: only the given shapes and edges are converted", () => {
-    const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }, ORTHOGONAL));
+    const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }, VARIANT_B));
     expect([m.vertices.length, m.connectors.length]).toEqual([2, 1]);
   });
 });
@@ -160,8 +162,8 @@ describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
   const doc = readDocument(readFileSync(join(import.meta.dirname, "../../fixtures/has-value.owl.ttl"), "utf8"));
   if ("parseError" in doc) throw new Error("fixture does not parse");
   const visible = visibleGraph(doc.graph, 1);
-  const { layout } = await levelLayout(doc.graph, 1, {}, { guide: ORTHOGONAL, measure: (t: string) => t.length * 7 });
-  const model = readModel(toDrawioXml({ ...visible, layout }, ORTHOGONAL));
+  const { layout } = await levelLayout(doc.graph, 1, {}, { guide: VARIANT_B, measure: (t: string) => t.length * 7 });
+  const model = readModel(toDrawioXml({ ...visible, layout }, VARIANT_B));
   const byId = new Map(model.vertices.map((v) => [v.id, v]));
 
   it("AC-11: value connector PlatformResource → LAB with kind=value, iri, level=1, source-iri, target-iri", () => {
@@ -194,19 +196,19 @@ describe("toDrawioXml: hasValue edge (spec 0004)", async () => {
 });
 
 describe("placed ends (spec 0023 FR-15, AC-16)", () => {
-  it.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("the exit and entry points are the ends in the editor, also on the round part of a pill (%s)", (_name, guide) => {
+  it("the exit and entry points are the ends in the editor, also on the round part of a pill", () => {
     const nodes = ["a", "b"].map((key): DiagramNode => ({ key, kind: "individual", label: key, iri: key, level: 1 }));
     const key = edgeKey("assertion", "a", "p", "b");
     const edges: DiagramEdge[] = [{ key, kind: "assertion", source: "a", target: "b", predicate: "p", label: "p", definedBy: "a" }];
     const placed = { source: { side: "top", at: 0.02 }, target: { side: "right", at: 0.9 } } as const;
     const unfitted: Layout = { nodes: { a: { x: 10, y: 20, w: 150, h: 50 }, b: { x: 400, y: 300, w: 150, h: 50 } }, edges: { [key]: { points: [], placed } } };
-    const ctx = { rules: layoutRules(guide), outlineOf: outlinesOf({ nodes, frames: EMPTY_FRAME_TREE }, layoutRules(guide)) };
-    const layout: Layout = { ...unfitted, edges: { [key]: fitEdge(unfitted, key, ctx) } };
-    const { connectors } = readModel(toDrawioXml({ nodes, edges, layout }, guide));
+    const rules = layoutRules(VARIANT_B);
+    const layout = fitEdges(unfitted, [key], { rules, outlineOf: outlinesOf({ nodes, frames: EMPTY_FRAME_TREE }, rules) });
+    const { connectors } = readModel(toDrawioXml({ nodes, edges, layout }, VARIANT_B));
     const { style } = connectors[0]!;
     for (const [end, shape, name] of [["source", "a", "exit"], ["target", "b", "entry"]] as const) {
       const box = layout.nodes[shape]!;
-      const [x, y] = endPoint(placed[end], box, { spec: { kind: "pill" } });
+      const [x, y] = pointOfEnd(placed[end], { id: shape, ...box, outline: { kind: "pill" } });
       expect(Math.abs(box.x + Number(style[`${name}X`]) * box.w - x)).toBeLessThanOrEqual(1);
       expect(Math.abs(box.y + Number(style[`${name}Y`]) * box.h - y)).toBeLessThanOrEqual(1);
     }

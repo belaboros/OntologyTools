@@ -1,6 +1,6 @@
 // Spec 0001 AC-23: zoom, pan, fit; spec 0002 AC-18: draw.io's pan and zoom gestures.
 import type { Page } from "@playwright/test";
-import { box, expect, geometry, openWithCli, test } from "./support.ts";
+import { CANVAS, SHAPE, OUTLINE, box, expect, geometry, openWithCli, test } from "./support.ts";
 
 test("fit shows every node", async ({ page, app }) => {
   await openWithCli(page, app);
@@ -8,7 +8,7 @@ test("fit shows every node", async ({ page, app }) => {
   const initial = await viewport.getAttribute("transform");
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(viewport).not.toHaveAttribute("transform", initial!);
-  const svg = await box(page.locator("svg.diagram"));
+  const svg = await box(page.locator(CANVAS));
   await page.mouse.move(svg.x + 30, svg.y + 30);
   await page.mouse.down();
   await page.mouse.move(svg.x + 230, svg.y + 130, { steps: 5 });
@@ -17,7 +17,7 @@ test("fit shows every node", async ({ page, app }) => {
   await page.mouse.wheel(0, 300);
   await page.getByRole("button", { name: "Fit" }).click();
   const pane = await box(page.locator(".pane-diagram"));
-  for (const rect of await page.locator("g.node rect.node-box").all()) {
+  for (const rect of await page.locator(`${SHAPE} > ${OUTLINE}`).all()) {
     const b = await box(rect);
     expect(b.x).toBeGreaterThanOrEqual(pane.x - 1);
     expect(b.y).toBeGreaterThanOrEqual(pane.y - 1);
@@ -37,7 +37,7 @@ async function trackpadScroll(page: Page, at: { x: number; y: number }, dx: numb
       const ratio = /Mac OS X|Macintosh/.test(navigator.userAgent) ? 3 : 1;
       Object.defineProperty(e, "wheelDeltaX", { value: Math.trunc(-ratio * deltaX) });
       Object.defineProperty(e, "wheelDeltaY", { value: Math.trunc(-ratio * deltaY) });
-      document.querySelector("svg.diagram")!.dispatchEvent(e);
+      document.querySelector("svg.diagram-editor")!.dispatchEvent(e);
     },
     [at.x, at.y, dx, dy] as const,
   );
@@ -58,7 +58,7 @@ test("AC-18: trackpad scroll, right-drag and Space+drag pan; mouse wheel and Cmd
   await openWithCli(page, app);
   const before = await geometry(page);
   const unsaved = await page.locator(".unsaved").count();
-  const svg = await box(page.locator("svg.diagram"));
+  const svg = await box(page.locator(CANVAS));
   const corner = { x: svg.x + 10, y: svg.y + svg.height - 10 };
   const drag = async (button: "left" | "right") => {
     await page.mouse.move(corner.x, corner.y);
@@ -72,7 +72,7 @@ test("AC-18: trackpad scroll, right-drag and Space+drag pan; mouse wheel and Cmd
   await drag("right");
   expect(await transformOf(page)).not.toBe(t);
   t = await transformOf(page);
-  await page.locator("svg.diagram").focus();
+  await page.locator(CANVAS).focus();
   await page.keyboard.down(" ");
   await drag("left");
   await page.keyboard.up(" ");

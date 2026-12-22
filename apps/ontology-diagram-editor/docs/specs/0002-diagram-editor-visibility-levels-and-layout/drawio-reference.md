@@ -35,8 +35,8 @@ Diagram for every scenario unless stated: shapes A, B, C in a row with 100 px ga
 | S3 | {A, B} | Shift+drag rectangle around B, C | B toggled out, C toggled in: Sel = {A, C} | same | G:1563 |
 | S4 | {A} | Cmd+drag rectangle around B | Sel = {A, B} | same | G:1563 |
 | S5 | none | drag rectangle that covers only part of D | D not selected (full containment) | same | G:1536, G:2017 |
-| S6 | none | Alt+drag rectangle that covers only part of D | Sel = {D} (intersect mode) | same | G:1538 |
-| S7 | none | Alt+drag starting on A | rubberband starts instead of a move; A not moved | same | RB:154 |
+| S6 | _(no longer applies, spec 0025)_ none | Alt+drag rectangle that covers only part of D | Sel = {D} (intersect mode) | same | G:1538 |
+| S7 | _(no longer applies, spec 0025)_ none | Alt+drag starting on A | rubberband starts instead of a move; A not moved | same | RB:154 |
 | S8 | {A, B} | click empty canvas | Sel = {} | same | mxG:2648–2735 |
 | S9 | {A, B} | Shift+click empty canvas | Sel unchanged | same | mxG:2648–2735 |
 | S10 | {A} | click B | Sel = {B} | same | mxG:13799 |
@@ -66,14 +66,14 @@ Diagram for every scenario unless stated: shapes A, B, C in a row with 100 px ga
 | S34 | — | right-button drag | view pans | same | UI:676–690, UI:512 |
 | S35 | — | middle-button drag | view pans | same | UI:676–690 |
 | S36 | — | Ctrl+left drag on empty canvas (not Shift) | view pans (on macOS Ctrl+left is a popup trigger, which starts panning before the rubberband; settled from the source in T1) | same | G:51679 |
-| S37 | {A, B} | Alt+Shift+drag from empty canvas | A and B move | same | GH:604 |
+| S37 | _(no longer applies, spec 0025)_ {A, B} | Alt+Shift+drag from empty canvas | A and B move | same | GH:604 |
 | S38 | — | two-finger trackpad scroll | view pans | same | UI:8042, G:1999 |
 | S39 | — | plain mouse wheel (Chrome, mouse detected) | zoom one ladder step at the cursor | same | G:1999–2004 |
 | S40 | — | Alt+wheel / Alt+Shift+wheel | scrolls vertically / horizontally | same | UI:8112 |
 | S41 | — | Cmd/Ctrl+wheel | zoom at the cursor | same | G:16047 |
 | S42 | — | pinch | smooth zoom at the cursor | same (incl. Safari `gesture*` events) | UI:8150 |
 | S43 | — | Space+wheel | zoom | same | UI:708 |
-| S44 | {A} | Alt+click on B where B overlaps A | selects the shape behind | same | G:16097, mxG:2665 |
+| S44 | _(no longer applies, spec 0025)_ {A} | Alt+click on B where B overlaps A | selects the shape behind | same | G:16097, mxG:2665 |
 
 ### Excepted draw.io gestures (AC-25)
 

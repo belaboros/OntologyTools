@@ -6,7 +6,7 @@ Paths are relative to `apps/ontology-diagram-editor/`.
 
 - `test/e2e/drawio-cli.spec.ts` (spec 0003 AC-8) needs the draw.io desktop app at `/Applications/draw.io.app` (reference v32.7.4) and is skipped without it; the clipboard tests run in Chromium only.
 - The frame screenshot in `test/e2e/frames.spec.ts` (spec 0006 AC-6), the design-guide screenshot in `test/e2e/design-guide.spec.ts` (spec 0007 AC-12) and the grid screenshot in `test/e2e/grid.spec.ts` (spec 0021 AC-3) have Chromium-on-macOS baselines and are skipped elsewhere; refresh them with `-- --update-snapshots` only after the user has checked the picture.
-- Specs that drag route segments start the app with `test.use({ guideFile: ORTHOGONAL_GUIDE })`.
+- The canvas is the npm package's, so its element names can change with a version. Tests find shapes, arrows and labels only through `test/e2e/support.ts` and `test/support/canvas.ts`.
 
 ## Scripts that other tests start
 

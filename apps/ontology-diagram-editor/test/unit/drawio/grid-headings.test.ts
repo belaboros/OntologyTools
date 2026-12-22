@@ -5,7 +5,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { cellValue, toDrawio, vertexStyle, type DrawioPart } from "../../../src/drawio/index.ts";
 import { nodeSize } from "../../../src/guide/index.ts";
-import { endPoint } from "../../../src/layout/index.ts";
 import { isOnBorder, nodeLines, visibleGraph, type Box, type Layout, type Point, type VisibleGraph } from "../../../src/model/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
 import { C, c1, c2, G, gridOf, gridTtl, R, r1, r2, r3, rule, VIA, W, withShapes } from "../../support/grids.ts";
@@ -113,7 +112,7 @@ describe("a heading copied without its grid", () => {
     const { all, of } = cells({ nodes: graph.nodes.filter((n) => [R, X].includes(n.key)), edges: graph.edges.filter((e) => e.key === key), layout: placed });
     const { style } = all.find((c) => c.edge)!;
     const b = of(R).box;
-    const [x, y] = endPoint(end, b, { spec: VARIANT_B.shapes.class.outline });
+    const [x, y] = [b.x + b.w / 4, b.y];
     expect(Math.abs(b.x + Number(style["exitX"]) * b.w - x)).toBeLessThanOrEqual(1);
     expect(Math.abs(b.y + Number(style["exitY"]) * b.h - y)).toBeLessThanOrEqual(1);
   });

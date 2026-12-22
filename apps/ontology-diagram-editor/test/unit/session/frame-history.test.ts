@@ -18,11 +18,11 @@ import {
   type Level,
   type SessionState,
 } from "../../../src/session/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
-import { STRAIGHT, routesOf } from "../../support/guide.ts";
+import { RULES } from "../../support/guide.ts";
 import { A, B, C, frames, LONE, openAt, options, parents, visit, X } from "./frame-helpers.ts";
+import { moveNode, plainContext } from "../../support/edits.ts";
 
-const move = (s: SessionState, key: string) => applyEdit(s, (l) => moveNode(l, key, 700, 500, routesOf(STRAIGHT)));
+const move = (s: SessionState, key: string) => applyEdit(s, (l) => moveNode(l, key, 700, 500, plainContext(RULES)));
 const layoutAt = (s: SessionState, level: Level) => s.levels[level]!.layout;
 
 /** X is in A at level 3; level 2 is shown and B is a frame there. */

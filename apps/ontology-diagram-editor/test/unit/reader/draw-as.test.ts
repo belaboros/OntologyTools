@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { levelLayout } from "../../../src/codec/index.ts";
 import { visibleGraph, type Level } from "../../../src/model/index.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
 import { readText } from "./helpers.ts";
 
 const X = "http://example.org/x#";
@@ -24,7 +24,7 @@ describe("drawAs (spec 0019 FR-14)", () => {
     expect(marked.edges).toEqual(plain.edges);
     expect(marked.edges.some((e) => e.kind === "some")).toBe(true);
     for (const level of [1, 2, 3, 4] as Level[]) {
-      const { layout } = await levelLayout(marked, level, {}, { guide: ORTHOGONAL, measure: (t) => t.length * 7 });
+      const { layout } = await levelLayout(marked, level, {}, { guide: VARIANT_B, measure: (t) => t.length * 7 });
       expect(layout.frames).toBeUndefined();
       expect(Object.keys(layout.edges).sort()).toEqual(visibleGraph(plain, level).edges.map((e) => e.key).sort());
     }

@@ -2,12 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { autoLayout, reframe, type FrameChange } from "../../../src/autolayout/index.ts";
 import { arrangeBars, frameContext, gridSize, layoutRules } from "../../../src/layout/index.ts";
-import { isOnBorder, isValidRoute, settleFrames, visibleGraph, type Box, type FrameChoices, type Layout } from "../../../src/model/index.ts";
+import { isOnBorder, settleFrames, visibleGraph, type Box, type FrameChoices, type Layout } from "../../../src/model/index.ts";
 import type { DesignGuide } from "../../../src/guide/index.ts";
 import { choicesOf } from "../../support/frames.ts";
 import { C, c1, c2, choiceOf, G, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withGrid } from "../../support/grids.ts";
-import { measureText, ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { measureText, VARIANT_B } from "../../support/guide.ts";
 import { readText } from "../reader/helpers.ts";
+import { isValidRoute } from "../../support/edits.ts";
 
 const [X, P] = [`${G}X`, `${G}P`];
 const graph = readText(gridTtl(`${VIA}${individual("X")}${individual("P")}:r1 :via :X . :X :hosts :W . :c1 :via :c2 . :P :hosts :W , :c1 .\n`));
@@ -23,23 +24,21 @@ function change(before: FrameChoices, after: FrameChoices): FrameChange {
 const convert = (layout: Layout, before: FrameChoices, after: FrameChoices, guide: DesignGuide = VARIANT_B) => reframe(layout, visibleOf(after), change(before, after), { guide, measure: measureText });
 const plain = (guide: DesignGuide = VARIANT_B, choices: FrameChoices = {}) => autoLayout(visibleOf(choices), { guide, measure: measureText });
 
-function checkRoutes(layout: Layout, choices: FrameChoices, guide: DesignGuide = VARIANT_B) {
+function checkRoutes(layout: Layout, choices: FrameChoices) {
   const edges = visibleOf(choices).edges;
   expect(Object.keys(layout.edges).sort()).toEqual(edges.map((e) => e.key).sort());
-  for (const e of edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, guide.lines.lineShape), e.key).toBe(true);
+  for (const e of edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!), e.key).toBe(true);
 }
 
 describe("converting to a grid", () => {
-  for (const guide of [VARIANT_B, ORTHOGONAL]) {
-    it(`AC-6 routes end at the bar and at the border (${guide.lines.lineShape})`, async () => {
-      const before = await plain(guide);
-      const after = convert(before, {}, gridOf(1), guide);
-      checkRoutes(after, gridOf(1), guide);
-      const ends = (source: string, target: string) => after.edges[Object.keys(after.edges).find((k) => k.includes(` ${source} `) && k.endsWith(` ${target}`))!]!.points;
-      expect(isOnBorder(ends(r1, X)[0]!, after.nodes[r1]!)).toBe(true);
-      expect(isOnBorder(ends(X, W).at(-1)!, after.nodes[W]!)).toBe(true);
-    });
-  }
+  it("AC-6 routes end at the bar and at the border", async () => {
+    const before = await plain();
+    const after = convert(before, {}, gridOf(1));
+    checkRoutes(after, gridOf(1));
+    const ends = (source: string, target: string) => after.edges[Object.keys(after.edges).find((k) => k.includes(` ${source} `) && k.endsWith(` ${target}`))!]!.points;
+    expect(isOnBorder(ends(r1, X)[0]!, after.nodes[r1]!)).toBe(true);
+    expect(isOnBorder(ends(X, W).at(-1)!, after.nodes[W]!)).toBe(true);
+  });
 
   it("the grid has the shape's corner and the preferred size; no other shape moves", async () => {
     const before = await plain();

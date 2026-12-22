@@ -28,7 +28,7 @@ export interface FrameContext {
   labelWidth: (key: string) => number;
   /** Name widths of every grid in the tree. */
   gridNames: ReadonlyMap<string, GridNames>;
-  /** The guide's line shape, router, frame and grid values. */
+  /** The guide's router, frame and grid values. */
   rules: LayoutRules;
   /** The outline a shape is drawn with. */
   outlineOf: (key: string) => Outline;

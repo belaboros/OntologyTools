@@ -1,6 +1,6 @@
 // Spec 0002 AC-2, AC-3, AC-6: the level selector, what each level draws, and a source click on an
 // element hidden at the current level.
-import { NS, expect, nodeLocator, openWithCli, test } from "./support.ts";
+import { SELECTED_SHAPE, NS, expect, nodeLocator, openWithCli, test } from "./support.ts";
 
 test("opens at level 1", async ({ page, app }) => {
   await openWithCli(page, app);
@@ -30,6 +30,6 @@ test("source click on hidden :DRAFT names level 4 and keeps level 1", async ({ p
   await openWithCli(page, app);
   await page.locator(".source .line", { hasText: ":DRAFT a owl:NamedIndividual, :Status ;" }).click();
   await expect(page.locator(".banner-hidden")).toContainText("level 4 (technical)");
-  await expect(page.locator("g.node.selected")).toHaveCount(0);
+  await expect(page.locator(SELECTED_SHAPE)).toHaveCount(0);
   await expect(page.locator("select.level")).toHaveValue("1");
 });

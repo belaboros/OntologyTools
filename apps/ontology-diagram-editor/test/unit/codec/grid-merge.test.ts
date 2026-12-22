@@ -2,9 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { levelLayout, readDocument, readFrames, serializeLayout, type LevelFiles } from "../../../src/codec/index.ts";
 import { arrangeBars, frameContext, gridSize, layoutRules } from "../../../src/layout/index.ts";
-import { boxKinds, isValidRoute, visibleGraph, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
+import { boxKinds, visibleGraph, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
 import { C, c1, c2, choiceOf, G, gridOf, gridTtl, individual, R, r1, r2, r3, VIA, W, withShapes } from "../../support/grids.ts";
 import { measureText, VARIANT_B } from "../../support/guide.ts";
+import { isValidRoute } from "../../support/edits.ts";
 
 const options = { guide: VARIANT_B, measure: measureText };
 const X = `${G}X`;
@@ -31,7 +32,7 @@ function expectArranged(text: string, files: LevelFiles, layout: Layout, level: 
   const graph = graphOf(text);
   expect(arrangeBars(layout, contextAt(graph, files, level), W)).toBe(layout);
   for (const e of visibleGraph(graph, level, readFrames(graph, files).choices).edges) {
-    expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, "straight"), e.key).toBe(true);
+    expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!), e.key).toBe(true);
   }
 }
 

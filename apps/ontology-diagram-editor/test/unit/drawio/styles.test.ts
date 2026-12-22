@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { edgeLook } from "../../../src/guide/index.ts";
 import { EDGE_KINDS } from "../../../src/model/index.ts";
 import { cellValue, edgeLabelStyle, edgeStyle, frameStyle, vertexStyle } from "../../../src/drawio/index.ts";
-import { ORTHOGONAL, VARIANT_B, withGuide } from "../../support/guide.ts";
+import { VARIANT_B, withGuide } from "../../support/guide.ts";
 import { styleMap as parse } from "./helpers.ts";
 
 const ENDS = { exitX: 1, exitY: 0.25, entryX: 0.2, entryY: 0 };
@@ -37,8 +37,8 @@ describe("draw.io mapping (plan 0007)", () => {
     expect(parse(vertexStyle(g, "external", 1, 50))).toMatchObject({ dashed: "1", dashPattern: g.shapes.external.stroke.dash, fixDash: "1" });
     expect(parse(vertexStyle(g, "class", 2, 50)).dashed).toBe("0");
     const type = edgeLook(g, "type", "individual");
-    expect(parse(edgeStyle(g, type, ENDS))).toMatchObject({ dashed: "1", dashPattern: "4 3", fixDash: "1" });
-    expect(parse(edgeStyle(g, edgeLook(g, "property", "class"), ENDS)).dashed).toBe("0");
+    expect(parse(edgeStyle(type, ENDS))).toMatchObject({ dashed: "1", dashPattern: "4 3", fixDash: "1" });
+    expect(parse(edgeStyle(edgeLook(g, "property", "class"), ENDS)).dashed).toBe("0");
   });
 
   it("two text lines: html=1 and a value of two spans in their fonts; one line: html=0 with font keys", () => {
@@ -65,23 +65,21 @@ describe("draw.io mapping (plan 0007)", () => {
 
   it("arrowheads: triangle, hollow-triangle, open, none", () => {
     const look = (arrowhead: "triangle" | "hollow-triangle" | "open" | "none") => ({ ...edgeLook(g, "property", "class"), arrowhead });
-    expect(parse(edgeStyle(g, look("triangle"), ENDS))).toMatchObject({ endArrow: "block", endFill: "1" });
-    expect(parse(edgeStyle(g, look("hollow-triangle"), ENDS))).toMatchObject({ endArrow: "block", endFill: "0" });
-    expect(parse(edgeStyle(g, look("open"), ENDS))).toMatchObject({ endArrow: "open", endFill: "0" });
-    expect(parse(edgeStyle(g, look("none"), ENDS)).endArrow).toBe("none");
+    expect(parse(edgeStyle(look("triangle"), ENDS))).toMatchObject({ endArrow: "block", endFill: "1" });
+    expect(parse(edgeStyle(look("hollow-triangle"), ENDS))).toMatchObject({ endArrow: "block", endFill: "0" });
+    expect(parse(edgeStyle(look("open"), ENDS))).toMatchObject({ endArrow: "open", endFill: "0" });
+    expect(parse(edgeStyle(look("none"), ENDS)).endArrow).toBe("none");
   });
 
   it("arrowSize and line width: endSize, strokeWidth; the edge in its source's colour", () => {
     for (const kind of EDGE_KINDS) {
       const look = edgeLook(g, kind, "individual");
-      expect(parse(edgeStyle(g, look, ENDS)), kind).toMatchObject({ endSize: String(g.lines.kinds[kind].arrowSize), strokeWidth: String(g.lines.width), strokeColor: g.shapes.individual.stroke.color, ...ENDS_STYLE });
+      expect(parse(edgeStyle(look, ENDS)), kind).toMatchObject({ endSize: String(g.lines.kinds[kind].arrowSize), strokeWidth: String(g.lines.width), strokeColor: g.shapes.individual.stroke.color, ...ENDS_STYLE });
     }
   });
 
-  it("line shape: straight -> edgeStyle=none, orthogonal -> orthogonalEdgeStyle", () => {
-    const look = edgeLook(g, "property", "class");
-    expect(parse(edgeStyle(VARIANT_B, look, ENDS)).edgeStyle).toBe("none");
-    expect(parse(edgeStyle(ORTHOGONAL, look, ENDS)).edgeStyle).toBe("orthogonalEdgeStyle");
+  it("straight lines through the bend points", () => {
+    expect(parse(edgeStyle(edgeLook(g, "property", "class"), ENDS)).edgeStyle).toBe("none");
   });
 
   it("edge label: the label font in the edge colour; halo -> labelBackgroundColor", () => {
@@ -99,7 +97,7 @@ describe("draw.io mapping (plan 0007)", () => {
   });
 
   it("AC-7 (spec 0003): value, some, only connectors have the same style", () => {
-    const style = (kind: "value" | "some" | "only") => edgeStyle(g, edgeLook(g, kind, "class"), ENDS);
+    const style = (kind: "value" | "some" | "only") => edgeStyle(edgeLook(g, kind, "class"), ENDS);
     expect(style("value")).toBe(style("some"));
     expect(style("value")).toBe(style("only"));
   });

@@ -1,6 +1,6 @@
 # ADR-1011: Let the route invariant follow the guide's line shape, and refit route ends instead of re-routing
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1020](1020-canvas-and-edge-routes-from-the-npm-packages.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-01
 - **Related:** spec 0007 (FR-6, FR-10, AC-7, AC-11), spec 0001 (orthogonal routes), idea 0007 (Q7, Q9, Q12), [plan 0007](../../specs/0007-diagram-design-guides/plan.md), [ADR-1010](1010-design-guides-as-checked-yaml-loaded-by-the-server.md)

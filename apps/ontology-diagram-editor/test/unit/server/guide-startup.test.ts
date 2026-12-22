@@ -1,6 +1,8 @@
 // Spec 0007 FR-8, AC-9: a bad design guide stops the start with exit code 78 and a message that names
 // the file, the key and the reason. Also: the guide reaches the browser with the session (FR-1).
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -35,6 +37,21 @@ describe("guide at start-up (AC-9)", () => {
     const run = start(file);
     expect(run.status).toBe(78);
     expect(run.stderr).toContain(`ontology-diagram-editor: ${file}: shapes.individual.fill: "teal" is not a colour (#rgb or #rrggbb)`);
+  });
+
+  it("spec 0025 AC-6: a guide with a line shape stops the start: exit 78, file and key", () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "guide-"));
+    try {
+      const file = path.join(folder, "old.yaml");
+      const shipped = readFileSync(path.join(appDir, "design-guides/variant-b.yaml"), "utf8");
+      writeFileSync(file, shipped.replace(/^lines:$/m, "lines:\n  lineShape: orthogonal"));
+      const run = start(file);
+      expect(run.status).toBe(78);
+      expect(run.stderr).toContain(`${file}: lines`);
+      expect(run.stderr).toContain("lineShape");
+    } finally {
+      rmSync(folder, { recursive: true });
+    }
   });
 
   it("a guide file that does not exist stops the start", () => {

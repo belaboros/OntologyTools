@@ -77,6 +77,32 @@ export function gridSize(ctx: FrameContext, key: string): { min: Size; preferred
   return { min: total(cells.min), preferred: total({ w: Math.max(cells.min.w, rules.cell.w), h: Math.max(cells.min.h, rules.cell.h) }) };
 }
 
+/** What arranging the bars in the grid's box needs, in whole units. */
+export interface GridMeasures {
+  insets: { side: number; top: number; bottom: number };
+  /** Height of the strip above the columns and width of the one left of the rows, for the names or shapes of the two classes. */
+  strips: { top: number; left: number };
+  /** Width of the row names left of the first column, and height of the column names above the first row. */
+  names: Size;
+  gap: number;
+  min: Size;
+}
+
+export function gridMeasures(ctx: FrameContext, key: string): GridMeasures {
+  const names = ctx.gridNames.get(key) ?? NO_NAMES;
+  const rules = ctx.rules.grid;
+  const { side, top, bottom } = insets(ctx.rules.frame);
+  const strips = stripsOf(names, rules);
+  const cells = cellsOf(names, rules);
+  return {
+    insets: { side: Math.round(side), top: Math.round(top), bottom: Math.round(bottom) },
+    strips: { top: Math.round(strips.top), left: Math.round(strips.left) },
+    names: { w: Math.round(cells.names.w), h: Math.round(cells.names.h) },
+    gap: Math.round(rules.gap),
+    min: gridSize(ctx, key).min,
+  };
+}
+
 export interface GridAreas {
   bars: Record<string, Box>;
   /** The part of each bar that no crossing covers; its name is centred there. */

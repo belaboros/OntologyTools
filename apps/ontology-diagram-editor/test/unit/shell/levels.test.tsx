@@ -3,10 +3,11 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeServer, NS, button, chooseLevel, dragNode, levelSelect, seedLevel, startApp } from "./support.tsx";
+import { selectedIds, shapeOf } from "../../support/canvas.ts";
 
 let server: FakeServer;
 const confirmFn = vi.fn(() => true);
-const nodeShown = (container: Element, local: string) => container.querySelector(`g.node[data-key="${NS}${local}"]`) !== null;
+const nodeShown = (container: Element, local: string) => shapeOf(container, `${NS}${local}`) !== undefined;
 
 beforeEach(() => {
   server = new FakeServer();
@@ -75,7 +76,7 @@ describe("source click on a hidden element (FR-6)", () => {
     fireEvent.click(line);
     await waitFor(() => expect(container.querySelector(".banner-hidden")).not.toBeNull());
     expect(container.querySelector(".banner-hidden")!.textContent).toMatch(/level 4 \(technical\)/);
-    expect(container.querySelector("g.node.selected")).toBeNull();
+    expect(selectedIds(container)).toEqual([]);
     expect(levelSelect(container).value).toBe("1");
   });
 
@@ -85,7 +86,7 @@ describe("source click on a hidden element (FR-6)", () => {
     click(":DRAFT a owl:NamedIndividual, :Status ;");
     await waitFor(() => expect(container.querySelector(".banner-hidden")).not.toBeNull());
     click(":Dashboard a owl:Class ;");
-    await waitFor(() => expect(container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!.classList.contains("selected")).toBe(true));
+    await waitFor(() => expect(selectedIds(container)).toEqual([`${NS}Dashboard`]));
     expect(container.querySelector(".banner-hidden")).toBeNull();
   });
 });

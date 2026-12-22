@@ -2,7 +2,7 @@
 // drawn with the shipped variant-b guide. The baseline is approved by the user against Variant B
 // on the research page before it is committed (plan 0007 T22); Chromium on macOS only, as the
 // spec 0006 frame screenshot.
-import { expect, openV5AtLevel2, test } from "./support.ts";
+import { CANVAS, expect, openV5AtLevel2, test } from "./support.ts";
 
 test.use({ viewport: { width: 1600, height: 1100 } });
 
@@ -14,5 +14,5 @@ test("ACME v4 promotion steps in variant-b", async ({ page, app, root, browserNa
   await page.getByRole("button", { name: "Fit" }).click();
   // Wait for fonts, so text is measured and drawn in the guide's fonts or their fallbacks.
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("svg.diagram")).toHaveScreenshot("acme-promotion-variant-b.png", { maxDiffPixelRatio: 0.01 });
+  await expect(page.locator(CANVAS)).toHaveScreenshot("acme-promotion-variant-b.png", { maxDiffPixelRatio: 0.01 });
 });

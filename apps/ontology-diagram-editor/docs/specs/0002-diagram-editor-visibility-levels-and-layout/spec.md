@@ -8,6 +8,8 @@
 
 > **Replaced in part (2026-12-08):** [spec 0023](../0023-movable-edge-connection-points/spec.md) replaces X-2 and the part of AC-25 about dragging an edge's end. Dragging an end now moves it along the outline of its own shape; it still never connects the edge to another shape.
 
+> **Replaced in part (2026-12-22):** [spec 0025](../0025-npm-diagram-components/spec.md) draws the canvas with the npm package `@diagram-layout/diagram-editor`. The draw.io scenarios S6, S7, S37 and S44 (gestures with Alt) no longer apply, and edge segments can no longer be dragged.
+
 ## Problem
 The ACME ontology tags its elements with a `:level` (1 = core concepts for newcomers … 4 = technical / modelling elements), but the diagram editor always draws everything. An author who wants to explain the core to a newcomer, or the simplest happy path, has to look at the full, crowded picture. Each audience needs its own picture, arranged for that audience and kept between sessions. Arranging those pictures also needs better tools: room to work (the source and details panes take space), moving several shapes at once, and an auto-layout that packs only what is shown.
 

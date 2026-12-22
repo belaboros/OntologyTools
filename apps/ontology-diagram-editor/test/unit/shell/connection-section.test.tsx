@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseLayout, serializeLayout } from "../../../src/codec/index.ts";
 import { ConnectionSection } from "../../../src/ui/shell/ConnectionSection.tsx";
 import { button, dragNode, FakeServer, NS, seedLevel, startApp } from "./support.tsx";
+import { arrowOf, click } from "../../support/canvas.ts";
 
 afterEach(cleanup);
 
@@ -28,12 +29,6 @@ describe("ConnectionSection", () => {
 describe("in the app", () => {
   const FILE = "acme-v2.owl.ttl.L1.json";
 
-  function selectEdge(container: Element, key: string) {
-    const edge = [...container.querySelectorAll("g.edge")].find((g) => g.getAttribute("data-key") === key)!;
-    fireEvent.pointerDown(edge.querySelector("path")!, { button: 0, clientX: 10, clientY: 10 });
-    fireEvent.pointerUp(window, { clientX: 10, clientY: 10 });
-  }
-
   it("is there for a selected arrow only; a reset disables it and can be undone", async () => {
     const server = new FakeServer();
     await seedLevel(server);
@@ -44,7 +39,7 @@ describe("in the app", () => {
     server.layouts.set(FILE, serializeLayout({ ...parsed.layout, edges }));
     const { container } = await startApp(server, () => true);
     expect(button(container, RESET)).toBeUndefined();
-    selectEdge(container, key);
+    click(arrowOf(container, key).querySelector("path.edge-band")!);
     await waitFor(() => expect(button(container, RESET)?.disabled).toBe(false));
     fireEvent.click(button(container, RESET));
     await waitFor(() => expect(button(container, RESET).disabled).toBe(true));

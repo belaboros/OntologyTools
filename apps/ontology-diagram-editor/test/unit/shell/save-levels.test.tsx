@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeServer, NS, button, chooseLevel, dragNode, levelSelect, seedLevel, startApp } from "./support.tsx";
+import { click, shapeOf } from "../../support/canvas.ts";
 
 let server: FakeServer;
 let confirmAnswer = true;
@@ -73,9 +74,7 @@ describe("saving levels (FR-11)", () => {
     const [resource, dashboard] = [`${NS}PlatformResource`, `${NS}Dashboard`];
     const { container } = await startApp(server, confirmFn);
     const selectShape = async (key: string) => {
-      const node = container.querySelector(`g.node[data-key="${key}"], g.frame[data-key="${key}"] rect.frame-label-hit`)!;
-      fireEvent.pointerDown(node, { button: 0, clientX: 10, clientY: 10 });
-      fireEvent.pointerUp(window, { clientX: 10, clientY: 10 });
+      click(shapeOf(container, key)!);
       await waitFor(() => expect(container.querySelector(".details > div > .iri")?.textContent).toBe(key));
     };
     chooseLevel(container, 2);

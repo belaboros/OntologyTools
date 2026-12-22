@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { serializeLayout } from "../../src/codec/index.ts";
 import { gridOf, gridTtl, individual, rule, VIA, W, withShapes } from "../support/grids.ts";
-import { expect, nodeLocator, openV5AtLevel2, openWithCli, readClipboard, readCopied, test, useClipboard } from "./support.ts";
+import { expect, nodeLocator, openV5AtLevel2, openWithCli, readClipboard, readCopied, useClipboard, test } from "./support.ts";
 
 const DRAWIO = "/Applications/draw.io.app/Contents/MacOS/draw.io";
 

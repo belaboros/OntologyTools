@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { c1, c2, G, gridTtl, r1, r2, r3, VIA, W } from "../support/grids.ts";
-import { NS, dragBy, expect, geometry, nodeLocator, openWithCli, readClipboard, readCopied, test, useClipboard, writeClipboard } from "./support.ts";
+import { CANVAS, SHAPE, OUTLINE, SELECTED_EDGE, NS, dragBy, expect, geometry, nodeLocator, openWithCli, readClipboard, readCopied, writeClipboard, useClipboard, test } from "./support.ts";
 
 const notice = (page: Page) => page.locator(".banner-info");
 const copyButton = (page: Page) => page.getByRole("button", { name: "Copy for draw.io" });
@@ -33,12 +33,12 @@ test("AC-2: an unsaved move is copied", async ({ page, app }) => {
   await openWithCli(page, app);
   const before = await readCopied(page, await copyWithButton(page));
   const g0 = await geometry(page);
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 40, 30, { exact: true });
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator(OUTLINE), 40, 30, { exact: true });
   await expect(page.locator(".unsaved.current")).toBeVisible();
   const g1 = await geometry(page);
   const moved: [number, number] = [g1.nodes[`${NS}TDS`]!.x - g0.nodes[`${NS}TDS`]!.x, g1.nodes[`${NS}TDS`]!.y - g0.nodes[`${NS}TDS`]!.y];
   expect(moved).not.toEqual([0, 0]);
-  await page.locator("g.background, rect.background").first().click({ position: { x: 5, y: 5 } });
+  await page.locator("rect.background").first().click({ position: { x: 5, y: 5 } });
   const after = await readCopied(page, await copyWithButton(page));
   const rel = (m: typeof before, iri: string): [number, number] => {
     const a = m.vertices.find((v) => v.iri === iri)!;
@@ -54,7 +54,7 @@ test("AC-4: edge selected keeps 'before' on the clipboard", async ({ page, app }
   await writeClipboard(page, "before");
   // Labels may overlap until the layout rules of the follow-up spec; click one that is on top.
   const point = await page.evaluate(() => {
-    for (const label of document.querySelectorAll("g.edge text.edge-label")) {
+    for (const label of document.querySelectorAll("g.edge .edge-label text")) {
       const r = label.getBoundingClientRect();
       const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
       if (document.elementFromPoint(x, y) === label) return [x, y] as const;
@@ -63,7 +63,7 @@ test("AC-4: edge selected keeps 'before' on the clipboard", async ({ page, app }
   });
   if (!point) throw new Error("every edge label is covered");
   await page.mouse.click(point[0], point[1]);
-  await expect(page.locator("g.edge.selected")).toHaveCount(1);
+  await expect(page.locator(SELECTED_EDGE)).toHaveCount(1);
   await copyButton(page).click();
   await expect(notice(page)).toHaveText("An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level.");
   expect(await readClipboard(page)).toBe("before");
@@ -83,7 +83,7 @@ test("AC-6: Cmd/Ctrl+C on the diagram equals the button", async ({ page, app }) 
   await openWithCli(page, app);
   const byButton = await copyWithButton(page);
   await writeClipboard(page, "before");
-  await page.locator("svg.diagram").focus();
+  await page.locator(CANVAS).focus();
   await page.keyboard.press("ControlOrMeta+c");
   await expect.poll(() => readClipboard(page)).toBe(byButton);
 });
@@ -125,7 +125,7 @@ test("AC-15: 200-element fixture at level 4: written within 1 s, twice identical
   await openWithCli(page, app, "large.owl.ttl");
   await page.locator("select.level").selectOption("4");
   // The fixture's 200 elements: at level 4, 80 shapes and the edges between them (perf.spec.ts).
-  await expect(page.locator("g.node")).toHaveCount(80);
+  await expect(page.locator(SHAPE)).toHaveCount(80);
   const drawn = await geometry(page);
   await writeClipboard(page, "before");
   const started = Date.now();
@@ -152,8 +152,8 @@ test("AC-17 (spec 0021) a selected grid is copied with its bars, a selected dot 
   const { vertices } = await readCopied(page, await readClipboard(page));
   expect(vertices.map((v) => v.iri).sort()).toEqual([W, c1, c2, r1, r2, r3, `${G}via`].sort());
   await writeClipboard(page, "before");
-  await page.locator("g.crossing circle.dot").click();
-  await page.locator("svg.diagram").press("ControlOrMeta+c");
+  await page.getByRole("button", { name: "c1 × r1", exact: true }).click(); // the dot in the panel of the grid
+  await page.locator(CANVAS).press("ControlOrMeta+c");
   await expect(page.locator(".banner-info")).toContainText("A dot cannot be copied on its own.");
   expect(await readClipboard(page)).toBe("before");
 });

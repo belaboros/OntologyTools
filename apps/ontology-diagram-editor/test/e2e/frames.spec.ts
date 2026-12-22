@@ -2,7 +2,7 @@
 // Screen points on a frame's border band or its empty interior are found with elementFromPoint, so
 // the tests do not depend on where auto-layout puts edges or on the zoom.
 import type { Page } from "@playwright/test";
-import { expect, geometry, openV5AtLevel2, test, type RunningApp } from "./support.ts";
+import { CANVAS, FRAME, OUTLINE, SELECTED_SHAPE, boxesOf, dragBy, expect, expectOneUndo, geometry, nodeLocator, onBorder, openV5AtLevel2, test, type RunningApp } from "./support.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -15,7 +15,7 @@ const LABEL_BAND = 40;
 type Box = { x: number; y: number; w: number; h: number };
 type Point = [number, number];
 
-const frameLocator = (page: Page, key: string) => page.locator(`g.frame[data-key="${key}"]`);
+const frameLocator = (page: Page, key: string) => page.locator(`${FRAME}[data-id="${key}"]`);
 
 // The design guide's boxes (spec 0007) make level 2 about 3000 px wide; a large window keeps the
 // frames big enough on screen to find band and interior points after Fit.
@@ -27,17 +27,11 @@ async function openV5Level2(page: Page, app: (args?: string[]) => Promise<Runnin
 }
 
 /** A frame's box in world coordinates, as drawn. */
-function frameBox(page: Page, key: string): Promise<Box> {
-  return frameLocator(page, key).evaluate((g) => {
-    const [x, y] = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g.getAttribute("transform")!)!.slice(1).map(Number) as [number, number];
-    const rect = g.querySelector("rect.frame-box")!;
-    return { x, y, w: Number(rect.getAttribute("width")), h: Number(rect.getAttribute("height")) };
-  });
-}
+const frameBox = async (page: Page, key: string): Promise<Box> => (await boxesOf(page, FRAME))[key]!;
 
 /** Screen box of a frame (its drawn rectangle). */
 async function screenBox(page: Page, key: string): Promise<Box> {
-  const b = (await frameLocator(page, key).locator("rect.frame-box").boundingBox())!;
+  const b = (await frameLocator(page, key).locator(OUTLINE).boundingBox())!;
   return { x: b.x, y: b.y, w: b.width, h: b.height };
 }
 
@@ -51,7 +45,7 @@ function findPoint(page: Page, area: Box, key: string, want: "band" | "backgroun
       const matches = (el: Element | null) => {
         if (!el) return false;
         if (want === "background") return el.classList.contains("background");
-        return el.classList.contains("frame-hit") && el.closest("g.frame")?.getAttribute("data-key") === key;
+        return el.tagName === "rect" && el.closest("g.shape.frame")?.getAttribute("data-id") === key;
       };
       for (let y = area.y; y <= area.y + area.h; y += step) {
         for (let x = area.x; x <= area.x + area.w; x += step) if (matches(document.elementFromPoint(x, y))) return [x, y] as [number, number];
@@ -77,7 +71,7 @@ async function interiorPoint(page: Page, key: string, corner: "top-left" | "bott
   const inner = { x: b.x + 12, y: b.y + 12, w: b.w - 24, h: b.h - 24 };
   const point = await page.evaluate(
     ({ inner, key, reverse }) => {
-      const isFrame = (el: Element | null) => !!el && el.classList.contains("frame-hit") && el.closest("g.frame")?.getAttribute("data-key") === key;
+      const isFrame = (el: Element | null) => !!el && el.tagName === "rect" && el.closest("g.shape.frame")?.getAttribute("data-id") === key;
       for (let i = 0; i <= inner.h; i += 3) {
         const y = reverse ? inner.y + inner.h - i : inner.y + i;
         for (let j = 0; j <= inner.w; j += 3) {
@@ -104,9 +98,6 @@ async function dragMouse(page: Page, [x0, y0]: Point, [x1, y1]: Point): Promise<
 const inside = (outer: Box, inner: Box, pad = 0, bottomPad = pad) =>
   inner.x - outer.x >= pad && inner.y - outer.y >= pad && outer.x + outer.w - (inner.x + inner.w) >= pad && outer.y + outer.h - (inner.y + inner.h) >= bottomPad;
 
-const onBorder = ([x, y]: Point, b: Box) =>
-  ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
-
 test.describe("frames (spec 0006)", () => {
   test("AC-6: v5 level 2 draws two frames", async ({ page, app, root }) => {
     await openV5Level2(page, app, root);
@@ -116,20 +107,20 @@ test.describe("frames (spec 0006)", () => {
       for (const m of members) expect(inside(fb, g.nodes[m]!, PADDING, PADDING + LABEL_BAND), m).toBe(true);
       // Name and type line inside the frame, in its bottom-left quarter.
       const sb = await screenBox(page, frame);
-      for (const cls of ["frame-name", "frame-type"]) {
-        const t = (await frameLocator(page, frame).locator(`text.${cls}`).boundingBox())!;
+      for (const line of [0, 1]) {
+        const t = (await frameLocator(page, frame).locator("text").nth(line).boundingBox())!;
         expect(t.x).toBeGreaterThan(sb.x);
         expect(t.x).toBeLessThan(sb.x + sb.w / 2);
         expect(t.y).toBeGreaterThan(sb.y + sb.h / 2);
         expect(t.y + t.height).toBeLessThan(sb.y + sb.h);
       }
-      await expect(frameLocator(page, frame).locator("text.frame-type")).toHaveText(type);
-      await expect(page.locator(`g.node[data-key="${frame}"]`)).toHaveCount(0);
+      await expect(frameLocator(page, frame).locator("text").nth(1)).toHaveText(type);
+      await expect(nodeLocator(page, frame)).toHaveCount(0);
     }
-    await expect(frameLocator(page, P).locator("text.frame-name")).toHaveText("productionization");
+    await expect(frameLocator(page, P).locator("text").first()).toHaveText("productionization");
     // The facts are frames, not edges; the class-level hasStep property edge stays (FR-2, idea 0006 Q18, Q19).
-    await expect(page.locator(`g.edge[data-key^="assertion ${P} ${NS}hasStep "]`)).toHaveCount(0);
-    await expect(page.locator(`g.edge[data-key^="type "][data-key$=" ${E}"]`)).toHaveCount(0);
+    await expect(page.locator(`g.edge[data-id^="assertion ${P} ${NS}hasStep "]`)).toHaveCount(0);
+    await expect(page.locator(`g.edge[data-id^="type "][data-id$=" ${E}"]`)).toHaveCount(0);
     // fromEnvironment / toEnvironment edges end on the environment nodes inside the frame.
     const envEdges = Object.entries(g.edges).filter(([k]) => /^assertion \S+ http:\S+#(from|to)Environment /.test(k));
     expect(envEdges.length).toBe(6);
@@ -153,12 +144,12 @@ test.describe("frames (spec 0006)", () => {
 
   test("AC-10: resize handle", async ({ page, app, root }) => {
     await openV5Level2(page, app, root);
-    await frameLocator(page, P).locator("rect.frame-label-hit").click();
-    const handles = page.locator(`g.resize-handles[data-key="${P}"] rect`);
+    await frameLocator(page, P).locator("text").first().click();
+    const handles = page.locator(".resize-handle");
     await expect(handles).toHaveCount(8);
     const original = await frameBox(page, P);
     const dragHandle = async (name: string, dx: number, dy: number) => {
-      const h = (await page.locator(`g.resize-handles[data-key="${P}"] rect[data-handle="${name}"]`).boundingBox())!;
+      const h = (await page.locator(`.resize-handle[data-handle="${name}"]`).boundingBox())!;
       const [x, y] = [h.x + h.width / 2, h.y + h.height / 2];
       await page.mouse.move(x, y);
       await page.mouse.down();
@@ -182,11 +173,25 @@ test.describe("frames (spec 0006)", () => {
     expect(shrunk.w).toBeLessThan(grown.w);
     for (const m of STEPS) expect(inside(shrunk, g.nodes[m]!, PADDING), m).toBe(true);
 
-    await page.locator("svg.diagram").focus();
+    await page.locator(CANVAS).focus();
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => frameBox(page, P)).toEqual(grown);
     await page.keyboard.press("ControlOrMeta+z");
     await expect.poll(() => frameBox(page, P)).toEqual(original);
+  });
+
+  test("spec 0025 AC-3: moving and resizing a frame, and moving several shapes, are one undo step each", async ({ page, app, root }) => {
+    await openV5Level2(page, app, root);
+    await expectOneUndo(page, async () => {
+      const [x, y] = await interiorPoint(page, E, "bottom-right");
+      await dragMouse(page, [x, y], [x + 60, y + 40]);
+    });
+    await frameLocator(page, P).locator("text").first().click();
+    await expectOneUndo(page, () => dragBy(page, page.locator('.resize-handle[data-handle="se"]'), 60, 40));
+    await nodeLocator(page, ENVS[0]!).click();
+    await nodeLocator(page, STEPS[0]!).click({ modifiers: ["Shift"] });
+    await expect(page.locator(SELECTED_SHAPE)).toHaveCount(2);
+    await expectOneUndo(page, () => dragBy(page, nodeLocator(page, ENVS[0]!), 50, 30));
   });
 
   test("AC-11: frame selection", async ({ page, app, root }) => {
@@ -194,7 +199,7 @@ test.describe("frames (spec 0006)", () => {
     // The border band selects the owner and highlights its source lines.
     const [bx, by] = await bandPoint(page, E);
     await page.mouse.click(bx, by);
-    await expect(frameLocator(page, E)).toHaveClass(/selected/);
+    await expect(frameLocator(page, E).locator(".selection-outline")).toHaveCount(1);
     await expect(page.locator(".line.hl").first()).toContainText(":Environment a owl:Class");
 
     // A click on the canvas clears the selection; one on the empty interior selects the owner (idea 0006 Q31).
@@ -202,28 +207,16 @@ test.describe("frames (spec 0006)", () => {
     const free = await findPoint(page, { x: sb0.x - 40, y: sb0.y - 40, w: 30, h: 30 }, E, "background");
     if (!free) throw new Error("no free canvas point above-left of the frame");
     await page.mouse.click(free[0], free[1]);
-    await expect(page.locator("g.frame.selected, g.node.selected")).toHaveCount(0);
+    await expect(page.locator(".selection-outline")).toHaveCount(0);
     const [ix, iy] = await interiorPoint(page, E, "top-left");
     await page.mouse.click(ix, iy);
-    await expect(frameLocator(page, E)).toHaveClass(/selected/);
-    await expect(page.locator("g.node.selected")).toHaveCount(0);
+    await expect(frameLocator(page, E).locator(".selection-outline")).toHaveCount(1);
+    await expect(page.locator(SELECTED_SHAPE)).toHaveCount(0);
 
     // A click on a member inside selects the member, not the frame.
-    await page.locator(`g.node[data-key="${ENVS[0]}"]`).click();
-    await expect(page.locator(`g.node[data-key="${ENVS[0]}"]`)).toHaveClass(/selected/);
-    await expect(frameLocator(page, E)).not.toHaveClass(/selected/);
-
-    // An Alt+drag started in the interior is an intersect rubberband: it selects the members it
-    // touches (and the frame it lies in) and moves nothing.
-    const before = await frameBox(page, E);
-    const [ex, ey] = await interiorPoint(page, E, "bottom-right");
-    await page.keyboard.down("Alt");
-    await dragMouse(page, [ix, iy], [ex, ey]);
-    await page.keyboard.up("Alt");
-    const selected = await page.locator("g.node.selected").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-key")));
-    expect(selected.length).toBeGreaterThan(0);
-    for (const k of selected) expect(ENVS).toContain(k);
-    expect(await frameBox(page, E)).toEqual(before);
+    await nodeLocator(page, ENVS[0]!).click();
+    await expect(nodeLocator(page, ENVS[0]!).locator(".selection-outline")).toHaveCount(1);
+    await expect(frameLocator(page, E).locator(".selection-outline")).toHaveCount(0);
 
     // A rubberband that fully encloses the frame selects it.
     const sb = await screenBox(page, E);
@@ -234,7 +227,7 @@ test.describe("frames (spec 0006)", () => {
     await page.mouse.move(sb.x + sb.w / 2, sb.y + sb.h / 2, { steps: 3 });
     await page.mouse.move(sb.x + sb.w + 10, sb.y + sb.h + 10, { steps: 3 });
     await page.mouse.up();
-    await expect(frameLocator(page, E)).toHaveClass(/selected/);
+    await expect(frameLocator(page, E).locator(".selection-outline")).toHaveCount(1);
 
     // A drag started in the interior moves the frame and its members by the same amount.
     const g0 = await geometry(page);

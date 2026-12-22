@@ -1,33 +1,20 @@
 // Spec 0021 FR-3, FR-8, FR-10 (ADR-1015): the geometry of a grid, and edits of a layout that has one.
 import { describe, expect, it } from "vitest";
 import { boxKinds, edgeKey, frameOf, visibleGraph, type Box, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
-import {
-  arrangeBars,
-  crossingCentre,
-  frameContext,
-  gridAreas,
-  gridSize,
-  growFrames,
-  layoutRules,
-  minFrameBox,
-  moveLabel,
-  moveNodes,
-  moveSegment,
-  resizeFrame,
-  type FrameContext,
-  type FrameHandle,
-} from "../../../src/layout/index.ts";
-import { ORTHOGONAL, withGuide } from "../../support/guide.ts";
+import { arrangeBars, crossingCentre, frameContext, gridAreas, gridSize, growFrames, layoutRules, minFrameBox, moveNodes, type FrameContext } from "../../../src/layout/index.ts";
+import { VARIANT_B, withGuide } from "../../support/guide.ts";
 import { gridOf } from "../../support/grids.ts";
+import { editorOf } from "../../support/editor.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { invalidRoutes, randomInt, rng } from "./helpers.ts";
+import { randomInt, rng } from "./helpers.ts";
+import { invalidRoutes, moveLabel } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 8;
 const node = (key: string, kind: DiagramNode["kind"] = "individual", label = key): DiagramNode => ({ key, kind, label, iri: key, level: 1 });
 const edge = (kind: "assertion" | "type", source: string, target: string): DiagramEdge => ({ key: edgeKey(kind, source, "p", target), kind, source, target, predicate: "p", label: "p", definedBy: source });
 
 /** A grid W with n columns and m rows, in a frame F, with an outside shape X linked to W, c1 and r1. */
-function scene(n: number, m: number, rules = layoutRules(ORTHOGONAL), names: { column?: string; columnClass?: string } = {}) {
+function scene(n: number, m: number, guide = VARIANT_B, names: { column?: string; columnClass?: string } = {}) {
   const columns = Array.from({ length: n }, (_, i) => `c${i + 1}`);
   const rows = Array.from({ length: m }, (_, i) => `r${i + 1}`);
   const outside = [edge("assertion", "X", "W"), edge("assertion", "c1", "X"), edge("assertion", "X", "r1"), edge("assertion", "c1", "c2")].filter((e) => [e.source, e.target].every((k) => ["X", "W", ...columns, ...rows].includes(k)));
@@ -36,8 +23,8 @@ function scene(n: number, m: number, rules = layoutRules(ORTHOGONAL), names: { c
     edges: [edge("assertion", "F", "W"), ...columns.flatMap((k) => [edge("assertion", "W", k), edge("type", k, "C")]), ...rows.flatMap((k) => [edge("assertion", "W", k), edge("type", k, "R")]), ...outside],
   };
   const visible = visibleGraph(graph, 1, { 1: { ...choicesOf(1, { F: ["W"] })[1]!, ...{ grids: gridOf(1, "W", "C", "R")[1]!.grids! } } });
-  const ctx = frameContext(visible, measure, rules);
-  return { ctx, columns, rows, visible };
+  const ctx = frameContext(visible, measure, layoutRules(guide));
+  return { ctx, columns, rows, visible, editor: editorOf(visible, guide, measure) };
 }
 
 const right = (b: Box) => b.x + b.w;
@@ -73,12 +60,12 @@ function checkGeometry(layout: Layout, ctx: FrameContext, columns: string[], row
 }
 
 describe("AC-3 geometry", () => {
-  const topLabel = layoutRules(withGuide({ shapes: { frame: { label: { position: "top-left" } } } }, ORTHOGONAL));
-  for (const [where, rules] of [["bottom-left", layoutRules(ORTHOGONAL)], ["top-left", topLabel]] as const) {
+  const topLabel = withGuide({ shapes: { frame: { label: { position: "top-left" } } } });
+  for (const [where, guide] of [["bottom-left", VARIANT_B], ["top-left", topLabel]] as const) {
     it(`1 to 9 columns and rows, smallest, preferred and odd sizes, label ${where}`, () => {
       for (let n = 1; n <= 9; n++) {
         for (let m = 1; m <= 9; m++) {
-          const { ctx, columns, rows } = scene(n, m, rules);
+          const { ctx, columns, rows } = scene(n, m, guide);
           const { min, preferred } = gridSize(ctx, "W");
           for (const size of [min, preferred, { w: preferred.w + 37, h: preferred.h + 53 }]) {
             const layout = start(ctx, { x: -13, y: 7, ...size });
@@ -89,10 +76,10 @@ describe("AC-3 geometry", () => {
     });
 
     it(`the label band stays free, label ${where}`, () => {
-      const { ctx } = scene(3, 2, rules);
+      const { ctx } = scene(3, 2, guide);
       const { preferred } = gridSize(ctx, "W");
       const layout = start(ctx, { x: 0, y: 0, ...preferred });
-      const band: Box = where === "top-left" ? { x: 0, y: 0, w: preferred.w, h: rules.frame.labelBand } : { x: 0, y: preferred.h - rules.frame.labelBand, w: preferred.w, h: rules.frame.labelBand };
+      const band: Box = where === "top-left" ? { x: 0, y: 0, w: preferred.w, h: guide.shapes.frame.label.band } : { x: 0, y: preferred.h - guide.shapes.frame.label.band, w: preferred.w, h: guide.shapes.frame.label.band };
       for (const key of ["c1", "r1", "r2"]) expect(overlaps(layout.nodes[key]!, band)).toBe(false);
     });
   }
@@ -114,7 +101,7 @@ describe("AC-3 geometry", () => {
 
   it("small differences of a font do not change the size", () => {
     const { visible } = scene(2, 2);
-    const sizes = [8, 8.2].map((per) => gridSize(frameContext(visible, (text) => text.length * per, layoutRules(ORTHOGONAL)), "W").min);
+    const sizes = [8, 8.2].map((per) => gridSize(frameContext(visible, (text) => text.length * per, layoutRules(VARIANT_B)), "W").min);
     expect(sizes[0]).toEqual(sizes[1]);
   });
 
@@ -130,7 +117,7 @@ function fullLayout(s: ReturnType<typeof scene>): Layout {
   const edges = Object.fromEntries(s.visible.edges.map((e) => [e.key, { points: [[0, 0], [1, 0]] as [number, number][] }]));
   const placed: Layout = { nodes, edges, frames: ["F"], grids: { W: [...s.columns, ...s.rows].sort() } };
   const grown = growFrames(placed, s.ctx);
-  return moveNodes(grown, ["W", "X", "C", "R"], 10, 10, { rules: s.ctx.rules, frames: s.ctx });
+  return moveNodes(grown, ["W", "X", "C", "R"], 10, 10, s.ctx);
 }
 
 const arranged = (layout: Layout, ctx: FrameContext) => JSON.stringify(arrangeBars(layout, ctx, "W").nodes) === JSON.stringify(layout.nodes);
@@ -138,7 +125,7 @@ const arranged = (layout: Layout, ctx: FrameContext) => JSON.stringify(arrangeBa
 describe("edits of a layout with a grid", () => {
   const s = scene(2, 3);
   const layout = fullLayout(s);
-  const move = { rules: s.ctx.rules, frames: s.ctx };
+  const move = s.ctx;
   const offset = (key: string, l: Layout) => [l.nodes[key]!.x - l.nodes["W"]!.x, l.nodes[key]!.y - l.nodes["W"]!.y];
 
   it("boxKinds tells shapes, frames, grids and bars apart", () => {
@@ -155,16 +142,16 @@ describe("edits of a layout with a grid", () => {
 
   it("AC-10 resize stops at the smallest size, from every handle, and spreads the bars evenly", () => {
     const { min } = gridSize(s.ctx, "W");
-    for (const handle of ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as FrameHandle[]) {
+    for (const handle of ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const) {
       const [x, y] = [handle.includes("w") ? 1 : handle.includes("e") ? -1 : 0, handle.includes("n") ? 1 : handle.includes("s") ? -1 : 0];
-      const small = resizeFrame(layout, s.ctx, { key: "W", handle, dx: x * 5000, dy: y * 5000 });
+      const small = s.editor.resize(layout, { id: "W", handle, dx: x * 5000, dy: y * 5000 });
       if (x) expect(small.nodes["W"]!.w).toBe(min.w);
       if (y) expect(small.nodes["W"]!.h).toBe(min.h);
       const before = layout.nodes["W"]!;
       if (x === 1) expect(right(small.nodes["W"]!)).toBe(right(before));
       if (y === 1) expect(bottom(small.nodes["W"]!)).toBe(bottom(before));
       checkGeometry(small, s.ctx, s.columns, s.rows);
-      checkGeometry(resizeFrame(layout, s.ctx, { key: "W", handle, dx: -x * 173, dy: -y * 91 }), s.ctx, s.columns, s.rows);
+      checkGeometry(s.editor.resize(layout, { id: "W", handle, dx: -x * 173, dy: -y * 91 }), s.ctx, s.columns, s.rows);
     }
   });
 
@@ -186,15 +173,15 @@ describe("edits of a layout with a grid", () => {
     const nodeKeys = Object.keys(layout.nodes);
     const edgeKeys = Object.keys(layout.edges);
     const pick = (keys: string[]) => keys[randomInt(next, 0, keys.length - 1)]!;
-    const handles: FrameHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+    const handles = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
     let l = layout;
     for (let i = 0; i < 400; i++) {
       const [dx, dy] = [randomInt(next, -80, 80), randomInt(next, -80, 80)];
       const edits: (() => Layout)[] = [
         () => moveNodes(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy, move),
-        () => resizeFrame(l, s.ctx, { key: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
+        () => s.editor.resize(l, { id: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
         () => moveLabel(l, pick(edgeKeys), dx, dy),
-        () => moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, s.ctx),
+        () => s.editor.move(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy),
       ];
       l = edits[randomInt(next, 0, 3)]!();
       expect(l.grids).toEqual(layout.grids);

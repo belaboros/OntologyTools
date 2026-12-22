@@ -5,11 +5,11 @@ import { levelLayout, readDocument, serializeLayout } from "../../../src/codec/i
 import { visibleGraph, type Box, type DiagramGraph, type Layout } from "../../../src/model/index.ts";
 import { autoLayoutSession, currentLayout, openSession, showLevel, undo, levelState } from "../../../src/session/index.ts";
 import { largeOntology } from "../../fixtures/generate-large.ts";
-import { invalidRoutes } from "../layout/helpers.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
+import { invalidRoutes } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 7;
-const options = { guide: ORTHOGONAL, measure };
+const options = { guide: VARIANT_B, measure };
 const { text } = largeOntology();
 
 function graphOf(ttl: string): DiagramGraph {

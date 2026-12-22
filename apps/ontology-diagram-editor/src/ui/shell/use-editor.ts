@@ -33,6 +33,7 @@ import {
   showLevel,
   undo,
   unsavedLevels,
+  visibleAt,
   type BannerKind,
   type Layout,
   type Level,
@@ -42,7 +43,7 @@ import {
   type SessionState,
   type Selection,
 } from "../../session/index.ts";
-import { centerOn, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
+import { centerOn, drawnDiagram, fitView, IDENTITY, zoomAt, type Size, type Viewport } from "../diagram/index.ts";
 import type { ApiClient } from "./api-client.ts";
 import { copyForDrawio } from "./copy.ts";
 import type { GridCommands } from "./GridSection.tsx";
@@ -59,6 +60,8 @@ const ALL_LEVELS: readonly Level[] = [1, 2, 3, 4];
 /** How long a notice stays (spec 0003 FR-15). */
 export const NOTICE_MS = 4000;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+/** The layout stays as it was, for example if edge-layouter refuses its input (spec 0025). */
+const changeFailed = (error: unknown) => `The change could not be made: ${errorText(error)}`;
 
 interface Ctx {
   current: { current: SessionState | undefined };
@@ -68,7 +71,7 @@ interface Ctx {
   update: (change: (s: SessionState) => SessionState) => void;
   setProblem: (problem: string | undefined) => void;
   setViewport: (viewport: Viewport) => void;
-  fit: (layout?: Layout) => void;
+  fit: () => void;
 }
 
 /** Opening, watching and saving a file. */
@@ -109,7 +112,7 @@ function fileCommands(ctx: Ctx) {
         setProblem(undefined);
         setSession(opened);
         setViewport(IDENTITY);
-        fit(currentLayout(opened));
+        fit();
         history.replaceState(null, "", `#file=${encodeURIComponent(path)}`);
         return true;
       } catch (error) {
@@ -163,6 +166,32 @@ function useNotice() {
   return { notice, show };
 }
 
+/** Changes of the session. If one fails, everything stays as it was and the banner says why. */
+function stateCommands(current: Ctx["current"], show: Ctx["setSession"], setProblem: Ctx["setProblem"]) {
+  const setSession = (next: SessionState | undefined) => {
+    current.current = next;
+    show(next);
+  };
+  const update = (change: (s: SessionState) => SessionState) => {
+    if (!current.current) return;
+    try {
+      setSession(change(current.current));
+    } catch (error) {
+      setProblem(changeFailed(error));
+    }
+  };
+  /** For a command that finishes later. */
+  const attempt = async (command: (before: SessionState) => Promise<void>) => {
+    if (!current.current) return;
+    try {
+      await command(current.current);
+    } catch (error) {
+      setProblem(changeFailed(error));
+    }
+  };
+  return { setSession, update, attempt };
+}
+
 export function useEditor(options: EditorOptions) {
   const [session, setSessionState] = useState<SessionState | undefined>(undefined);
   const [viewport, setViewport] = useState<Viewport>(IDENTITY);
@@ -173,16 +202,13 @@ export function useEditor(options: EditorOptions) {
   opts.current = options;
   const unwatch = useRef<(() => void) | undefined>(undefined);
 
-  const setSession = (next: SessionState | undefined) => {
-    current.current = next;
-    setSessionState(next);
-  };
-  const update = (change: (s: SessionState) => SessionState) => {
-    if (current.current) setSession(change(current.current));
-  };
-  const fit = (layout: Layout | undefined = current.current && currentLayout(current.current)) => {
+  const { setSession, update, attempt } = stateCommands(current, setSessionState, setProblem);
+  const fit = () => {
     const pane = opts.current.paneSize();
-    if (layout && pane.w > 0 && pane.h > 0) setViewport(fitView(layout, pane));
+    const s = current.current;
+    if (!s?.graph || pane.w <= 0 || pane.h <= 0) return;
+    const { guide, measure } = opts.current.load;
+    setViewport(fitView(drawnDiagram(visibleAt(s), currentLayout(s), guide, measure), pane));
   };
 
   const { openFile, save } = fileCommands({ current, opts, unwatch, setSession, update, setProblem, setViewport, fit });
@@ -213,7 +239,7 @@ export function useEditor(options: EditorOptions) {
     setViewport,
     openFile,
     save,
-    fit: () => fit(),
+    fit,
     zoom: (factor: number) => {
       const pane = opts.current.paneSize();
       setViewport((vp) => zoomAt(vp, factor, [pane.w / 2, pane.h / 2]));
@@ -227,18 +253,16 @@ export function useEditor(options: EditorOptions) {
     redo: () => update((s) => redo(s, opts.current.load)),
     // Async commands apply their result to the state at the time they finish, so edits made
     // meanwhile are kept (review T25).
-    autoLayout: async () => {
-      const before = current.current;
-      if (!before) return;
-      const result = await autoLayoutSession(before, opts.current.load);
-      if (current.current) setSession(rebaseAutoLayout(current.current, before, result));
-    },
-    showLevel: async (level: Level) => {
-      const before = current.current;
-      if (!before) return;
-      const shown = await showLevel(before, level, opts.current.load);
-      if (current.current) setSession(rebaseShowLevel(current.current, shown, opts.current.load));
-    },
+    autoLayout: () =>
+      attempt(async (before) => {
+        const result = await autoLayoutSession(before, opts.current.load);
+        if (current.current) setSession(rebaseAutoLayout(current.current, before, result));
+      }),
+    showLevel: (level: Level) =>
+      attempt(async (before) => {
+        const shown = await showLevel(before, level, opts.current.load);
+        if (current.current) setSession(rebaseShowLevel(current.current, shown, opts.current.load));
+      }),
     select: (selection: Selection | undefined) => update((s) => select(s, selection)),
     selectAndCenter: (key: string) => {
       const s = current.current;

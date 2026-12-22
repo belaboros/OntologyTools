@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { NS, dragBy, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
+import { OUTLINE, NS, dragBy, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
 
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const LEGACY = JSON.stringify({ format: "ontology-diagram-editor/layout", version: 1, nodes: { [`${NS}Dashboard`]: { x: 77777, y: 77777, w: 100, h: 32 } }, edges: {} });
@@ -14,10 +14,10 @@ test("save writes L1 and L4 only with visible keys; legacy x.owl.layout.json unc
   const before = sha(legacy);
   await openWithCli(page, app);
   expect((await geometry(page)).nodes[`${NS}Dashboard`]!.x).not.toBe(77777);
-  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), 50, 20);
+  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator(OUTLINE), 50, 20);
   await page.locator("select.level").selectOption("4");
   await expect(nodeLocator(page, `${NS}Status`)).toBeVisible();
-  await dragBy(page, nodeLocator(page, `${NS}Status`).locator("rect.node-box"), -40, 30);
+  await dragBy(page, nodeLocator(page, `${NS}Status`).locator(OUTLINE), -40, 30);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const file = (n: number) => join(root, `acme-v2.owl.ttl.L${n}.json`);
@@ -31,11 +31,11 @@ test("save writes L1 and L4 only with visible keys; legacy x.owl.layout.json unc
 
 test("restart restores L1 and L4 exactly; added level-1 class → '1 new, 0 removed'", async ({ page, app, root }) => {
   const first = await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator("rect.node-box"), -70, 45);
+  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator(OUTLINE), -70, 45);
   const level1 = await geometry(page);
   await page.locator("select.level").selectOption("4");
   await expect(nodeLocator(page, `${NS}Status`)).toBeVisible();
-  await dragBy(page, nodeLocator(page, `${NS}DRAFT`).locator("rect.node-box"), 60, -30);
+  await dragBy(page, nodeLocator(page, `${NS}DRAFT`).locator(OUTLINE), 60, -30);
   const level4 = await geometry(page);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
@@ -70,9 +70,9 @@ test("read-only L2.json: error names level 2, L1 saved, L2 stays unsaved", async
   const saved = readFileSync(l2, "utf8");
   chmodSync(l2, 0o444);
   try {
-    await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), 50, 20);
+    await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator(OUTLINE), 50, 20);
     await page.locator("select.level").selectOption("1");
-    await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), -30, 40);
+    await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator(OUTLINE), -30, 40);
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.locator(".banner-save-failed")).toContainText("level 2 (basic)");
     await expect(page.locator(".banner-save-failed")).toContainText("read-only");

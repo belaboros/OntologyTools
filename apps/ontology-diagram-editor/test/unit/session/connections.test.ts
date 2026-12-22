@@ -2,7 +2,6 @@
 // and redo, auto-layout, and the other levels.
 import { describe, expect, it } from "vitest";
 import { serializeLayout } from "../../../src/codec/index.ts";
-import { frameContext, layoutRules, moveEnd } from "../../../src/layout/index.ts";
 import {
   applyEdit,
   autoLayoutSession,
@@ -26,7 +25,8 @@ import {
   type PlacedEnd,
   type SessionState,
 } from "../../../src/session/index.ts";
-import { ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { editorOf } from "../../support/editor.ts";
+import { VARIANT_B } from "../../support/guide.ts";
 import { A, B, C, LONE, ttl, X } from "./frame-helpers.ts";
 import { measure } from "./helpers.ts";
 
@@ -36,14 +36,13 @@ const CA = `subclass ${C} ${SUB} ${A}`;
 const label = { dx: 7, dy: -9 };
 const at = (x: number, y: number) => ({ x, y, w: 120, h: 50 });
 const nodes = { [A]: at(400, 0), [B]: at(0, 300), [C]: at(400, 300), [X]: at(800, 300), [LONE]: at(800, 0) };
-const SHAPES: [string, LoadOptions][] = [["straight", { guide: VARIANT_B, measure }], ["orthogonal", { guide: ORTHOGONAL, measure }]];
+const options: LoadOptions = { guide: VARIANT_B, measure };
 
 const open = (layout: Layout, options: LoadOptions) => openSession({ path: "x.owl.ttl", text: ttl, files: { 1: serializeLayout(layout) } }, options);
 const route = (s: SessionState, key = BA): EdgeRoute => currentLayout(s).edges[key]!;
 
 function place(s: SessionState, which: "source" | "target", to: PlacedEnd, { guide }: LoadOptions, key = BA): SessionState {
-  const ctx = frameContext(visibleAt(s), measure, layoutRules(guide));
-  return applyEdit(s, (l) => moveEnd(l, key, which, to, ctx));
+  return applyEdit(s, (l) => editorOf(visibleAt(s), guide, measure).end(l, key, which, to));
 }
 
 /** Level 1 from fixed boxes, saved, with the arrow from B to A selected. */
@@ -56,7 +55,7 @@ function placeBoth(s: SessionState, options: LoadOptions): SessionState {
   return place(place(s, "source", { side: "left", at: 0.25 }, options), "target", { side: "top", at: 0.75 }, options);
 }
 
-describe.each(SHAPES)("placed ends in the session, %s lines", (_, options) => {
+describe("placed ends in the session", () => {
   it("AC-9: a reset gives the route of an untouched arrow, keeps the label offset and disables the button", async () => {
     let s = await start(options);
     const untouched = route(s).points;
@@ -130,8 +129,6 @@ describe.each(SHAPES)("placed ends in the session, %s lines", (_, options) => {
 });
 
 describe("connectionPanel and bends", () => {
-  const options: LoadOptions = { guide: VARIANT_B, measure };
-
   it("AC-9: a straight arrow keeps its bend point", async () => {
     const s = await start(options, { [BA]: { points: [[60, 300], [200, 150], [400, 25]], label } });
     expect(route(s).points[1]).toEqual([200, 150]);

@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { frameContext, moveNodes, resizeFrame } from "../../../src/layout/index.ts";
+import { frameContext, moveNodes } from "../../../src/layout/index.ts";
 import { applyEdit, autoLayoutSession, currentLayout, openSession, partToCopy, redo, select, showLevel, undo, visibleAt, type CopyPart } from "../../../src/session/index.ts";
 import { v5Level2File } from "../../support/frames.ts";
 import { NS, measure } from "./helpers.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { editorOf } from "../../support/editor.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
 
 const v5 = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../fixtures/acme-v5.owl.ttl"), "utf8");
-const options = { guide: ORTHOGONAL, measure };
+const options = { guide: VARIANT_B, measure };
 const P = `${NS}Productionization`;
 
 async function atLevel2() {
@@ -29,7 +30,7 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
     const { s, ctx } = await atLevel2();
     const before = currentLayout(s);
     expect(before.frames).toContain(P);
-    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, { frames: ctx }));
+    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 24, ctx));
     expect(currentLayout(moved).nodes[`${NS}LAB_to_DEV`]!.x).toBe(before.nodes[`${NS}LAB_to_DEV`]!.x + 40);
     const undone = undo(moved, options);
     expect(currentLayout(undone)).toBe(before);
@@ -37,9 +38,9 @@ describe("frame edits in the session (FR-9, FR-10)", () => {
   });
 
   it("undo restores the size before a resize", async () => {
-    const { s, ctx } = await atLevel2();
+    const { s } = await atLevel2();
     const before = currentLayout(s);
-    const resized = applyEdit(s, (l) => resizeFrame(l, ctx, { key: P, handle: "se", dx: 50, dy: 30 }));
+    const resized = applyEdit(s, (l) => editorOf(visibleAt(s), VARIANT_B, measure).resize(l, { id: P, handle: "se", dx: 50, dy: 30 }));
     expect(currentLayout(resized).nodes[P]!.w).toBe(before.nodes[P]!.w + 50);
     expect(currentLayout(undo(resized, options))).toBe(before);
   });

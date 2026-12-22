@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { NS, dragBy, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
+import { SHAPE, OUTLINE, NS, dragBy, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
 
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const mod = process.platform === "darwin" ? "Meta" : "Control";
@@ -12,7 +12,7 @@ test("Save writes `<name>.owl.ttl.L1.json`; `.ttl` sha256 unchanged", async ({ p
   const ttl = join(root, "acme-v2.owl.ttl");
   const before = sha(ttl);
   await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator("rect.node-box"), 50, 20);
+  await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator(OUTLINE), 50, 20);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const layoutFile = join(root, "acme-v2.owl.ttl.L1.json");
@@ -27,14 +27,14 @@ test("Save writes `<name>.owl.ttl.L1.json`; `.ttl` sha256 unchanged", async ({ p
 
 test("restart server, reopen: every node box, route and label equals the saved file", async ({ page, app, root }) => {
   const first = await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator("rect.node-box"), -70, 45);
+  await dragBy(page, nodeLocator(page, `${NS}MLModel`).locator(OUTLINE), -70, 45);
   await page.keyboard.press(`${mod}+s`);
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const saved = await geometry(page);
   await first.stop();
   const second = await app(["acme-v2.owl.ttl"]);
   await page.goto(second.url);
-  await expect(page.locator("g.node").first()).toBeVisible();
+  await expect(page.locator(SHAPE).first()).toBeVisible();
   const reopened = await geometry(page);
   expect(reopened.nodes).toEqual(saved.nodes);
   expect(reopened.edges).toEqual(saved.edges);
@@ -46,7 +46,7 @@ test("restart server, reopen: every node box, route and label equals the saved f
 
 test("marker visible; opening another file asks; marker gone after Save", async ({ page, app }) => {
   await openWithCli(page, app);
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 40, 40);
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator(OUTLINE), 40, 40);
   await expect(page.locator(".unsaved")).toBeVisible();
   let asked = 0;
   page.on("dialog", (dialog) => {

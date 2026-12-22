@@ -1,11 +1,12 @@
 // Spec 0019 FR-1, FR-2, FR-6: bringing a layout in line with changed frames. A crowded hand-made
-// layout, with both line shapes; every route stays valid.
+// layout; every route stays valid.
 import { describe, expect, it } from "vitest";
-import { isValidRoute, visibleGraph, type Box, type DiagramEdge, type DiagramNode, type FrameChoices, type Layout } from "../../../src/model/index.ts";
+import { visibleGraph, type Box, type DiagramEdge, type DiagramNode, type FrameChoices, type Layout } from "../../../src/model/index.ts";
 import { nodeSize, placeNew, reframe, type FrameChange } from "../../../src/autolayout/index.ts";
-import { endPoint, fitEdge, isSettled, layoutRules, outlinesOf } from "../../../src/layout/index.ts";
+import { fitEdges, isSettled, layoutRules, outlinesOf } from "../../../src/layout/index.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
+import { isValidRoute } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 7;
 const KEYS = ["A", "B", "C", "D", "E", "P", "far"];
@@ -16,7 +17,8 @@ const graph = { nodes, edges };
 const none: FrameChange = { entered: [], released: [] };
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-describe.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("reframe, %s lines", (_name, guide) => {
+describe("reframe", () => {
+  const guide = VARIANT_B;
   const rules = layoutRules(guide);
   const options = { guide, measure };
   const size = nodeSize(nodes[0]!, guide, measure);
@@ -35,7 +37,7 @@ describe.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("r
   function expectValid(layout: Layout, choices: FrameChoices) {
     const v = visible(choices);
     expect(Object.keys(layout.edges).sort()).toEqual(v.edges.map((e) => e.key).sort());
-    for (const e of v.edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, rules.lineShape), e.key).toBe(true);
+    for (const e of v.edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!), e.key).toBe(true);
     for (const f of v.frames.frames) for (const m of f.members) expect(insideWithPadding(layout.nodes[f.key]!, layout.nodes[m]!), `${m} in ${f.key}`).toBe(true);
     expect(layout.frames ?? []).toEqual(v.frames.frames.map((f) => f.key).sort());
   }
@@ -125,7 +127,7 @@ describe.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("r
     const end = { side: "top", at: 0.25 } as const;
     const contextOf = (choices: FrameChoices) => ({ rules, outlineOf: outlinesOf(visible(choices), rules) });
     const before: Layout = { ...plain, edges: { ...plain.edges, [key]: { ...plain.edges[key]!, placed: { source: end } } } };
-    const start: Layout = { ...before, edges: { ...before.edges, [key]: fitEdge(before, key, contextOf({})) } };
+    const start: Layout = fitEdges(before, [key], contextOf({}));
     const inFrame = choicesOf(1, { A: ["B"] });
     const framed = reframe(start, visible(inFrame), { entered: ["B"], released: [] }, options);
     expect(framed.nodes.A).not.toEqual(start.nodes.A);
@@ -135,7 +137,7 @@ describe.each([["straight", VARIANT_B], ["orthogonal", ORTHOGONAL]] as const)("r
     for (const [layout, choices] of [[framed, inFrame], [back, {}]] as const) {
       const ctx = contextOf(choices);
       expect(layout.edges[key]!.placed).toEqual({ source: end });
-      expect(layout.edges[key]!.points[0]).toEqual(endPoint(end, layout.nodes.A!, ctx.outlineOf("A")));
+      expect(layout.edges[key]!.points[0]).toEqual([Math.round(layout.nodes.A!.x + layout.nodes.A!.w / 4), layout.nodes.A!.y]);
       expect(isSettled(layout, key, ctx)).toBe(true);
     }
   });

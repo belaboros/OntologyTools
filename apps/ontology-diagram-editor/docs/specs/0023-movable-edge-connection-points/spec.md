@@ -5,6 +5,7 @@
 - **Idea:** [0023-movable-edge-connection-points](../../../../../docs/ideas/0023-movable-edge-connection-points.md)
 - **Last updated:** 2026-12-08
 - **Builds on:** [spec 0002](../0002-diagram-editor-visibility-levels-and-layout/spec.md) and [spec 0007](../0007-diagram-design-guides/spec.md). It replaces "Dragging an end does nothing" in spec 0002 (exception X-2, and that gesture in AC-25): an end can now be moved, but only on its own shape. It limits the centre-line rule of spec 0007 FR-6 to arrows without placed ends.
+- **Partly replaced by:** [spec 0025](../0025-npm-diagram-components/spec.md). Orthogonal arrows no longer exist (FR-7), and bend points stay only for arrows inside a frame when a shape moves (FR-8, FR-9).
 
 ## Problem
 The editor decides where an arrow touches its source and target shapes. Straight arrows always aim at the centres of the two shapes. Where several arrows meet at one shape, they crowd together, cross each other or run through other shapes. The author can only move whole shapes to fix that, which often makes another part of the diagram worse.

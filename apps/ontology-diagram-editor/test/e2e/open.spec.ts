@@ -38,6 +38,6 @@ test("acme v2 diagram shows subclass edges", async ({ page, app }) => {
   await openWithCli(page, app);
   for (const sub of ["TDS", "Dashboard", "MLModel", "AnalyticalApplication", "AIModel", "AIApplication"]) {
     const key = `subclass ${NS}${sub} http://www.w3.org/2000/01/rdf-schema#subClassOf ${NS}PlatformResource`;
-    await expect(page.locator(`g.edge[data-key="${key}"] path.route`)).toHaveCount(1);
+    await expect(page.locator(`g.edge[data-id="${key}"] path.route`)).toHaveCount(1);
   }
 });

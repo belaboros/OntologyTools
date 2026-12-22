@@ -20,11 +20,11 @@ import {
   undo,
   unsavedLevels,
 } from "../../../src/session/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
 import { NS, acme, measure } from "./helpers.ts";
-import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { moveNode, plainContext } from "../../support/edits.ts";
 
-const options = { guide: ORTHOGONAL, measure };
+const options = { guide: VARIANT_B, measure };
 const open = (files = {}) => openSession({ path: "acme-v2.owl.ttl", text: acme, files }, options);
 
 describe("levels in the session (FR-2, FR-9 - FR-11)", () => {
@@ -58,10 +58,10 @@ describe("levels in the session (FR-2, FR-9 - FR-11)", () => {
     const files = { 1: layoutText(await open(), 1), 2: layoutText(await showLevel(await open(), 2, options), 2) };
     let s = await open(files);
     const start1 = currentLayout(s);
-    s = applyEdit(s, (l) => moveNode(l, `${NS}PlatformService`, 40, 30, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}PlatformService`, 40, 30, plainContext(RULES)));
     s = await showLevel(s, 2, options);
     const start2 = currentLayout(s);
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, -50, 20, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, -50, 20, plainContext(RULES)));
     const moved2 = currentLayout(s);
     expect(moved2).not.toEqual(start2);
     s = await showLevel(s, 1, options);
@@ -134,7 +134,7 @@ describe("async commands keep edits made meanwhile (review T25)", () => {
     const key = `${NS}PlatformService`;
     // Auto-layout starts, an edit arrives before it finishes: the edit stays one undo step behind the auto-layout.
     const pending = autoLayoutSession(start, options);
-    const edited = applyEdit(start, (l) => moveNode(l, key, 40, 0, routesOf(RULES)));
+    const edited = applyEdit(start, (l) => moveNode(l, key, 40, 0, plainContext(RULES)));
     const laidOut = rebaseAutoLayout(edited, start, await pending);
     expect(levelState(laidOut)!.history.past.at(-1)!.layout).toEqual(currentLayout(edited));
     expect(currentLayout(undo(laidOut, options)).nodes[key]).toEqual(currentLayout(edited).nodes[key]);

@@ -1,6 +1,6 @@
 // Public, browser-safe entry point of design-guide (plan 0007, ADR-1010): the guide's types and small
 // pure helpers. Imports only types from schema.ts, so neither `zod` nor `yaml` reaches the browser.
-import type { Box, EdgeKind, LineShape, NodeKind } from "../model/index.ts";
+import type { Box, EdgeKind, NodeKind } from "../model/index.ts";
 import type { DesignGuide } from "./schema.ts";
 
 export type { DesignGuide } from "./schema.ts";
@@ -38,7 +38,6 @@ export type Arrowhead = DesignGuide["lines"]["kinds"]["subclass"]["arrowhead"];
 export type LabelFontSpec = DesignGuide["lines"]["label"];
 export type SpacingSpec = DesignGuide["spacing"];
 export type CanvasSpec = DesignGuide["canvas"];
-export type { LineShape };
 
 /** What an edge looks like: its source shape's line colour (FR-3) and its kind's arrowhead and dash (FR-5). */
 export interface EdgeLook {

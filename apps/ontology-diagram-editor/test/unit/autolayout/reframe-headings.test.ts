@@ -2,12 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { autoLayout, reframe, type FrameChange } from "../../../src/autolayout/index.ts";
 import { arrangeBars, frameContext, gridSize, layoutRules } from "../../../src/layout/index.ts";
-import { isOnBorder, isValidRoute, settleFrames, visibleGraph, type Box, type FrameChoices, type Layout } from "../../../src/model/index.ts";
+import { isOnBorder, settleFrames, visibleGraph, type Box, type FrameChoices, type Layout } from "../../../src/model/index.ts";
 import type { DesignGuide } from "../../../src/guide/index.ts";
 import { choicesOf } from "../../support/frames.ts";
 import { C, c1, c2, G, gridOf, gridTtl, individual, R, r1, r2, r3, rule, VIA, W, withGrid, withShapes } from "../../support/grids.ts";
-import { measureText, ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { measureText, VARIANT_B } from "../../support/guide.ts";
 import { readText } from "../reader/helpers.ts";
+import { isValidRoute } from "../../support/edits.ts";
 
 const [X, P] = [`${G}X`, `${G}P`];
 const graph = readText(
@@ -32,7 +33,7 @@ const routeOf = (layout: Layout, source: string, target: string) => layout.edges
 function check(layout: Layout, choices: FrameChoices, guide: DesignGuide = VARIANT_B) {
   const { edges } = visibleOf(choices);
   expect(Object.keys(layout.edges).sort()).toEqual(edges.map((e) => e.key).sort());
-  for (const e of edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, guide.lines.lineShape), e.key).toBe(true);
+  for (const e of edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!), e.key).toBe(true);
   expect(arrangeBars(layout, contextOf(choices, guide), W)).toBe(layout);
 }
 
@@ -41,17 +42,15 @@ function expectFree(layout: Layout, keys: readonly string[]) {
 }
 
 describe("from grey text to headings", () => {
-  for (const guide of [VARIANT_B, ORTHOGONAL]) {
-    it(`AC-7 routes end at the heading and at the border (${guide.lines.lineShape})`, async () => {
-      const after = convert(await start(grey, guide), grey, shapes, guide);
-      check(after, shapes, guide);
-      expect(isOnBorder(routeOf(after, R, X)![0]!, after.nodes[R]!)).toBe(true);
-      expect(isOnBorder(routeOf(after, R, C)!.at(-1)!, after.nodes[C]!)).toBe(true);
-      expect(isOnBorder(routeOf(after, R, c1)!.at(-1)!, after.nodes[c1]!)).toBe(true);
-      expect(isOnBorder(routeOf(after, W, X)![0]!, after.nodes[W]!)).toBe(true);
-      expect(routeOf(after, C, W)).toBeUndefined();
-    });
-  }
+  it("AC-7 routes end at the heading and at the border", async () => {
+    const after = convert(await start(grey), grey, shapes);
+    check(after, shapes);
+    expect(isOnBorder(routeOf(after, R, X)![0]!, after.nodes[R]!)).toBe(true);
+    expect(isOnBorder(routeOf(after, R, C)!.at(-1)!, after.nodes[C]!)).toBe(true);
+    expect(isOnBorder(routeOf(after, R, c1)!.at(-1)!, after.nodes[c1]!)).toBe(true);
+    expect(isOnBorder(routeOf(after, W, X)![0]!, after.nodes[W]!)).toBe(true);
+    expect(routeOf(after, C, W)).toBeUndefined();
+  });
 
   it("the grid keeps its corner and grows only to its smallest size; no other shape moves", async () => {
     const before = await start(grey);

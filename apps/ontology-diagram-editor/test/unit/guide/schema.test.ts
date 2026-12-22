@@ -46,15 +46,14 @@ describe("guideSchema", () => {
     expect(issuePaths(g)).toEqual(["shapes.individual.text", "shapes.external.text"]);
   });
 
-  it("checks enums: outline kind, arrowhead, line shape, label position", () => {
+  it("checks enums: outline kind, arrowhead, label position", () => {
     const g = minimalGuide() as {
-      lines: { lineShape: string; kinds: { property: { arrowhead: string } } };
+      lines: { kinds: { property: { arrowhead: string } } };
       shapes: { frame: { label: { position: string } } };
     };
-    g.lines.lineShape = "curved";
     g.lines.kinds.property.arrowhead = "diamond";
     g.shapes.frame.label.position = "middle";
-    expect(issuePaths(g).sort()).toEqual(["lines.kinds.property.arrowhead", "lines.lineShape", "shapes.frame.label.position"]);
+    expect(issuePaths(g).sort()).toEqual(["lines.kinds.property.arrowhead", "shapes.frame.label.position"]);
   });
 
   it("accepts `none` or a list of positive numbers as a dash, nothing else", () => {

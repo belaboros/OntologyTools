@@ -1,23 +1,12 @@
-// Frame-aware layout edits (spec 0006 FR-9, FR-10; ADR-1008). A frame's box is its owner's entry in
+// Frame-aware layout edits (spec 0006 FR-9; ADR-1008). A frame's box is its owner's entry in
 // `Layout.nodes`. Every function is a pure Layout -> Layout edit: growFrames keeps members inside their
-// frames (never shrinking a frame), resizeFrame clamps to the minimum box, and routes at a changed box
-// are fitted again with fitEdge. The bars of a crossing grid (spec 0021, ADR-1015) are arranged in its box
-// by `arrangeBars` whenever that box or the bars may have changed.
-import { ancestorsOf, descendantsOf, frameOf, type Box, type FrameTree, type Layout, type Point } from "../model/index.ts";
-import { fitEdge, type RouteContext } from "./fit-edge.ts";
+// frames (never shrinking a frame), and routes at a changed box are fitted again. The bars of a crossing grid
+// (spec 0021, ADR-1015) are arranged in its box by `arrangeBars` whenever that box or the bars may have changed.
+// The user's own drags are edits of the diagram-editor package (ADR-1020).
+import { ancestorsOf, descendantsOf, frameOf, type Box, type FrameTree, type Layout } from "../model/index.ts";
 import type { FrameContext } from "./frame-context.ts";
-import { endsOf } from "./geometry.ts";
-import { arrangeBars, gridSize } from "./grids.ts";
-
-export type FrameHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
-
-/** A drag of one resize handle of the frame `key` by (dx, dy). */
-export interface FrameResize {
-  key: string;
-  handle: FrameHandle;
-  dx: number;
-  dy: number;
-}
+import { arrangeBars, gridSize, type Size } from "./grids.ts";
+import { endsOf, fitEdges, type RouteContext } from "./routing.ts";
 
 const right = (b: Box) => b.x + b.w;
 const bottom = (b: Box) => b.y + b.h;
@@ -31,7 +20,14 @@ function union(boxes: readonly Box[]): Box | undefined {
 
 const isGrid = (ctx: FrameContext, key: string) => frameOf(ctx.tree, key)?.grid !== undefined;
 
-const minWidth = (ctx: FrameContext, key: string) => ctx.labelWidth(key) + ctx.rules.frame.labelMargin;
+/** The width that the label of a frame or grid needs. */
+export const minFrameWidth = (ctx: FrameContext, key: string): number => ctx.labelWidth(key) + ctx.rules.frame.labelMargin;
+
+/** The smallest size of a frame without members. */
+export function emptyFrameSize(ctx: FrameContext, key: string): Size {
+  const { w, h } = ctx.rules.frame.empty;
+  return { w: Math.max(w, minFrameWidth(ctx, key)), h };
+}
 
 /**
  * Minimum size of a frame regardless of where its members are: the label width, the empty size without
@@ -40,9 +36,8 @@ const minWidth = (ctx: FrameContext, key: string) => ctx.labelWidth(key) + ctx.r
 function minSize(layout: Layout, ctx: FrameContext, key: string): { w: number; h: number; empty: boolean } {
   if (isGrid(ctx, key)) return { ...gridSize(ctx, key).min, empty: true };
   const members = (frameOf(ctx.tree, key)?.members ?? []).filter((m) => layout.nodes[m]);
-  if (members.length) return { w: minWidth(ctx, key), h: 0, empty: false };
-  const empty = ctx.rules.frame.empty;
-  return { w: Math.max(empty.w, minWidth(ctx, key)), h: empty.h, empty: true };
+  if (members.length) return { w: minFrameWidth(ctx, key), h: 0, empty: false };
+  return { ...emptyFrameSize(ctx, key), empty: true };
 }
 
 /**
@@ -66,27 +61,13 @@ export function minFrameBox(layout: Layout, ctx: FrameContext, key: string): Box
 
 const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
-const samePoints = (a: readonly Point[], b: readonly Point[]) => a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
-
-/** The fitted route of an edge at a changed box, or undefined when it stays as it is. */
-function refitted(layout: Layout, edgeKey: string, keys: ReadonlySet<string>, ctx: RouteContext): Layout["edges"][string] | undefined {
-  const ends = endsOf(edgeKey);
-  if (!ends || !(keys.has(ends.source) || keys.has(ends.target))) return undefined;
-  const route = fitEdge(layout, edgeKey, ctx);
-  return samePoints(route.points, layout.edges[edgeKey]!.points) ? undefined : route;
-}
-
-/** Fits the routes of the edges at the given boxes again (fitEdge: bend points and placed ends are kept). */
+/** Fits the routes of the edges at the given boxes again (fitEdges: bend points and placed ends are kept). */
 export function refitRoutes(layout: Layout, keys: ReadonlySet<string>, ctx: RouteContext): Layout {
-  if (!keys.size) return layout;
-  let edges: Layout["edges"] | undefined;
-  for (const edgeKey of Object.keys(layout.edges)) {
-    const route = refitted(layout, edgeKey, keys, ctx);
-    if (!route) continue;
-    edges ??= { ...layout.edges };
-    edges[edgeKey] = route;
-  }
-  return edges ? { ...layout, edges } : layout;
+  const isAt = (edge: string) => {
+    const ends = endsOf(edge);
+    return ends !== undefined && (keys.has(ends.source) || keys.has(ends.target));
+  };
+  return keys.size ? fitEdges(layout, Object.keys(layout.edges).filter(isAt), ctx) : layout;
 }
 
 /** `keys` and every frame containing one of them. */
@@ -141,46 +122,4 @@ export function withDescendants(ctx: FrameContext, keys: readonly string[]): str
     for (const d of descendantsOf(ctx.tree, moved)) out.add(d);
   }
   return [...out];
-}
-
-interface Edges {
-  l: number;
-  t: number;
-  r: number;
-  b: number;
-}
-
-function dragged(box: Box, handle: FrameHandle, dx: number, dy: number): Edges {
-  const e: Edges = { l: box.x, t: box.y, r: right(box), b: bottom(box) };
-  if (handle.includes("w")) e.l += dx;
-  if (handle.includes("e")) e.r += dx;
-  if (handle.includes("n")) e.t += dy;
-  if (handle.includes("s")) e.b += dy;
-  return e;
-}
-
-/** Keeps the dragged sides outside the members' box and the frame at least its minimum size. */
-function clamped(e: Edges, handle: FrameHandle, min: Box, size: { w: number; h: number; empty: boolean }): Edges {
-  const out = size.empty ? { ...e } : { l: Math.min(e.l, min.x), t: Math.min(e.t, min.y), r: Math.max(e.r, right(min)), b: Math.max(e.b, bottom(min)) };
-  if (out.r - out.l < size.w) {
-    if (handle.includes("w")) out.l = out.r - size.w;
-    else out.r = out.l + size.w;
-  }
-  if (out.b - out.t < size.h) {
-    if (handle.includes("n")) out.t = out.b - size.h;
-    else out.b = out.t + size.h;
-  }
-  return out;
-}
-
-/** Resizes a frame or grid by dragging one of its 8 handles (FR-10), clamped to its minimum box. */
-export function resizeFrame(layout: Layout, ctx: FrameContext, { key, handle, dx, dy }: FrameResize): Layout {
-  const box = layout.nodes[key];
-  if (!box || !frameOf(ctx.tree, key)) return layout;
-  const size = minSize(layout, ctx, key);
-  const e = clamped(dragged(box, handle, Math.round(dx), Math.round(dy)), handle, minFrameBox(layout, ctx, key), size);
-  const next: Box = { x: e.l, y: e.t, w: e.r - e.l, h: e.b - e.t };
-  if (sameBox(next, box)) return layout;
-  const resized = arrangeBars({ ...layout, nodes: { ...layout.nodes, [key]: next } }, ctx, key);
-  return growFrames(refitRoutes(resized, changedBoxes(layout, resized), ctx), ctx, ancestorsOf(ctx.tree, key));
 }

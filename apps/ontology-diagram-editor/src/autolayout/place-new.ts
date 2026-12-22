@@ -1,22 +1,19 @@
 // placeNew (FR-18): keeps every known element where it is and places new nodes in the first free
 // spot on a spiral around the centroid of their already placed neighbours (or right of the diagram
 // when they have none). Kept routes stay as saved while their boxes do (spec 0016 FR-7); the others go
-// through fitEdge, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10) and its placed ends (spec 0023).
-// New edges get a routeBetween route in a lane that is still free. Elements not in the graph are dropped.
+// through fitEdges, so a box that changed size keeps the bend points of its routes (spec 0007 FR-10) and its placed ends (spec 0023).
+// New edges get a route beside the kept ones. Elements not in the graph are dropped.
 // With frames (spec 0006 FR-8) a member that is new or lies outside goes inside its kept frame, new frames are fitted around
 // their members, and frames grow to keep their members inside (place-frames.ts). The bars and headings of a
 // grid are never placed: they are arranged in their grid (spec 0021, spec 0022).
 import { nodeSize, type DesignGuide, type TextMeasurer } from "../guide/index.ts";
-import { EMPTY_FRAME_TREE, treeKinds, type Box, type BoxKind, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
-import { fitEdge, frameContext, growGrids, isCleanRoute, isSettled, laneOf, layoutRules, outlinesOf, routeBetween, type FrameContext, type LayoutRules, type RouteContext } from "../layout/index.ts";
+import { EMPTY_FRAME_TREE, treeKinds, type Box, type BoxKind, type DiagramEdge, type DiagramNode, type FrameTree, type Layout } from "../model/index.ts";
+import { fitEdges, frameContext, growGrids, isSettled, layoutRules, outlinesOf, routeEdges, type FrameContext, type LayoutRules, type RouteContext } from "../layout/index.ts";
 import { DEFAULT_LABEL_OFFSET } from "./elk.ts";
 import type { Near } from "./former-bars.ts";
 import { applyMemberships, type Release } from "./memberships.ts";
 import { frameLists, grownBoxes, placeNewFrames, spotInFrame } from "./place-frames.ts";
 import { bounds, MARGIN, spiralSpot } from "./spots.ts";
-
-/** Lanes a new edge tries before it accepts a line that another edge uses. */
-const MAX_LANES = 40;
 
 function neighbourCentroid(key: string, edges: DiagramEdge[], nodes: Layout["nodes"]): [number, number] | undefined {
   const centres: [number, number][] = [];
@@ -103,54 +100,21 @@ interface Saved {
 /** True if the box at an end is as saved. A layout file has no boxes of bars; then the route alone decides. */
 const isAsSaved = ({ nodes, kinds }: Saved, key: string, box: Box) => sameBox(nodes[key], box) || (!nodes[key] && kinds.get(key) === "bar");
 
-/** True if a route needs no fitting. With a placed end a line may cross its own shape, so it need not be clean (spec 0023). */
-function stillFits(layout: Layout, edge: DiagramEdge, { points, placed }: EdgeRoute, ctx: RouteContext): boolean {
-  return placed ? isSettled(layout, edge.key, ctx) : isCleanRoute(points, layout.nodes[edge.source]!, layout.nodes[edge.target]!, ctx.rules.lineShape);
-}
-
 /**
- * The kept route of an edge in `layout`: as saved when both its boxes are as saved and it still fits (spec 0016
- * FR-7), so a new parallel edge does not shift it. Otherwise it is fitted to its boxes; its bend points stay.
+ * True if a kept edge stays as saved: both its boxes are as saved, and its route still fits (spec 0016 FR-7), so
+ * a new parallel edge does not shift it.
  */
-function keptRoute(layout: Layout, edge: DiagramEdge, saved: Saved, ctx: RouteContext): EdgeRoute {
-  const kept = layout.edges[edge.key]!;
-  const unchanged = [edge.source, edge.target].every((key) => isAsSaved(saved, key, layout.nodes[key]!));
-  return unchanged && stillFits(layout, edge, kept, ctx) ? kept : fitEdge(layout, edge.key, ctx);
-}
-
-/** True if two routes run along the same line, in either direction; ends may differ by rounding (1 px). */
-function sameLine(a: readonly Point[], b: readonly Point[]): boolean {
-  if (a.length !== b.length) return false;
-  const near = (p: Point, q: Point) => Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1;
-  return a.every((p, i) => near(p, b[i]!)) || a.every((p, i) => near(p, b[b.length - 1 - i]!));
-}
-
-/** The route of a new edge: its usual lane, or the first one after it whose line no other edge uses. */
-function newRoute(layout: Layout, edge: DiagramEdge, { rules }: RouteContext): Point[] {
-  const source = layout.nodes[edge.source]!;
-  const target = layout.nodes[edge.target]!;
-  const first = laneOf(layout, edge.key);
-  const used = Object.values(layout.edges).map((route) => route.points);
-  for (let lane = first; lane < first + MAX_LANES; lane++) {
-    const points = routeBetween(source, target, lane, rules);
-    if (!used.some((other) => sameLine(points, other))) return points;
-  }
-  return routeBetween(source, target, first, rules); // boxes too small for another line
-}
+const staysAsSaved = (layout: Layout, edge: DiagramEdge, saved: Saved, ctx: RouteContext): boolean =>
+  [edge.source, edge.target].every((key) => isAsSaved(saved, key, layout.nodes[key]!)) && isSettled(layout, edge.key, ctx);
 
 /** Every edge of the graph with a route: the kept ones first, so a new edge avoids the lines they settle on. */
 function routed(graph: Graph, unrouted: Layout, kept: Layout["edges"], saved: Saved, ctx: RouteContext): Layout {
   const layout: Layout = { ...unrouted, edges: {} };
-  for (const e of graph.edges) layout.edges[e.key] = kept[e.key] ?? { points: [] };
-  for (const e of graph.edges) {
-    if (kept[e.key]) layout.edges[e.key] = keptRoute(layout, e, saved, ctx);
-  }
-  for (const e of graph.edges) {
-    if (kept[e.key]) continue;
-    const points = newRoute(layout, e, ctx);
-    layout.edges[e.key] = e.label ? { points, label: { ...DEFAULT_LABEL_OFFSET } } : { points };
-  }
-  return layout;
+  for (const { key, label } of graph.edges) layout.edges[key] = kept[key] ?? { points: [], ...(label ? { label: { ...DEFAULT_LABEL_OFFSET } } : {}) };
+  const toFit = graph.edges.filter((e) => kept[e.key] && !staysAsSaved(layout, e, saved, ctx));
+  const added = graph.edges.filter((e) => !kept[e.key]);
+  const keysOf = (edges: readonly DiagramEdge[]) => edges.map((e) => e.key);
+  return routeEdges(fitEdges(layout, keysOf(toFit), ctx), keysOf(added), ctx);
 }
 
 export function placeNew(graph: Graph, saved: Layout, options: PlaceOptions): Layout {
