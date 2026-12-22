@@ -43,6 +43,25 @@ async function trackpadScroll(page: Page, at: { x: number; y: number }, dx: numb
   );
 }
 
+test("spec 0029: choosing a level fits its diagram; an edit keeps the view", async ({ page, app }) => {
+  await openWithCli(page, app);
+  const zoomIn = () => page.getByRole("button", { name: "Zoom in" }).click();
+  for (const level of ["4", "2", "1"]) {
+    for (let i = 0; i < 6; i++) await zoomIn();
+    const zoomed = await transformOf(page);
+    await page.locator("select.level").selectOption(level);
+    await expect.poll(() => transformOf(page)).not.toBe(zoomed);
+    const shown = await transformOf(page);
+    await page.getByRole("button", { name: "Fit", exact: true }).click();
+    expect(await transformOf(page), `level ${level}`).toBe(shown);
+  }
+  await zoomIn();
+  const view = await transformOf(page);
+  await page.getByRole("button", { name: "Choose the algorithm" }).click();
+  await page.getByRole("menuitemradio", { name: "Center-to-center improved" }).click();
+  expect(await transformOf(page)).toBe(view);
+});
+
 test("zoom buttons change the scale", async ({ page, app }) => {
   await openWithCli(page, app);
   const start = await scaleOf(page);

@@ -1,7 +1,7 @@
 // The diagram pane (spec 0025, ADR-1020): shows a graph with its layout in the DiagramEditor component and turns
 // each edit of the component into an edit of the layout. The component draws, selects, drags, zooms and pans;
 // this file adds the app's selection, the colours of the design guide and the keys the component doesn't have.
-import { DiagramEditor, type Diagram, type Viewport } from "@diagram-layout/diagram-editor";
+import { DiagramEditor, layOutAll, type Diagram, type Routing, type Viewport } from "@diagram-layout/diagram-editor";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { DesignGuide, TextMeasurer } from "../../guide/index.ts";
 import { frameContext, layoutRules, ROUTING_ALGORITHM } from "../../layout/index.ts";
@@ -27,6 +27,8 @@ export interface DiagramViewProps {
   /** Measures text in a font, for frame label widths; the canvas measurer by default. */
   measure?: TextMeasurer | undefined;
   selection?: DiagramSelection;
+  /** The algorithm for the arrows that a drag routes again (spec 0028); center-to-center by default. */
+  algorithm?: string | undefined;
   viewport?: Viewport | undefined;
   onSelect: (selection: DiagramSelection) => void;
   /** Commits one layout edit (one undo step). */
@@ -47,6 +49,21 @@ const sourceOf = (graph: ShownGraph, guide: DesignGuide, measure: TextMeasurer =
 
 /** The diagram as it is drawn, for the size of its content and the SVG file. */
 export const drawnDiagram = (graph: ShownGraph, layout: Layout, guide: DesignGuide, measure?: TextMeasurer): Diagram => toDiagram(sourceOf(graph, guide, measure), layout);
+
+const routingOf = ({ frames }: DiagramSource, algorithm: string = ROUTING_ALGORITHM): Routing => ({ algorithm, parallelGap: frames.rules.laneStep });
+
+/** What the diagram is drawn with. */
+export interface DiagramLook {
+  guide: DesignGuide;
+  measure?: TextMeasurer | undefined;
+}
+
+/** Layout Edges (spec 0028): new routes for all arrows outside frames, as the command of the same name in the package. */
+export function layOutEdges(graph: ShownGraph, layout: Layout, { guide, measure }: DiagramLook, algorithm: string): Layout {
+  const source = sourceOf(graph, guide, measure);
+  const before = toDiagram(source, layout);
+  return withEdit(layout, before, layOutAll(before, routingOf(source, algorithm)));
+}
 
 /** The guide's canvas colours as the CSS properties that the component reads. */
 const coloursOf = ({ canvas }: DesignGuide) => ({
@@ -111,7 +128,7 @@ export function DiagramView(props: DiagramViewProps) {
     >
       <DiagramEditor
         diagram={diagram}
-        routing={{ algorithm: ROUTING_ALGORITHM, parallelGap: source.frames.rules.laneStep }}
+        routing={routingOf(source, props.algorithm)}
         selection={toEditor(selection)}
         viewport={props.viewport ?? IDENTITY}
         onSelect={(next) => onSelect(fromEditor(next))}

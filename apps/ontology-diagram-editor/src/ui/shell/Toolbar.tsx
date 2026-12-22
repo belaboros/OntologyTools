@@ -1,7 +1,9 @@
 // Toolbar (plan "UI behaviour"): Open…, the visibility level selector (spec 0002 FR-2), Auto-layout,
-// Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
+// Layout Edges (spec 0028), Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
 // current level and the other levels (FR-17; spec 0002 FR-10).
 import { LEVELS, type Level } from "../../session/index.ts";
+import { routingAlgorithms } from "../diagram/index.ts";
+import { LayoutEdgesButton } from "./LayoutEdgesButton.tsx";
 
 export interface ToolbarProps {
   fileName?: string | undefined;
@@ -9,11 +11,14 @@ export interface ToolbarProps {
   /** Levels with unsaved changes. */
   unsavedLevels: readonly Level[];
   hasDiagram: boolean;
+  /** The chosen algorithm of Layout Edges. */
+  algorithm: string;
   canUndo: boolean;
   canRedo: boolean;
   onOpen: () => void;
   onLevel: (level: Level) => void;
   onAutoLayout: () => void;
+  onLayoutEdges: (algorithm: string) => void;
   onUndo: () => void;
   onRedo: () => void;
   onSave: () => void;
@@ -61,6 +66,7 @@ export function Toolbar(p: ToolbarProps) {
       <button type="button" onClick={p.onAutoLayout} disabled={noDiagram}>
         Auto-layout
       </button>
+      <LayoutEdgesButton algorithms={routingAlgorithms()} algorithm={p.algorithm} disabled={noDiagram} onLayout={p.onLayoutEdges} />
       <button type="button" onClick={p.onUndo} disabled={!p.canUndo} title="Undo (Cmd/Ctrl-Z)">
         Undo
       </button>

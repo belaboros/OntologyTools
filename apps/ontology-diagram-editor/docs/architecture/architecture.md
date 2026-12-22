@@ -185,6 +185,8 @@ sequenceDiagram
 
 Layout edits get the guide's `LayoutRules` (lane step, outlines, frame and grid values). `routing.ts` in layout-editing gets every route from `edge-layouter`: a straight line between the centres, cut at the drawn outlines. A route that is still settled stays as it is, and the app's own changes keep bend points where they still fit. Routes are rounded to whole units, as in the layout files ([ADR-1020](adr/1020-canvas-and-edge-routes-from-the-npm-packages.md)).
 
+Layout Edges (spec 0028) is `layOutEdges` in diagram-view: the package's `layOutAll` with the algorithm chosen in the toolbar, which also routes the arrows of a dragged shape. Every other route of the app is center-to-center.
+
 An end that the user placed is stored with its side and its fraction along that side (`EdgeRoute.placed`), and stays there when shapes move ([ADR-1019](adr/1019-placed-ends-fixed-to-the-outline.md)).
 
 ### Frames and grids

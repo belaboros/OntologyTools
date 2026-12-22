@@ -111,6 +111,7 @@ function DiagramPane({ editor, session, look }: { editor: Editor; session: Sessi
       guide={look.guide}
       measure={look.measure}
       selection={selection}
+      algorithm={editor.algorithm}
       viewport={editor.viewport}
       onSelect={(s: DiagramSelection) => editor.select(s)}
       onEdit={editor.edit}
@@ -177,11 +178,13 @@ function toolbarProps(editor: Editor, onOpen: () => void, onExport: () => void):
     level: session?.level ?? 1,
     unsavedLevels: session ? unsavedLevels(session) : [],
     hasDiagram: Boolean(session?.graph),
+    algorithm: editor.algorithm,
     canUndo: session ? canUndo(session) : false,
     canRedo: session ? canRedo(session) : false,
     onOpen,
     onLevel: (level) => void editor.showLevel(level),
     onAutoLayout: () => void editor.autoLayout(),
+    onLayoutEdges: editor.layOutEdges,
     onUndo: editor.undo,
     onRedo: editor.redo,
     onSave: () => void editor.save(),
@@ -233,10 +236,11 @@ function EditorApp({ client, measure, elk, confirm = (m) => window.confirm(m), i
     else void editor.openFile(path).then((opened) => opened || setBrowsing(true));
   }, [client]);
   const session = editor.session;
-  // Fit once the panes of a newly opened file exist (the pane has no size before that).
+  // Fit once a newly opened file or another level (spec 0029) is on the page: only then are the panes there, and as
+  // high as the banners leave them.
   useLayoutEffect(() => {
     if (session?.graph) editor.fit();
-  }, [session?.path, Boolean(session?.graph)]);
+  }, [session?.path, session?.level, Boolean(session?.graph)]);
   const pick = async (path: string) => {
     if (await editor.openFile(path)) setBrowsing(false);
   };
