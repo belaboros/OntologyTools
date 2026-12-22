@@ -1,74 +1,63 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, render } from "@testing-library/preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DiagramView, downloadSvg, exportSvg } from "../../../src/ui/diagram/index.ts";
+import { downloadSvg, drawnDiagram, toSvg } from "../../../src/ui/diagram/index.ts";
 import { load } from "../../../src/codec/index.ts";
-import { endPoint, frameContext, moveEnd } from "../../../src/layout/index.ts";
-import { EMPTY_FRAME_TREE } from "../../../src/model/index.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
+import { idsOf, pathThrough, routeOf } from "../../support/canvas.ts";
+import { editorOf } from "../../support/editor.ts";
+import { EMPTY_FRAME_TREE, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
 
-afterEach(cleanup);
+const measure = (t: string) => t.length * 7;
 
 async function acme() {
   const text = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8");
-  const doc = await load(text, undefined, { guide: ORTHOGONAL, measure: (t) => t.length * 7 });
+  const doc = await load(text, undefined, { guide: VARIANT_B, measure });
   if ("parseError" in doc) throw new Error("parse");
   return doc;
 }
 
+const exported = (graph: Pick<VisibleGraph, "nodes" | "edges">, layout: Layout) => new DOMParser().parseFromString(toSvg(drawnDiagram(graph, layout, VARIANT_B, measure)), "image/svg+xml");
+
+afterEach(() => vi.restoreAllMocks());
+
 describe("Export SVG (FR-24)", () => {
-  it("export contains every node label and edge label, no overlays", async () => {
+  it("has every shape, arrow and text, and nothing of the editor", async () => {
     const { graph, layout } = await acme();
-    const selected = graph.edges[0]!.key;
-    const { container } = render(
-      <DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} selection={{ kind: "edge", key: selected }} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />,
-    );
-    const svgText = exportSvg(container.querySelector("svg")!, layout);
-    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const doc = exported(graph, layout);
     expect(doc.querySelector("parsererror")).toBeNull();
     const texts = [...doc.querySelectorAll("text")].map((t) => t.textContent);
     for (const node of graph.nodes) expect(texts, node.key).toContain(node.label);
     for (const edge of graph.edges) if (edge.label) expect(texts, edge.key).toContain(edge.label);
-    expect(doc.querySelector(".overlay, .segment-handle, .hit")).toBeNull();
-    expect(doc.querySelector(".selected")).toBeNull();
-    // The look travels as presentation attributes (spec 0007), the inline style only with rules without visual values.
-    expect(doc.querySelector("style")!.textContent).toContain(".node text");
-    expect(doc.querySelector("g.node rect.node-box")!.getAttribute("fill")).toMatch(/^#/);
-    expect(doc.querySelector(".selection-outline")).toBeNull();
+    expect(idsOf(doc.querySelectorAll("g.shape")).sort()).toEqual(graph.nodes.map((n) => n.key).sort());
+    expect(idsOf(doc.querySelectorAll("g.edge")).sort()).toEqual(graph.edges.map((e) => e.key).sort());
+    expect(doc.querySelector(".selection-outline, .end-handle, .resize-handle, .edge-band, .background, style")).toBeNull();
+    expect(doc.querySelector("g.shape rect")!.getAttribute("fill")).toMatch(/^#/);
   });
 
-  it("spec 0023 AC-16: placed ends, no handles", async () => {
+  it("spec 0023 AC-16: placed ends", async () => {
     const { graph, layout } = await acme();
-    const { key, source } = graph.edges[0]!;
-    const ctx = frameContext({ ...graph, frames: EMPTY_FRAME_TREE }, (t) => t.length * 7, RULES);
-    const placed = { side: "left", at: 0.25 } as const;
-    const moved = moveEnd(layout, key, "source", placed, ctx);
-    const { points } = moved.edges[key]!;
-    expect(points[0]).toEqual(endPoint(placed, moved.nodes[source]!, ctx.outlineOf(source)));
-    const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={moved} selection={{ kind: "edge", key }} onSelect={() => undefined} onEdit={() => undefined} />);
-    expect(container.querySelectorAll(".end-handle")).toHaveLength(2);
-    const doc = new DOMParser().parseFromString(exportSvg(container.querySelector("svg")!, moved), "image/svg+xml");
-    const route = [...doc.querySelectorAll("g.edge")].find((g) => g.getAttribute("data-key") === key)!.querySelector("path.route")!;
-    expect(route.getAttribute("d")).toBe(`M${points.map(([x, y]) => `${x} ${y}`).join(" L")}`);
-    expect(doc.querySelector(".end-handle, .segment-handle")).toBeNull();
+    const { key } = graph.edges[0]!;
+    const moved = editorOf({ ...graph, frames: EMPTY_FRAME_TREE }, VARIANT_B, measure).end(layout, key, "source", { side: "left", at: 0.25 });
+    const { points, placed } = moved.edges[key]!;
+    expect(placed).toEqual({ source: { side: "left", at: 0.25 } });
+    expect(points).not.toEqual(layout.edges[key]!.points);
+    expect(routeOf(exported(graph, moved), key).getAttribute("d")).toBe(pathThrough(points));
   });
 
-  it("sets the viewBox to the content bounds plus a margin and drops the screen transform", async () => {
+  it("the viewBox holds everything, whatever part the screen shows", async () => {
     const { graph, layout } = await acme();
-    const { container } = render(<DiagramView guide={ORTHOGONAL} graph={graph} layout={layout} viewport={{ tx: 300, ty: -50, scale: 0.5 }} onSelect={() => undefined} onEdit={() => undefined} />);
-    const doc = new DOMParser().parseFromString(exportSvg(container.querySelector("svg")!, layout), "image/svg+xml");
-    const root = doc.documentElement;
-    const [x, y, w, h] = root.getAttribute("viewBox")!.split(" ").map(Number);
-    const xs = Object.values(layout.nodes).map((b) => b.x);
-    expect(x).toBeLessThan(Math.min(...xs));
-    expect(w).toBeGreaterThan(0);
-    expect(h).toBeGreaterThan(0);
-    expect(y).toBeDefined();
+    const root = exported(graph, layout).documentElement;
+    const [x, y, w, h] = root.getAttribute("viewBox")!.split(" ").map(Number) as [number, number, number, number];
+    for (const box of Object.values(layout.nodes)) {
+      expect(box.x).toBeGreaterThan(x);
+      expect(box.y).toBeGreaterThan(y);
+      expect(box.x + box.w).toBeLessThan(x + w);
+      expect(box.y + box.h).toBeLessThan(y + h);
+    }
     expect(root.getAttribute("width")).toBe(String(w));
     expect(root.getAttribute("xmlns")).toBe("http://www.w3.org/2000/svg");
-    expect(root.querySelector("g.viewport")!.getAttribute("transform")).toBeNull();
   });
 
   it("downloads through a Blob link with the given name", () => {
@@ -89,6 +78,5 @@ describe("Export SVG (FR-24)", () => {
     expect(click).toHaveBeenCalled();
     expect(created[0]!.download).toBe("acme-v2.owl.svg");
     expect(created[0]!.href).toBe("blob:local/1");
-    vi.restoreAllMocks();
   });
 });

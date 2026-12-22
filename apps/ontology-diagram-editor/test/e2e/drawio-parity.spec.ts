@@ -2,14 +2,14 @@
 // (docs/specs/0002-…/drawio-reference.md, data in drawio-scenarios.ts) and the excepted gestures.
 import type { Page } from "@playwright/test";
 import { EXCEPTED, FILE, Harness, SCENARIOS, writeLayout, type Scenario } from "./drawio-scenarios.ts";
-import { expect, test, type RunningApp } from "./support.ts";
+import { SHAPE, expect, test, type RunningApp } from "./support.ts";
 
 async function open(page: Page, root: string, app: (args?: string[]) => Promise<RunningApp>): Promise<Harness> {
   writeLayout(root);
   await page.setViewportSize({ width: 1600, height: 1000 });
   const running = await app([FILE]);
   await page.goto(running.url);
-  await expect(page.locator("svg.diagram g.node")).toHaveCount(5);
+  await expect(page.locator(SHAPE)).toHaveCount(5);
   await page.getByRole("button", { name: "Hide the source pane" }).click();
   await page.getByRole("button", { name: "Fit" }).click();
   const h = new Harness(page);

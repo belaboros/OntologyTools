@@ -10,7 +10,7 @@ import { edgeKey, visibleGraph, type DiagramNode, type Layout } from "../../../s
 import { autoLayout } from "../../../src/autolayout/index.ts";
 import { toDrawio } from "../../../src/drawio/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
-import { measureText, ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { measureText, VARIANT_B } from "../../support/guide.ts";
 import { readModel, styleMap, valueLines } from "./helpers.ts";
 
 async function exported(guide: DesignGuide) {
@@ -40,7 +40,7 @@ describe("draw.io export in the guide's look (AC-10)", () => {
     expect([...kinds].sort()).toEqual(["class", "class-frame", "individual", "individual-frame"]);
   });
 
-  it("edges have the guide's end arrow, size and dash; with straight they are not orthogonal", async () => {
+  it("edges have the guide's end arrow, size and dash, and are straight", async () => {
     const { model } = await exported(VARIANT_B);
     expect(model.connectors.length).toBeGreaterThan(0);
     const arrow = { triangle: ["block", "1"], "hollow-triangle": ["block", "0"], open: ["open", "0"], none: ["none", undefined] } as const;
@@ -51,11 +51,6 @@ describe("draw.io export in the guide's look (AC-10)", () => {
       expect(c.style.dashPattern, c.data.kind).toBe(spec.dash === "none" ? undefined : spec.dash);
       expect(c.style.edgeStyle).toBe("none");
     }
-  });
-
-  it("with orthogonal lines the edges are orthogonal", async () => {
-    const { model } = await exported(ORTHOGONAL);
-    for (const c of model.connectors) expect(c.style.edgeStyle).toBe("orthogonalEdgeStyle");
   });
 
   it("two-line values hold both lines; a label with markup is escaped", () => {

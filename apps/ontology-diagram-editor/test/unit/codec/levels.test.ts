@@ -5,14 +5,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levelLayout, readDocument, reloadLevel, serializeLayout } from "../../../src/codec/index.ts";
 import { autoLayout } from "../../../src/autolayout/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
 import { visibleGraph, type Box, type DiagramGraph, type Layout, type Level } from "../../../src/model/index.ts";
-import { invalidRoutes } from "../layout/helpers.ts";
 import { choicesOf, V5_FRAMES } from "../../support/frames.ts";
-import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { invalidRoutes, moveNode, plainContext } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 7;
-const options = { guide: ORTHOGONAL, measure };
+const options = { guide: VARIANT_B, measure };
 const acme = readFileSync(new URL("../../fixtures/acme-v2.owl.ttl", import.meta.url), "utf8");
 const NS = "http://analytical.platform.acme.org#";
 
@@ -33,7 +32,7 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y <
 /** An auto-layout of a level, with one node moved so it differs from a fresh auto-layout. */
 async function savedLevel(level: Level, shift = 300): Promise<Layout> {
   const layout = await autoLayout(visibleGraph(graph, level), options);
-  return moveNode(layout, `${NS}PlatformService`, shift, 0, routesOf(RULES));
+  return moveNode(layout, `${NS}PlatformService`, shift, 0, plainContext(RULES));
 }
 
 describe("readDocument", () => {
@@ -151,7 +150,7 @@ describe("files of versions 1 and 2 (spec 0019 FR-11, AC-11)", () => {
     expect(origin).toBe("file");
     expect(layout.frames).toBeUndefined();
     for (const [key, box] of Object.entries(framed.nodes)) if (!F.includes(key)) expect(layout.nodes[key], key).toEqual(box);
-    for (const key of F) expect(layout.nodes[key]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
+    for (const key of F) expect(layout.nodes[key]!.h).toBe(VARIANT_B.shapes.class.size.height);
   });
 
   it("a v2 file keeps its frame boxes where a less detailed v3 file makes the frames", async () => {
@@ -182,7 +181,7 @@ describe("frames from the files (spec 0019)", () => {
     expect(l1.derivedFrom).toBe(2);
     expect(l1.layout.frames).toBeUndefined();
     expect(Object.keys(l1.layout.edges)).toHaveLength(1);
-    expect(l1.layout.nodes[`${X}A`]!.h).toBe(ORTHOGONAL.shapes.class.size.height);
+    expect(l1.layout.nodes[`${X}A`]!.h).toBe(VARIANT_B.shapes.class.size.height);
   });
 
   it("AC-12 stale member counted on open", async () => {

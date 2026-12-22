@@ -2,7 +2,7 @@
 // required and unknown keys are errors. The TypeScript types are inferred from this schema, so the
 // schema is the one source of both. Node only: the browser imports the types, never this module's code.
 import { z } from "zod";
-import { EDGE_KINDS, LINE_SHAPES, type EdgeKind } from "../model/index.ts";
+import { EDGE_KINDS, type EdgeKind } from "../model/index.ts";
 
 const COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -111,7 +111,6 @@ export const guideSchema = z.strictObject({
     grid,
   }),
   lines: z.strictObject({
-    lineShape: z.enum(LINE_SHAPES as [LineShapeLiteral, ...LineShapeLiteral[]]),
     width: positive,
     label: z.strictObject({
       family: nonEmpty,
@@ -137,7 +136,5 @@ export const guideSchema = z.strictObject({
     alignmentGuide: colour,
   }),
 });
-
-type LineShapeLiteral = (typeof LINE_SHAPES)[number];
 
 export type DesignGuide = z.infer<typeof guideSchema>;

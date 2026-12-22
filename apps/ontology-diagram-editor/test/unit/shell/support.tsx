@@ -9,7 +9,8 @@ import type { DesignGuide } from "../../../src/guide/index.ts";
 import { levelLayout, readDocument, serializeLayout } from "../../../src/codec/index.ts";
 import type { Level } from "../../../src/model/index.ts";
 import { App, type ApiClient } from "../../../src/ui/shell/index.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
+import { CANVAS, drag, shapeOf } from "../../support/canvas.ts";
 
 export const NS = "http://analytical.platform.acme.org#";
 export const acme = readFileSync(join(import.meta.dirname, "../../fixtures/acme-v2.owl.ttl"), "utf8");
@@ -26,7 +27,7 @@ export class FakeServer implements ApiClient {
   initialFile: string | undefined = "acme-v2.owl.ttl";
   saves: [string, string, LayoutLevel][] = [];
   /** The design guide the fake server hands out with the session (spec 0007 FR-1). */
-  guide: DesignGuide = ORTHOGONAL;
+  guide: DesignGuide = VARIANT_B;
   session = async () => ({ root: "data", guide: this.guide, ...(this.initialFile ? { initialFile: this.initialFile } : {}) });
   list = async (dir: string) => ({ dir, entries: dir === "" ? [{ name: "sub", kind: "dir" as const }, ...[...this.files.keys()].map((name) => ({ name, kind: "ttl" as const }))] : [] });
   readFile = async (path: string) => {
@@ -50,20 +51,17 @@ export class FakeServer implements ApiClient {
 export async function seedLevel(server: FakeServer, level: Level = 1, path = "acme-v2.owl.ttl") {
   const doc = readDocument(server.files.get(path)!);
   if ("parseError" in doc) throw new Error("fixture does not parse");
-  server.layouts.set(`${path}.L${level}.json`, serializeLayout((await levelLayout(doc.graph, level, {}, { guide: ORTHOGONAL, measure })).layout));
+  server.layouts.set(`${path}.L${level}.json`, serializeLayout((await levelLayout(doc.graph, level, {}, { guide: VARIANT_B, measure })).layout));
 }
 
 export async function startApp(server: FakeServer, confirm: (message: string) => boolean) {
   const utils = render(<App client={server} measure={measure} confirm={confirm} />);
-  await waitFor(() => expect(utils.container.querySelector("svg.diagram")).not.toBeNull(), { timeout: 5000 });
+  await waitFor(() => expect(utils.container.querySelector(CANVAS)).not.toBeNull(), { timeout: 5000 });
   return utils;
 }
 
 export function dragNode(container: Element, key: string) {
-  const node = container.querySelector(`g.node[data-key="${key}"]`)!;
-  fireEvent.pointerDown(node, { button: 0, clientX: 10, clientY: 10 });
-  fireEvent.pointerMove(window, { clientX: 60, clientY: 40 });
-  fireEvent.pointerUp(window, { clientX: 60, clientY: 40 });
+  drag(shapeOf(container, key)!, 50, 30);
 }
 
 export const button = (container: Element, name: string) =>

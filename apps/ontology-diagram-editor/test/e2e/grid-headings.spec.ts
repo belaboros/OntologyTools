@@ -3,14 +3,14 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { C, c1, c2, G, gridTtl, individual, R, r1, r2, r3, VIA, W } from "../support/grids.ts";
-import { box, dragBy, expect, nodeLocator, openWithCli, test, type RunningApp } from "./support.ts";
+import { FRAME, box, boxesOf, dragBy, expect, nodeLocator, openWithCli, test, type Rect, type RunningApp } from "./support.ts";
 
 const FILE = "mine.owl.ttl";
 const X = `${G}X`;
 const OTHERS = `${individual("X")}${individual("Y")}`;
 type App = (args?: string[]) => Promise<RunningApp>;
 
-const frame = (page: Page, key = W) => page.locator(`g.frame[data-key="${key}"]`);
+const frame = (page: Page, key = W) => page.locator(`${FRAME}[data-id="${key}"]`);
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const radio = (page: Page, name: string) => page.getByRole("radio", { name });
 const details = (page: Page) => page.locator(".details .iri").first();
@@ -27,29 +27,8 @@ async function makeGrid(page: Page, owner = W): Promise<void> {
   await expect(frame(page, owner)).toBeVisible();
 }
 
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-/** World boxes of every shape, grid and bar; a turned shape with the box it covers. */
-function boxes(page: Page): Promise<Record<string, Rect>> {
-  return page.evaluate(() => {
-    const viewport = document.querySelector<SVGGElement>("g.viewport")!.getScreenCTM()!.inverse();
-    const all: Record<string, Rect> = {};
-    for (const g of document.querySelectorAll<SVGGElement>("g.frame, g.node, g.bar")) {
-      const rect = g.querySelector<SVGRectElement>("rect.frame-box, rect.node-box, rect.bar-box")!;
-      const m = viewport.multiply(rect.getScreenCTM()!);
-      const [x, y, w, h] = [rect.x, rect.y, rect.width, rect.height].map((v) => v.baseVal.value) as [number, number, number, number];
-      const [a, b] = [new DOMPoint(x, y).matrixTransform(m), new DOMPoint(x + w, y + h).matrixTransform(m)];
-      const round = (n: number) => Math.round(n * 10) / 10;
-      all[g.getAttribute("data-key")!] = { x: round(Math.min(a.x, b.x)), y: round(Math.min(a.y, b.y)), w: round(Math.abs(a.x - b.x)), h: round(Math.abs(a.y - b.y)) };
-    }
-    return all;
-  });
-}
+/** World boxes of every shape, grid and bar. */
+const boxes = (page: Page) => boxesOf(page, "g.shape");
 
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const relative = (all: Record<string, Rect>, keys: string[]) => keys.map((k) => ({ ...all[k]!, x: Math.round(all[k]!.x - all[W]!.x), y: Math.round(all[k]!.y - all[W]!.y) }));
@@ -72,7 +51,7 @@ test("AC-3 switch with the keyboard", async ({ page, app, root }) => {
   await open(page, app, root);
   await makeGrid(page);
   await expect(radio(page, "Class shapes")).toBeChecked();
-  await expect(page.locator("text.grid-axis")).toHaveCount(0);
+  await expect(page.locator(".grid-details text")).toHaveCount(0);
   const on = await boxes(page);
   expectSpanning(on);
 
@@ -80,14 +59,14 @@ test("AC-3 switch with the keyboard", async ({ page, app, root }) => {
   await page.keyboard.press("ArrowDown");
   await expect(radio(page, "Grey text")).toBeChecked();
   await expect(radio(page, "Grey text")).toBeFocused();
-  await expect(page.locator("text.grid-axis")).toHaveText(["C", "R"]);
+  await expect(page.locator(".grid-details text")).toHaveText(["C", "R"]);
   const off = await boxes(page);
   for (const key of [C, R]) for (const [other, b] of Object.entries(off)) if (other !== key) expect(overlap(off[key]!, b), `${key} ${other}`).toBe(false);
   expect([off[W]!.x, off[W]!.y, off[X], off[`${G}Y`]]).toEqual([on[W]!.x, on[W]!.y, on[X], on[`${G}Y`]]);
 
   await page.keyboard.press("ArrowUp");
   await expect(radio(page, "Class shapes")).toBeChecked();
-  await expect(page.locator("text.grid-axis")).toHaveCount(0);
+  await expect(page.locator(".grid-details text")).toHaveCount(0);
   expect(await boxes(page)).toEqual(on);
 });
 
@@ -102,7 +81,7 @@ test("AC-8 click, drag and resize", async ({ page, app, root }) => {
   await expect(details(page)).toHaveText(R);
   await expect(page.locator(".frame-section")).toContainText("A heading of the grid W.");
   expect((await page.locator(".pane-source .line.hl .code").allTextContents()).join("\n")).toContain(":R a owl:Class");
-  await expect(page.locator("g.resize-handles")).toHaveCount(0);
+  await expect(page.locator(".resize-handle")).toHaveCount(0);
 
   await dragBy(page, heading, 60, 40);
   const dragged = await boxes(page);
@@ -110,10 +89,10 @@ test("AC-8 click, drag and resize", async ({ page, app, root }) => {
   expect(relative(dragged, all)).toEqual(relative(before, all));
   expect(dragged[X]).toEqual(before[X]);
 
-  const g = await box(frame(page).locator("text.frame-name"));
+  const g = await box(frame(page).locator("text").first());
   await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2);
   await expect(details(page)).toHaveText(W);
-  await dragBy(page, page.locator('g.resize-handles rect[data-handle="se"]'), 83, 61);
+  await dragBy(page, page.locator('.resize-handle[data-handle="se"]'), 83, 61);
   const larger = await boxes(page);
   expect(larger[C]!.w).toBeGreaterThan(dragged[C]!.w);
   expect(larger[R]!.h).toBeGreaterThan(dragged[R]!.h);
@@ -134,11 +113,11 @@ test("AC-12 save and reopen", async ({ page, app, root }) => {
   await makeGrid(page, `${G}V`);
   await expect(page.locator(".banner")).toContainText("the grid V shows grey text, because C is a heading of the grid W at level 1 (core)");
   await expect(radio(page, "Class shapes")).toBeDisabled();
-  await expect(page.locator("g.grid")).toHaveCount(2);
+  await expect(page.locator("g.shape.grid")).toHaveCount(2);
   const show = async (level: number) => {
     await page.locator("select.level").selectOption(String(level));
-    await expect(page.locator("g.grid")).toHaveCount(2);
-    return { boxes: await boxes(page), grey: await page.locator("text.grid-axis").allTextContents() };
+    await expect(page.locator("g.shape.grid")).toHaveCount(2);
+    return { boxes: await boxes(page), grey: await page.locator(".grid-details text").allTextContents() };
   };
   const drawn = async () => [await show(2), await show(3), await show(4), await show(1)];
   const files = () => Object.fromEntries(readdirSync(root).filter((n) => n.startsWith(FILE)).map((n) => [n, readFileSync(join(root, n), "utf8")]));
@@ -157,7 +136,7 @@ test("AC-12 save and reopen", async ({ page, app, root }) => {
   await expect(page.locator(".banner")).toHaveCount(0);
   await expect(page.locator(".unsaved")).toHaveCount(0);
   // Only unsaved levels are written, so change all four, save, undo and save again.
-  const name = await box(frame(page).locator("text.frame-name"));
+  const name = await box(frame(page).locator("text").first());
   await page.mouse.click(name.x + name.width / 2, name.y + name.height / 2);
   await radio(page, "Grey text").check();
   await expect(page.locator(".unsaved")).not.toHaveCount(0);

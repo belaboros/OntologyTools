@@ -41,7 +41,7 @@
     },
     {
       "name": "layout-editing",
-      "responsibility": "Applies edits to a layout that keep every route valid for the guide's line shape: node, group, frame, segment, end and label moves, frame and grid resizes, the arrangement of a grid's bars and headings, route fitting that keeps bend points and placed ends, and simple straight or orthogonal routes.",
+      "responsibility": "Keeps a layout valid while it changes: the sizes of frames and grids, the arrangement of a grid's bars and headings, and every arrow route, which it gets from the npm package edge-layouter; keeps bend points and placed ends where they still fit.",
       "paths": [
         "apps/ontology-diagram-editor/src/layout/**"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "name": "auto-layout",
-      "responsibility": "Computes positions, routes in the guide's line shape and label positions for a whole graph with nested frames and grids as blocks with ELK, or new elements and changed frames and grids around a kept layout.",
+      "responsibility": "Computes positions with ELK, and routes and label positions with layout-editing, for a whole graph with nested frames and grids as blocks, or new elements and changed frames and grids around a kept layout.",
       "paths": [
         "apps/ontology-diagram-editor/src/autolayout/**"
       ],
@@ -103,7 +103,7 @@
     },
     {
       "name": "diagram-view",
-      "responsibility": "Renders a diagram document as SVG in the design guide's look on a gridded, unbounded canvas and turns draw.io-style pointer, keyboard and wheel gestures on it (click and rubberband selection, group moves with grid snapping and alignment guides, dragging an arrow's ends along the outlines of its shapes, frame and grid resizing, arrow-key nudges, the copy shortcut, zoom and pan) into selection changes, layout edits, copy requests and viewport changes.",
+      "responsibility": "Turns a level's layout and the design guide into the neutral diagram of the npm package diagram-editor, shows it with that package's canvas, and turns its edits, selection and viewport back into layout edits, copy requests and an SVG export.",
       "paths": [
         "apps/ontology-diagram-editor/src/ui/diagram/**"
       ],

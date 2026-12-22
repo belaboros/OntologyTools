@@ -12,8 +12,15 @@ import { largeOntology } from "../fixtures/generate-large.ts";
 const FIXTURES = fileURLToPath(new URL("../fixtures", import.meta.url));
 const MAIN = fileURLToPath(new URL("../../src/server/main.ts", import.meta.url));
 export const NS = "http://analytical.platform.acme.org#";
-/** Variant-b with orthogonal lines (spec 0007), for tests that drag route segments. */
-export const ORTHOGONAL_GUIDE = fileURLToPath(new URL("../fixtures/guides/orthogonal.yaml", import.meta.url));
+/** The parts of the diagram as DiagramEditor draws them (spec 0025); each shape and arrow has its key in `data-id`. */
+export const CANVAS = "svg.diagram-editor";
+/** The shapes that are no frame, grid or bar. */
+export const SHAPE = ':is(g[class="shape shape"], g.shape.heading)';
+export const FRAME = ":is(g.shape.frame, g.shape.grid)";
+/** Within a shape: the box or pill it is drawn with. */
+export const OUTLINE = "rect:not(.selection-outline)";
+export const SELECTED_SHAPE = `${SHAPE}:has(> .selection-outline)`;
+export const SELECTED_EDGE = "g.edge:has(> .selection-outline)";
 
 export interface RunningApp {
   url: string;
@@ -65,7 +72,7 @@ interface Fixtures {
 }
 
 interface Options {
-  /** The design guide file the app starts with; `test.use({ guideFile: ORTHOGONAL_GUIDE })` in a spec file. */
+  /** The design guide file the app starts with; set with `test.use` in a spec file. */
   guideFile: string | undefined;
 }
 
@@ -91,13 +98,13 @@ export const test = base.extend<Fixtures & Options>({
 
 export { expect };
 
-export const nodeLocator = (page: Page, iri: string): Locator => page.locator(`g.node[data-key="${iri}"]`);
+export const nodeLocator = (page: Page, iri: string): Locator => page.locator(`${SHAPE}[data-id="${iri}"]`);
 
 /** Opens a file through the command line and waits for its diagram. */
 export async function openWithCli(page: Page, app: (args?: string[]) => Promise<RunningApp>, file = "acme-v2.owl.ttl"): Promise<RunningApp> {
   const running = await app([file]);
   await page.goto(running.url);
-  await expect(page.locator("svg.diagram g.node").first()).toBeVisible();
+  await expect(page.locator(SHAPE).first()).toBeVisible();
   return running;
 }
 
@@ -109,7 +116,7 @@ export async function openV5AtLevel2(page: Page, app: (args?: string[]) => Promi
   writeFileSync(join(root, "acme-v5.owl.ttl.L2.json"), v5Level2File());
   await openWithCli(page, app, "acme-v5.owl.ttl");
   await page.locator("select.level").selectOption("2");
-  await expect(page.locator("g.frame")).toHaveCount(2);
+  await expect(page.locator(FRAME)).toHaveCount(2);
   await page.getByRole("button", { name: "Auto-layout" }).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
   // The report of the placed shapes would take room from the diagram.
@@ -129,33 +136,46 @@ export interface Geometry {
   scale: number;
 }
 
-/** The diagram as drawn: node boxes, route points and label positions, in world coordinates. */
-export function geometry(page: Page): Promise<Geometry> {
-  return page.evaluate(() => {
-    const nodes: Geometry["nodes"] = {};
-    for (const g of document.querySelectorAll("g.node")) {
-      const [x, y] = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g.getAttribute("transform")!)!.slice(1).map(Number) as [number, number];
-      const rect = g.querySelector("rect.node-box")!;
-      nodes[g.getAttribute("data-key")!] = { x, y, w: Number(rect.getAttribute("width")), h: Number(rect.getAttribute("height")) };
-    }
+/** A drawn shape, frame, grid or bar. */
+export type Rect = Geometry["nodes"][string];
+
+/** The boxes of all elements that match, by key, in world coordinates. */
+export function boxesOf(page: Page, selector: string): Promise<Record<string, Rect>> {
+  return page.locator(selector).evaluateAll((groups, outline) => {
+    const numbers = (rect: Element) => ["x", "y", "width", "height"].map((name) => Number(rect.getAttribute(name))) as [number, number, number, number];
+    return Object.fromEntries(
+      groups.map((g) => {
+        const [x, y, w, h] = numbers(g.querySelector(outline)!);
+        return [g.getAttribute("data-id")!, { x, y, w, h }];
+      }),
+    );
+  }, OUTLINE);
+}
+
+/** The diagram as drawn: the boxes of the plain shapes, route points and label positions, in world coordinates. */
+export async function geometry(page: Page): Promise<Geometry> {
+  const nodes = await boxesOf(page, SHAPE);
+  const rest = await page.evaluate(() => {
     const edges: Geometry["edges"] = {};
     for (const g of document.querySelectorAll("g.edge")) {
       const d = g.querySelector("path.route")!.getAttribute("d")!;
       const points = d.slice(1).split(" L").map((p) => p.split(" ").map(Number) as [number, number]);
-      const text = g.querySelector("text.edge-label");
-      edges[g.getAttribute("data-key")!] = text ? { points, label: [Number(text.getAttribute("x")), Number(text.getAttribute("y"))] } : { points };
+      const text = g.querySelector(".edge-label text");
+      edges[g.getAttribute("data-id")!] = text ? { points, label: [Number(text.getAttribute("x")), Number(text.getAttribute("y"))] } : { points };
     }
     const transform = document.querySelector("g.viewport")!.getAttribute("transform")!;
-    return { nodes, edges, scale: Number(/scale\(([\d.]+)\)/.exec(transform)![1]) };
+    return { edges, scale: Number(/scale\(([\d.]+)\)/.exec(transform)![1]) };
   });
+  return { nodes, ...rest };
 }
 
-/** True if every segment is horizontal or vertical. */
-export function orthogonal(points: [number, number][]): boolean {
-  return points.every((p, i) => i === 0 || p[0] === points[i - 1]![0] || p[1] === points[i - 1]![1]);
+/** True if a point is on the outline of a shape's box, or on a round corner of it: up to `radius` in from both sides. */
+export function onBorder([x, y]: [number, number], b: Rect, radius = b.h / 2): boolean {
+  const [across, down] = [Math.min(x - b.x, b.x + b.w - x), Math.min(y - b.y, b.y + b.h - y)];
+  if (across < -1 || down < -1) return false;
+  return Math.min(across, down) <= 1 || (across < radius && down < radius && Math.hypot(radius - across, radius - down) >= radius - 1);
 }
 
-/** Drags with the mouse from the centre of a locator by (dx, dy) screen pixels. */
 /**
  * Drags from the locator's centre by (dx, dy) screen pixels. With `exact`, Alt is held once the drag
  * has started, which turns grid snapping and guides off (spec 0002 FR-24, drawio-reference S19);

@@ -13,20 +13,21 @@ import { c1, gridOf, gridTtl, r1, VIA, W, withShapes } from "../../support/grids
 import { makeGreyGrid, openGrid } from "../session/grid-helpers.ts";
 import { readModel } from "../drawio/helpers.ts";
 import { FakeServer, NS, acme, button, chooseLevel, dragNode, levelSelect, measure, seedLevel, startApp } from "./support.tsx";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
+import { canvasOf, click, selectedIds, shapeOf } from "../../support/canvas.ts";
 
 function AppUnderTest({ server }: { server: FakeServer }) {
   return <App client={server} measure={measure} confirm={() => true} />;
 }
 
-const open = (text = acme): Promise<SessionState> => openSession({ path: "x.owl.ttl", text, files: {} }, { guide: ORTHOGONAL, measure });
+const open = (text = acme): Promise<SessionState> => openSession({ path: "x.owl.ttl", text, files: {} }, { guide: VARIANT_B, measure });
 const fakeClipboard = (result: Promise<void> = Promise.resolve()) => ({ writeText: vi.fn((_text: string) => result) });
 
 describe("copyForDrawio (T8)", () => {
   it("AC-13: writes the XML once and reports the counts that are in it", async () => {
     const s = await open();
     const clipboard = fakeClipboard();
-    const result = await copyForDrawio(s, ORTHOGONAL, clipboard);
+    const result = await copyForDrawio(s, VARIANT_B, clipboard);
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
     const model = readModel(clipboard.writeText.mock.calls[0]![0]);
     const visible = visibleGraph(s.graph!, 1);
@@ -37,15 +38,15 @@ describe("copyForDrawio (T8)", () => {
   it("singular counts: one shape and no edges / one edge", async () => {
     const s = await open();
     const edge = visibleGraph(s.graph!, 1).edges.find((e) => e.source !== e.target)!;
-    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source] }), ORTHOGONAL, fakeClipboard())).toMatchObject({ notice: "Copied 1 shape and 0 edges for draw.io" });
-    const pair = await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source, edge.target] }), ORTHOGONAL, fakeClipboard());
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source] }), VARIANT_B, fakeClipboard())).toMatchObject({ notice: "Copied 1 shape and 0 edges for draw.io" });
+    const pair = await copyForDrawio(select(s, { kind: "nodes", keys: [edge.source, edge.target] }), VARIANT_B, fakeClipboard());
     expect("notice" in pair && pair.notice).toMatch(/^Copied 2 shapes and \d+ edges? for draw\.io$/);
   });
 
   it("writeText is called before any await, so Safari keeps the user activation", async () => {
     const s = await open();
     const clipboard = fakeClipboard();
-    void copyForDrawio(s, ORTHOGONAL, clipboard);
+    void copyForDrawio(s, VARIANT_B, clipboard);
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
   });
 
@@ -53,7 +54,7 @@ describe("copyForDrawio (T8)", () => {
     const s = await open();
     const clipboard = fakeClipboard();
     const edge = visibleGraph(s.graph!, 1).edges[0]!;
-    expect(await copyForDrawio(select(s, { kind: "edge", key: edge.key }), ORTHOGONAL, clipboard)).toEqual({ ok: false, notice: "An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
+    expect(await copyForDrawio(select(s, { kind: "edge", key: edge.key }), VARIANT_B, clipboard)).toEqual({ ok: false, notice: "An edge cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
@@ -61,38 +62,38 @@ describe("copyForDrawio (T8)", () => {
     const s = makeGreyGrid(await openGrid(1, `${VIA}:r1 :via :c1 .\n`));
     const clipboard = fakeClipboard();
     const measured = vi.fn((text: string) => text.length * 7);
-    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), ORTHOGONAL, clipboard, measured)).toEqual({ ok: true, notice: "Copied 6 shapes and 0 edges for draw.io" });
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), VARIANT_B, clipboard, measured)).toEqual({ ok: true, notice: "Copied 6 shapes and 0 edges for draw.io" });
     expect(clipboard.writeText.mock.calls[0]![0]).toContain('kind="crossing"');
     expect(measured).toHaveBeenCalled();
     const dot = select(s, { kind: "crossing", grid: W, column: c1, row: r1 });
-    expect(await copyForDrawio(dot, ORTHOGONAL, clipboard, measured)).toEqual({ ok: false, notice: "A dot cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
+    expect(await copyForDrawio(dot, VARIANT_B, clipboard, measured)).toEqual({ ok: false, notice: "A dot cannot be copied on its own. Select shapes, or nothing to copy the whole level." });
     expect(clipboard.writeText).toHaveBeenCalledTimes(1);
   });
 
   it("AC-14 message (spec 0022): counts the class shapes of a grid as shapes", async () => {
     const file = serializeLayout({ nodes: { [W]: { x: 0, y: 0, w: 700, h: 500 } }, edges: {}, grids: { [W]: [] } }, withShapes(gridOf(1))[1]);
-    const s = await openSession({ path: "x.owl.ttl", text: gridTtl(), files: { 1: file } }, { guide: ORTHOGONAL, measure });
-    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), ORTHOGONAL, fakeClipboard(), measure)).toEqual({ ok: true, notice: "Copied 8 shapes and 0 edges for draw.io" });
+    const s = await openSession({ path: "x.owl.ttl", text: gridTtl(), files: { 1: file } }, { guide: VARIANT_B, measure });
+    expect(await copyForDrawio(select(s, { kind: "nodes", keys: [W] }), VARIANT_B, fakeClipboard(), measure)).toEqual({ ok: true, notice: "Copied 8 shapes and 0 edges for draw.io" });
   });
 
   it("AC-5: empty level: no write, notice names the level", async () => {
     const s = await open(readFileSync(join(import.meta.dirname, "../../fixtures/external.owl.ttl"), "utf8"));
     const clipboard = fakeClipboard();
-    expect(await copyForDrawio(s, ORTHOGONAL, clipboard)).toEqual({ ok: false, notice: "Nothing to copy at level 1: core." });
+    expect(await copyForDrawio(s, VARIANT_B, clipboard)).toEqual({ ok: false, notice: "Nothing to copy at level 1: core." });
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
   it("AC-14: a refused write gives the browser's message; a missing clipboard says so", async () => {
     const s = await open();
     const refused = fakeClipboard(Promise.reject(new DOMException("Write permission denied.", "NotAllowedError")));
-    expect(await copyForDrawio(s, ORTHOGONAL, refused)).toEqual({ ok: false, error: "Copy for draw.io failed: Write permission denied." });
-    expect(await copyForDrawio(s, ORTHOGONAL, undefined)).toEqual({ ok: false, error: "Copy for draw.io failed: the browser gives no clipboard access." });
+    expect(await copyForDrawio(s, VARIANT_B, refused)).toEqual({ ok: false, error: "Copy for draw.io failed: Write permission denied." });
+    expect(await copyForDrawio(s, VARIANT_B, undefined)).toEqual({ ok: false, error: "Copy for draw.io failed: the browser gives no clipboard access." });
   });
 
   it("FR-8: the state is not changed", async () => {
     const s = select(await open(), { kind: "nodes", keys: [`${NS}PlatformService`] });
     const snapshot = structuredClone({ levels: s.levels, selection: s.selection, banners: s.banners, level: s.level });
-    await copyForDrawio(s, ORTHOGONAL, fakeClipboard());
+    await copyForDrawio(s, VARIANT_B, fakeClipboard());
     expect({ levels: s.levels, selection: s.selection, banners: s.banners, level: s.level }).toEqual(snapshot);
   });
 });
@@ -136,7 +137,7 @@ describe("Copy for draw.io in the app (T9)", () => {
     fireEvent.click(button(container, "Copy for draw.io"));
     await waitFor(() => expect(container.querySelector(".banner-info")?.textContent).toMatch(/^Copied \d+ shapes? and \d+ edges? for draw\.io/));
     expect(editorState(container)).toEqual(before);
-    fireEvent.keyDown(container.querySelector("svg.diagram")!, { key: "c", metaKey: true, ctrlKey: true });
+    fireEvent.keyDown(canvasOf(container), { key: "c", metaKey: true, ctrlKey: true });
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
     expect(writeText.mock.calls[1]![0]).toBe(writeText.mock.calls[0]![0]);
     expect(editorState(container)).toEqual(before);
@@ -149,9 +150,8 @@ describe("Copy for draw.io in the app (T9)", () => {
 
   it("AC-7: a selection is kept and only the selected shapes are copied", async () => {
     const { container } = await editedApp();
-    fireEvent.pointerDown(container.querySelector(`g.node[data-key="${NS}PlatformService"]`)!, { button: 0, clientX: 5, clientY: 5 });
-    fireEvent.pointerUp(window, { clientX: 5, clientY: 5 });
-    await waitFor(() => expect(container.querySelector("g.node.selected")).not.toBeNull());
+    click(shapeOf(container, `${NS}PlatformService`)!);
+    await waitFor(() => expect(selectedIds(container)).toHaveLength(1));
     const before = editorState(container);
     fireEvent.click(button(container, "Copy for draw.io"));
     await waitFor(() => expect(container.querySelector(".banner-info")?.textContent).toContain("Copied 1 shape and 0 edges"));

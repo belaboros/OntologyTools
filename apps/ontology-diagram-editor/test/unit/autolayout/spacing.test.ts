@@ -3,9 +3,8 @@ import type { ElkNode } from "elkjs/lib/elk-api";
 import { describe, expect, it } from "vitest";
 import type { DiagramGraph } from "../../../src/model/index.ts";
 import { autoLayout, type ElkLike } from "../../../src/autolayout/index.ts";
-import { layoutRules, routeBetween } from "../../../src/layout/index.ts";
 import { readOntology } from "../../../src/reader/index.ts";
-import { measureText, VARIANT_B, WIDE, withGuide } from "../../support/guide.ts";
+import { measureText, VARIANT_B, WIDE } from "../../support/guide.ts";
 
 const ttl = `@prefix : <http://x#> . @prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 :A a owl:Class . :B a owl:Class ; rdfs:subClassOf :A .`;
@@ -37,12 +36,11 @@ describe("spacing from the guide (AC-8)", () => {
     expect(WIDE.spacing.nodeNode).not.toBe(VARIANT_B.spacing.nodeNode);
   });
 
-  it("the router uses the lane step from the guide", () => {
-    const rules = layoutRules(withGuide({ lines: { lineShape: "orthogonal" } }, WIDE));
-    const a = { x: 0, y: 0, w: 150, h: 50 };
-    const b = { x: 0, y: 200, w: 150, h: 50 };
-    const lane0 = routeBetween(a, b, 0, rules);
-    const lane1 = routeBetween(a, b, 1, rules);
-    expect(lane1[0]![0] - lane0[0]![0]).toBe(WIDE.spacing.laneStep);
+  it("parallel arrows are one lane step of the guide apart", async () => {
+    const [a, b] = graph().nodes.map((n) => n.key) as [string, string];
+    const edges = ["p", "q"].map((p) => ({ ...graph().edges[0]!, key: `property ${a} ${p} ${b}`, source: a, target: b }));
+    const layout = await autoLayout({ nodes: graph().nodes, edges }, { guide: WIDE, measure: measureText });
+    const [first, second] = edges.map(({ key }) => layout.edges[key]!.points[0]!) as [[number, number], [number, number]];
+    expect(Math.hypot(first[0] - second[0], first[1] - second[1])).toBeCloseTo(WIDE.spacing.laneStep, 0);
   });
 });

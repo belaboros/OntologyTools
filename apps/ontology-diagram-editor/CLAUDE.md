@@ -6,7 +6,7 @@ This app's architecture, components, ADRs (cited as `ontology-diagram-editor/ADR
 
 ## Commands
 
-Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in `http`; browser UI in Preact bundled by Vite; N3.js (Turtle), ELK.js (layout); Vitest (unit, component) and Playwright (e2e). These commands work once T1–T2 of plan 0001 are done.
+Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in `http`; browser UI in Preact bundled by Vite; N3.js (Turtle), ELK.js (positions), `@diagram-layout/diagram-editor` (canvas) and `@diagram-layout/edge-layouter` (arrow routes) from npm (ADR-1020); Vitest (unit, component) and Playwright (e2e). These commands work once T1–T2 of plan 0001 are done.
 
 | What | Command (from the repo root) |
 |------|------------------------------|
@@ -19,7 +19,8 @@ Tech stack (plan 0001, ADR-1001/1002): TypeScript; Node.js server with built-in 
 
 App rules:
 - The server never parses Turtle and writes only `<name>.owl.ttl.L1.json` … `L4.json` (one layout file per visibility level, ADR-1004; format v6 with the user's frame and grid choices and placed ends of arrows, ADR-1018; v1 to v5 are still read) next to an open `.ttl`, never a read-only one; every path goes through the realpath sandbox. The legacy `<name>.owl.layout.json` is never read or written.
-- Every layout edit is a pure `Layout → Layout` function in `layout-editing`; routes must satisfy `isValidRoute` for the guide's line shape (ADR-1011). An end the user placed (`EdgeRoute.placed`, spec 0023) is always exactly at its point of the drawn outline, and the rest is fitted around it: fit a route with `fitEdge`, never with `fitRoute` directly, and ask `isSettled` whether a saved route can stay (ADR-1019).
+- Every layout edit is a pure `Layout → Layout` function in `layout-editing`; every arrow route comes from the npm package `edge-layouter`, and only `src/layout/routing.ts` calls it (ADR-1020). Make new routes with `routeEdges`, keep bend points with `fitEdges`, and ask `isSettled` whether a saved route can stay. An end the user placed (`EdgeRoute.placed`, spec 0023) stays at its side and fraction of the drawn outline (ADR-1019). Routes are in whole units.
+- The canvas and its gestures are the npm package's `DiagramEditor`; don't add gestures, snapping or SVG shapes here, change them in [DiagramLayout](https://github.com/belaboros/DiagramLayout/) and raise both packages to the same exact version. Only `src/ui/diagram/to-diagram.ts` and `from-diagram.ts` convert between `Layout` and the package's `Diagram` (ADR-1020).
 - Visual values come only from the design guide (`design-guides/*.yaml`, checked by `src/guide/schema.ts`; ADR-1010), passed as a parameter, never kept in a global; `test/unit/guide/no-hard-coded-style.test.ts` enforces it. The browser imports only `src/guide/index.ts`; `src/guide/load.ts` is Node-only.
 - The layout file format is owned by `document-codec`; changing it needs a version bump and an app ADR (ADR-1004, ADR-1018).
 - Everything drawn, laid out, selected or saved goes through `visibleGraph(graph, level, choices)` (diagram-model); never filter hidden elements anywhere else. It is also the only place that decides what is drawn as a frame, grid, bar or heading (ADR-1008, ADR-1013, ADR-1015, ADR-1017).

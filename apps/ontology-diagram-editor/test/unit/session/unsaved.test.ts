@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { serializeLayout } from "../../../src/codec/index.ts";
 import { applyEdit, isUnsaved, layoutText, markSaved, openSession, saveFailed, select, showLevel, undo, currentLayout } from "../../../src/session/index.ts";
-import { moveNode } from "../../../src/layout/index.ts";
 import { NS, acme, measure, opened, openedSaved } from "./helpers.ts";
-import { ORTHOGONAL, RULES, routesOf } from "../../support/guide.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { moveNode, plainContext } from "../../support/edits.ts";
 
 const v5 = readFileSync(new URL("../../fixtures/acme-v5.owl.ttl", import.meta.url), "utf8");
-const options = { guide: ORTHOGONAL, measure };
+const options = { guide: VARIANT_B, measure };
 
 describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
   it("a document opened from its unchanged level file has no unsaved changes; without any file it is unsaved (spec 0002 FR-9)", async () => {
@@ -18,7 +18,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("edit sets unsaved, markSaved clears", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, plainContext(RULES)));
     expect(isUnsaved(s)).toBe(true);
     const text = layoutText(s);
     expect(text).toBe(serializeLayout(currentLayout(s)));
@@ -28,7 +28,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("undoing back to the saved layout clears the flag", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, plainContext(RULES)));
     s = undo(s, options);
     expect(isUnsaved(s)).toBe(false);
   });
@@ -48,7 +48,7 @@ describe("unsaved flag (FR-17; spec 0002 FR-10)", () => {
 
   it("a failed save keeps the unsaved flag and shows a banner", async () => {
     let s = await openedSaved();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, plainContext(RULES)));
     s = saveFailed(s, 1, "permission denied");
     expect(isUnsaved(s)).toBe(true);
     expect(s.banners.at(-1)).toEqual({ kind: "save-failed", level: 1, message: "Save of level 1 (core) failed: permission denied" });

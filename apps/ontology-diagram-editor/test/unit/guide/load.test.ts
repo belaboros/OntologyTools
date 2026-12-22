@@ -82,7 +82,6 @@ describe("shipped and test guides", () => {
     const file = guideFile("design-guides/variant-b.yaml");
     const raw = parse(readFileSync(file, "utf8")) as {
       shapes: { class: { fill: string }; individual: { outline: unknown } };
-      lines: { lineShape: string };
       spacing: { grid: number };
     };
     const result = loadGuide(file);
@@ -90,14 +89,18 @@ describe("shipped and test guides", () => {
     expect(result.guide.name).toBe("variant-b");
     expect(result.guide.shapes.class.fill).toBe(raw.shapes.class.fill);
     expect(result.guide.shapes.individual.outline).toEqual(raw.shapes.individual.outline);
-    expect(result.guide.lines.lineShape).toBe(raw.lines.lineShape);
     expect(result.guide.spacing.grid).toBe(raw.spacing.grid);
     expect(result.guide.shapes.class.fill).toBe("#eef0f3");
-    expect(result.guide.lines.lineShape).toBe("straight");
   });
 
-  it.each(["orthogonal", "wide"])("test guide %s.yaml passes the schema", (name) => {
-    expect(loadGuide(guideFile(`test/fixtures/guides/${name}.yaml`)).ok).toBe(true);
+  it("test guide wide.yaml passes the schema", () => {
+    expect(loadGuide(guideFile("test/fixtures/guides/wide.yaml")).ok).toBe(true);
+  });
+
+  it("spec 0025 AC-6: a guide that still has lineShape is refused", () => {
+    const file = path.join(dir, "line-shape.yaml");
+    writeFileSync(file, readFileSync(guideFile("design-guides/variant-b.yaml"), "utf8").replace("\nlines:\n", "\nlines:\n  lineShape: orthogonal\n"));
+    expect(loadGuide(file)).toEqual({ ok: false, errors: [{ file, key: "lines.lineShape", reason: 'unknown key "lineShape"' }] });
   });
 
   it("missing-key.yaml and bad-colour.yaml fail with the key and the reason", () => {

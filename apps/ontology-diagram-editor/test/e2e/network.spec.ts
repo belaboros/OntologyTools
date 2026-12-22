@@ -1,15 +1,15 @@
 // AC-25 (NFR security): no request leaves localhost during open, auto-layout, save, export and
 // Copy for draw.io (spec 0003 AC-16).
-import { NS, dragBy, expect, nodeLocator, test } from "./support.ts";
+import { SHAPE, OUTLINE, NS, dragBy, expect, nodeLocator, test } from "./support.ts";
 
 test("every request goes to 127.0.0.1 during open, layout, save, export and Copy for draw.io", async ({ page, app }) => {
   const urls: string[] = [];
   page.on("request", (request) => urls.push(request.url()));
   const running = await app(["acme-v2.owl.ttl"]);
   await page.goto(running.url);
-  await expect(page.locator("g.node").first()).toBeVisible();
+  await expect(page.locator(SHAPE).first()).toBeVisible();
   await page.getByRole("button", { name: "Auto-layout" }).click();
-  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator("rect.node-box"), 30, 30);
+  await dragBy(page, nodeLocator(page, `${NS}TDS`).locator(OUTLINE), 30, 30);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const download = page.waitForEvent("download");

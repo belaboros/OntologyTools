@@ -5,9 +5,9 @@ import { visibleGraph, type Box, type FrameChoices, type Layout, type VisibleGra
 import { autoLayout, type ElkLike } from "../../../src/autolayout/index.ts";
 import { reloadLevel } from "../../../src/codec/index.ts";
 import { fixtureText, readFixture, readText } from "../reader/helpers.ts";
-import { invalidRoutes } from "../layout/helpers.ts";
 import { choicesOf, V5_FRAMES } from "../../support/frames.ts";
-import { ORTHOGONAL, RULES } from "../../support/guide.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { invalidRoutes } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 7;
 
@@ -48,7 +48,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
   const graph = visibleGraph(readFixture("acme-v5.owl.ttl"), 2, V5_FRAMES);
 
   it("v5 level 2", async () => {
-    const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure });
+    const layout = await autoLayout(graph, { guide: VARIANT_B, measure });
     expect(graph.frames.frames).toHaveLength(2);
     expect(frameProblems(graph, layout)).toEqual([]);
     expect(layout.frames).toEqual(graph.frames.frames.map((f) => f.key).sort());
@@ -60,7 +60,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
     const node = (key: string) => ({ key, kind: "individual" as const, label: key, iri: key, level: 1 as const });
     const link = (s: string, t: string) => ({ key: `assertion ${s} p ${t}`, kind: "assertion" as const, source: s, target: t, predicate: "p", label: "p", definedBy: s });
     const nested = visibleGraph({ nodes: ["a", "b", "c", "d", "e"].map(node), edges: [link("a", "b"), link("b", "c"), link("b", "d"), { ...link("c", "e"), key: "assertion c q e" }] }, 4, choicesOf(1, { a: ["b"], b: ["c", "d"] }));
-    const layout = await autoLayout(nested, { guide: ORTHOGONAL, measure });
+    const layout = await autoLayout(nested, { guide: VARIANT_B, measure });
     expect(frameProblems(nested, layout)).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
   });
@@ -69,7 +69,7 @@ describe("auto-layout with frames (FR-8, AC-8)", () => {
     const failing: ElkLike = {
       layout: (g) => (g.children?.some((c) => c.children?.length) ? Promise.reject(new Error("compound not supported")) : import("elkjs/lib/elk.bundled.js").then(({ default: ELK }) => new ELK().layout(g))),
     };
-    const layout = await autoLayout(graph, { guide: ORTHOGONAL, measure, elk: failing });
+    const layout = await autoLayout(graph, { guide: VARIANT_B, measure, elk: failing });
     expect(frameProblems(graph, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     expect(invalidRoutes(layout)).toEqual([]);
     expect(layout.frames).toEqual(graph.frames.frames.map((f) => f.key).sort());
@@ -87,12 +87,12 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
   const settled = (choices: FrameChoices) => ({ choices, dropped: [] });
 
   it("new member of a kept frame", async () => {
-    const kept = await autoLayout(visibleGraph(before, 2, V5_FRAMES), { guide: ORTHOGONAL, measure });
+    const kept = await autoLayout(visibleGraph(before, 2, V5_FRAMES), { guide: VARIANT_B, measure });
     const after = readText(`${text}
 :X a owl:NamedIndividual , :PromotionStep ; rdfs:label "promotion X"@en ; :level 2 .
 :Productionization :hasStep :X .
 `);
-    const { layout } = reloadLevel(after, 2, kept, { guide: ORTHOGONAL, measure }, settled(withX));
+    const { layout } = reloadLevel(after, 2, kept, { guide: VARIANT_B, measure }, settled(withX));
     const visible = visibleGraph(after, 2, withX);
     expect(visible.frames.frames.find((f) => f.key === `${ACME}Productionization`)?.members).toContain(`${ACME}X`);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
@@ -104,8 +104,8 @@ describe("placing new elements with frames (FR-8, AC-8)", () => {
 
   it("new frames are fitted around kept members", async () => {
     const flat = visibleGraph(before, 2);
-    const kept = await autoLayout(flat, { guide: ORTHOGONAL, measure });
-    const { layout } = reloadLevel(before, 2, kept, { guide: ORTHOGONAL, measure }, settled(V5_FRAMES));
+    const kept = await autoLayout(flat, { guide: VARIANT_B, measure });
+    const { layout } = reloadLevel(before, 2, kept, { guide: VARIANT_B, measure }, settled(V5_FRAMES));
     const visible = visibleGraph(before, 2, V5_FRAMES);
     expect(frameProblems(visible, layout).filter((p) => p.includes("not inside"))).toEqual([]);
     expect(layout.frames).toEqual([`${ACME}Environment`, `${ACME}Productionization`]);

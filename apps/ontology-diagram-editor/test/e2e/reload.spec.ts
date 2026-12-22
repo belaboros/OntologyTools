@@ -3,7 +3,7 @@
 import type { Page } from "@playwright/test";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { NS, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
+import { CANVAS, SHAPE, NS, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
 
 const mod = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -56,7 +56,7 @@ test("broken file on open: error + line, no diagram", async ({ page, app, root }
   await page.goto(running.url);
   await expect(page.locator(".parse-error")).toContainText("Line 4");
   await expect(page.locator(".source")).toContainText(":c :d");
-  await expect(page.locator("svg.diagram")).toHaveCount(0);
+  await expect(page.locator(CANVAS)).toHaveCount(0);
 });
 
 test("broken on disk: banner + old diagram; fixed: updated, banner gone", async ({ page, app, root }) => {
@@ -64,10 +64,10 @@ test("broken on disk: banner + old diagram; fixed: updated, banner gone", async 
   const good = readFileSync(ttl, "utf8");
   page.on("dialog", (dialog) => void dialog.accept());
   await openWatched(page, app);
-  const nodes = await page.locator("g.node").count();
+  const nodes = await page.locator(SHAPE).count();
   writeFileSync(ttl, good + "\n:broken :statement\n");
   await expect(page.locator(".banner-parse-error")).toContainText("no longer parses", { timeout: WATCH_TIMEOUT });
-  await expect(page.locator("g.node")).toHaveCount(nodes);
+  await expect(page.locator(SHAPE)).toHaveCount(nodes);
   writeFileSync(ttl, good + "\n:Fixed a owl:Class ; :level 1 .\n");
   await expect(nodeLocator(page, `${NS}Fixed`)).toBeVisible({ timeout: WATCH_TIMEOUT });
   await expect(page.locator(".banner-parse-error")).toHaveCount(0);

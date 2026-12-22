@@ -1,25 +1,17 @@
 // Spec 0006 FR-9 (moving), FR-10 (resizing): AC-9, AC-10 (clamp). Plan 0006: frame padding 16, label
 // band 40, minimum width label + 24, empty frame max(160, label + 24) x 96.
 import { describe, expect, it } from "vitest";
-import {
-  edgeKey,
-  isValidRoute,
-  visibleGraph,
-  type Box,
-  type DiagramEdge,
-  type DiagramNode,
-  type Layout,
-} from "../../../src/model/index.ts";
+import { edgeKey, visibleGraph, type Box, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
 import {
   frameContext,
   growFrames,
   minFrameBox,
   moveNodes,
-  resizeFrame,
-  type FrameHandle,
 } from "../../../src/layout/index.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { RULES, routesOf } from "../../support/guide.ts";
+import { editorOf } from "../../support/editor.ts";
+import { RULES, VARIANT_B } from "../../support/guide.ts";
+import { isValidRoute, plainContext } from "../../support/edits.ts";
 
 const P = RULES.frame.padding;
 const node = (key: string): DiagramNode => ({ key, kind: "individual", label: key, iri: key, level: 1 });
@@ -44,6 +36,7 @@ const graph = visibleGraph(
   choicesOf(1, { outer: ["inner", "n"], inner: ["m"] }),
 );
 const ctx = frameContext(graph, (text) => text.length * 8, RULES);
+const editor = editorOf(graph, VARIANT_B, (text) => text.length * 8);
 const yEdge = edgeKey("assertion", "inner", "p", "y");
 
 const layout: Layout = {
@@ -88,22 +81,22 @@ describe("minFrameBox", () => {
 
 describe("moving frames (FR-9, AC-9)", () => {
   it("moving a frame moves its descendants only", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10, { frames: ctx });
+    const after = moveNodes(layout, ["outer"], 30, 10, ctx);
     for (const k of ["outer", "inner", "m", "n"]) expect(after.nodes[k]).toEqual({ ...layout.nodes[k]!, x: layout.nodes[k]!.x + 30, y: layout.nodes[k]!.y + 10 });
     expect(after.nodes.x).toEqual(layout.nodes.x);
     expect(after.nodes.y).toEqual(layout.nodes.y);
     expect(after.frames).toEqual(["inner", "outer"]);
     const route = after.edges[yEdge]!.points;
-    expect(isValidRoute(route, after.nodes.inner!, after.nodes.y!, "orthogonal")).toBe(true);
+    expect(isValidRoute(route, after.nodes.inner!, after.nodes.y!)).toBe(true);
   });
 
-  it("without a context only the given keys move (as before)", () => {
-    const after = moveNodes(layout, ["outer"], 30, 10, routesOf(RULES));
+  it("without frames only the given keys move", () => {
+    const after = moveNodes(layout, ["outer"], 30, 10, plainContext(RULES));
     expect(after.nodes.m).toEqual(layout.nodes.m);
   });
 
   it("moving a member past the right border grows frame and parent, left/top fixed", () => {
-    const after = moveNodes(layout, ["m"], 400, 0, { frames: ctx });
+    const after = moveNodes(layout, ["m"], 400, 0, ctx);
     const m = after.nodes.m!;
     const inner = after.nodes.inner!;
     const outer = after.nodes.outer!;
@@ -112,11 +105,11 @@ describe("moving frames (FR-9, AC-9)", () => {
     expect(contains(outer, inner)).toBe(true);
     expect([inner.x, inner.y, outer.x, outer.y]).toEqual([20, 20, 0, 0]);
     expect(after.nodes.n).toEqual(layout.nodes.n);
-    expect(isValidRoute(after.edges[yEdge]!.points, inner, after.nodes.y!, "orthogonal")).toBe(true);
+    expect(isValidRoute(after.edges[yEdge]!.points, inner, after.nodes.y!)).toBe(true);
   });
 
   it("frames never shrink by themselves", () => {
-    const after = moveNodes(layout, ["m"], -2, -5, { frames: ctx });
+    const after = moveNodes(layout, ["m"], -2, -5, ctx);
     expect(after.nodes.inner).toEqual({ x: 20, y: 19, w: 200, h: 151 });
     expect(after.nodes.outer).toEqual(layout.nodes.outer);
   });
@@ -128,16 +121,16 @@ describe("moving frames (FR-9, AC-9)", () => {
 
 describe("resizeFrame (FR-10, AC-10)", () => {
   const min = minFrameBox(layout, ctx, "inner");
-  const handles: FrameHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+  const handles = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
   it.each(handles)("%s: outwards grows, inwards stops at the minimum box", (handle) => {
     const sx = handle.includes("e") ? 1 : handle.includes("w") ? -1 : 0;
     const sy = handle.includes("s") ? 1 : handle.includes("n") ? -1 : 0;
-    const grown = resizeFrame(layout, ctx, { key: "inner", handle, dx: 20 * sx, dy: 20 * sy }).nodes.inner!;
+    const grown = editor.resize(layout, { id: "inner", handle, dx: 20 * sx, dy: 20 * sy }).nodes.inner!;
     const before = layout.nodes.inner!;
     expect(grown.w).toBe(before.w + 20 * Math.abs(sx));
     expect(grown.h).toBe(before.h + 20 * Math.abs(sy));
-    const shrunk = resizeFrame(layout, ctx, { key: "inner", handle, dx: -1000 * sx, dy: -1000 * sy }).nodes.inner!;
+    const shrunk = editor.resize(layout, { id: "inner", handle, dx: -1000 * sx, dy: -1000 * sy }).nodes.inner!;
     expect(contains(shrunk, min)).toBe(true);
     if (sx > 0) expect(shrunk.x + shrunk.w).toBe(min.x + min.w);
     if (sx < 0) expect(shrunk.x).toBe(min.x);
@@ -146,17 +139,17 @@ describe("resizeFrame (FR-10, AC-10)", () => {
   });
 
   it("an empty frame keeps its default minimum size", () => {
-    const empty = frameContext(visibleGraph({ nodes: [node("e")], edges: [] }, 4, choicesOf(1, { e: [] })), (t) => t.length * 8, RULES);
+    const empty = editorOf(visibleGraph({ nodes: [node("e")], edges: [] }, 4, choicesOf(1, { e: [] })), VARIANT_B, (t) => t.length * 8);
     const l: Layout = { nodes: { e: { x: 0, y: 0, w: 300, h: 200 } }, edges: {}, frames: ["e"] };
-    const shrunk = resizeFrame(l, empty, { key: "e", handle: "nw", dx: 1000, dy: 1000 }).nodes.e!;
+    const shrunk = empty.resize(l, { id: "e", handle: "nw", dx: 1000, dy: 1000 }).nodes.e!;
     expect(shrunk).toEqual({ x: 300 - RULES.frame.empty.w, y: 200 - RULES.frame.empty.h, w: RULES.frame.empty.w, h: RULES.frame.empty.h });
   });
 
   it("growing a nested frame grows its parent and keeps routes valid", () => {
-    const after = resizeFrame(layout, ctx, { key: "inner", handle: "e", dx: 300, dy: 0 });
+    const after = editor.resize(layout, { id: "inner", handle: "e", dx: 300, dy: 0 });
     expect(after.nodes.inner!.w).toBe(500);
     expect(contains(after.nodes.outer!, after.nodes.inner!)).toBe(true);
-    expect(isValidRoute(after.edges[yEdge]!.points, after.nodes.inner!, after.nodes.y!, "orthogonal")).toBe(true);
+    expect(isValidRoute(after.edges[yEdge]!.points, after.nodes.inner!, after.nodes.y!)).toBe(true);
     expect(after.frames).toEqual(["inner", "outer"]);
   });
 });

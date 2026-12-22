@@ -25,7 +25,7 @@ export interface DiagramDocument {
 export type LoadResult = DiagramDocument | { parseError: ParseError };
 
 export interface LoadOptions {
-  /** The design guide: box sizes, spacing and line shape (spec 0007). */
+  /** The design guide: box sizes, spacing and looks (spec 0007). */
   guide: DesignGuide;
   measure: TextMeasurer;
   elk?: ElkLike;

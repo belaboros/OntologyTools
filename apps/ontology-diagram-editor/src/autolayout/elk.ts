@@ -1,25 +1,21 @@
-// Full auto-layout with ELK (FR-10): layered algorithm, orthogonal routing, edge-label placement.
-// The result is converted to the app's own integer Layout. Box sizes and spacing come from the design
-// guide (spec 0007 FR-4, FR-7). With orthogonal lines any route that does not survive the conversion
-// is replaced by routeBetween; with straight lines ELK's node positions are kept and every edge gets
-// a straight route with the default label offset (FR-6), so every route satisfies the invariant. Frames (spec 0006
+// Full auto-layout with ELK (FR-10): the layered algorithm gives the positions, and layout-editing every route,
+// with the default label offset (spec 0025 FR-4, FR-6). The result is the app's own integer Layout. Box sizes and
+// spacing come from the design
+// guide (spec 0007 FR-4, FR-7). Frames (spec 0006
 // FR-8, ADR-1008) are ELK compound nodes with their members as children, in root coordinates; if
 // ELK fails on the compound graph, the graph is laid out flat and the frames grown around members.
 // Crossing grids are blocks with a fixed size (spec 0021, grid-blocks.ts).
-import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
+import type { ElkNode } from "elkjs/lib/elk-api";
 import { nodeSize, type DesignGuide, type TextMeasurer } from "../guide/index.ts";
-import { EMPTY_FRAME_TREE, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type Layout, type Point } from "../model/index.ts";
+import { EMPTY_FRAME_TREE, type Box, type DiagramEdge, type DiagramNode, type FrameTree, type Layout } from "../model/index.ts";
 import {
   frameContext,
   growFrames,
   growGrids,
-  isCleanRoute,
-  labelAnchor,
-  laneOf,
   minFrameBox,
-  normaliseRoute,
   layoutRules,
-  routeBetween,
+  outlinesOf,
+  routeEdges,
   type FrameContext,
   type LayoutRules,
   type Size,
@@ -44,7 +40,7 @@ export interface AutoLayoutOptions {
 
 /** Room around an edge label: its height is its font size plus this, its width the text plus this. */
 const LABEL_PADDING = 8;
-/** Offset of a label from its route's middle when ELK gives no position (above the line). */
+/** Offset of a new label from its route's middle (above the line). */
 export const DEFAULT_LABEL_OFFSET = { dx: 0, dy: -10 } as const;
 
 /** ELK layout options; spacing from the guide (spec 0007 FR-7). */
@@ -53,6 +49,7 @@ export function elkOptions(guide: DesignGuide): Record<string, string> {
   return {
     "elk.algorithm": "layered",
     "elk.direction": "UP",
+    // Decides how much room ELK leaves for the arrows; its own routes are not used.
     "elk.edgeRouting": "ORTHOGONAL",
     "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
     "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
@@ -151,33 +148,6 @@ function elkGraph(graph: LayoutGraph, run: Run, ctx: FrameContext | undefined): 
   };
 }
 
-function sectionPoints(edge: ElkExtendedEdge): Point[] {
-  const section = edge.sections?.[0];
-  if (!section) return [];
-  const raw = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
-  return normaliseRoute(raw.map((p) => [Math.round(p.x), Math.round(p.y)] as Point));
-}
-
-function convertEdge(elkEdge: ElkExtendedEdge, layout: Layout, edge: DiagramEdge, rules: LayoutRules): EdgeRoute {
-  const source = layout.nodes[edge.source]!;
-  const target = layout.nodes[edge.target]!;
-  let points = sectionPoints(elkEdge);
-  const fromElk = rules.lineShape === "orthogonal" && isCleanRoute(points, source, target, "orthogonal");
-  if (!fromElk) points = routeBetween(source, target, laneOf(layout, edge.key), rules);
-  if (!edge.label) return { points };
-  return { points, label: (fromElk && elkLabelOffset(elkEdge, points)) || { ...DEFAULT_LABEL_OFFSET } };
-}
-
-/** The offset of ELK's label centre from the route's middle, or undefined if ELK placed no label. */
-function elkLabelOffset(elkEdge: ElkExtendedEdge, points: Point[]): EdgeRoute["label"] {
-  const label = elkEdge.labels?.[0];
-  if (!label || label.x === undefined || label.y === undefined) return undefined;
-  const [ax, ay] = labelAnchor(points);
-  const cx = label.x + (label.width ?? 0) / 2;
-  const cy = label.y + (label.height ?? 0) / 2;
-  return { dx: Math.round(cx - ax), dy: Math.round(cy - ay) };
-}
-
 /** The synchronous bundled ELK, loaded only when no instance (e.g. a Web Worker) is given. */
 async function bundledElk(): Promise<ElkLike> {
   const { default: ELK } = await import("elkjs/lib/elk.bundled.js");
@@ -196,12 +166,6 @@ function collectBoxes(node: ElkNode, into: Layout["nodes"]): void {
   }
 }
 
-/** ELK edges by id; with hierarchy handling ELK may report an edge inside a compound node. */
-function collectEdges(node: ElkNode, into: Map<string, ElkExtendedEdge>): void {
-  for (const e of node.edges ?? []) into.set(e.id, e);
-  for (const child of node.children ?? []) collectEdges(child, into);
-}
-
 /** Frame context of a graph with frames, or undefined without. */
 function contextOf(graph: LayoutGraph, { measure, rules }: Run): FrameContext | undefined {
   const frames = graph.frames ?? EMPTY_FRAME_TREE;
@@ -217,18 +181,15 @@ async function runElk(elk: ElkLike, graph: LayoutGraph, run: Run, ctx: FrameCont
   }
 }
 
-/** ELK's result for the whole graph: the bars are arranged in their grids, and their arrows routed to them. */
+/** ELK's positions for the whole graph, with the bars arranged in their grids, and a new route for every arrow. */
 function toLayout(result: ElkNode, graph: LayoutGraph, ctx: FrameContext | undefined, rules: LayoutRules): Layout {
   const nodes: Layout["nodes"] = {};
   collectBoxes(result, nodes);
   const placed: Layout = { nodes, edges: {}, ...(ctx ? frameLists(ctx.tree, nodes) : {}) };
   const layout = ctx ? growGrids(placed, ctx) : placed;
-  // Every edge key goes in first, so lanes of fallback routes are counted over all parallel edges.
-  for (const edge of graph.edges) layout.edges[edge.key] = { points: [] };
-  const byId = new Map<string, ElkExtendedEdge>();
-  collectEdges(result, byId);
-  for (const edge of graph.edges) layout.edges[edge.key] = convertEdge(byId.get(edge.key) ?? { id: edge.key, sources: [], targets: [] }, layout, edge, rules);
-  return layout;
+  for (const { key, label } of graph.edges) layout.edges[key] = { points: [], ...(label ? { label: { ...DEFAULT_LABEL_OFFSET } } : {}) };
+  const outlineOf = ctx?.outlineOf ?? outlinesOf({ nodes: graph.nodes, frames: EMPTY_FRAME_TREE }, rules);
+  return routeEdges(layout, Object.keys(layout.edges), { rules, outlineOf });
 }
 
 /** Lays out a graph with frames or grids: ELK sees the grids as blocks. */

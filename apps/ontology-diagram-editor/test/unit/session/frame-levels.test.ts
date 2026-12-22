@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { applyEdit, convertToFrame, convertToShape, currentLayout, isUnsaved, layoutText, openSession, reloadSession, setMember, showLevel, unsavedLevels, visibleAt, type Level, type LevelFiles, type SessionState } from "../../../src/session/index.ts";
 import { serializeLayout } from "../../../src/codec/index.ts";
 import { moveNodes } from "../../../src/layout/index.ts";
-import { STRAIGHT, routesOf } from "../../support/guide.ts";
+import { RULES } from "../../support/guide.ts";
 import { A, B, C, frames as framesAt, LONE, openAt, options, parents, ttl, visit, X, Y } from "./frame-helpers.ts";
+import { plainContext } from "../../support/edits.ts";
 
 const N = "http://x#";
 const box = (x: number, y: number, w = 100, h = 50) => ({ x, y, w, h });
@@ -46,7 +47,7 @@ describe("frames across levels (FR-7, FR-8)", () => {
     // Inherited: no converting back and no unticking here.
     expect(convertToShape(s, A, options)).toBe(s);
     expect(setMember(s, { frame: A, member: B, inside: false }, options)).toBe(s);
-    const moved = applyEdit(s, (l) => moveNodes(l, [A], 50, 50, routesOf(STRAIGHT)));
+    const moved = applyEdit(s, (l) => moveNodes(l, [A], 50, 50, plainContext(RULES)));
     expect(moved.levels[2]).toBe(s.levels[2]);
     expect(JSON.parse(layoutText(s, 3)).frames[A]).toMatchObject({ members: [C] });
     expect(JSON.parse(layoutText(s, 3)).frames[A].made).toBeUndefined();

@@ -96,7 +96,6 @@ shapes:
 # Lines. An edge's line, arrowhead and label take the line colour of its source shape (FR-3).
 # ---------------------------------------------------------------------------------------------------
 lines:
-  lineShape: straight                             # straight | orthogonal
   width: 1.6
   label:
     family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace'

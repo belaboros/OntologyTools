@@ -1,10 +1,10 @@
 # Spec 0025 · Use the diagram editor and edge layouter from npm
 
-- **Status:** draft
+- **Status:** approved
 - **Scope:** app `ontology-diagram-editor`
 - **Idea:** [0025-npm-diagram-components](../../../../../docs/ideas/0025-npm-diagram-components.md)
 - **Last updated:** 2026-12-22
-- **Changes when approved:** [spec 0007](../0007-diagram-design-guides/spec.md) FR-6 (no more choice of line shape), [spec 0021](../0021-crossing-grid-dual-view/spec.md) FR-5 (how a dot is selected), [spec 0023](../0023-movable-edge-connection-points/spec.md) FR-7 (orthogonal arrows) and the bend points in its FR-8 and FR-9.
+- **Changes:** [spec 0002](../0002-diagram-editor-visibility-levels-and-layout/spec.md) AC-24 (four Alt gestures of the draw.io scenarios), [spec 0007](../0007-diagram-design-guides/spec.md) FR-6 (no more choice of line shape), [spec 0021](../0021-crossing-grid-dual-view/spec.md) FR-5 (how a dot is selected), [spec 0023](../0023-movable-edge-connection-points/spec.md) FR-7 (orthogonal arrows) and the bend points in its FR-8 and FR-9.
 
 ## Problem
 The code that draws and edits diagrams exists twice. DiagramLayout started from a copy of this app's code (commit `9c1f0ad`), improved it, and publishes it on npm as `@diagram-layout/diagram-editor` and `@diagram-layout/edge-layouter` (0.2.0 on 2026-12-22). This app still has its own canvas, gestures and edge routing. Each fix has to be made twice, and this app can't use the new layout algorithms. It also carries an orthogonal line router that no shipped design guide uses.
@@ -48,6 +48,11 @@ These follow from package version 0.2.0. Each can come back later through a Diag
 | Hovering a shape or arrow shows its IRI as a tooltip | No tooltip; the details panel shows the IRI after a click |
 | Bend points of an arrow stay when one of its shapes moves | They stay only for arrows inside a frame; other arrows become straight. Three arrows in the committed layouts have bend points |
 | The guide sets the snap grid, line widths of the selection and any font weight | The package fixes the grid at 10 and the selection line at 2.5, which are the shipped guide's values, and knows only normal and bold text |
+| Alt+rubberband also selects shapes it only touches (scenario S6) | Alt makes no difference: only shapes fully inside are selected |
+| Alt+drag that starts on a shape draws a rubberband (S7) | It moves the shape, without snapping |
+| Alt+Shift+drag from empty canvas moves the selection (S37) | It draws a rubberband |
+| Alt+click selects the shape behind the clicked one (S44) | It selects the shape in front |
+| The outline of a selected column bar is drawn over the rows | It is drawn under the rows |
 
 ## Apps and shared data affected
 This app only. No library, dataset contract or base environment variable changes. `data/` is read by the tests and not changed.
@@ -65,7 +70,7 @@ This app only. No library, dataset contract or base environment variable changes
 - [ ] AC-5 (FR-4): An end placed at 25% of a side is still there after either shape moved and after saving and reopening.
 - [ ] AC-6 (FR-5): A guide with `lineShape` stops the start with exit code 78 and a message naming the key. No source file or shipped guide of the app contains an orthogonal line shape.
 - [ ] AC-7 (FR-6): Auto-layout of the 200-element fixture gives no overlapping shapes, and all its routes come from `edge-layouter`.
-- [ ] AC-8 (FR-7): Opening the committed layout files, and fixtures of versions 1 to 6, keeps all boxes and all still valid routes and marks no level as unsaved.
+- [ ] AC-8 (FR-7): Opening the committed layout files, and fixtures of versions 1 to 6, keeps all boxes and all still valid routes, and marks a level as unsaved only where the app did so before this change (a saved box or arrow that no longer fits the ontology).
 - [ ] AC-9 (FR-8): Tests cover each command of FR-8; the copied draw.io XML still carries `iri`, `kind` and `level`.
 - [ ] AC-10 (FR-9): `src/ui/diagram/` contains no gesture, snapping or SVG shape code, and lint, type check, boundaries and unit tests pass.
 - [ ] AC-11 (Speed, browsers): The performance tests pass with unchanged budgets, and the end-to-end tests pass in Chromium and WebKit.
@@ -77,4 +82,4 @@ This app only. No library, dataset contract or base environment variable changes
 - `edge-layouter` rejects an input: the app keeps the layout it had and shows an error banner.
 
 ## Open questions
-- Approval of this spec, including the accepted differences above.
+_None. The spec and its accepted differences were approved on 2026-12-22 (idea Q1; the four Alt gestures: Q2)._

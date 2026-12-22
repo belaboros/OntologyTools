@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { dragBy, expect, geometry, nodeLocator, openWithCli, test } from "./support.ts";
+import { CANVAS, dragBy, expect, geometry, nodeLocator, onBorder, openWithCli, test } from "./support.ts";
 
 const H = "http://example.org/hv#";
 const FILE = "has-value.owl.ttl";
@@ -13,14 +13,14 @@ const MARKED = "owl:hasValue :LAB ; :level 1 ]";
 const UNMARKED = "owl:hasValue :LAB ]";
 const WATCH_TIMEOUT = 15_000;
 
-const edgeLocator = (page: Page, key: string) => page.locator(`g.edge[data-key="${key}"]`);
+const edgeLocator = (page: Page, key: string) => page.locator(`g.edge[data-id="${key}"]`);
 const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 interface EdgeLook {
   stroke: string;
   width: string;
   dash: string;
-  marker: string | null;
+  marker: string;
   label: string;
 }
 
@@ -33,14 +33,14 @@ function edgeLooks(page: Page, rootSelector: string): Promise<Record<string, Edg
   return page.evaluate(([selector, valueKey]) => {
     const root = document.querySelector(selector)!;
     const look = (kind: string) => {
-      const g = kind === "value" ? root.querySelector(`g.edge[data-key="${valueKey}"]`)! : root.querySelector(`g.edge.edge-${kind}`)!;
+      const g = kind === "value" ? root.querySelector(`g.edge[data-id="${valueKey}"]`)! : root.querySelector(`g.edge[data-id^="${kind} "]`)!;
       const route = getComputedStyle(g.querySelector("path.route")!);
       return {
         stroke: route.stroke,
         width: route.strokeWidth,
         dash: route.strokeDasharray,
-        marker: g.querySelector("path.route")!.getAttribute("marker-end"),
-        label: getComputedStyle(g.querySelector("text.edge-label")!).fill,
+        marker: root.querySelector(`marker[id="${/#(.+)\)/.exec(g.querySelector("path.route")!.getAttribute("marker-end")!)![1]}"]`)!.innerHTML,
+        label: getComputedStyle(g.querySelector(".edge-label text")!).fill,
       };
     };
     return { some: look("some"), only: look("only"), value: look("value") };
@@ -50,7 +50,7 @@ function edgeLooks(page: Page, rootSelector: string): Promise<Record<string, Edg
 test("AC-7: some, only and value edges have equal stroke, dash, marker and label colour on screen and in the exported SVG", async ({ page, app }) => {
   await openWithCli(page, app, FILE);
   await expect(edgeLocator(page, VALUE_KEY)).toBeVisible();
-  const screen = await edgeLooks(page, "svg.diagram");
+  const screen = await edgeLooks(page, CANVAS);
   expect(screen.value).toEqual(screen.some);
   expect(screen.value).toEqual(screen.only);
 
@@ -75,7 +75,7 @@ test("AC-9: move label, save, reopen → label kept; click edge → details", as
   const edge = edgeLocator(page, VALUE_KEY);
   await expect(edge).toBeVisible();
   const before = (await geometry(page)).edges[VALUE_KEY]!;
-  await dragBy(page, edge.locator("text.edge-label"), 40, -25);
+  await dragBy(page, edge.locator(".edge-label text"), 40, -25);
   const moved = (await geometry(page)).edges[VALUE_KEY]!;
   expect(moved.label).not.toEqual(before.label);
   await page.getByRole("button", { name: "Save" }).click();
@@ -87,8 +87,8 @@ test("AC-9: move label, save, reopen → label kept; click edge → details", as
   const reopened = (await geometry(page)).edges[VALUE_KEY]!;
   expect(reopened).toEqual(moved);
 
-  await edgeLocator(page, VALUE_KEY).locator("text.edge-label").click();
-  await expect(edgeLocator(page, VALUE_KEY)).toHaveClass(/selected/);
+  await edgeLocator(page, VALUE_KEY).locator(".edge-label text").click();
+  await expect(edgeLocator(page, VALUE_KEY).locator(".selection-outline")).toHaveCount(1);
   const facts = page.locator(".details section.value-edge");
   await expect(facts).toContainText("created in");
   await expect(facts).toContainText("LAB");
@@ -116,8 +116,6 @@ test("AC-10: adding :level 1 on disk draws and routes the edge, nodes unmoved, '
   const route = reloaded.edges[VALUE_KEY]!.points;
   expect(route.length).toBeGreaterThanOrEqual(2);
   // The shipped guide draws straight lines (spec 0007 FR-6): the route runs from border to border.
-  const onBorder = ([x, y]: [number, number], b: { x: number; y: number; w: number; h: number }) =>
-    ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
   expect(onBorder(route[0]!, reloaded.nodes[`${H}PlatformResource`]!)).toBe(true);
   expect(onBorder(route.at(-1)!, reloaded.nodes[`${H}LAB`]!)).toBe(true);
   await expect(nodeLocator(page, `${H}LAB`)).toBeVisible();

@@ -1,4 +1,4 @@
-// Public entry point of auto-layout: positions, routes in the guide's line shape and label positions
+// Public entry point of auto-layout: positions, routes and label positions
 // for a whole graph with nested frames with ELK, for new elements around a kept
 // layout, or for changed frames (spec 0019).
 export { autoLayout, DEFAULT_LABEL_OFFSET, elkOptions, type AutoLayoutOptions, type ElkLike, type LayoutGraph, type TextMeasurer } from "./elk.ts";

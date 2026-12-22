@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
-import { box, dragBy, expect, geometry, nodeLocator, openWithCli, test, type RunningApp } from "./support.ts";
+import { FRAME, OUTLINE, box, boxesOf, dragBy, expect, geometry, nodeLocator, openWithCli, test, type RunningApp } from "./support.ts";
 
 const N = "http://x#";
 const [A, B, C, D, x] = ["A", "B", "C", "D", "x"].map((k) => N + k) as [string, string, string, string, string];
@@ -19,7 +19,7 @@ const TTL = `@prefix : <${N}> .
 :made a owl:ObjectProperty ; rdfs:label "made by" ; rdfs:domain :A ; rdfs:range :C ; :level 1 .
 `;
 
-const frame = (page: Page, key: string) => page.locator(`g.frame[data-key="${key}"]`);
+const frame = (page: Page, key: string) => page.locator(`${FRAME}[data-id="${key}"]`);
 const checkbox = (page: Page, key: string) => page.locator(`.frame-members li[data-key="${key}"] input`);
 
 async function open(page: Page, app: (args?: string[]) => Promise<RunningApp>, root: string): Promise<RunningApp> {
@@ -27,13 +27,7 @@ async function open(page: Page, app: (args?: string[]) => Promise<RunningApp>, r
   return openWithCli(page, app, FILE);
 }
 
-async function frameBox(page: Page, key: string) {
-  return frame(page, key).evaluate((g) => {
-    const [fx, fy] = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g.getAttribute("transform")!)!.slice(1).map(Number) as [number, number];
-    const rect = g.querySelector("rect.frame-box")!;
-    return { x: fx, y: fy, w: Number(rect.getAttribute("width")), h: Number(rect.getAttribute("height")) };
-  });
-}
+const frameBox = async (page: Page, key: string) => (await boxesOf(page, FRAME))[key]!;
 
 async function isInside(page: Page, member: string, owner: string): Promise<boolean> {
   const f = await frameBox(page, owner);
@@ -92,12 +86,12 @@ test("AC-3 dragging changes no membership", async ({ page, app, root }) => {
   await checkbox(page, B).check();
   // B past the border: the frame grows and B stays a member.
   const before = await frameBox(page, A);
-  await dragBy(page, nodeLocator(page, B).locator("rect.node-box"), 0, 200);
+  await dragBy(page, nodeLocator(page, B).locator(OUTLINE), 0, 200);
   expect((await frameBox(page, A)).h).toBeGreaterThan(before.h);
   expect(await isInside(page, B, A)).toBe(true);
   // D onto the frame: it lies there, but is no member.
   const [target, from] = [await box(nodeLocator(page, B)), await box(nodeLocator(page, D))];
-  await dragBy(page, nodeLocator(page, D).locator("rect.node-box"), target.x - from.x, target.y - from.y - 60);
+  await dragBy(page, nodeLocator(page, D).locator(OUTLINE), target.x - from.x, target.y - from.y - 60);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   const saved = JSON.parse(readFileSync(join(root, `${FILE}.L1.json`), "utf8"));
@@ -120,7 +114,7 @@ test("AC-11 save and reopen", async ({ page, app, root }) => {
   await expect(checkbox(page, B)).toBeDisabled();
   await checkbox(page, x).check();
   await page.getByRole("button", { name: "Fit" }).click();
-  await dragBy(page, frame(page, A).locator("rect.frame-label-hit"), 60, 40);
+  await dragBy(page, frame(page, A).locator("text").first(), 60, 40);
   const picture = async () => ({ ...(await geometry(page)), scale: 0, frame: await frameBox(page, A) });
   const at3 = await picture();
   await level(2);

@@ -41,7 +41,6 @@ export function minimalGuide(): Record<string, unknown> {
       },
     },
     lines: {
-      lineShape: "straight",
       width: 1.6,
       label: { family: "Menlo, monospace", size: 11.5, weight: 400, halo: { color: "#fff", width: 4 } },
       kinds: {

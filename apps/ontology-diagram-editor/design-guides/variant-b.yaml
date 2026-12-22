@@ -55,7 +55,7 @@ shapes:
     padding: 16                                   # space between the frame border and its members
     label:
       position: bottom-left                       # bottom-left | top-left
-      inset: 14                                   # distance of the label text from the left border
+      inset: 14                                   # distance of the label text from the left border (draw.io copy only)
       band: 40                                    # height of the strip that holds the two label lines
       margin: 24                                  # extra width to the right of the label text
     emptySize: { width: 160, height: 96 }         # size of a frame without members
@@ -96,15 +96,16 @@ shapes:
 # Lines. An edge's line, arrowhead and label take the line colour of its source shape (FR-3).
 # ---------------------------------------------------------------------------------------------------
 lines:
-  lineShape: straight                             # straight | orthogonal
   width: 1.6
   label:
     family: '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace'
     size: 11.5
     weight: 400
     halo: { color: "#ffffff", width: 4 }          # outline behind the label text, for legibility; its
-                                                  # colour also fills hollow arrowheads
-  kinds:                                          # arrowhead: triangle | hollow-triangle | open | none
+                                                  # colour also fills hollow arrowheads. The canvas
+                                                  # and the draw.io copy fix the width
+  kinds:                                          # arrowhead: triangle | hollow-triangle | open | none;
+                                                  # arrowSize: draw.io copy only, the canvas fixes it
     subclass:  { arrowhead: hollow-triangle, arrowSize: 9, dash: none }
     type:      { arrowhead: triangle,        arrowSize: 9, dash: "4 3" }
     property:  { arrowhead: triangle,        arrowSize: 9, dash: none }
@@ -114,7 +115,7 @@ lines:
     value:     { arrowhead: triangle,        arrowSize: 9, dash: none }
 
 # ---------------------------------------------------------------------------------------------------
-# Spacing used by auto-layout and the edge router (FR-7).
+# Spacing used by auto-layout and the edge layouter (FR-7).
 # ---------------------------------------------------------------------------------------------------
 spacing:
   nodeNode: 40          # between two nodes in the same layer
@@ -122,14 +123,14 @@ spacing:
   edgeNode: 20          # between an edge and a node
   edgeEdge: 12          # between two edges
   laneStep: 12          # sideways offset between parallel edges
-  loopGap: 24           # how far a self-loop reaches out of its box
-  grid: 10              # snap grid and minor grid lines
+  loopGap: 24           # not used: the edge layouter decides how far a self-loop reaches out
+  grid: 10              # not used: the canvas snaps to and draws a grid of 10
 
 # ---------------------------------------------------------------------------------------------------
 # Canvas chrome: grid lines, selection, rubberband, alignment guides.
 # ---------------------------------------------------------------------------------------------------
 canvas:
   grid: { minor: "#ececec", major: "#dcdcdc" }
-  selection: { color: "#2563eb", width: 2.5, handleFill: "#ffffff" }
+  selection: { color: "#2563eb", width: 2.5, handleFill: "#ffffff" }   # width: not used, the canvas fixes it at 2.5
   rubberband: "#3399ff"
   alignmentGuide: "#0d6efd"

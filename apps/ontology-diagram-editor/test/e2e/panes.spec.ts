@@ -1,6 +1,6 @@
 // Spec 0002 AC-19 - AC-21: resizable, collapsible side panes whose widths are remembered.
 import type { Page } from "@playwright/test";
-import { box, expect, openWithCli, test } from "./support.ts";
+import { SHAPE, box, expect, openWithCli, test } from "./support.ts";
 
 const width = async (page: Page, selector: string) => Math.round((await box(page.locator(selector))).width);
 
@@ -58,7 +58,7 @@ test("widths 0 and 250 survive reload and another file", async ({ page, app }) =
   await page.getByRole("button", { name: "Hide the source pane" }).click();
   await setWidth(page, "details", 250);
   await page.reload();
-  await expect(page.locator("svg.diagram g.node").first()).toBeVisible();
+  await expect(page.locator(SHAPE).first()).toBeVisible();
   expect(await width(page, ".pane-source")).toBe(0);
   expect(await width(page, ".pane-details")).toBe(250);
   page.on("dialog", (dialog) => void dialog.accept());

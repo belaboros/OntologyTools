@@ -12,7 +12,7 @@ import { readOntology } from "../../../src/reader/index.ts";
 import { visibleGraph, type Box, type Layout, type VisibleGraph } from "../../../src/model/index.ts";
 import { styleMap, valueLines } from "./helpers.ts";
 import { V5_FRAMES } from "../../support/frames.ts";
-import { ORTHOGONAL } from "../../support/guide.ts";
+import { VARIANT_B } from "../../support/guide.ts";
 
 const NS = "http://analytical.platform.acme.org#";
 const P = `${NS}Productionization`;
@@ -26,7 +26,7 @@ beforeAll(async () => {
   const read = readOntology(readFileSync(join(import.meta.dirname, "../../fixtures/acme-v5.owl.ttl"), "utf8"));
   if (!read.ok) throw new Error("parse");
   graph = visibleGraph(read.graph, 2, V5_FRAMES);
-  layout = await autoLayout(graph, { guide: ORTHOGONAL, measure: (t) => t.length * 7 });
+  layout = await autoLayout(graph, { guide: VARIANT_B, measure: (t) => t.length * 7 });
 });
 
 interface Cell {
@@ -55,13 +55,13 @@ const kindOf = (key: string) => graph.nodes.find((n) => n.key === key)!.kind;
 
 describe("copy for draw.io with frames (FR-13, AC-13)", () => {
   it("v5 level 2", () => {
-    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, ORTHOGONAL);
+    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, VARIANT_B);
     const cells = vertices(xml);
     for (const [frame, members] of [[P, STEPS], [E, ENVS]] as const) {
       const f = byIri(cells, frame);
-      const look = frameLook(ORTHOGONAL, kindOf(frame));
+      const look = frameLook(VARIANT_B, kindOf(frame));
       expect(styleMap(f.style)).toMatchObject({ container: "1", collapsible: "0", rounded: "1", fillColor: look.fill, strokeColor: look.stroke.color, align: "left", verticalAlign: "bottom" });
-      expect(f.style).toBe(frameStyle(ORTHOGONAL, kindOf(frame), f.geometry.h));
+      expect(f.style).toBe(frameStyle(VARIANT_B, kindOf(frame), f.geometry.h));
       expect(f.parent).toBe("1");
       for (const m of members) {
         const c = byIri(cells, m);
@@ -77,7 +77,7 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
   });
 
   it("frames come first (outer first), then connectors, then plain vertices; a parent precedes its children", () => {
-    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, ORTHOGONAL);
+    const { xml } = toDrawio({ nodes: graph.nodes, edges: graph.edges, frames: graph.frames, layout }, VARIANT_B);
     const doc = new DOMParser().parseFromString(xml, "application/xml");
     const order = [...doc.querySelector("root")!.children].map((el) => {
       const cell = el.tagName === "object" ? el.querySelector("mxCell")! : el;
@@ -94,7 +94,7 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
 
   it("copy of :LAB_to_DEV alone", () => {
     const node = graph.nodes.find((n) => n.key === `${NS}LAB_to_DEV`)!;
-    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, ORTHOGONAL).xml);
+    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, VARIANT_B).xml);
     expect(cells).toHaveLength(1);
     expect(cells[0]!.parent).toBe("1");
     expect(cells[0]!.style).not.toContain("container=1");
@@ -103,9 +103,9 @@ describe("copy for draw.io with frames (FR-13, AC-13)", () => {
 
   it("a frame copied alone is still a container, drawn empty", () => {
     const node = graph.nodes.find((n) => n.key === P)!;
-    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, ORTHOGONAL).xml);
+    const cells = vertices(toDrawio({ nodes: [node], edges: [], frames: graph.frames, layout }, VARIANT_B).xml);
     expect(cells).toHaveLength(1);
-    expect(cells[0]!.style).toBe(frameStyle(ORTHOGONAL, node.kind, layout.nodes[P]!.h));
+    expect(cells[0]!.style).toBe(frameStyle(VARIANT_B, node.kind, layout.nodes[P]!.h));
     expect(cells[0]!.geometry).toEqual({ x: 0, y: 0, w: layout.nodes[P]!.w, h: layout.nodes[P]!.h });
   });
 });

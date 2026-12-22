@@ -9,7 +9,7 @@
 // Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
 import { edgeLook, frameLook, shapeKind, type DesignGuide, type FontSpec, type TextMeasurer } from "../guide/index.ts";
 import { EMPTY_FRAME_TREE, frameTypeLine, headingsOf, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type GridDirection, type Layout, type Level, type Point } from "../model/index.ts";
-import { fitEdge, frameContext, gridAreas, labelPosition, layoutRules, outlinesOf, routeLength } from "../layout/index.ts";
+import { fitEdges, frameContext, gridAreas, labelPosition, layoutRules, middleOf, outlinesOf } from "../layout/index.ts";
 import { axisCells, barsOf, dotCells, headingDirections, looseHeadings, type Bar, type CopiedGrid } from "./grid.ts";
 import { barStyle, cellValue, edgeLabelStyle, edgeStyle, frameStyle, turnedStyle, vertexStyle, type ExitEntry } from "./styles.ts";
 import { labelText, writeXml, type XmlElement } from "./xml.ts";
@@ -47,19 +47,6 @@ interface Placed {
 
 const str = (n: number) => String(n);
 const attrs = (record: Record<string, string>) => Object.entries(record);
-
-/** The unrounded point at half the route's length (labelAnchor before rounding; Euclidean, as there). */
-function midpoint(points: readonly Point[]): Point {
-  let remaining = routeLength(points) / 2;
-  for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 1]!;
-    const [x1, y1] = points[i]!;
-    const length = Math.hypot(x1 - x0, y1 - y0);
-    if (remaining <= length && length > 0) return [x0 + ((x1 - x0) * remaining) / length, y0 + ((y1 - y0) * remaining) / length];
-    remaining -= length;
-  }
-  return points.at(-1) ?? [0, 0];
-}
 
 const fraction = (value: number, start: number, size: number) => (size > 0 ? (value - start) / size : 0.5);
 
@@ -103,7 +90,7 @@ function vertexCell(placed: Placed, shift: Point, guide: DesignGuide): XmlElemen
 const edgeLevel = (edge: DiagramEdge, source: Placed, target: Placed): Level => Math.max(source.node.level, target.node.level, edge.level ?? 1) as Level;
 
 function labelCell(id: string, edge: DiagramEdge, route: EdgeRoute, style: string): XmlElement {
-  const [mx, my] = midpoint(route.points);
+  const [mx, my] = middleOf(route.points);
   const [lx, ly] = labelPosition(route);
   const offset: XmlElement = { tag: "mxPoint", attrs: attrs({ x: str(lx - mx), y: str(ly - my), as: "offset" }) };
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: [offset] };
@@ -123,7 +110,7 @@ function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: inner.length ? [{ tag: "Array", attrs: [["as", "points"]], children: inner }] : [] };
   // The edge takes its source shape's line colour (FR-3): a copied frame's or bar's if the source is one.
   const look = edgeLook(guide, edge.kind, source.bar?.kind ?? shapeKind(source.node.kind, !!source.frame));
-  const style = edgeStyle(guide, look, exitEntry(route.points, source.box, target.box));
+  const style = edgeStyle(look, exitEntry(route.points, source.box, target.box));
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, edge: "1", parent: "1", source: source.id, target: target.id }), children: [geometry] };
   const data = { id, label: "", iri: edge.predicate, kind: edge.kind, level: str(edgeLevel(edge, source, target)), "source-iri": edge.source, "target-iri": edge.target };
   const object: XmlElement = { tag: "object", attrs: attrs(data), children: [cell] };
@@ -171,7 +158,9 @@ function refitted(inputs: readonly EdgeInput[], loose: ReadonlyMap<string, Box>,
   const plain = outlinesOf({ nodes, frames: EMPTY_FRAME_TREE }, rules);
   const shown = outlinesOf({ nodes, frames: part.frames ?? EMPTY_FRAME_TREE }, rules);
   const ctx = { rules, outlineOf: (key: string) => (loose.has(key) ? plain(key) : shown(key)) };
-  return inputs.map((input) => (loose.has(input.edge.source) || loose.has(input.edge.target) ? { ...input, route: fitEdge(layout, input.edge.key, ctx) } : input));
+  const atLoose = inputs.filter(({ edge }) => loose.has(edge.source) || loose.has(edge.target)).map(({ edge }) => edge.key);
+  const { edges } = fitEdges(layout, atLoose, ctx);
+  return inputs.map((input) => ({ ...input, route: edges[input.edge.key]! }));
 }
 
 /** Edges with a route and both ends placed, in drawing order, with their ids e1, e2, … */

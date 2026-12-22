@@ -1,29 +1,31 @@
 // Spec 0022 FR-1, FR-2, FR-8 (ADR-1017): the class shapes of a grid as headings along its top and left edge.
 import { describe, expect, it } from "vitest";
 import { boxKinds, edgeKey, visibleGraph, type Box, type DiagramEdge, type DiagramNode, type Layout } from "../../../src/model/index.ts";
-import { arrangeBars, frameContext, gridAreas, gridSize, growFrames, layoutRules, moveLabel, moveNodes, moveSegment, resizeFrame, routeBetween, type FrameContext, type FrameHandle, type LayoutRules } from "../../../src/layout/index.ts";
-import { ORTHOGONAL, STRAIGHT, withGuide } from "../../support/guide.ts";
+import { arrangeBars, frameContext, gridAreas, gridSize, growFrames, layoutRules, moveNodes, type FrameContext } from "../../../src/layout/index.ts";
+import { VARIANT_B, RULES, withGuide } from "../../support/guide.ts";
 import { gridOf, withShapes } from "../../support/grids.ts";
+import type { DesignGuide } from "../../../src/guide/index.ts";
+import { editorOf } from "../../support/editor.ts";
 import { choicesOf } from "../../support/frames.ts";
-import { invalidRoutes, randomInt, rng } from "./helpers.ts";
+import { randomInt, rng } from "./helpers.ts";
+import { invalidRoutes, moveLabel, plainContext, routeBetween } from "../../support/edits.ts";
 
 const measure = (text: string) => text.length * 8;
 const node = (key: string, kind: DiagramNode["kind"] = "individual", label = key): DiagramNode => ({ key, kind, label, iri: key, level: 1 });
 const edge = (kind: "assertion" | "type", source: string, target: string): DiagramEdge => ({ key: edgeKey(kind, source, "p", target), kind, source, target, predicate: "p", label: "p", definedBy: source });
-const RULES = layoutRules(ORTHOGONAL);
-const TOP_LABEL = layoutRules(withGuide({ shapes: { frame: { label: { position: "top-left" } } } }, ORTHOGONAL));
-const CLASS = ORTHOGONAL.shapes.class;
-const HEADING = ORTHOGONAL.shapes.grid.heading;
+const TOP_LABEL = withGuide({ shapes: { frame: { label: { position: "top-left" } } } });
+const CLASS = VARIANT_B.shapes.class;
+const HEADING = VARIANT_B.shapes.grid.heading;
 
 interface SceneOptions {
-  rules?: LayoutRules;
+  guide?: DesignGuide;
   labels?: { C?: string; R?: string };
   classKind?: DiagramNode["kind"];
   shapes?: boolean;
 }
 
 /** A grid W with n columns and m rows in a frame F, and an outside shape X linked to W, the row class and a row. */
-function scene(n: number, m: number, { rules = RULES, labels = {}, classKind = "class", shapes = true }: SceneOptions = {}) {
+function scene(n: number, m: number, { guide = VARIANT_B, labels = {}, classKind = "class", shapes = true }: SceneOptions = {}) {
   const columns = Array.from({ length: n }, (_, i) => `c${i + 1}`);
   const rows = Array.from({ length: m }, (_, i) => `r${i + 1}`);
   const outside = [edge("assertion", "X", "W"), edge("assertion", "R", "X"), edge("assertion", "R", "C"), edge("assertion", "R", "c1"), edge("assertion", "X", "r1"), edge("assertion", "X", "C")];
@@ -34,7 +36,7 @@ function scene(n: number, m: number, { rules = RULES, labels = {}, classKind = "
   };
   const grid = gridOf(1, "W", "C", "R");
   const visible = visibleGraph(graph, 1, { 1: { ...choicesOf(1, { F: ["W"] })[1]!, grids: (shapes ? withShapes(grid) : grid)[1]!.grids! } });
-  return { ctx: frameContext(visible, measure, rules), columns, rows, visible };
+  return { ctx: frameContext(visible, measure, layoutRules(guide)), columns, rows, visible, editor: editorOf(visible, guide, measure) };
 }
 
 const right = (b: Box) => b.x + b.w;
@@ -44,7 +46,7 @@ const contains = (a: Box, b: Box) => b.x >= a.x && b.y >= a.y && right(b) <= rig
 const start = (ctx: FrameContext, box: Box): Layout => arrangeBars({ nodes: { W: box }, edges: {} }, ctx, "W");
 const THICKNESS = Math.ceil(1.1 * (CLASS.text[0].size + CLASS.text[1].size)) + 2 * HEADING.paddingY;
 
-function checkHeadings(layout: Layout, columns: string[], rows: string[], rules = RULES) {
+function checkHeadings(layout: Layout, columns: string[], rows: string[], guide = VARIANT_B) {
   const [grid, top, left] = [layout.nodes["W"]!, layout.nodes["C"]!, layout.nodes["R"]!];
   const at = (keys: string[]) => keys.map((k) => layout.nodes[k]!);
   const [cs, rs] = [at(columns), at(rows)];
@@ -61,19 +63,19 @@ function checkHeadings(layout: Layout, columns: string[], rows: string[], rules 
   if (cs.length) expect([top.x, right(top)]).toEqual([cs[0]!.x, right(cs.at(-1)!)]);
   if (rs.length) expect([left.y, bottom(left)]).toEqual([rs[0]!.y, bottom(rs.at(-1)!)]);
   expect([top.h, left.w]).toEqual([THICKNESS, THICKNESS]);
-  const { labelBand, labelPosition } = rules.frame;
+  const { labelBand, labelPosition } = layoutRules(guide).frame;
   const label = { ...grid, y: labelPosition === "top-left" ? grid.y : bottom(grid) - labelBand, h: labelBand };
   expect([overlaps(top, label), overlaps(left, label)]).toEqual([false, false]);
 }
 
 describe("AC-1 geometry", () => {
-  for (const [where, rules] of [["bottom-left", RULES], ["top-left", TOP_LABEL]] as const) {
+  for (const [where, guide] of [["bottom-left", VARIANT_B], ["top-left", TOP_LABEL]] as const) {
     it(`0 to 9 columns and rows, smallest, preferred and odd sizes, label ${where}`, () => {
       for (let n = 0; n <= 9; n++) {
         for (let m = 0; m <= 9; m++) {
-          const { ctx, columns, rows } = scene(n, m, { rules });
+          const { ctx, columns, rows } = scene(n, m, { guide });
           const { min, preferred } = gridSize(ctx, "W");
-          for (const size of [min, preferred, { w: preferred.w + 37, h: preferred.h + 53 }]) checkHeadings(start(ctx, { x: -13, y: 7, ...size }), columns, rows, rules);
+          for (const size of [min, preferred, { w: preferred.w + 37, h: preferred.h + 53 }]) checkHeadings(start(ctx, { x: -13, y: 7, ...size }), columns, rows, guide);
         }
       }
     });
@@ -108,8 +110,8 @@ describe("AC-2 sizes", () => {
   });
 
   it("other guide values change the strips", () => {
-    const rules = layoutRules(withGuide({ shapes: { grid: { heading: { paddingY: 11, gap: 3 } } } }, ORTHOGONAL));
-    const { ctx } = scene(2, 2, { rules });
+    const guide = withGuide({ shapes: { grid: { heading: { paddingY: 11, gap: 3 } } } });
+    const { ctx } = scene(2, 2, { guide });
     const { nodes } = start(ctx, { x: 0, y: 0, ...gridSize(ctx, "W").preferred });
     expect([nodes["C"]!.h, nodes["c1"]!.y - bottom(nodes["C"]!)]).toEqual([THICKNESS + 10, 3]);
   });
@@ -117,7 +119,7 @@ describe("AC-2 sizes", () => {
   it("a class from another ontology has one line, so its strip is thinner", () => {
     const { ctx } = scene(2, 2, { classKind: "external" });
     const { nodes } = start(ctx, { x: 0, y: 0, ...gridSize(ctx, "W").preferred });
-    expect(nodes["C"]!.h).toBe(Math.ceil(ORTHOGONAL.shapes.external.text[0].size) + 2 * HEADING.paddingY);
+    expect(nodes["C"]!.h).toBe(Math.ceil(VARIANT_B.shapes.external.text[0].size) + 2 * HEADING.paddingY);
   });
 
   it("small differences of a font do not change the size", () => {
@@ -130,13 +132,13 @@ describe("AC-2 sizes", () => {
 function fullLayout(s: ReturnType<typeof scene>): Layout {
   const nodes: Layout["nodes"] = { W: { x: 100, y: 100, ...gridSize(s.ctx, "W").preferred }, F: { x: 100, y: 100, w: 10, h: 10 }, X: { x: 1600, y: 1300, w: 100, h: 40 } };
   const grown = growFrames({ nodes, edges: {}, frames: ["F"], grids: { W: ["C", "R", ...s.columns, ...s.rows].sort() } }, s.ctx);
-  return { ...grown, edges: Object.fromEntries(s.visible.edges.map((e) => [e.key, { points: routeBetween(grown.nodes[e.source]!, grown.nodes[e.target]!, 0, s.ctx.rules) }])) };
+  return { ...grown, edges: Object.fromEntries(s.visible.edges.map((e) => [e.key, { points: routeBetween(grown.nodes[e.source]!, grown.nodes[e.target]!, plainContext(s.ctx.rules)) }])) };
 }
 
 describe("edits of a layout with headings", () => {
   const s = scene(2, 3);
   const layout = fullLayout(s);
-  const move = { rules: s.ctx.rules, frames: s.ctx };
+  const move = s.ctx;
 
   it("AC-8 a heading that is moved stands for its grid", () => {
     expect(boxKinds(layout).get("R")).toBe("bar");
@@ -144,36 +146,31 @@ describe("edits of a layout with headings", () => {
   });
 
   it("AC-8 the headings follow a resize, which stops at the smallest size", () => {
-    const small = resizeFrame(layout, s.ctx, { key: "W", handle: "se", dx: -5000, dy: -5000 });
+    const small = s.editor.resize(layout, { id: "W", handle: "se", dx: -5000, dy: -5000 });
     expect(small.nodes["W"]).toMatchObject(gridSize(s.ctx, "W").min);
     checkHeadings(small, s.columns, s.rows);
-    checkHeadings(resizeFrame(layout, s.ctx, { key: "W", handle: "nw", dx: -173, dy: -91 }), s.columns, s.rows);
+    checkHeadings(s.editor.resize(layout, { id: "W", handle: "nw", dx: -173, dy: -91 }), s.columns, s.rows);
   });
 
-  for (const [shape, rules] of [["orthogonal", RULES], ["straight", STRAIGHT]] as const) {
-    it(`every edit keeps \`grids\`, the arrangement and valid routes, ${shape} lines`, () => {
-      const t = scene(2, 3, { rules });
-      const first = fullLayout(t);
-      const next = rng(22);
-      const pick = (keys: string[]) => keys[randomInt(next, 0, keys.length - 1)]!;
-      const [nodeKeys, edgeKeys] = [Object.keys(first.nodes), Object.keys(first.edges)];
-      const handles: FrameHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
-      const ctx = { frames: t.ctx };
-      let l = first;
-      for (let i = 0; i < 400; i++) {
-        const [dx, dy] = [randomInt(next, -80, 80), randomInt(next, -80, 80)];
-        const edits: (() => Layout)[] = [
-          () => moveNodes(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy, ctx),
-          () => resizeFrame(l, t.ctx, { key: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
-          () => moveLabel(l, pick(edgeKeys), dx, dy),
-          () => (shape === "orthogonal" ? moveSegment(l, pick(edgeKeys), randomInt(next, 0, 2), dx, t.ctx) : l),
-        ];
-        l = edits[randomInt(next, 0, 3)]!();
-        expect(l.grids).toEqual(first.grids);
-        expect(arrangeBars(l, t.ctx, "W")).toBe(l);
-        expect(invalidRoutes(l, shape)).toEqual([]);
-      }
-      checkHeadings(l, t.columns, t.rows);
-    });
-  }
+  it("every edit keeps `grids`, the arrangement and valid routes", () => {
+    const next = rng(22);
+    const pick = (keys: string[]) => keys[randomInt(next, 0, keys.length - 1)]!;
+    const [nodeKeys, edgeKeys] = [Object.keys(layout.nodes), Object.keys(layout.edges)];
+    const handles = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
+    let l = layout;
+    for (let i = 0; i < 400; i++) {
+      const [dx, dy] = [randomInt(next, -80, 80), randomInt(next, -80, 80)];
+      const edits: (() => Layout)[] = [
+        () => moveNodes(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy, s.ctx),
+        () => s.editor.move(l, [pick(nodeKeys), pick(nodeKeys)], dx, dy),
+        () => s.editor.resize(l, { id: pick(["W", "F"]), handle: handles[randomInt(next, 0, 7)]!, dx, dy }),
+        () => moveLabel(l, pick(edgeKeys), dx, dy),
+      ];
+      l = edits[randomInt(next, 0, 3)]!();
+      expect(l.grids).toEqual(layout.grids);
+      expect(arrangeBars(l, s.ctx, "W")).toBe(l);
+      expect(invalidRoutes(l)).toEqual([]);
+    }
+    checkHeadings(l, s.columns, s.rows);
+  });
 });

@@ -4,9 +4,10 @@ import { frameContext, moveNodes } from "../../../src/layout/index.ts";
 import { boxKinds } from "../../../src/model/index.ts";
 import { applyEdit, convertGridToShape, convertToFrame, convertToGrid, isUnsaved, layoutText, moveBar, openSession, setGridClass, setMember, showLevel, unsavedLevels, visibleAt, type LevelFiles, type SessionState } from "../../../src/session/index.ts";
 import { C, c1, c2, G, gridOf, gridTtl, individual, R, r1, VIA, W, withShapes } from "../../support/grids.ts";
-import { STRAIGHT, routesOf } from "../../support/guide.ts";
+import { RULES } from "../../support/guide.ts";
 import { options, visit } from "./frame-helpers.ts";
 import { bars, box, makeGrid, openGrid } from "./grid-helpers.ts";
+import { plainContext } from "../../support/edits.ts";
 
 const LEVELS = [1, 2, 3, 4] as const;
 const P = `${G}P`;
@@ -38,7 +39,7 @@ describe("a grid made at level 2", () => {
 
   it("AC-11 moving at level 3", async () => {
     const s = await visit(makeGrid(await openGrid(2)), 3);
-    const moved = applyEdit(s, (l) => moveNodes(l, [W, c1, c2], 70, 0, routesOf(STRAIGHT)));
+    const moved = applyEdit(s, (l) => moveNodes(l, [W, c1, c2], 70, 0, plainContext(RULES)));
     expect(box(moved, W).x).toBe(box(s, W).x + 70);
     expect(moved.levels[2]).toBe(s.levels[2]);
   });
@@ -60,8 +61,8 @@ describe("grids and frames", () => {
   it("AC-12 grid in a frame: it moves with its bars", async () => {
     let s = convertToFrame(makeGrid(await openGrid(2, IN_P)), P, options);
     s = setMember(s, { frame: P, member: W, inside: true }, options);
-    const ctx = frameContext(visibleAt(s), options.measure, STRAIGHT);
-    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 30, { frames: ctx }));
+    const ctx = frameContext(visibleAt(s), options.measure, RULES);
+    const moved = applyEdit(s, (l) => moveNodes(l, [P], 40, 30, ctx));
     for (const key of [P, W, c1, r1]) expect(box(moved, key)).toEqual({ ...box(s, key), x: box(s, key).x + 40, y: box(s, key).y + 30 });
   });
 

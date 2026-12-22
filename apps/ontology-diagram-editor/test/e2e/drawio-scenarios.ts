@@ -8,7 +8,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
-import { box, expect, geometry, type Geometry } from "./support.ts";
+import { CANVAS, SELECTED_SHAPE, SELECTED_EDGE, box, expect, geometry, onBorder, type Geometry } from "./support.ts";
 
 export const PNS = "http://example.org/parity#";
 export const FILE = "parity.owl.ttl";
@@ -64,7 +64,7 @@ export class Harness {
   screen(x: number, y: number): Promise<Point> {
     return this.page.evaluate(
       ([wx, wy]) => {
-        const svg = document.querySelector("svg.diagram")!.getBoundingClientRect();
+        const svg = document.querySelector("svg.diagram-editor")!.getBoundingClientRect();
         const t = document.querySelector("g.viewport")!.getAttribute("transform")!;
         const [tx, ty, s] = /translate\((-?[\d.]+) (-?[\d.]+)\) scale\(([\d.]+)\)/.exec(t)!.slice(1).map(Number) as [number, number, number];
         return { x: svg.left + tx + wx * s, y: svg.top + ty + wy * s };
@@ -84,7 +84,7 @@ export class Harness {
   }
 
   async selected(): Promise<string[]> {
-    const keys = await this.page.locator("g.node.selected").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-key")!));
+    const keys = await this.page.locator(SELECTED_SHAPE).evaluateAll((gs) => gs.map((g) => g.getAttribute("data-id")!));
     return keys.map((k) => k.slice(PNS.length)).sort();
   }
 
@@ -160,7 +160,7 @@ export class Harness {
         const e = new WheelEvent("wheel", { deltaX: i.deltaX ?? 0, deltaY: i.deltaY, deltaMode: 0, ctrlKey: i.ctrlKey ?? false, clientX: x, clientY: y, bubbles: true, cancelable: true });
         if (i.wheelDeltaX !== undefined) Object.defineProperty(e, "wheelDeltaX", { value: i.wheelDeltaX });
         if (i.wheelDeltaY !== undefined) Object.defineProperty(e, "wheelDeltaY", { value: i.wheelDeltaY });
-        document.querySelector("svg.diagram")!.dispatchEvent(e);
+        document.querySelector("svg.diagram-editor")!.dispatchEvent(e);
       },
       [p.x, p.y, init] as const,
     );
@@ -211,11 +211,9 @@ async function expectGroupMoved(h: Harness, before: Geometry, names: Name[], dx:
   return [ox, oy];
 }
 
-const onBorder = ([x, y]: [number, number], b: { x: number; y: number; w: number; h: number }) =>
-  ((x === b.x || x === b.x + b.w) && y >= b.y && y <= b.y + b.h) || ((y === b.y || y === b.y + b.h) && x >= b.x && x <= b.x + b.w);
-
 const edgeKey = (from: Name, prop: string, to: Name) => `property ${PNS}${from} ${PNS}${prop} ${PNS}${to}`;
 
+/** Without S6, S7, S37 and S44: DiagramEditor 0.2.0 lacks these gestures with Alt (spec 0025, accepted differences). */
 export const SCENARIOS: Scenario[] = [
   {
     id: "S1",
@@ -224,7 +222,7 @@ export const SCENARIOS: Scenario[] = [
       const t = await h.transform();
       await h.band(...(await h.around("A", "B")));
       await h.expectSelected("A", "B");
-      await expect(h.page.locator("g.edge.selected")).toHaveCount(0);
+      await expect(h.page.locator(SELECTED_EDGE)).toHaveCount(0);
       expect(await h.transform()).toBe(t);
     },
   },
@@ -262,27 +260,6 @@ export const SCENARIOS: Scenario[] = [
       const d = await h.node("D");
       await h.band(d.x - 20, d.y - 20, d.x + 20, d.y + d.h + 20);
       await h.expectSelected();
-    },
-  },
-  {
-    id: "S6",
-    title: "Alt+rubberband covering part of D selects it",
-    run: async (h) => {
-      const d = await h.node("D");
-      await h.band(d.x - 20, d.y - 20, d.x + 20, d.y + d.h + 20, { mods: ["Alt"] });
-      await h.expectSelected("D");
-    },
-  },
-  {
-    id: "S7",
-    title: "Alt+drag starting on A draws a rubberband instead of moving A",
-    run: async (h) => {
-      const before = await h.geo();
-      const a = await h.node("A");
-      const from = await h.centre("A");
-      await h.drag(from, await h.screen(a.x - 30, a.y - 30), { mods: ["Alt"] });
-      await expectMoved(h, before, {});
-      await h.expectSelected("A");
     },
   },
   {
@@ -474,7 +451,7 @@ export const SCENARIOS: Scenario[] = [
     run: async (h) => {
       await h.select("C");
       const t = await h.transform();
-      const svg = await box(h.page.locator("svg.diagram"));
+      const svg = await box(h.page.locator(CANVAS));
       await h.drag(await h.centre("C"), { x: svg.x + svg.width - 3, y: svg.y + svg.height / 2 }, { hold: 400 });
       expect(await h.transform()).not.toBe(t);
     },
@@ -527,7 +504,7 @@ export const SCENARIOS: Scenario[] = [
       await h.select("A");
       await h.page.keyboard.press("ControlOrMeta+a");
       await h.expectSelected(...NAMES);
-      await expect(h.page.locator("g.edge.selected")).toHaveCount(0);
+      await expect(h.page.locator(SELECTED_EDGE)).toHaveCount(0);
     },
   },
   {
@@ -601,17 +578,6 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    id: "S37",
-    title: "Alt+Shift+drag from empty canvas moves the selection",
-    run: async (h) => {
-      await h.select("A", "B");
-      const before = await h.geo();
-      const e = await h.empty();
-      await h.drag(e, { x: e.x + 40, y: e.y + 20 }, { mods: ["Alt", "Shift"] });
-      await expectGroupMoved(h, before, ["A", "B"], 40, 20);
-    },
-  },
-  {
     id: "S38",
     title: "a two-finger trackpad scroll pans",
     run: async (h) => {
@@ -676,7 +642,7 @@ export const SCENARIOS: Scenario[] = [
       expect(pinched).toBeLessThan(s * 1.2);
       const c = await h.centre("B");
       await h.page.evaluate(([x, y]) => {
-        const svg = document.querySelector("svg.diagram")!;
+        const svg = document.querySelector("svg.diagram-editor")!;
         const fire = (type: string, scale: number) => svg.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { scale, clientX: x, clientY: y }));
         fire("gesturestart", 1);
         fire("gesturechange", 1.3);
@@ -697,23 +663,6 @@ export const SCENARIOS: Scenario[] = [
       await expect.poll(() => h.scale()).toBeCloseTo(s * 1.2, 3);
     },
   },
-  {
-    id: "S44",
-    title: "Alt+click where D and E overlap selects the shape behind",
-    run: async (h) => {
-      const e = await h.node("E");
-      const d = await h.node("D");
-      const at = await h.screen((e.x + d.x + d.w) / 2, (e.y + d.y + d.h) / 2);
-      await h.click(at);
-      const top = await h.selected();
-      expect(top).toHaveLength(1);
-      await h.click(at, ["Alt"]);
-      const behind = await h.selected();
-      expect(behind).toHaveLength(1);
-      expect(["D", "E"]).toContain(behind[0]);
-      expect(behind[0]).not.toBe(top[0]);
-    },
-  },
 ];
 
 /** AC-25: the excepted draw.io gestures change nothing (X-1 - X-10). */
@@ -726,7 +675,7 @@ export const EXCEPTED: Scenario[] = [
       const [p, q] = g.edges[edgeKey("A", "ab", "B")]!.points;
       await h.band(Math.min(p![0], q![0]) + 15, Math.min(p![1], q![1]) - 8, Math.max(p![0], q![0]) - 15, Math.max(p![1], q![1]) + 8);
       await h.expectSelected();
-      await expect(h.page.locator("g.edge.selected")).toHaveCount(0);
+      await expect(h.page.locator(SELECTED_EDGE)).toHaveCount(0);
     },
   },
   {
@@ -736,8 +685,8 @@ export const EXCEPTED: Scenario[] = [
       const key = edgeKey("A", "ab", "B");
       const before = await h.geo();
       const { points } = before.edges[key]!;
-      await h.page.locator(`g.edge[data-key="${key}"] text.edge-label`).click();
-      await expect(h.page.locator("g.edge.selected")).toHaveCount(1);
+      await h.page.locator(`g.edge[data-id="${key}"] .edge-label text`).click();
+      await expect(h.page.locator(SELECTED_EDGE)).toHaveCount(1);
       const end = points.at(-1)!;
       await h.drag(await h.screen(end[0], end[1]), await h.centre("C"));
       const after = await h.geo();
@@ -763,11 +712,11 @@ export const EXCEPTED: Scenario[] = [
     id: "E4",
     title: "hovering a shape shows no connection arrows (X-4)",
     run: async (h) => {
-      const count = await h.page.locator("svg.diagram *").count();
+      const count = await h.page.locator(`${CANVAS} *`).count();
       const c = await h.centre("A");
       await h.page.mouse.move(c.x, c.y);
       await h.page.waitForTimeout(200);
-      expect(await h.page.locator("svg.diagram *").count()).toBe(count);
+      expect(await h.page.locator(`${CANVAS} *`).count()).toBe(count);
     },
   },
   {
@@ -818,7 +767,7 @@ export const EXCEPTED: Scenario[] = [
       const pane = h.page.locator(".pane-diagram");
       const overflow = await pane.evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]);
       expect(overflow).toEqual([0, 0]);
-      await expect(h.page.locator("svg.diagram .page, svg.diagram .page-outline")).toHaveCount(0);
+      await expect(h.page.locator(`${CANVAS} :is(.page, .page-outline)`)).toHaveCount(0);
     },
   },
 ];

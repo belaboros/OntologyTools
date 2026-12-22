@@ -1,10 +1,12 @@
 // Spec 0023 AC-14: files of versions 1 to 5 open with every arrow drawn as before that spec. The snapshot was
-// made before any other change of spec 0023; never update it to make a change pass.
+// made before any other change of spec 0023, and so were the routes in old-layout-routes.json; never update them to
+// make a change pass. Spec 0025 changes only the routes of arrows that a file doesn't have (its FR-4 and FR-7).
 import { describe, expect, it } from "vitest";
 import { currentLayout, openSession, unsavedLevels } from "../../../src/session/index.ts";
+import oldRoutes from "../../fixtures/old-layout-routes.json" with { type: "json" };
 import type { EdgeRoute } from "../../../src/model/index.ts";
 import { c1, C, G, gridTtl, individual, R, VIA, W } from "../../support/grids.ts";
-import { measureText, ORTHOGONAL, VARIANT_B } from "../../support/guide.ts";
+import { measureText, VARIANT_B } from "../../support/guide.ts";
 
 const cls = (name: string) => `:${name} a owl:Class ; rdfs:label "${name}" ; :level 1 .\n`;
 const link = (from: string, property: string, to: string) => `:${from} :${property} :${to} .\n`;
@@ -34,6 +36,7 @@ const byShape: Record<"straight" | "orthogonal", Record<string, EdgeRoute>> = {
 };
 
 type Shape = keyof typeof byShape;
+const old = oldRoutes as unknown as Record<string, Record<string, EdgeRoute>>;
 
 const plainGrid = { [W]: box(900, 0), [C]: box(900, 900), [R]: box(1200, 900), ...Object.fromEntries(["c1", "c2", "r1", "r2", "r3"].map((n, i) => [G + n, box(900 + 200 * i, 600)])) };
 const gridBox = { ...box(900, 0, 600, 400), bars: ["c1", "c2", "r1", "r2", "r3"].map((n) => G + n), columns: { class: C }, rows: { class: R } };
@@ -56,40 +59,38 @@ function fileOf(version: number, shape: Shape): string {
 /** One short line per arrow, for the snapshot. */
 const lines = (edges: Record<string, EdgeRoute>) => Object.entries(edges).map(([k, route]) => `${k.replaceAll(G, ":")} ${JSON.stringify(route)}`);
 
-const GUIDES = { straight: VARIANT_B, orthogonal: ORTHOGONAL };
-
-const open = (file: string, shape: Shape) => openSession({ path: "old.owl.ttl", text, files: { 1: file } }, { guide: GUIDES[shape], measure: measureText });
-
-/** A file that also has the routes the editor itself chose for the other arrows, so nothing is new in it. */
-async function complete(version: number, shape: Shape): Promise<string> {
-  const file = JSON.parse(fileOf(version, shape)) as { edges: Record<string, EdgeRoute> };
-  return JSON.stringify({ ...file, edges: { ...currentLayout(await open(JSON.stringify(file), shape)).edges, ...file.edges } });
-}
+const open = (file: string) => openSession({ path: "old.owl.ttl", text, files: { 1: file } }, { guide: VARIANT_B, measure: measureText });
 
 const CASES = [1, 2, 3, 4, 5].flatMap((version) => (["straight", "orthogonal"] as const).map((shape) => ({ version, shape })));
 
+/** Every route of a file that the editor of spec 0022 saved, those it chose itself included. */
+const savedRoutes = (version: number, shape: Shape) => Object.fromEntries(Object.entries(old[`v${version} ${shape}`]!).map(([k, route]) => [k.replaceAll(/(^|\s):/g, `$1${G}`), route]));
+
 describe("layout files of versions 1 to 5 (spec 0023 AC-14)", () => {
-  it.each(CASES)("v$version, $shape: routes as before, no level unsaved", async ({ version, shape }) => {
-    const s = await open(await complete(version, shape), shape);
+  it.each(CASES)("v$version with $shape routes: every route as saved, no level unsaved", async ({ version, shape }) => {
+    const saved = savedRoutes(version, shape);
+    expect(saved).toMatchObject({ ...kept, ...byShape[shape] });
+    const s = await open(JSON.stringify({ ...(JSON.parse(fileOf(version, shape)) as object), edges: saved }));
     const { edges, frames, grids } = currentLayout(s);
-    expect(edges).toMatchObject({ ...kept, ...byShape[shape] });
+    expect(edges).toEqual(saved);
+    expect(edges[key("p2", "hosts", "c1")], c1).toBeDefined();
     expect(frames ?? []).toEqual(version >= 3 ? [F] : []);
     expect(Object.keys(grids ?? {})).toEqual(version >= 4 ? [W] : []);
-    expect(edges[key("p2", "hosts", "c1")], c1).toBeDefined();
-    expect(Object.values(edges).some((route) => "placed" in route)).toBe(false);
-    expect(lines(edges)).toMatchSnapshot();
     expect(unsavedLevels(s)).toEqual([]);
   });
 
-  it.each(CASES)("v$version with the routes of the other line shape, opened in $shape: routes as before", async ({ version, shape }) => {
-    const s = await open(fileOf(version, shape === "straight" ? "orthogonal" : "straight"), shape);
-    expect(lines(currentLayout(s).edges)).toMatchSnapshot();
+  it.each(CASES)("v$version with only some $shape routes: those as saved, a new one for each other arrow", async ({ version, shape }) => {
+    const { edges } = currentLayout(await open(fileOf(version, shape)));
+    const saved = { ...kept, ...byShape[shape] };
+    expect(edges).toMatchObject(saved);
+    expect(Object.keys(edges).sort()).toEqual(Object.keys(savedRoutes(version, shape)).sort());
+    for (const [k, { points }] of Object.entries(edges)) if (!saved[k]) expect(points.length, k).toBeGreaterThanOrEqual(2);
   });
 
   it("v2 with a frame, which it only knows as a box: routes as before", async () => {
     const file = JSON.parse(fileOf(2, "straight")) as { nodes: Record<string, object>; frames: object };
     delete file.nodes[F];
     file.frames = { [F]: box(0, 300, 300, 200) };
-    expect(lines(currentLayout(await open(JSON.stringify(file), "straight")).edges)).toMatchSnapshot();
+    expect(lines(currentLayout(await open(JSON.stringify(file))).edges)).toMatchSnapshot();
   });
 });

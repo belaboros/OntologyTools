@@ -1,12 +1,13 @@
 // Spec 0021 FR-8, FR-9, FR-12, FR-16: the ontology changes while a file with a grid is open.
 import { describe, expect, it } from "vitest";
 import { arrangeBars, frameContext } from "../../../src/layout/index.ts";
-import { boxKinds, isValidRoute } from "../../../src/model/index.ts";
+import { boxKinds } from "../../../src/model/index.ts";
 import { convertToFrame, currentLayout, moveBar, reloadSession, setMember, visibleAt, type SessionState } from "../../../src/session/index.ts";
 import { C, c1, c2, G, gridTtl, individual, R, r1, r2, VIA, W } from "../../support/grids.ts";
-import { STRAIGHT } from "../../support/guide.ts";
+import { RULES } from "../../support/guide.ts";
 import { options, visit } from "./frame-helpers.ts";
 import { bars, box, makeGrid, openGrid } from "./grid-helpers.ts";
+import { isValidRoute } from "../../support/edits.ts";
 
 const R4 = `${individual("r4", "R")}:W :consistsOf :r4 .\n`;
 const message = (s: SessionState) => s.banners.filter((b) => b.kind === "merge" && b.level === s.level).map((b) => b.message);
@@ -15,8 +16,8 @@ async function reload(s: SessionState, text: string): Promise<SessionState> {
   const next = await reloadSession(s, text, options);
   const layout = currentLayout(next);
   const visible = visibleAt(next);
-  if (layout.grids?.[W]) expect(arrangeBars(layout, frameContext(visible, options.measure, STRAIGHT), W)).toBe(layout);
-  for (const e of visible.edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!, "straight"), e.key).toBe(true);
+  if (layout.grids?.[W]) expect(arrangeBars(layout, frameContext(visible, options.measure, RULES), W)).toBe(layout);
+  for (const e of visible.edges) expect(isValidRoute(layout.edges[e.key]!.points, layout.nodes[e.source]!, layout.nodes[e.target]!), e.key).toBe(true);
   return next;
 }
 

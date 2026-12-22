@@ -1,16 +1,12 @@
 // Spec 0007 AC-2 (FR-1, NFR "one source"): no hex colour, font size or stroke width is written
 // directly in the drawing, layout or draw.io code; every visual value comes from the design guide.
-// Allowed: the guide's schema (src/guide, not scanned), and stroke widths given by the named
-// interaction constants of diagram-view's style.ts (hit bands and the 1-screen-pixel chrome line).
+// Allowed: the guide's schema (src/guide, not scanned).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const appDir = path.resolve(import.meta.dirname, "../../..");
 const SCANNED = ["src/ui/diagram", "src/autolayout", "src/layout", "src/drawio"];
-
-/** Interaction sizes, not part of the look (plan 0007 verification map, AC-2). */
-const ALLOWED_WIDTHS = ["FRAME_HIT_BAND", "EDGE_HIT_BAND", "SEGMENT_HIT_BAND", "SCREEN_HAIRLINE"];
 
 const RULES: [string, RegExp][] = [
   ["hex colour", /(?<![\w/])#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})\b/i],
@@ -53,10 +49,5 @@ describe("no hard-coded style (AC-2)", () => {
     expect(findings(`strokeWidth=2;`, "f")).toHaveLength(1);
     expect(findings(`stroke-width={look.width}`, "f")).toEqual([]);
     expect(findings(`url(#ode-grid) http://x#Abc`, "f")).toEqual([]);
-  });
-
-  it("the allowed widths are named constants in diagram-view's style.ts", () => {
-    const style = readFileSync(path.join(appDir, "src/ui/diagram/style.ts"), "utf8");
-    for (const name of ALLOWED_WIDTHS) expect(style.split("\n").some((line) => line.startsWith(`export const ${name} = `) && /= \d+;$/.test(line)), name).toBe(true);
   });
 });

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../../src/ui/shell/index.ts";
 import { FakeServer, NS, acme, button, dragNode, measure, seedLevel, startApp } from "./support.tsx";
+import { CANVAS, click, placeOf, selectedIds, shapeOf } from "../../support/canvas.ts";
 
 let server: FakeServer;
 let confirmAnswer: boolean;
@@ -25,7 +26,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     const { container } = await start();
     const panes = container.querySelectorAll(".pane");
     expect(panes[0]!.querySelector(".source")).not.toBeNull();
-    expect(panes[1]!.querySelector("svg.diagram")).not.toBeNull();
+    expect(panes[1]!.querySelector(CANVAS)).not.toBeNull();
     expect(container.querySelector(".file-name")!.textContent).toContain("acme-v2.owl.ttl");
   });
 
@@ -49,13 +50,13 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
 
   it("Cmd/Ctrl-S saves, Cmd/Ctrl-Z undoes, Cmd/Ctrl-Shift-Z redoes", async () => {
     const { container } = await start();
-    const before = container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!.getAttribute("transform");
+    const before = placeOf(container, `${NS}Dashboard`);
     dragNode(container, `${NS}Dashboard`);
     await waitFor(() => expect(container.querySelector(".unsaved")).not.toBeNull());
     fireEvent.keyDown(window, { key: "z", metaKey: true });
-    await waitFor(() => expect(container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!.getAttribute("transform")).toBe(before));
+    await waitFor(() => expect(placeOf(container, `${NS}Dashboard`)).toBe(before));
     fireEvent.keyDown(window, { key: "z", metaKey: true, shiftKey: true });
-    await waitFor(() => expect(container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!.getAttribute("transform")).not.toBe(before));
+    await waitFor(() => expect(placeOf(container, `${NS}Dashboard`)).not.toBe(before));
     const event = new KeyboardEvent("keydown", { key: "s", ctrlKey: true, cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
@@ -80,7 +81,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     await waitFor(() => expect(container.querySelector(".file-browser li")).not.toBeNull());
     expect([...container.querySelectorAll(".file-browser li")].map((li) => li.textContent)).toEqual(["sub/", "acme-v2.owl.ttl", "other.owl.ttl"]);
     fireEvent.click([...container.querySelectorAll(".file-browser li")].find((li) => li.textContent === "acme-v2.owl.ttl")!);
-    await waitFor(() => expect(container.querySelector("svg.diagram")).not.toBeNull(), { timeout: 5000 });
+    await waitFor(() => expect(container.querySelector(CANVAS)).not.toBeNull(), { timeout: 5000 });
   });
 
   it("reopening with a changed layout shows the merge report", async () => {
@@ -99,7 +100,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     await waitFor(() => expect(container.querySelector(".parse-error")).not.toBeNull());
     expect(container.querySelector(".parse-error")!.textContent).toMatch(/line 3/);
     expect(container.querySelector(".source")).not.toBeNull();
-    expect(container.querySelector("svg.diagram")).toBeNull();
+    expect(container.querySelector(CANVAS)).toBeNull();
   });
 
   it("a change on disk reloads source and diagram; a broken one shows a banner", async () => {
@@ -107,12 +108,12 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     const { container } = await start();
     server.files.set("acme-v2.owl.ttl", acme + "\n:Brand a owl:Class ; :level 1 .\n");
     server.listeners.get("acme-v2.owl.ttl")!("changed");
-    await waitFor(() => expect(container.querySelector(`g.node[data-key="${NS}Brand"]`)).not.toBeNull());
+    await waitFor(() => expect(shapeOf(container, `${NS}Brand`)).toBeDefined());
     expect(container.querySelector(".source")!.textContent).toContain(":Brand a owl:Class");
     server.files.set("acme-v2.owl.ttl", acme + "\n:oops :p\n");
     server.listeners.get("acme-v2.owl.ttl")!("changed");
     await waitFor(() => expect(container.querySelector(".banner")!.textContent).toMatch(/no longer parses/));
-    expect(container.querySelector(`g.node[data-key="${NS}Brand"]`)).not.toBeNull();
+    expect(shapeOf(container, `${NS}Brand`)).toBeDefined();
   });
 
   it("a change on disk while unsaved asks before reloading", async () => {
@@ -124,7 +125,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     server.files.set("acme-v2.owl.ttl", acme + "\n:Brand a owl:Class .\n");
     server.listeners.get("acme-v2.owl.ttl")!("changed");
     await waitFor(() => expect(confirmFn).toHaveBeenCalled());
-    expect(container.querySelector(`g.node[data-key="${NS}Brand"]`)).toBeNull();
+    expect(shapeOf(container, `${NS}Brand`)).toBeUndefined();
   });
 
   it("a failed save keeps the unsaved marker and shows the error", async () => {
@@ -138,9 +139,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
 
   it("selecting a node highlights its source lines and shows its details", async () => {
     const { container } = await start();
-    const node = container.querySelector(`g.node[data-key="${NS}PlatformService"]`)!;
-    fireEvent.pointerDown(node, { button: 0, clientX: 5, clientY: 5 });
-    fireEvent.pointerUp(window, { clientX: 5, clientY: 5 });
+    click(shapeOf(container, `${NS}PlatformService`)!);
     await waitFor(() => expect(container.querySelector(".source .hl")).not.toBeNull());
     expect(container.querySelector(".source .hl")!.textContent).toContain(":PlatformService a owl:Class");
     expect(container.querySelector(".details")!.textContent).toContain(`${NS}PlatformService`);
@@ -150,7 +149,7 @@ describe("app shell (FR-2, FR-3, FR-17 – FR-22)", () => {
     const { container } = await start();
     const line = [...container.querySelectorAll(".source .line")].find((l) => l.textContent?.includes(":Dashboard a owl:Class ;"))!;
     fireEvent.click(line);
-    await waitFor(() => expect(container.querySelector(`g.node[data-key="${NS}Dashboard"]`)!.classList.contains("selected")).toBe(true));
+    await waitFor(() => expect(selectedIds(container)).toEqual([`${NS}Dashboard`]));
   });
 
   it("the ontology panel lists undrawn properties; selecting one shows its details", async () => {

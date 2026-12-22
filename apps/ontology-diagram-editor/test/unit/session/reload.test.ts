@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { applyEdit, canUndo, convertToFrame, fileDeleted, isUnsaved, openSession, reloadSession, setMember, currentLayout } from "../../../src/session/index.ts";
-import { moveEnd, moveNode } from "../../../src/layout/index.ts";
+import { applyEdit, canUndo, convertToFrame, fileDeleted, isUnsaved, openSession, reloadSession, setMember, currentLayout, visibleAt } from "../../../src/session/index.ts";
 import type { Box } from "../../../src/model/index.ts";
 import { A, B, C, frames, openAt, options, parents, ttl, visit } from "./frame-helpers.ts";
 import { NS, acme, measure, opened } from "./helpers.ts";
-import { ORTHOGONAL, RULES, routesOf, STRAIGHT, VARIANT_B } from "../../support/guide.ts";
+import { editorOf } from "../../support/editor.ts";
+import { VARIANT_B, RULES } from "../../support/guide.ts";
+import { moveNode, plainContext } from "../../support/edits.ts";
 
 describe("reload (FR-19, FR-22)", () => {
   it("shows the changed source and diagram, keeps unsaved moves, clears the history", async () => {
     let s = await opened();
-    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, routesOf(RULES)));
+    s = applyEdit(s, (l) => moveNode(l, `${NS}Dashboard`, 40, 30, plainContext(RULES)));
     const moved = currentLayout(s).nodes[`${NS}Dashboard`];
     const changed = acme + "\n:Brand a owl:Class ; :level 1 .\n";
-    s = await reloadSession(s, changed, { guide: ORTHOGONAL, measure });
+    s = await reloadSession(s, changed, { guide: VARIANT_B, measure });
     expect(s.text).toBe(changed);
     expect(s.graph?.nodes.some((n) => n.key === `${NS}Brand`)).toBe(true);
     expect(currentLayout(s).nodes[`${NS}Dashboard`]).toEqual(moved);
@@ -23,17 +24,17 @@ describe("reload (FR-19, FR-22)", () => {
 
   it("a broken reload keeps the last good diagram with an error banner; a fixed one recovers", async () => {
     const good = await opened();
-    const broken = await reloadSession(good, acme + "\n:oops :p\n", { guide: ORTHOGONAL, measure });
+    const broken = await reloadSession(good, acme + "\n:oops :p\n", { guide: VARIANT_B, measure });
     expect(broken.graph).toBe(good.graph);
     expect(currentLayout(broken)).toBe(currentLayout(good));
     expect(broken.banners).toEqual([{ kind: "parse-error", message: expect.stringMatching(/line \d+/) }]);
-    const fixed = await reloadSession(broken, acme, { guide: ORTHOGONAL, measure });
+    const fixed = await reloadSession(broken, acme, { guide: VARIANT_B, measure });
     expect(fixed.banners).toEqual([]);
     expect(fixed.graph).not.toBe(good.graph);
   });
 
   it("a file that does not parse on open shows the error and no diagram", async () => {
-    const s = await openSession({ path: "bad.owl.ttl", text: "@prefix : <http://x#> .\n:a :b\n" }, { guide: ORTHOGONAL, measure });
+    const s = await openSession({ path: "bad.owl.ttl", text: "@prefix : <http://x#> .\n:a :b\n" }, { guide: VARIANT_B, measure });
     expect(s.graph).toBeUndefined();
     expect(s.parseError?.line).toBe(3);
     expect(s.text).toBe("@prefix : <http://x#> .\n:a :b\n");
@@ -47,13 +48,14 @@ describe("reload (FR-19, FR-22)", () => {
 });
 
 describe("placed ends when the ontology changes (spec 0023 FR-14)", () => {
-  it.each([["straight", VARIANT_B, STRAIGHT], ["orthogonal", ORTHOGONAL, RULES]] as const)("AC-15 %s: one arrow removed, a class added", async (_, guide, rules) => {
-    const load = { guide, measure };
+  it("AC-15: one arrow removed, a class added", async () => {
+    const load = { guide: VARIANT_B, measure };
     const [kept, gone] = [B, C].map((k) => `subclass ${k} http://www.w3.org/2000/01/rdf-schema#subClassOf ${A}`) as [string, string];
     let s = await openSession({ path: "x.owl.ttl", text: ttl }, load);
+    const editor = editorOf(visibleAt(s), VARIANT_B, measure);
     for (const key of [kept, gone]) {
-      s = applyEdit(s, (l) => moveEnd(l, key, "source", { side: "left", at: 0.25 }, routesOf(rules)));
-      s = applyEdit(s, (l) => moveEnd(l, key, "target", { side: "right", at: 0.75 }, routesOf(rules)));
+      s = applyEdit(s, (l) => editor.end(l, key, "source", { side: "left", at: 0.25 }));
+      s = applyEdit(s, (l) => editor.end(l, key, "target", { side: "right", at: 0.75 }));
     }
     const before = currentLayout(s).edges;
     expect([before[kept]!.placed, before[gone]!.placed]).toEqual(Array(2).fill({ source: { side: "left", at: 0.25 }, target: { side: "right", at: 0.75 } }));

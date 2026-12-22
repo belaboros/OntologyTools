@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { svgNameFor, type SessionInfo } from "../../api/index.ts";
 import type { DesignGuide } from "../../guide/index.ts";
 import { canRedo, canUndo, connectionPanel, crossingLinks, crossingPanel, currentLayout, framePanel, gridPanel, levelLabel, unsavedLevels, visibleAt, type LoadOptions, type SessionState, type Selection, type SourceRange } from "../../session/index.ts";
-import { DiagramView, downloadSvg, exportSvg, type DiagramSelection } from "../diagram/index.ts";
+import { DiagramView, downloadSvg, drawnDiagram, toSvg, type DiagramSelection } from "../diagram/index.ts";
 import { SourceView } from "../source/index.ts";
 import type { ApiClient } from "./api-client.ts";
 import { DetailsPanel, highlightedRanges } from "./DetailsPanel.tsx";
@@ -90,7 +90,7 @@ interface Look {
   measure: LoadOptions["measure"];
 }
 
-function DiagramPane({ editor, session, svg, look }: { editor: Editor; session: SessionState; svg: { current: SVGSVGElement | null }; look: Look }) {
+function DiagramPane({ editor, session, look }: { editor: Editor; session: SessionState; look: Look }) {
   if (!session.graph) {
     return (
       <div class="parse-error">
@@ -116,7 +116,6 @@ function DiagramPane({ editor, session, svg, look }: { editor: Editor; session: 
       onEdit={editor.edit}
       onViewport={editor.setViewport}
       onCopy={() => void editor.copy()}
-      svgRef={svg}
     />
   );
 }
@@ -125,7 +124,6 @@ interface WorkspaceProps {
   editor: Editor;
   session: SessionState;
   pane: { current: HTMLDivElement | null };
-  svg: { current: SVGSVGElement | null };
   look: Look;
 }
 
@@ -150,7 +148,7 @@ function Details({ editor, session }: { editor: Editor; session: SessionState })
   );
 }
 
-function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {
+function Workspace({ editor, session, pane, look }: WorkspaceProps) {
   const main = useRef<HTMLElement>(null);
   const panes = usePaneWidths(main);
   const { source, details } = panes.widths;
@@ -162,7 +160,7 @@ function Workspace({ editor, session, pane, svg, look }: WorkspaceProps) {
       </div>
       <Splitter side="source" width={source} onResize={(w) => panes.resize("source", w)} onToggle={() => panes.toggle("source")} />
       <div class="pane pane-diagram" ref={pane}>
-        <DiagramPane editor={editor} session={session} svg={svg} look={look} />
+        <DiagramPane editor={editor} session={session} look={look} />
       </div>
       <Splitter side="details" width={details} onResize={(w) => panes.resize("details", w)} onToggle={() => panes.toggle("details")} />
       <div class="pane pane-details">
@@ -223,7 +221,6 @@ export function App(props: AppProps) {
 
 function EditorApp({ client, measure, elk, confirm = (m) => window.confirm(m), info }: AppProps & { info: SessionInfo }) {
   const pane = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
   const [browsing, setBrowsing] = useState(false);
   const look: Look = { guide: info.guide, measure };
   const load: LoadOptions = elk ? { ...look, elk } : look;
@@ -244,14 +241,14 @@ function EditorApp({ client, measure, elk, confirm = (m) => window.confirm(m), i
     if (await editor.openFile(path)) setBrowsing(false);
   };
   const exportDiagram = () => {
-    if (svg.current && session) downloadSvg(exportSvg(svg.current, currentLayout(session)), svgNameFor(session.path));
+    if (session?.graph) downloadSvg(toSvg(drawnDiagram(visibleAt(session), currentLayout(session), look.guide, look.measure)), svgNameFor(session.path));
   };
   return (
     <div class="app">
       <Toolbar {...toolbarProps(editor, () => setBrowsing(true), exportDiagram)} />
       <Banners editor={editor} />
       {browsing ? <FileBrowser client={client} root={info.root} onPick={(p) => void pick(p)} onClose={session ? () => setBrowsing(false) : undefined} /> : null}
-      {session ? <Workspace editor={editor} session={session} pane={pane} svg={svg} look={look} /> : null}
+      {session ? <Workspace editor={editor} session={session} pane={pane} look={look} /> : null}
     </div>
   );
 }
