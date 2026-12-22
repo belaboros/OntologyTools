@@ -107,7 +107,9 @@ test("AC-8 click, drag and resize", async ({ page, app, root }) => {
 
 test("AC-12 save and reopen", async ({ page, app, root }) => {
   // W has class shapes; V has grey text, because W has its classes.
-  const more = `${OTHERS}${VIA}${individual("V")}${individual("c9", "C")}${individual("r9", "R")}:V :consistsOf :c9 , :r9 .\n:r1 :via :c1 .\n`;
+  // l2, l3 and l4 tell the levels apart: a level is laid out in the background when it is shown first.
+  const marks = ([2, 3, 4] as const).map((level) => individual(`l${level}`, undefined, level)).join("");
+  const more = `${OTHERS}${marks}${VIA}${individual("V")}${individual("c9", "C")}${individual("r9", "R")}:V :consistsOf :c9 , :r9 .\n:r1 :via :c1 .\n`;
   await open(page, app, root, more);
   await makeGrid(page);
   await makeGrid(page, `${G}V`);
@@ -116,6 +118,7 @@ test("AC-12 save and reopen", async ({ page, app, root }) => {
   await expect(page.locator("g.shape.grid")).toHaveCount(2);
   const show = async (level: number) => {
     await page.locator("select.level").selectOption(String(level));
+    for (const mark of [2, 3, 4]) await expect(nodeLocator(page, `${G}l${mark}`)).toHaveCount(level >= mark ? 1 : 0);
     await expect(page.locator("g.shape.grid")).toHaveCount(2);
     return { boxes: await boxes(page), grey: await page.locator(".grid-details text").allTextContents() };
   };

@@ -48,3 +48,7 @@ The live run is the acceptance step; it is never run by the hook or CI. Exit cod
 - **Non-breaking change → MINOR, optional.** A change that keeps every committed UAT passing may bump MINOR by renaming the directory in place: `git mv data/ontology-acme-analytical-platform-v4.0 data/ontology-acme-analytical-platform-v4.1`. So normally there is one directory per MAJOR version. When you rename or add a MAJOR, update the paths that name the current ACME version (the check defaults in [tools/ontology/acme-check.mjs](../tools/ontology/acme-check.mjs) and `tools/ontology/layout-0015.test.mjs`) in the same commit.
 
 Older ACME versions (v1–v3 in the former flat folder) are in git history only.
+
+## Sample user manuals
+
+[user-manuals-maple-court/](user-manuals-maple-court/README.md) holds three short, invented user manuals with planted mis-alignments, an answer key and test questions. They are test material for applications that build an ontology from user manuals. They are edited by hand and committed, and, like the ontology directories, not a registered dataset.
