@@ -131,7 +131,7 @@ test.describe("frames (spec 0006)", () => {
     }
   });
 
-  test("AC-6: screenshot of the two frames at level 2", async ({ page, app, root, browserName }) => {
+  test("AC-6: screenshot of the two frames at level 2", { tag: "@mac-screenshot" }, async ({ page, app, root, browserName }) => {
     test.skip(process.platform !== "darwin" || browserName !== "chromium", "the baseline is for Chromium on macOS (plan 0006)");
     await openV5Level2(page, app, root);
     const a = await screenBox(page, P);

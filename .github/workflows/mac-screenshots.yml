@@ -1,0 +1,38 @@
+name: mac-screenshots
+
+# The screenshot tests with Chromium-on-macOS baselines (tag @mac-screenshot), every night (ADR-1026).
+# Not a required check: a failure here never blocks a pull request.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  screenshots:
+    name: Mac screenshot tests
+    # Pinned, because the pictures depend on the system's fonts. Intel, because GitHub often has no
+    # free arm64 Mac and then cancels the job after 15 minutes.
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium
+      - run: npm run e2e -w apps/ontology-diagram-editor -- --project=chromium --grep @mac-screenshot
+      - name: Keep the screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mac-screenshots
+          path: apps/ontology-diagram-editor/test-results/
+          retention-days: 14

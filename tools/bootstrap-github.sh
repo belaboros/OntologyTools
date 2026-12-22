@@ -25,10 +25,11 @@ esac
 
 # Without pull requests nothing may be required: a new commit has no check results yet, so GitHub would reject the push.
 # "Pre-commit hooks (all files)" runs every language's gate too (ADR-0019), so no language adds a context here.
+# "E2E tests" is the browser tests of every app (ADR-1026).
 protection="$(jq -n --argjson via_pr "$via_pr" --argjson approvals "$approvals" '
   {
     required_status_checks: (if $via_pr then
-      {strict: true, contexts: ["Secret scan (full history)", "Pre-commit hooks (all files)"]} else null end),
+      {strict: true, contexts: ["Secret scan (full history)", "Pre-commit hooks (all files)", "E2E tests"]} else null end),
     enforce_admins: true,
     required_pull_request_reviews: (if $via_pr then
       {required_approving_review_count: $approvals, dismiss_stale_reviews: true} else null end),
