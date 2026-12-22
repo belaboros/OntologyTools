@@ -1,6 +1,6 @@
 # Spec 0026 · Run the browser tests automatically on every pull request
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system
 - **Idea:** [0026-run-browser-tests-in-ci](../../ideas/0026-run-browser-tests-in-ci.md)
 - **Last updated:** 2026-12-22
@@ -42,8 +42,8 @@ CI and `tools/bootstrap-github.sh`. In the apps, at most tests and screenshot ba
 ## Acceptance criteria
 - [x] AC-1 (FR-1): the workflow starts for every pull request, with no path filter and no secrets.
 - [x] AC-2 (FR-2): the workflow holds every app with an `e2e` script, and the editor runs in both browsers on Linux.
-- [ ] AC-3 (FR-3): `E2E tests` always reports, and is a required check on `main`.
-- [ ] AC-4 (FR-2): a run on a pull request passes in both browsers.
+- [x] AC-3 (FR-3): `E2E tests` always reports, and is a required check on `main`.
+- [x] AC-4 (FR-2): a run on a pull request passes in both browsers.
 - [x] AC-5 (FR-4): a failed run has a downloadable artifact with the traces and pictures.
 - [x] AC-6 (FR-5): every screenshot test is part of the nightly run on a pinned macOS version, and the three tests pass there. _Passed on 2026-12-22 on `macos-26-intel`, with the baselines unchanged._
 - [x] AC-7 (FR-6): the CI job sets the factor, and every speed limit in the browser tests goes through `budget`.

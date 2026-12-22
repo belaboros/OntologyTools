@@ -28,4 +28,4 @@ The first version of this decision, never merged, ran everything on GitHub's Mac
 ## Consequences
 - **Positive:** a change that breaks an app in Chromium or WebKit can't be merged, and no pull request waits for a Mac.
 - **Negative / trade-offs:** a change in how a diagram looks can reach `main` and is found the next morning. WebKit on Linux is not exactly Safari on a Mac. GitHub emails a failed nightly run only to the person who last changed its schedule.
-- **Follow-up:** run `tools/bootstrap-github.sh` once, so that `main` requires `E2E tests`.
+- **Follow-up:** none. `main` requires `E2E tests` since 2026-12-22, and `tools/bootstrap-github.sh` sets it.

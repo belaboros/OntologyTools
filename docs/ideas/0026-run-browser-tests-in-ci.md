@@ -1,6 +1,6 @@
 # 0026 · Run the browser tests automatically on every pull request
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-22
 - **Spec:** [spec 0026](../specs/0026-run-browser-tests-in-ci/spec.md)

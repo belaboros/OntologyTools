@@ -1,6 +1,6 @@
 # Plan 0026 · Run the browser tests automatically on every pull request
 
-- **Status:** approved
+- **Status:** done
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-22
 
