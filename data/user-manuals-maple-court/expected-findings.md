@@ -1,0 +1,84 @@
+# Expected findings
+
+The answer key for the three manuals. An application that reviews the manuals should find these points. **Origin** says whether the point was in the original request (`brief`) or was added later (`added`).
+
+`dog`, `cat` and `house` stand for the three manuals. Text in "double quotes" after one of these names is copied word for word from that manual, without bold type.
+
+## Missing concepts and relations
+
+| ID | Origin | What the manuals say | What is missing |
+|----|--------|----------------------|-----------------|
+| F-01 | brief | house § 3 "Each flat may keep up to two pets." The dog and cat manuals never mention pets as a concept. | The higher-level concept Pet, and the relations "a dog is a pet" and "a cat is a pet". No manual states them. |
+| F-02 | added | house § 3 "Each flat may keep up to two pets." | A definition of pet. Nobody can tell whether a goldfish or a hamster counts. |
+| F-03 | added | house § 3 "Large dogs must not use the lift." | A definition of large. Only the dog manual has one: dog § 2 "more than 25 kg". |
+| F-04 | added | house § 3 "Pets must be registered before they move in." | The process: where, how and with whom to register. |
+
+## Different words for the same thing
+
+| ID | Origin | Words | Quotes |
+|----|--------|-------|--------|
+| F-05 | brief | leash = lead | dog § 4 "In a fenced yard your dog may run without a leash." house § 3 "In the courtyard, dogs must be on a lead." |
+| F-06 | brief | litter box = cat toilet | cat § 3 "You need one litter box for each cat, plus one extra." house § 3 "Cat toilets must not be placed in the shared areas." |
+| F-07 | added | assistance dog = service animal, or a kind of it | dog § 2 "A guide dog for a blind person is an assistance dog." house § 3 "Service animals do not count towards the limit in § 3.1." |
+| F-08 | added | yard and courtyard: the courtyard is one fenced yard | dog § 4 "In a fenced yard your dog may run without a leash." house § 1 "It has a fence and a gate." |
+| F-09 | added | owner and keeper look like synonyms but differ | dog § 1 "Every dog has exactly one owner." cat § 1 "A cat can have several keepers, for example everyone in the family." Merging them creates a contradiction. |
+
+## The same word for different things
+
+| ID | Origin | Word | Meanings |
+|----|--------|------|----------|
+| F-10 | brief | lead | A person: dog § 1 "The lead is the person the dog listens to and follows." A leash: house § 3 "In the courtyard, dogs must be on a lead." |
+| F-11 | added | caretaker | A person who feeds the cat: cat § 4 "Give the caretaker a key and the phone number of your vet." The person who runs the building: house § 1 "The caretaker looks after the building, does small repairs and keeps the keys." |
+| F-12 | added | guest | A cat: cat § 4 "In your friend's home it is a guest." A person: house § 1 "A guest is a person who stays in a flat for up to 14 nights in a row." |
+| F-13 | added | litter | Puppies: dog § 2 "Puppies born together are called a litter." Sand: cat § 3 "It is filled with litter, a kind of sand that soaks up liquid." Rubbish: house § 4 "Do not drop litter." |
+| F-14 | added | registered | At the town hall: dog § 5 "A dog with a tag is a registered dog." In the chip database: cat § 5 "Now your cat is registered". In the building: house § 3 "Pets must be registered before they move in." |
+| F-15 | added | pet | An action: cat § 2 "Let the cat come to you before you pet it." An animal: house § 3 "Pets are not allowed in the laundry room." |
+
+## Contradictions
+
+| ID | Origin | Quotes | Why they clash |
+|----|--------|--------|----------------|
+| F-16 | added | dog § 4 "In a fenced yard your dog may run without a leash." house § 3 "In the courtyard, dogs must be on a lead." | Visible only after F-05 and F-08 are resolved. |
+| F-17 | added | cat § 1 "comes and goes as it likes, without a person at its side" house § 3 "In the shared areas, a resident must be with the pet at all times." | An outdoor cat has to cross the staircase or the courtyard. |
+| F-18 | added | dog § 4 "put the bag in any public bin" house § 3 "Dog waste goes only into the grey bin next to the gate." | The house rules allow one bin only. |
+| F-19 | added | house § 2 "During quiet hours, do not play loud music, use a drill or run a washing machine." house § 6 "The laundry room is open from 06:00 to 22:00." | Inside one manual: from 06:00 to 07:00 the room is open, but its machines must not run. |
+| F-20 | added | house § 3 "Large dogs must not use the lift." house § 3 "They may enter all shared areas." | The lift is a shared area. A large assistance dog is both forbidden and allowed there, and no rule says which one wins. |
+| F-21 | added | dog § 2 "Puppies must stay with their mother until they are at least 8 weeks old." house § 3 "Each flat may keep up to two pets." | A mother with two or more puppies breaks one of the two rules. |
+| F-22 | added | dog § 1 "pays for any damage the dog causes" house § 5 "Residents are responsible for their guests." | When a guest's dog causes damage, it is unclear whether the owner or the resident pays. |
+
+## Unclear or outdated rules
+
+| ID | Origin | Quote | Problem |
+|----|--------|-------|---------|
+| F-23 | brief | house § 3 "Each flat may keep up to two pets." | Do the pets of guests count? Does it matter whether they stay overnight? |
+| F-24 | added | house § 3 "Each flat may keep up to two pets." | Does a cat count that stays for some days without its keeper (cat § 4)? |
+| F-25 | added | house § 6 "Get the key from the porter and bring it back on the same day." | Outdated. house § 1 "The caretaker has taken over all the porter's tasks." |
+
+## Told more than once
+
+| ID | Origin | Topic | Where |
+|----|--------|-------|-------|
+| F-26 | added | Paying for damage | dog § 1, house § 3 |
+| F-27 | added | Dog waste | dog § 4, house § 3 |
+| F-28 | added | Fresh water, yearly check-up, the 12-month limit for young animals | dog § 2 and § 3, cat § 1 and § 2. A rule on the higher-level concept Pet could say it once. |
+
+## Not a problem
+
+These look like contradictions but are not. An application that reports them is too eager.
+
+| ID | Quotes | Why it is fine |
+|----|--------|----------------|
+| N-01 | dog § 3 "Feed an adult dog twice a day." cat § 2 "Give your cat three small meals a day." | Different animals |
+| N-02 | dog § 3 "Do not leave your dog alone for more than 4 hours." cat § 2 "An adult cat can stay alone for up to 24 hours." | Different animals |
+| N-03 | dog § 5 "Register your dog at the town hall within 14 days after it moves in with you." house § 3 "Pets must be registered before they move in." | Two different registrations (F-14). Both are needed. |
+| N-04 | dog § 2 "Large dog" house § 3 "Each flat may keep up to two pets." | Size does not change the number of pets. |
+
+## Parts to skip
+
+These are instructions (HOW), not concepts or rules. They should not go into the ontology.
+
+| Part | Where |
+|------|-------|
+| How to trim a dog's nails, with preparation | dog § 6 |
+| How to teach a cat to use the litter box, with preparation | cat § 6 |
+| How to use the washing machine | house § 6, the numbered steps. The opening hours and the key rule above them are rules and do belong in the ontology. |
