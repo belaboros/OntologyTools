@@ -8,5 +8,5 @@
     "types": ["vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "test/**/*.tsx", "*.config.ts"],
-  "exclude": ["src/server/**", "test/unit/server/**", "test/e2e/**", "playwright.config.ts"]
+  "exclude": ["src/server/**", "test/unit/server/**", "test/unit/dev/**", "test/e2e/**", "playwright.config.ts"]
 }

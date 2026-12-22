@@ -26,3 +26,4 @@ Create one with `/adr --app ontology-diagram-editor <decision>`, from [the templ
 | [1018](1018-layout-file-format-v6-with-placed-ends.md) | Store the placed ends of an arrow as `placed` in layout file format v6, and still read v1 to v5 | accepted | 2026-12-08 |
 | [1019](1019-placed-ends-fixed-to-the-outline.md) | Fix a placed end to the drawn outline by side and fraction, and fit the rest of the route around it (changes ADR-1011 for placed ends) | accepted | 2026-12-08 |
 | [1020](1020-canvas-and-edge-routes-from-the-npm-packages.md) | Take the canvas and the edge routes from the DiagramLayout npm packages, and draw only straight lines (supersedes ADR-1011; replaces the rendering, gesture and routing parts of ADR-1002, ADR-1005 and ADR-1019) | accepted | 2026-12-22 |
+| [1021](1021-dev-mode-with-vite-in-front-of-the-server.md) | Put Vite's development server in front of the normal server in development mode | accepted | 2026-12-22 |

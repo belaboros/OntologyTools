@@ -52,6 +52,8 @@ Saving writes one file per level next to the ontology: `x.owl.ttl` → `x.owl.tt
 
 | What | Command (from the repository root) |
 |------|---------|
+| Run with live reload: a saved code change shows at once | `./12_dev_OntologyEditor.sh [<file.ttl>] [--root <dir>]` (port 5173 or the next free one) |
+| Only the unit tests that uncommitted changes affect | `npm run test:changed -w apps/ontology-diagram-editor` |
 | Unit and component tests (Vitest) | `npm test -w apps/ontology-diagram-editor` |
 | End-to-end tests (Playwright, Chromium) | `npm run e2e -w apps/ontology-diagram-editor` (once: `npx playwright install chromium`) |
 | Chromium and WebKit (Safari) | `npm run e2e -w apps/ontology-diagram-editor -- --project=all` (once: `npx playwright install webkit`) |
