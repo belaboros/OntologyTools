@@ -12,4 +12,4 @@
 |----|-------|
 | AC-1, AC-3, AC-4, AC-5 | `test/unit/dev/dev-command.test.ts` |
 | AC-2 | By hand in Chromium, 2026-12-22: style 0.1 s, component 0.3 s, server code 0.6 s from saving to the diagram being back |
-| AC-6 | By hand, 2026-12-22: @@AC6@@ |
+| AC-6 | By hand, 2026-12-22: a change in `src/drawio/xml.ts` ran 15 of 118 test files in 2 s, one in `Toolbar.tsx` 8 files in 2 s, one in the design guide all 118 in 10 s |
