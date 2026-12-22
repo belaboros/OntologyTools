@@ -28,7 +28,7 @@ Dogs are grouped by weight:
 
 A **puppy** is a dog younger than 12 months. Puppies born together are called a litter. Puppies must stay with their mother until they are at least 8 weeks old.
 
-An **assistance dog** has finished a special training and helps a person with a disability. A guide dog for a blind person is an assistance dog. A dog that is still in training is not an assistance dog yet.
+A **service dog** has finished a special training and helps a person with a disability. A guide dog for a blind person is a service dog. Service dogs are not pets, they are working dogs. A dog that is still in training is not a service dog yet.
 
 ## 3. Every day with your dog
 
