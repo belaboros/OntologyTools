@@ -7,7 +7,7 @@ Three short, invented user manuals with mis-alignments planted on purpose. They 
 | [manuals/dog-owners-user-manual.md](manuals/dog-owners-user-manual.md) | Written by a dog club |
 | [manuals/cat-owners-user-manual.md](manuals/cat-owners-user-manual.md) | Written by a group of cat friends |
 | [manuals/house-rules.md](manuals/house-rules.md) | Written by the management of a block of flats |
-| [expected-findings.md](expected-findings.md) | The answer key: every planted mis-alignment, look-alikes that are fine, and the parts to skip |
+| [expected-findings.md](expected-findings.md) | The answer key: every planted mis-alignment, look-alikes that are fine, and the parts to exclude |
 | [test-questions.md](test-questions.md) | Questions with expected answers, and a what-if exercise about the pets of guests |
 
 **Give an application only the `manuals/` folder.** The other files contain the answers.
