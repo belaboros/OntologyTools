@@ -152,11 +152,20 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
     const rows = browser.strategy.matrix.include;
     assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
     const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
-    assert.deepEqual(editor.sort(), ["chromium", "webkit"]);
+    assert.deepEqual([...new Set(editor)].sort(), ["chromium", "webkit"]);
     for (const { app, browser: name, script } of rows) {
       const command = JSON.parse(read(`apps/${app}/package.json`)).scripts[script];
       assert.match(command, new RegExp(`--project=${name}$`), `${app}: ${script} runs only ${name}`);
     }
+  });
+
+  it("AC-8: no part of WebKit's tests is left out, and nothing waits for Ubuntu's package server", () => {
+    const { browser } = workflow().jobs;
+    const parts = browser.strategy.matrix.include.filter((r) => r.browser === "webkit").map((r) => r.part);
+    assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`));
+    for (const { run = "" } of browser.steps) assert.doesNotMatch(run, /apt-get|--with-deps/);
+    const versions = appsWithBrowserTests().map((app) => JSON.parse(read(`apps/${app}/package.json`)).devDependencies["@playwright/test"]);
+    for (const v of versions) assert.match(v, /^\d+\.\d+\.\d+$/, "an exact version, which names Playwright's image");
   });
 
   it("AC-6: every screenshot test runs nightly on a pinned macOS version, not on pull requests", () => {

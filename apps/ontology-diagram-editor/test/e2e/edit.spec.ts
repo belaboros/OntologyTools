@@ -1,6 +1,6 @@
 // AC-11, AC-13, AC-14: node and label drags; undo and redo (spec 0001, spec 0025 AC-3).
 import type { Page } from "@playwright/test";
-import { OUTLINE, NS, dragBy, expect, geometry, nodeLocator, onBorder, openWithCli, test, type Geometry } from "./support.ts";
+import { OUTLINE, NS, dragBy, expect, geometry, nodeLocator, onBorder, openWithCli, test, type Geometry, freeLabel } from "./support.ts";
 
 function attachedValid(g: Geometry, key: string): boolean {
   return Object.entries(g.edges)
@@ -9,18 +9,6 @@ function attachedValid(g: Geometry, key: string): boolean {
       const [, s, , t] = edge.split(" ");
       return onBorder(e.points[0]!, g.nodes[s!]!) && onBorder(e.points.at(-1)!, g.nodes[t!]!);
     });
-}
-
-/** A labelled arrow whose label nothing covers. */
-async function labelledEdge(page: Page): Promise<string> {
-  const key = await page.locator("g.edge:has(.edge-label)").evaluateAll((edges) =>
-    edges.find((g) => {
-      const r = g.querySelector(".edge-label text")!.getBoundingClientRect();
-      return g.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    })?.getAttribute("data-id"),
-  );
-  if (!key) throw new Error("no free label in the layout");
-  return key;
 }
 
 const edgeLocator = (page: Page, key: string) => page.locator(`g.edge[data-id="${key}"]`);
@@ -40,7 +28,7 @@ test("drag node", async ({ page, app }) => {
 
 test("drag label, then node", async ({ page, app }) => {
   await openWithCli(page, app);
-  const key = await labelledEdge(page);
+  const { key } = await freeLabel(page);
   const label = edgeLocator(page, key).locator(".edge-label text");
   const start = (await geometry(page)).edges[key]!.label!;
   await dragBy(page, label, 40, -25);
@@ -57,7 +45,7 @@ test("undo/redo with buttons and shortcuts", async ({ page, app }) => {
   await openWithCli(page, app);
   const initial = await geometry(page);
   await dragBy(page, nodeLocator(page, `${NS}Dashboard`).locator(OUTLINE), 60, 30);
-  const key = await labelledEdge(page);
+  const { key } = await freeLabel(page);
   await edgeLocator(page, key).locator(".edge-label text").click();
   await dragBy(page, page.locator('.end-handle[data-end="target"]'), 25, 25);
   await dragBy(page, edgeLocator(page, key).locator(".edge-label text"), 30, 20);
