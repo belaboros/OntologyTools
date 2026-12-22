@@ -30,6 +30,7 @@ CI runs the unit tests but not the browser tests. Those run only when someone st
 | FR-3 | One check, `E2E tests`, fails when any app fails, and `main` requires it. | must |
 | FR-4 | A failed run keeps its traces and screenshot differences for at least 7 days. | must |
 | FR-5 | The three Mac screenshot tests run every night on GitHub's Macs and never block a pull request. | must |
+| FR-6 | Speed limits in browser tests are three times as wide in CI (ADR-1023), and exact when run by hand. | must |
 
 ## Apps and shared data affected
 CI and `tools/bootstrap-github.sh`. In the apps, at most tests and screenshot baselines change. No dataset, contract, library or environment variable changes.
@@ -45,6 +46,7 @@ CI and `tools/bootstrap-github.sh`. In the apps, at most tests and screenshot ba
 - [ ] AC-4 (FR-2): a run on a pull request passes in both browsers.
 - [ ] AC-5 (FR-4): a failed run has a downloadable artifact with the traces and pictures.
 - [ ] AC-6 (FR-5): every screenshot test is part of the nightly run on a pinned macOS version, and the three tests pass there.
+- [ ] AC-7 (FR-6): the CI job sets the factor, and every speed limit in the browser tests goes through `budget`.
 
 ## Edge cases and failure modes
 - A new app with an `e2e` script that is missing from the workflow fails AC-2's test.

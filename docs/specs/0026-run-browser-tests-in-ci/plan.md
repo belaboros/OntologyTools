@@ -10,7 +10,7 @@
 ## Verification map
 | AC | Check |
 |----|-------|
-| AC-1, AC-2, AC-3, AC-6 | `tools/quality/gate.test.mjs` › "browser tests in CI" |
+| AC-1, AC-2, AC-3, AC-6, AC-7 (factor) | `tools/quality/gate.test.mjs` › "browser tests in CI" |
 | AC-3 (applied) | `gh api repos/belaboros/OntologyTools/branches/main --jq .protection` lists `E2E tests` |
 | AC-4 | The log of the pull request's run |
 | AC-5 | The artifacts of a failed run |

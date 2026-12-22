@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      PERF_BUDGET_FACTOR: "3"   # speed limits x3 on shared machines, as in security.yml (ADR-1023)
     strategy:
       fail-fast: false
       matrix:

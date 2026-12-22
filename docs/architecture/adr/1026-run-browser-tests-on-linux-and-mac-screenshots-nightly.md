@@ -15,7 +15,8 @@ The first version of this decision, never merged, ran everything on GitHub's Mac
 2. A last job, `E2E tests`, always reports. It is the only browser check that `main` requires, so adding an app doesn't change the protection.
 3. **All apps run every time**, unlike ADR-0022 point 2: there are two apps, and the machines are free for a public repository.
 4. `.github/workflows/mac-screenshots.yml` runs the tests tagged `@mac-screenshot` **every night** on a pinned macOS version, on GitHub's Intel Macs. It blocks nothing.
-5. No secrets, and never `pull_request_target`.
+5. Speed limits in browser tests use `budget(ms)` too, with `PERF_BUDGET_FACTOR: "3"` in `e2e.yml` (ADR-1023). A shared machine took up to 92 ms for a drag step with a limit of 50 ms. Run by hand, the exact limits apply.
+6. No secrets, and never `pull_request_target`.
 
 ## Alternatives considered
 | Option | Pros | Cons | Why not chosen |

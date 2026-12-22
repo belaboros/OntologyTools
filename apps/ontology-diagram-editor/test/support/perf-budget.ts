@@ -1,4 +1,4 @@
-// Speed limits in unit tests (spec 0012 FR-6, ADR-1023): as specified locally, multiplied by
+// Speed limits in unit and browser tests (spec 0012 FR-6, ADR-1023, ADR-1026): as specified locally, multiplied by
 // PERF_BUDGET_FACTOR where CI sets it, because shared runners are slower and vary.
 
 type Env = Record<string, string | undefined>;

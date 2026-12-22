@@ -3,6 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { budget } from "../support/perf-budget.ts";
 import { v5Level2File } from "../support/frames.ts";
 import { largeOntology, levelOf } from "../fixtures/generate-large.ts";
 import { CANVAS, SHAPE, FRAME, OUTLINE, SELECTED_SHAPE, boxesOf, dragBy, expect, test } from "./support.ts";
@@ -16,12 +17,12 @@ test("opening the 200-element fixture renders within 3 s", async ({ page, app })
   const level1 = (text.match(/^:[CI](\d+) a owl:(Class|NamedIndividual)/gm) ?? []).filter((m) => levelOf(Number(/\d+/.exec(m)![0])) === 1).length;
   const started = Date.now();
   await page.goto(running.url);
-  await expect(page.locator(SHAPE)).toHaveCount(level1, { timeout: 3000 });
-  expect(Date.now() - started).toBeLessThan(3000);
+  await expect(page.locator(SHAPE)).toHaveCount(level1, { timeout: budget(3000) });
+  expect(Date.now() - started).toBeLessThan(budget(3000));
   const switched = Date.now();
   await page.locator("select.level").selectOption("4");
-  await expect(page.locator(SHAPE)).toHaveCount(nodes, { timeout: 3000 });
-  expect(Date.now() - switched).toBeLessThan(3000);
+  await expect(page.locator(SHAPE)).toHaveCount(nodes, { timeout: budget(3000) });
+  expect(Date.now() - switched).toBeLessThan(budget(3000));
   expect(await page.locator("g.edge").count()).toBeGreaterThanOrEqual(120);
 });
 
@@ -34,13 +35,13 @@ test("AC-14: 200-element fixture + 20 marked hasValue opens and lays out within 
   const nodes = (text.match(/ a owl:(Class|NamedIndividual)/g) ?? []).length;
   const started = Date.now();
   await page.goto(running.url);
-  await expect(page.locator(SHAPE).first()).toBeVisible({ timeout: 3000 });
-  expect(Date.now() - started).toBeLessThan(3000);
+  await expect(page.locator(SHAPE).first()).toBeVisible({ timeout: budget(3000) });
+  expect(Date.now() - started).toBeLessThan(budget(3000));
   const switched = Date.now();
   await page.locator("select.level").selectOption("4");
-  await expect(page.locator(SHAPE)).toHaveCount(nodes, { timeout: 3000 });
-  await expect(page.locator('g.edge[data-id^="value "]')).toHaveCount(20, { timeout: 3000 });
-  expect(Date.now() - switched).toBeLessThan(3000);
+  await expect(page.locator(SHAPE)).toHaveCount(nodes, { timeout: budget(3000) });
+  await expect(page.locator('g.edge[data-id^="value "]')).toHaveCount(20, { timeout: budget(3000) });
+  expect(Date.now() - switched).toBeLessThan(budget(3000));
   // Every value edge has a route of at least two points (path data "M x y L x y …").
   const routes = await page.locator('g.edge[data-id^="value "] path.route').evaluateAll((paths) => paths.map((p) => p.getAttribute("d") ?? ""));
   for (const d of routes) {
@@ -55,15 +56,15 @@ test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app
   writeFileSync(join(root, "acme-v5.owl.ttl.L2.json"), v5Level2File());
   const running = await app(["acme-v5.owl.ttl"]);
   await page.goto(running.url);
-  await expect(page.locator(SHAPE).first()).toBeVisible({ timeout: 3000 });
+  await expect(page.locator(SHAPE).first()).toBeVisible({ timeout: budget(3000) });
   const started = Date.now();
   await page.locator("select.level").selectOption("2");
-  await expect(page.locator(FRAME)).toHaveCount(2, { timeout: 3000 });
-  expect(Date.now() - started).toBeLessThan(3000);
+  await expect(page.locator(FRAME)).toHaveCount(2, { timeout: budget(3000) });
+  expect(Date.now() - started).toBeLessThan(budget(3000));
   const laidOut = Date.now();
   await page.getByRole("button", { name: "Auto-layout" }).click();
-  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled({ timeout: 3000 });
-  expect(Date.now() - laidOut).toBeLessThan(3000);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled({ timeout: budget(3000) });
+  expect(Date.now() - laidOut).toBeLessThan(budget(3000));
 });
 
 // Spec 0002 AC-23: with a saved layout for every level, each level switch shows within 1 s.
@@ -86,8 +87,8 @@ test("switching levels on the 200-element fixture < 1 s each", async ({ page, ap
   for (const level of [4, 2, 3, 1, 4]) {
     const started = Date.now();
     await select.selectOption(String(level));
-    await expect(page.locator(SHAPE)).toHaveCount(20 * level, { timeout: 1000 });
-    expect(Date.now() - started, `level ${level}`).toBeLessThan(1000);
+    await expect(page.locator(SHAPE)).toHaveCount(20 * level, { timeout: budget(1000) });
+    expect(Date.now() - started, `level ${level}`).toBeLessThan(budget(1000));
   }
 });
 
@@ -101,8 +102,8 @@ test("auto-layout level 1", async ({ page, app }) => {
   const before = await placesOf(page);
   const started = Date.now();
   await page.getByRole("button", { name: "Auto-layout" }).click();
-  await expect.poll(() => placesOf(page), { timeout: 3000 }).not.toBe(before);
-  expect(Date.now() - started).toBeLessThan(3000);
+  await expect.poll(() => placesOf(page), { timeout: budget(3000) }).not.toBe(before);
+  expect(Date.now() - started).toBeLessThan(budget(3000));
 });
 
 // Spec 0002 NFR speed (T22): dragging a selection of at least 50 shapes stays smooth: every pointer
@@ -131,7 +132,7 @@ test("dragging 60 selected shapes stays smooth", async ({ page, app }) => {
   }
   const perMove = (Date.now() - started) / steps;
   await page.mouse.up();
-  expect(perMove).toBeLessThan(50);
+  expect(perMove).toBeLessThan(budget(50));
   expect(await first.evaluate((r) => `${r.getAttribute("x")} ${r.getAttribute("y")}`)).not.toBe(before);
 });
 
@@ -171,5 +172,5 @@ test("dragging an arrow's end stays smooth", async ({ page, app }) => {
   }
   const perMove = (Date.now() - started) / steps;
   await page.mouse.up();
-  expect(perMove).toBeLessThan(50);
+  expect(perMove).toBeLessThan(budget(50));
 });

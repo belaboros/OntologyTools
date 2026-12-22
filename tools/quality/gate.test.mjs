@@ -148,6 +148,7 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
   it("AC-2: runs every app with an e2e script on Linux, the editor in both browsers", () => {
     const { browser } = workflow().jobs;
     assert.match(browser["runs-on"], /^ubuntu-/);
+    assert.ok(Number(browser.env.PERF_BUDGET_FACTOR) > 1, "speed limits scale on shared machines (ADR-1023)");
     const rows = browser.strategy.matrix.include;
     assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
     const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
