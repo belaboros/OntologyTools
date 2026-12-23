@@ -66,7 +66,7 @@ test("AC-17 renders a copy with a grid", async ({ page, app, root, browserName }
   await nodeLocator(page, W).click();
   await page.getByRole("button", { name: "Convert to grid" }).click();
   await page.getByRole("radio", { name: "Grey text" }).check();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await page.locator("rect.background").click({ position: { x: 5, y: 5 } });
   await page.getByRole("button", { name: "Copy for draw.io" }).click();
   await expect(page.locator(".banner-info")).toHaveText("Copied 9 shapes and 1 edge for draw.io");

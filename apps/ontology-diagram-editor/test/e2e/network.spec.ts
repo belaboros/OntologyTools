@@ -8,7 +8,7 @@ test("every request goes to 127.0.0.1 during open, layout, save, export and Copy
   const running = await app(["acme-v2.owl.ttl"]);
   await page.goto(running.url);
   await expect(page.locator(SHAPE).first()).toBeVisible();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await dragBy(page, nodeLocator(page, `${NS}TDS`).locator(OUTLINE), 30, 30);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);

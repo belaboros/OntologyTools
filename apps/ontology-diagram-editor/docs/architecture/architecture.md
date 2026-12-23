@@ -187,7 +187,7 @@ Layout edits get the guide's `LayoutRules` (lane step, outlines, frame and grid 
 
 Layout Edges (spec 0028) is `layOutEdges` in diagram-view: the package's `layOutAll` with the algorithm chosen in the toolbar, which also routes the arrows of a dragged shape. A right-angled result is marked with `EdgeRoute.bends` ("rounded" or "sharp"), and layout-editing routes such an arrow again with the right-angled algorithm; every other route of the app is center-to-center.
 
-Layout Nodes (spec 0030) is `layOutNodes` in diagram-view: the package's function of the same name, with the app's ELK in the Web Worker. It returns a new layout and the new orders of grids. The session's `applyNodeLayout` makes one undo step of both, or drops them if the diagram changed while ELK worked. A grid that another level defines keeps its order. Auto-layout (spec 0001) is separate and keeps its straight arrows.
+Layout Nodes (spec 0030) is `layOutNodes` in diagram-view: the package's function of the same name, with the app's ELK in the Web Worker. It returns a new layout and the new orders of grids. The session's `applyNodeLayout` makes one undo step of both, or drops them if the diagram changed while ELK worked. A grid that another level defines keeps its order. Auto-layout (spec 0001), in the toolbar "Layout Nodes 0" (spec 0031), is separate and keeps its straight arrows.
 
 An end that the user placed is stored with its side and its fraction along that side (`EdgeRoute.placed`), and stays there when shapes move ([ADR-1019](adr/1019-placed-ends-fixed-to-the-outline.md)).
 

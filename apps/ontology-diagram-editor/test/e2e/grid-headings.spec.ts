@@ -98,7 +98,7 @@ test("AC-8 click, drag and resize", async ({ page, app, root }) => {
   expect(larger[R]!.h).toBeGreaterThan(dragged[R]!.h);
   expectSpanning(larger);
 
-  await button(page, "Auto-layout").click();
+  await button(page, "Layout Nodes 0").click();
   await expect.poll(async () => (await boxes(page))[W]!.x !== larger[W]!.x || (await boxes(page))[W]!.y !== larger[W]!.y).toBe(true);
   const laid = await boxes(page);
   expectSpanning(laid);

@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("Auto-layout keeps the layout and shows the reason", async () => {
+it("Layout Nodes 0 keeps the layout and shows the reason", async () => {
   const server = new FakeServer();
   await seedLevel(server);
   const { container } = await startApp(server, () => true);
@@ -32,8 +32,12 @@ it("Auto-layout keeps the layout and shows the reason", async () => {
   dragNode(container, id);
   await waitFor(() => expect(container.querySelector(".unsaved")).not.toBeNull());
   const before = placeOf(container, id);
+  fireEvent.click(container.querySelector('button[aria-label="Zoom in"]')!);
+  const viewOf = () => container.querySelector("g.viewport")!.getAttribute("transform");
+  const view = viewOf();
   refuse.on = true;
-  fireEvent.click(button(container, "Auto-layout"));
+  fireEvent.click(button(container, "Layout Nodes 0"));
   await waitFor(() => expect(container.textContent).toContain("The change could not be made: bad input"));
   expect(placeOf(container, id)).toBe(before);
+  expect(viewOf()).toBe(view);
 });

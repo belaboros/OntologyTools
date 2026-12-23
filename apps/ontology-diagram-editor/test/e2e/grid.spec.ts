@@ -170,7 +170,7 @@ test("AC-10 drag, resize and click", async ({ page, app, root }) => {
   await dragBy(page, corner, -200, -200);
   expect(await boxes(page)).toEqual(smallest);
 
-  await button(page, "Auto-layout").click();
+  await button(page, "Layout Nodes 0").click();
   await expect.poll(async () => (await boxes(page))[W]!.x !== smallest[W]!.x || (await boxes(page))[W]!.y !== smallest[W]!.y).toBe(true);
   const { w, h } = (await boxes(page))[W]!;
   expect([w, h]).toEqual([smallest[W]!.w, smallest[W]!.h]);
@@ -232,7 +232,7 @@ test("AC-3 screenshot", { tag: "@mac-screenshot" }, async ({ page, app, browserN
   await nodeLocator(page, platform).click();
   await expect(choice(page, "Columns")).toHaveValue(`${NS}Environment`);
   await button(page, "Convert to grid").click();
-  await button(page, "Auto-layout").click();
+  await button(page, "Layout Nodes 0").click();
   await expect(page.locator("g.shape.grid")).toHaveCount(1);
   await button(page, "Fit").click();
   await page.locator("rect.background").click({ position: { x: 4, y: 4 } });

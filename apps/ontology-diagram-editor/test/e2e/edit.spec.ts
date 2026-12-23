@@ -50,7 +50,7 @@ test("undo/redo with buttons and shortcuts", async ({ page, app }) => {
   await dragBy(page, page.locator('.end-handle[data-end="target"]'), 25, 25);
   await dragBy(page, edgeLocator(page, key).locator(".edge-label text"), 30, 20);
   await nodeLocator(page, `${NS}TDS`).click();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
   await page.waitForTimeout(300);
   const final = await geometry(page);

@@ -62,7 +62,7 @@ test("spec 0006: v5 at level 2 with frames opens within 3 s", async ({ page, app
   await expect(page.locator(FRAME)).toHaveCount(2, { timeout: budget(3000) });
   expect(Date.now() - started).toBeLessThan(budget(3000));
   const laidOut = Date.now();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled({ timeout: budget(3000) });
   expect(Date.now() - laidOut).toBeLessThan(budget(3000));
 });
@@ -101,7 +101,7 @@ test("auto-layout level 1", async ({ page, app }) => {
   await expect(page.locator(".unsaved")).toBeVisible();
   const before = await placesOf(page);
   const started = Date.now();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await expect.poll(() => placesOf(page), { timeout: budget(3000) }).not.toBe(before);
   expect(Date.now() - started).toBeLessThan(budget(3000));
 });
