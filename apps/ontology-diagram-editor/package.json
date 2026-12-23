@@ -20,8 +20,8 @@
     "lint": "npm run typecheck && eslint --max-warnings=-1 . && cd ../.. && depcruise --config .dependency-cruiser.cjs apps/ontology-diagram-editor"
   },
   "dependencies": {
-    "@diagram-layout/diagram-editor": "0.2.0",
-    "@diagram-layout/edge-layouter": "0.2.0",
+    "@diagram-layout/diagram-editor": "0.3.0",
+    "@diagram-layout/edge-layouter": "0.3.0",
     "elkjs": "0.12.2",
     "n3": "2.13.12",
     "preact": "11.3.0",

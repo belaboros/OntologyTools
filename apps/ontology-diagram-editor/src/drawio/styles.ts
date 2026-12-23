@@ -107,10 +107,10 @@ const ARROW_KEYS: Record<EdgeLook["arrowhead"], string> = {
   none: "endArrow=none;",
 };
 
-/** A connector: straight lines through its bend points, the look of its kind and source (FR-3, FR-5), fixed exit and entry points. */
-export function edgeStyle(look: EdgeLook, ends: ExitEntry): string {
+/** A connector: straight lines through its bend points, the look of its kind and source (FR-3, FR-5), fixed exit and entry points. Bends with a radius are rounded (spec 0030); draw.io reads half of `arcSize` as the radius. */
+export function edgeStyle(look: EdgeLook, ends: ExitEntry, bendRadius = 0): string {
   const points = `exitX=${ends.exitX};exitY=${ends.exitY};exitPerimeter=0;entryX=${ends.entryX};entryY=${ends.entryY};entryPerimeter=0;`;
-  return `edgeStyle=none;rounded=0;html=0;strokeWidth=${look.width};strokeColor=${look.color};${ARROW_KEYS[look.arrowhead]}endSize=${look.arrowSize};startArrow=none;${dashKeys(look.dash)}${points}`;
+  return `edgeStyle=none;${bendRadius > 0 ? `rounded=1;arcSize=${2 * bendRadius};` : "rounded=0;"}html=0;strokeWidth=${look.width};strokeColor=${look.color};${ARROW_KEYS[look.arrowhead]}endSize=${look.arrowSize};startArrow=none;${dashKeys(look.dash)}${points}`;
 }
 
 /** An edge label: the guide's label font in the edge colour, on the halo colour. */

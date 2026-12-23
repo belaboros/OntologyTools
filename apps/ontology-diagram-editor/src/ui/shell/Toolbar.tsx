@@ -1,9 +1,10 @@
 // Toolbar (plan "UI behaviour"): Open…, the visibility level selector (spec 0002 FR-2), Auto-layout,
-// Layout Edges (spec 0028), Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
+// Layout Nodes (spec 0030), Layout Edges (spec 0028), Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
 // current level and the other levels (FR-17; spec 0002 FR-10).
 import { LEVELS, type Level } from "../../session/index.ts";
-import { routingAlgorithms } from "../diagram/index.ts";
+import { routingAlgorithms, type NodeLayoutOptions } from "../diagram/index.ts";
 import { LayoutEdgesButton } from "./LayoutEdgesButton.tsx";
+import { LayoutNodesButton } from "./LayoutNodesButton.tsx";
 
 export interface ToolbarProps {
   fileName?: string | undefined;
@@ -13,11 +14,15 @@ export interface ToolbarProps {
   hasDiagram: boolean;
   /** The chosen algorithm of Layout Edges. */
   algorithm: string;
+  /** The chosen options of Layout Nodes. */
+  nodeLayout: NodeLayoutOptions;
   canUndo: boolean;
   canRedo: boolean;
   onOpen: () => void;
   onLevel: (level: Level) => void;
   onAutoLayout: () => void;
+  onLayoutNodes: () => void;
+  onNodeLayout: (options: NodeLayoutOptions) => void;
   onLayoutEdges: (algorithm: string) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -66,6 +71,7 @@ export function Toolbar(p: ToolbarProps) {
       <button type="button" onClick={p.onAutoLayout} disabled={noDiagram}>
         Auto-layout
       </button>
+      <LayoutNodesButton options={p.nodeLayout} disabled={noDiagram} onOptions={p.onNodeLayout} onLayout={p.onLayoutNodes} />
       <LayoutEdgesButton algorithms={routingAlgorithms()} algorithm={p.algorithm} disabled={noDiagram} onLayout={p.onLayoutEdges} />
       <button type="button" onClick={p.onUndo} disabled={!p.canUndo} title="Undo (Cmd/Ctrl-Z)">
         Undo
@@ -93,7 +99,9 @@ export function Toolbar(p: ToolbarProps) {
         Copy for draw.io
       </button>
       <span class="file-name">
-        {p.fileName ?? "No file open"}
+        <span class="path" title={p.fileName}>
+          {p.fileName ?? "No file open"}
+        </span>
         <UnsavedMarker level={p.level} unsavedLevels={p.unsavedLevels} />
       </span>
     </header>

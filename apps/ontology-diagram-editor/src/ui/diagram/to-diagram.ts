@@ -1,6 +1,6 @@
 // The visible graph with its layout as the neutral diagram that DiagramEditor shows (spec 0025, ADR-1020): each
 // shape with its role, and the texts and colours of the design guide. from-diagram.ts takes an edit back.
-import type { Arrowhead, Diagram, DiagramShape, EdgeLook, Font, GridSizes, ShapeLook, TextLine } from "@diagram-layout/diagram-editor";
+import { BEND_RADIUS, type Arrowhead, type Diagram, type DiagramShape, type EdgeLook, type Font, type GridSizes, type ShapeLook, type TextLine } from "@diagram-layout/diagram-editor";
 import { edgeLook, frameLook, shapeKind, type BarKind, type DesignGuide, type EdgeLook as GuideEdgeLook, type FontSpec, type ShapeKind, type StrokeSpec } from "../../guide/index.ts";
 import { emptyFrameSize, gridMeasures, hasRoutedCorners, minFrameWidth, type FrameContext } from "../../layout/index.ts";
 import { frameTypeLine, headingsOf, nodeLines, type DiagramEdge, type DiagramNode, type Frame, type GridPart, type Layout } from "../../model/index.ts";
@@ -117,7 +117,7 @@ function arrowsOf(building: Building): Diagram["edges"] {
     const { key: id, source, target } = edge;
     const route = layout.edges[id];
     if (!route || !layout.nodes[source] || !layout.nodes[target]) return [];
-    const look = arrowLook(building, edge, bars);
+    const look = { ...arrowLook(building, edge, bars), ...(route.bends === "rounded" ? { bendRadius: BEND_RADIUS } : {}) };
     const label = { lines: [{ text: edge.label, font, color: look.stroke }], ...(route.label ?? { dx: 0, dy: 0 }) };
     return [{ id, source, target, points: route.points, ...(route.placed ? { placed: route.placed } : {}), ...(hasRoutedCorners(layout, id, frames) ? { hasRoutedCorners: true } : {}), look, ...(edge.label ? { label } : {}) }];
   });

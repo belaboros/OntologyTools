@@ -16,6 +16,13 @@ export interface RoutingAlgorithm {
 
 export const routingAlgorithms = (): readonly RoutingAlgorithm[] => listAlgorithms();
 
+/** The algorithm for routes with `bends` (spec 0030): the one with only horizontal and vertical lines. */
+export function rightAngledAlgorithm(): string {
+  const found = listAlgorithms().find(({ rightAngled }) => rightAngled);
+  if (!found) throw new Error("edge-layouter has no right-angled algorithm");
+  return found.id;
+}
+
 /** How far an end may be from its place: rounding moves a point by up to 0.71 in the file and again after an edit. */
 const TOLERANCE = 1.5;
 /** How far rounding moves a point. */
@@ -165,6 +172,7 @@ const isWithin = (inner: Box, outer: Box) => inner.x >= outer.x && inner.y >= ou
 export function hasRoutedCorners(layout: Layout, key: string, ctx: RouteContext): boolean {
   const arrow = arrowOf(layout, key);
   if (!arrow || arrow.route.points.length < 3) return false;
+  if (arrow.route.bends) return true;
   return arrow.source === arrow.target || routesOf(layout, [arrow], ctx).get(key)!.length > 2;
 }
 
@@ -183,18 +191,39 @@ function attached(layout: Layout, arrow: Arrow, bends: readonly Point[], ctx: Ro
   return wholeRoute(attachEnds(inputOf(layout, [{ ...arrow, route }], ctx), arrow.key));
 }
 
-/** The routes of these arrows after their shapes may have changed: bend points and placed ends stay, the rest is new. */
+/** New right-angled routes for these arrows, around all shapes and beside every other arrow. Placed ends stay. */
+function routeRightAngled(layout: Layout, keys: readonly string[], ctx: RouteContext): Layout {
+  if (!keys.length) return layout;
+  const chosen = new Set(keys);
+  const arrows = Object.keys(layout.edges).flatMap((key) => arrowOf(layout, key) ?? []);
+  const known = arrows.filter(({ key, route }) => chosen.has(key) || route.points.length >= 2);
+  const shapes = Object.keys(layout.nodes).map((id) => shapeOf(layout, id, ctx));
+  const keep = known.flatMap(({ key }) => (chosen.has(key) ? [] : [key]));
+  const ends = new Set(known.flatMap(({ key, source }) => (chosen.has(key) ? [source] : [])));
+  const routes = rerouteEdges({ shapes, edges: inputOf(layout, known, ctx).edges }, [...ends], { ...optionsOf(ctx), algorithm: rightAngledAlgorithm(), keep });
+  return withRoutes(layout, new Map(keys.map((key) => [key, wholeRoute(routes[key]!)])));
+}
+
+/**
+ * The routes of these arrows after their shapes may have changed: bend points and placed ends stay, a right-angled
+ * route stays right-angled, the rest is new.
+ */
 export function fitEdges(layout: Layout, keys: Iterable<string>, ctx: RouteContext): Layout {
   const bent = new Map<string, Point[]>();
   const straight: string[] = [];
+  const rightAngled: string[] = [];
   for (const key of keys) {
     const arrow = arrowOf(layout, key);
     if (!arrow) continue;
+    if (arrow.route.bends) {
+      rightAngled.push(key);
+      continue;
+    }
     const bends = bendsOf(layout, arrow, ctx);
     if (bends.length) bent.set(key, attached(layout, arrow, bends, ctx));
     else straight.push(key);
   }
-  return routeEdges(withRoutes(layout, bent), straight, ctx);
+  return routeRightAngled(routeEdges(withRoutes(layout, bent), straight, ctx), rightAngled, ctx);
 }
 
 /** The radius of the corners. */

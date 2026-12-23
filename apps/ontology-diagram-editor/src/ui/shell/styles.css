@@ -16,18 +16,21 @@ html, body, #app { height: 100%; margin: 0; }
 .app { display: flex; flex-direction: column; height: 100%; }
 
 .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.toolbar button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); cursor: pointer; }
+.toolbar button { flex: none; white-space: nowrap; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); cursor: pointer; }
 .toolbar button:disabled { color: #cbd5e1; cursor: default; }
-.toolbar .split { position: relative; display: inline-flex; }
+.toolbar .split { position: relative; display: inline-flex; flex: none; }
 .toolbar .split > button:first-child { border-radius: 4px 0 0 4px; }
 .toolbar .split > button:nth-child(2) { margin-left: -1px; padding: 4px 6px; line-height: 1; border-radius: 0 4px 4px 0; }
 .toolbar .split-menu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 10; padding: 4px 0; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15); }
 .toolbar .split-menu button { display: block; width: 100%; padding: 4px 14px 4px 8px; border: none; border-radius: 0; text-align: left; white-space: nowrap; }
 .toolbar .split-menu button::before { content: "✓" / ""; display: inline-block; width: 18px; visibility: hidden; }
 .toolbar .split-menu button[aria-checked="true"]::before { visibility: visible; }
+.toolbar .split-menu [role="group"] + [role="group"] { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.toolbar .split-menu .heading { padding: 4px 14px 2px 8px; color: var(--muted); white-space: nowrap; }
 .toolbar .split-menu button:hover, .toolbar .split-menu button:focus { background: #eff6ff; }
 .toolbar .sep { width: 12px; }
-.file-name { margin-left: auto; color: var(--muted); }
+.file-name { display: flex; min-width: 0; margin-left: auto; color: var(--muted); white-space: pre; }
+.file-name .path { overflow: hidden; text-overflow: ellipsis; }
 .unsaved { color: #b45309; font-weight: 600; }
 
 .banners .banner { padding: 6px 12px; border-bottom: 1px solid var(--line); background: #eff6ff; }

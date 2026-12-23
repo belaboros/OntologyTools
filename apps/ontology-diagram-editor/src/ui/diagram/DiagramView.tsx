@@ -4,10 +4,10 @@
 import { DiagramEditor, layOutAll, type Diagram, type Routing, type Viewport } from "@diagram-layout/diagram-editor";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { DesignGuide, TextMeasurer } from "../../guide/index.ts";
-import { frameContext, layoutRules, ROUTING_ALGORITHM } from "../../layout/index.ts";
+import { frameContext, layoutRules, rightAngledAlgorithm, ROUTING_ALGORITHM } from "../../layout/index.ts";
 import { EMPTY_FRAME_TREE, type DiagramGraph, type FrameTree, type Layout } from "../../model/index.ts";
 import { canvasMeasurer } from "./browser.ts";
-import { withEdit } from "./from-diagram.ts";
+import { withEdit, type EditKind } from "./from-diagram.ts";
 import { isMac, keyCommand, type KeyCommand } from "./keys.ts";
 import { fromEditor, nearest, shapesSelection, toEditor } from "./selection.ts";
 import { toDiagram, type DiagramSource } from "./to-diagram.ts";
@@ -29,6 +29,8 @@ export interface DiagramViewProps {
   selection?: DiagramSelection;
   /** The algorithm for the arrows that a drag routes again (spec 0028); center-to-center by default. */
   algorithm?: string | undefined;
+  /** Keeps the bends of right-angled routes sharp (spec 0030). */
+  sharpBends?: boolean | undefined;
   viewport?: Viewport | undefined;
   onSelect: (selection: DiagramSelection) => void;
   /** Commits one layout edit (one undo step). */
@@ -42,7 +44,7 @@ export interface DiagramViewProps {
   mac?: boolean | undefined;
 }
 
-const sourceOf = (graph: ShownGraph, guide: DesignGuide, measure: TextMeasurer = canvasMeasurer()): DiagramSource => {
+export const sourceOf = (graph: ShownGraph, guide: DesignGuide, measure: TextMeasurer = canvasMeasurer()): DiagramSource => {
   const { nodes, edges, frames = EMPTY_FRAME_TREE } = graph;
   return { nodes, edges, guide, frames: frameContext({ nodes, edges, frames }, measure, layoutRules(guide)) };
 };
@@ -50,7 +52,15 @@ const sourceOf = (graph: ShownGraph, guide: DesignGuide, measure: TextMeasurer =
 /** The diagram as it is drawn, for the size of its content and the SVG file. */
 export const drawnDiagram = (graph: ShownGraph, layout: Layout, guide: DesignGuide, measure?: TextMeasurer): Diagram => toDiagram(sourceOf(graph, guide, measure), layout);
 
-const routingOf = ({ frames }: DiagramSource, algorithm: string = ROUTING_ALGORITHM): Routing => ({ algorithm, parallelGap: frames.rules.laneStep });
+/** How new routes are made: the chosen algorithm, and whether right-angled ones have sharp bends. */
+export interface RoutingChoice {
+  algorithm?: string | undefined;
+  sharpBends?: boolean | undefined;
+}
+
+export const routingOf = ({ frames }: DiagramSource, { algorithm = ROUTING_ALGORITHM, sharpBends = false }: RoutingChoice): Routing => ({ algorithm, parallelGap: frames.rules.laneStep, sharpBends });
+
+const kindOf = ({ algorithm }: RoutingChoice): EditKind => ({ rightAngled: algorithm === rightAngledAlgorithm() });
 
 /** What the diagram is drawn with. */
 export interface DiagramLook {
@@ -59,10 +69,10 @@ export interface DiagramLook {
 }
 
 /** Layout Edges (spec 0028): new routes for all arrows outside frames, as the command of the same name in the package. */
-export function layOutEdges(graph: ShownGraph, layout: Layout, { guide, measure }: DiagramLook, algorithm: string): Layout {
+export function layOutEdges(graph: ShownGraph, layout: Layout, { guide, measure }: DiagramLook, choice: RoutingChoice): Layout {
   const source = sourceOf(graph, guide, measure);
   const before = toDiagram(source, layout);
-  return withEdit(layout, before, layOutAll(before, routingOf(source, algorithm)));
+  return withEdit(layout, before, layOutAll(before, routingOf(source, choice)), kindOf(choice));
 }
 
 /** The guide's canvas colours as the CSS properties that the component reads. */
@@ -128,14 +138,14 @@ export function DiagramView(props: DiagramViewProps) {
     >
       <DiagramEditor
         diagram={diagram}
-        routing={routingOf(source, props.algorithm)}
+        routing={routingOf(source, props)}
         selection={toEditor(selection)}
         viewport={props.viewport ?? IDENTITY}
         onSelect={(next) => onSelect(fromEditor(next))}
         onEdit={(change) =>
           onEdit((current) => {
             const before = toDiagram(source, current);
-            return withEdit(current, before, change(before));
+            return withEdit(current, before, change(before), kindOf(props));
           })
         }
         onViewport={(viewport) => props.onViewport?.(viewport)}

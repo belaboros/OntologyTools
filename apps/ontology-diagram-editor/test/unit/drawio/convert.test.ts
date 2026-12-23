@@ -155,6 +155,12 @@ describe("toDrawioXml: hand-built routes", () => {
     const m = readModel(toDrawioXml({ nodes: [node(A), node(B)], edges: [straight], layout }, VARIANT_B));
     expect([m.vertices.length, m.connectors.length]).toEqual([2, 1]);
   });
+
+  it("spec 0030 AC-8: only an arrow with rounded bends becomes a rounded connector", () => {
+    const withBends: Layout = { ...layout, edges: { ...layout.edges, [p1.key]: { ...layout.edges[p1.key]!, bends: "rounded" }, [loop.key]: { ...layout.edges[loop.key]!, bends: "sharp" } } };
+    const m = readModel(toDrawioXml({ nodes, edges, layout: withBends }, VARIANT_B));
+    expect(m.connectors.map((c) => c.style.rounded)).toEqual(["0", "1", "0", "0"]);
+  });
 });
 
 describe("toDrawioXml: hasValue edge (spec 0004)", async () => {

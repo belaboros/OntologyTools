@@ -1,4 +1,5 @@
-// Spec 0025 AC-6: nothing in the app or its shipped guides offers an orthogonal line shape any more.
+// Spec 0025 AC-6: nothing in the app or its shipped guides offers an orthogonal line shape any more. The algorithm
+// "Orthogonal" of spec 0030 comes from the package and is found by its property `rightAngled`, not by its name.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";

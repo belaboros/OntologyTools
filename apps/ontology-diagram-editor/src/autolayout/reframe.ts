@@ -53,7 +53,7 @@ const samePoints = (a: readonly Point[], b: readonly Point[]) => a.length === b.
 const sameLabel = (a: EdgeRoute, b: EdgeRoute) => a.label?.dx === b.label?.dx && a.label?.dy === b.label?.dy;
 const sameEnd = (a: PlacedEnd | undefined, b: PlacedEnd | undefined) => a?.side === b?.side && a?.at === b?.at;
 const samePlaced = (a: EdgeRoute, b: EdgeRoute) => sameEnd(a.placed?.source, b.placed?.source) && sameEnd(a.placed?.target, b.placed?.target);
-const sameRoute = (a: EdgeRoute | undefined, b: EdgeRoute | undefined) => a === b || (a && b && samePoints(a.points, b.points) && sameLabel(a, b) && samePlaced(a, b));
+const sameRoute = (a: EdgeRoute | undefined, b: EdgeRoute | undefined) => a === b || (a && b && samePoints(a.points, b.points) && sameLabel(a, b) && samePlaced(a, b) && a.bends === b.bends);
 
 function sameEntries<T>(a: Record<string, T>, b: Record<string, T>, same: (x: T | undefined, y: T | undefined) => unknown): boolean {
   const keys = Object.keys(a);

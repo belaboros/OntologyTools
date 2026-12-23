@@ -41,6 +41,13 @@ describe("draw.io mapping (plan 0007)", () => {
     expect(parse(edgeStyle(edgeLook(g, "property", "class"), ENDS)).dashed).toBe("0");
   });
 
+  it("a bend radius: rounded=1;arcSize=2r, else rounded=0 (spec 0030 AC-8)", () => {
+    const look = edgeLook(g, "property", "class");
+    expect(parse(edgeStyle(look, ENDS, 8))).toMatchObject({ rounded: "1", arcSize: "16" });
+    expect(parse(edgeStyle(look, ENDS)).rounded).toBe("0");
+    expect(parse(edgeStyle(look, ENDS)).arcSize).toBeUndefined();
+  });
+
   it("two text lines: html=1 and a value of two spans in their fonts; one line: html=0 with font keys", () => {
     expect(parse(vertexStyle(g, "class", 2, 50)).html).toBe("1");
     const [f1, f2] = g.shapes.individual.text;

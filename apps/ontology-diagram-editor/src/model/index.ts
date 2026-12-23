@@ -22,6 +22,7 @@ export {
   directionOf,
   gridClasses,
   headingsOf,
+  mergedOrder,
   partsOf,
   typesOf,
   withAxisClass,
@@ -32,6 +33,7 @@ export {
   type GridChoice,
   type GridClass,
   type GridDirection,
+  type GridOrder,
   type GridPart,
 } from "./grids.ts";
 export * from "./graph.ts";

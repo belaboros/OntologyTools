@@ -34,12 +34,22 @@ export type EdgeEnd = "source" | "target";
 /** The placed ends of an arrow, at least one; the other end is automatic. */
 export type PlacedEnds = Partial<Record<EdgeEnd, PlacedEnd>>;
 
+/** How the corners of a right-angled route are drawn. */
+export type Bends = "rounded" | "sharp";
+
+export const BENDS: readonly Bends[] = ["rounded", "sharp"];
+
 export interface EdgeRoute {
   points: Point[];
   label?: LabelOffset;
   /** Absent: both ends are automatic. */
   placed?: PlacedEnds;
+  /** Only on a right-angled route from the router (spec 0030, ADR-1022): its corners are no bend points of the user. */
+  bends?: Bends;
 }
+
+/** True if every line of a route is horizontal or vertical. */
+export const isRightAngled = (points: readonly Point[]): boolean => points.every(([x, y], i) => i === 0 || x === points[i - 1]![0] || y === points[i - 1]![1]);
 
 export interface Layout {
   nodes: Record<string, Box>;
