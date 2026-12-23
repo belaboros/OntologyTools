@@ -192,6 +192,7 @@
       "y": 210
     }
   },
+  "grids": {},
   "nodes": {
     "http://analytical.platform.acme.org#ACC": {
       "h": 50,
@@ -314,5 +315,5 @@
       "y": -490
     }
   },
-  "version": 3
+  "version": 7
 }

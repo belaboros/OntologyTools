@@ -54,7 +54,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[264, 234], [660, 324]]
+      "points": [[264, 237], [635, 337]]
     },
     "only http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#DEV_to_ACC": {
       "label": {
@@ -103,21 +103,21 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[705, 366], [375, 562]]
+      "points": [[680, 382], [375, 562]]
     },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#memberOf http://analytical.platform.acme.org#Team": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[810, 343], [1058, 350]]
+      "points": [[785, 357], [1058, 356]]
     },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#worksIn http://analytical.platform.acme.org#Department": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[776, 316], [1155, 88]]
+      "points": [[751, 332], [1155, 88]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#promotedBy http://analytical.platform.acme.org#Productionization": {
       "label": {
@@ -131,7 +131,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[375, 548], [681, 366]]
+      "points": [[375, 548], [656, 382]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#resourceOwnedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
@@ -229,7 +229,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[743, 366], [722, 660]]
+      "points": [[719, 382], [722, 660]]
     },
     "value http://analytical.platform.acme.org#EngineerLabBudget http://analytical.platform.acme.org#paysFor http://analytical.platform.acme.org#LAB": {
       "label": {
@@ -409,8 +409,8 @@
     "http://analytical.platform.acme.org#Engineer": {
       "h": 50,
       "w": 150,
-      "x": 660,
-      "y": 316
+      "x": 635,
+      "y": 332
     },
     "http://analytical.platform.acme.org#EngineerLabBudget": {
       "h": 50,
@@ -473,5 +473,5 @@
       "y": 51
     }
   },
-  "version": 6
+  "version": 7
 }

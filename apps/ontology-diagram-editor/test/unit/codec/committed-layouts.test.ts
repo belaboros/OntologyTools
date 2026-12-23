@@ -1,5 +1,5 @@
 // Spec 0025 AC-8: the committed layout files of the ontologies in data/ open with every box and every valid route as
-// saved, and with the same unsaved levels as before spec 0025.
+// saved, and with only the known levels unsaved.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,11 +13,10 @@ const FILE = "ontology.owl.ttl";
 const LEVELS: Level[] = [1, 2, 3, 4];
 const options = { guide: VARIANT_B, measure: measureText };
 /**
- * Levels that were unsaved on opening before spec 0025 already: in the files of v4.0 AnalyticalApp is wider than the
- * guide makes it, and level 4 of b-v1.0 lacks arrows that its ontology has.
+ * Levels that are unsaved on opening: in levels 2 and 3 of v4.0 AnalyticalApp is wider than the guide makes it, and level 4 of b-v1.0 lacks arrows that its ontology has.
  */
 const UNSAVED: Readonly<Record<string, (level: Level) => Level[]>> = {
-  "ontology-acme-analytical-platform-v4.0": (level) => [...new Set<Level>([1, level])],
+  "ontology-acme-analytical-platform-v4.0": (level) => (level === 2 || level === 3 ? [level] : []),
   "ontology-acme-analytical-platform-b-v1.0": (level) => (level === 4 ? [4] : []),
 };
 const RESIZED = "http://analytical.platform.acme.org#AnalyticalApp";
