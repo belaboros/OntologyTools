@@ -1,0 +1,1805 @@
+{
+  "version": 1,
+  "way": "workbench",
+  "items": {
+    "pet": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds pet with cat and dog as kinds of it.",
+        "statement": "A pet is an animal kept by people at home. Cats and dogs count as pets.",
+        "terms": [
+          {
+            "id": "Pet",
+            "label": "pet",
+            "type": "class",
+            "altLabels": [],
+            "definition": "An animal kept by people at home.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "Cat",
+            "label": "cat",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A cat kept as a pet.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "Dog",
+            "label": "dog",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A dog kept by people.",
+            "facts": [],
+            "description": ""
+          }
+        ],
+        "links": [
+          {
+            "from": "Cat",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Pet"
+          },
+          {
+            "from": "Dog",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Pet"
+          }
+        ],
+        "manualTodo": null
+      },
+      "except": {
+        "1": [
+          "WorkingDog"
+        ]
+      }
+    },
+    "owner-keeper": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "off": [
+        0
+      ],
+      "edited": {
+        "label": "Same, 'owner' is main",
+        "effect": "One concept named owner, with keeper as another word.",
+        "statement": "An owner is a person who is responsible for a pet and cares for it. A pet can have several owners.",
+        "terms": [
+          {
+            "id": "Owner",
+            "label": "owner",
+            "type": "class",
+            "altLabels": [
+              "keeper",
+              "resident"
+            ],
+            "definition": "A person who is responsible for a pet and cares for it.",
+            "facts": [],
+            "description": "A person who owns a flat and may own pet/pets as well."
+          }
+        ],
+        "links": [
+          {
+            "from": "Owner",
+            "kind": "relation",
+            "property": "isResponsibleFor",
+            "label": "is responsible for",
+            "to": "Pet"
+          }
+        ],
+        "manualTodo": "Cat manual (1.8): mention that a keeper is what other manuals call the owner."
+      }
+    },
+    "resident": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds resident and flat.",
+        "statement": "A resident is a person who lives in one of the flats of the building.",
+        "terms": [
+          {
+            "id": "Resident",
+            "label": "resident",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A person who lives in one of the flats.",
+            "facts": []
+          },
+          {
+            "id": "Flat",
+            "label": "flat",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A home in the building.",
+            "facts": [],
+            "description": ""
+          }
+        ],
+        "links": [
+          {
+            "from": "Resident",
+            "kind": "relation",
+            "property": "livesIn",
+            "label": "lives in",
+            "to": "Flat"
+          }
+        ],
+        "manualTodo": null
+      }
+    },
+    "shared-area": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB"
+    },
+    "kitten-puppy": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds kitten and puppy with their age limit.",
+        "statement": "A kitten is a cat younger than 12 months. A puppy is a dog younger than 12 months.",
+        "terms": [
+          {
+            "id": "Kitten",
+            "label": "kitten",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A cat younger than 12 months.",
+            "facts": [
+              {
+                "name": "maximumAgeMonths",
+                "value": "12"
+              }
+            ],
+            "description": "",
+            "level": 3
+          },
+          {
+            "id": "Puppy",
+            "label": "puppy",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A dog younger than 12 months.",
+            "facts": [
+              {
+                "name": "maximumAgeMonths",
+                "value": "12"
+              }
+            ],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "Kitten",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Cat"
+          },
+          {
+            "from": "Puppy",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": null
+      }
+    },
+    "indoor-outdoor-cat": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds indoor cat and outdoor cat.",
+        "statement": "An indoor cat stays inside the home all the time. An outdoor cat comes and goes as it likes, without a person at its side.",
+        "terms": [
+          {
+            "id": "IndoorCat",
+            "label": "indoor cat",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A cat that stays inside the home all the time.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "OutdoorCat",
+            "label": "outdoor cat",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A cat that comes and goes as it likes, without a person at its side.",
+            "facts": [],
+            "description": ""
+          }
+        ],
+        "links": [
+          {
+            "from": "IndoorCat",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Cat"
+          },
+          {
+            "from": "OutdoorCat",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Cat"
+          }
+        ],
+        "manualTodo": null
+      }
+    },
+    "dog-leader": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds the lead as a kind of owner.",
+        "statement": "The lead is the owner the dog listens to and follows. The lead sets the rules and takes the dog for its walk.",
+        "terms": [
+          {
+            "id": "DogLeader",
+            "label": "lead",
+            "type": "class",
+            "altLabels": [],
+            "definition": "The owner the dog listens to and follows, who sets the rules and walks the dog.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "DogLeader",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Owner"
+          },
+          {
+            "from": "DogLeader",
+            "kind": "relation",
+            "property": "leads",
+            "label": "leads",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "alpha-lead": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "by": "BB"
+    },
+    "lead-two-meanings": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Separate concepts",
+        "effect": "Keeps the lead person apart from the leash, and reads 'lead' in the house rules as leash.",
+        "statement": "A leash is the strap a dog is held on. In the house rules, 'on a lead' means on a leash.",
+        "terms": [
+          {
+            "id": "Leash",
+            "label": "leash",
+            "type": "class",
+            "altLabels": [
+              "lead (house rules)"
+            ],
+            "definition": "The strap a dog is held on.",
+            "facts": [],
+            "description": ""
+          }
+        ],
+        "links": [
+          {
+            "from": "DogLeader",
+            "kind": "relation",
+            "property": "holds",
+            "label": "holds",
+            "to": "Leash"
+          }
+        ],
+        "manualTodo": "House rules (3.20): write 'on a leash' instead of 'on a lead'."
+      }
+    },
+    "litter-two-meanings": {
+      "st": "GONE",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "litter-box-cat-toilet": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [
+        1
+      ],
+      "by": "BB"
+    },
+    "caretaker-two-meanings": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "pet-sitter": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "guest-two-meanings": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Separate concepts",
+        "effect": "Adds a guest person and a guest cat.",
+        "statement": "A house guest is a person who stays in a flat for up to 14 nights in a row. A guest cat is a cat that lives for some time in a friend's home.",
+        "terms": [
+          {
+            "id": "HouseGuest",
+            "label": "guest",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A person who stays in a flat for up to 14 nights in a row.",
+            "facts": [
+              {
+                "name": "maximumNightsInARow",
+                "value": "14"
+              }
+            ],
+            "description": ""
+          },
+          {
+            "id": "GuestCat",
+            "label": "guest cat",
+            "type": "class",
+            "altLabels": [
+              "guest"
+            ],
+            "definition": "A cat that lives for some time in a friend's home.",
+            "facts": []
+          }
+        ],
+        "links": [
+          {
+            "from": "HouseGuest",
+            "kind": "relation",
+            "property": "staysIn",
+            "label": "stays in",
+            "to": "Flat"
+          },
+          {
+            "from": "GuestCat",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Cat"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "service-dog": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds service dog, guide dog and working dog.",
+        "statement": "A service dog has finished a special training and helps a person with a disability. A dog still in training is not a service dog yet. A guide dog for a blind person is a service dog.",
+        "terms": [
+          {
+            "id": "WorkingDog",
+            "label": "service dog",
+            "type": "class",
+            "altLabels": [
+              "guide dog",
+              "working dog",
+              "assistance dog"
+            ],
+            "definition": "A dog that does a job.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "WorkingDog",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": null,
+        "words": []
+      },
+      "by": "BB",
+      "off": [],
+      "except": {}
+    },
+    "assistance-service-dog": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Same, 'service dog' is main",
+        "effect": "Adds assistance dog as another word for service dog.",
+        "statement": "An assistance dog is another word for a service dog.",
+        "terms": [],
+        "links": [],
+        "manualTodo": "House rules (3.23): write 'service dogs' or define assistance dog.",
+        "words": [
+          {
+            "of": "WorkingDog",
+            "word": "service dog"
+          },
+          {
+            "of": "WorkingDog",
+            "word": "assistance dog"
+          }
+        ]
+      },
+      "by": "BB",
+      "off": [],
+      "except": {}
+    },
+    "registration": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds registration and its two kinds.",
+        "statement": "A pet is registered when its number is recorded so that it can be traced to its owner. Cats are registered with a chip in the national chip database; dogs are registered at the town hall and get a metal tag.",
+        "terms": [
+          {
+            "id": "Registration",
+            "label": "registration",
+            "type": "class",
+            "altLabels": [],
+            "definition": "Recording a pet with a number so that it can be traced to its owner.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "ChipRegistration",
+            "label": "chip registration",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A chip number and phone number entered in the national chip database.",
+            "facts": []
+          },
+          {
+            "id": "TownHallRegistration",
+            "label": "town hall registration",
+            "type": "class",
+            "altLabels": [],
+            "definition": "Registering a dog at the town hall, which gives a metal tag with a number.",
+            "facts": []
+          },
+          {
+            "id": "DogTag",
+            "label": "tag",
+            "type": "class",
+            "altLabels": [
+              "metal tag"
+            ],
+            "definition": "A metal tag with a number that a registered dog wears on its collar.",
+            "facts": []
+          }
+        ],
+        "links": [
+          {
+            "from": "ChipRegistration",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Registration"
+          },
+          {
+            "from": "TownHallRegistration",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Registration"
+          },
+          {
+            "from": "ChipRegistration",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Cat"
+          },
+          {
+            "from": "TownHallRegistration",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Dog"
+          },
+          {
+            "from": "TownHallRegistration",
+            "kind": "relation",
+            "property": "gives",
+            "label": "gives",
+            "to": "DogTag"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "maple-court-areas": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds the building and its five shared areas.",
+        "statement": "Maple Court is a building with 24 flats. Its shared areas are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room.",
+        "terms": [
+          {
+            "id": "Building",
+            "label": "building",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A house with flats.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "MapleCourt",
+            "label": "Maple Court",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The building these house rules are for.",
+            "facts": [
+              {
+                "name": "numberOfFlats",
+                "value": "24"
+              }
+            ],
+            "description": "",
+            "level": 1
+          },
+          {
+            "id": "EntranceHall",
+            "label": "entrance hall",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The entrance hall of Maple Court.",
+            "facts": []
+          },
+          {
+            "id": "Staircase",
+            "label": "staircase",
+            "type": "individual",
+            "altLabels": [
+              "landings"
+            ],
+            "definition": "The staircase of Maple Court with its landings.",
+            "facts": []
+          },
+          {
+            "id": "Lift",
+            "label": "lift",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The lift of Maple Court.",
+            "facts": []
+          },
+          {
+            "id": "Courtyard",
+            "label": "courtyard",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The courtyard in the middle of Maple Court, with a fence and a gate.",
+            "facts": []
+          },
+          {
+            "id": "LaundryRoom",
+            "label": "laundry room",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The laundry room of Maple Court.",
+            "facts": [],
+            "description": ""
+          }
+        ],
+        "links": [
+          {
+            "from": "MapleCourt",
+            "to": "Building",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "level": 2
+          },
+          {
+            "from": "EntranceHall",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "SharedArea"
+          },
+          {
+            "from": "Staircase",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "SharedArea"
+          },
+          {
+            "from": "Lift",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "SharedArea"
+          },
+          {
+            "from": "Courtyard",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "SharedArea"
+          },
+          {
+            "from": "LaundryRoom",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "SharedArea"
+          },
+          {
+            "from": "SharedArea",
+            "to": "MapleCourt",
+            "kind": "relation",
+            "property": "isPartOf",
+            "label": "is part of"
+          }
+        ],
+        "manualTodo": null,
+        "relations": [
+          {
+            "of": "isPartOf",
+            "label": "is part of",
+            "altLabels": [],
+            "definition": "",
+            "description": "",
+            "inverse": "",
+            "level": 1
+          }
+        ]
+      },
+      "by": "BB",
+      "say": "Maple Court is a building with 24 flats. Its shared areas are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room."
+    },
+    "lawn-grey-bin": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds the lawn and the grey bin.",
+        "statement": "The lawn is part of the courtyard. The grey bin stands next to the courtyard gate.",
+        "terms": [
+          {
+            "id": "Lawn",
+            "label": "lawn",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The lawn in the courtyard.",
+            "facts": [],
+            "description": ""
+          },
+          {
+            "id": "GreyBin",
+            "label": "grey bin",
+            "type": "individual",
+            "altLabels": [],
+            "definition": "The grey bin next to the courtyard gate.",
+            "facts": []
+          }
+        ],
+        "links": [
+          {
+            "from": "Lawn",
+            "kind": "relation",
+            "property": "isPartOf",
+            "label": "is part of",
+            "to": "Courtyard"
+          },
+          {
+            "from": "GreyBin",
+            "kind": "relation",
+            "property": "standsIn",
+            "label": "stands in",
+            "to": "Courtyard"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "dog-size-groups": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Yes",
+        "effect": "Adds small, medium and large dog with weight limits.",
+        "statement": "A small dog weighs up to 10 kg, a medium dog more than 10 kg and up to 25 kg, and a large dog more than 25 kg.",
+        "terms": [
+          {
+            "id": "SmallDog",
+            "label": "small dog",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A dog that weighs up to 10 kg.",
+            "facts": [
+              {
+                "name": "maximumWeightKg",
+                "value": "10"
+              }
+            ],
+            "description": "",
+            "level": 3
+          },
+          {
+            "id": "MediumDog",
+            "label": "medium dog",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A dog that weighs more than 10 kg and up to 25 kg.",
+            "facts": [
+              {
+                "name": "minimumWeightKgExclusive",
+                "value": "10"
+              },
+              {
+                "name": "maximumWeightKg",
+                "value": "25"
+              }
+            ],
+            "description": "",
+            "level": 3
+          },
+          {
+            "id": "LargeDog",
+            "label": "large dog",
+            "type": "class",
+            "altLabels": [],
+            "definition": "A dog that weighs more than 25 kg.",
+            "facts": [
+              {
+                "name": "minimumWeightKgExclusive",
+                "value": "25"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "SmallDog",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Dog"
+          },
+          {
+            "from": "MediumDog",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Dog"
+          },
+          {
+            "from": "LargeDog",
+            "kind": "is_a",
+            "property": "",
+            "label": "is a",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": "House rules (§ 7): say that a large dog weighs more than 25 kg."
+      },
+      "by": "BB"
+    },
+    "kitten-going-out": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "litter-box-count": {
+      "st": "GONE",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "litter-disposal": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the cat litter disposal rule.",
+        "statement": "Used cat litter goes in a closed bag into the household waste and is never flushed down the toilet.",
+        "terms": [
+          {
+            "id": "LitterDisposalRule",
+            "label": "Used litter into household waste",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Used cat litter goes in a closed bag into the household waste, never down the toilet.",
+            "facts": [],
+            "description": "Used litter into household waste applies to CatLitter.\nCat Owners' User Manual: “Put used litter in a closed bag and throw it in the household waste. Never flush it down the toilet.”"
+          }
+        ],
+        "links": [
+          {
+            "from": "LitterDisposalRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "CatLitter"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB",
+      "off": [
+        0
+      ]
+    },
+    "pet-feeding": {
+      "st": "GONE",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "cat-alone": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "vet-visits": {
+      "st": "APPROVED",
+      "level": 4,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Add rules",
+        "effect": "Adds vet visit rules for cats and dogs.",
+        "statement": "A cat sees the vet once a year, and twice a year from the age of 10. A dog sees the vet for a check-up once a year.",
+        "terms": [
+          {
+            "id": "CatVetRule",
+            "label": "Cat vet visits per year",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "A cat sees the vet once a year, and twice a year when it is 10 years or older.",
+            "facts": [
+              {
+                "name": "visitsPerYear",
+                "value": "1"
+              },
+              {
+                "name": "visitsPerYearFromAge10",
+                "value": "2"
+              },
+              {
+                "name": "olderCatAgeYears",
+                "value": "10"
+              }
+            ],
+            "description": "",
+            "level": 3
+          },
+          {
+            "id": "DogVetRule",
+            "label": "Dog check-up once a year",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "A dog sees the vet for a check-up once a year.",
+            "facts": [
+              {
+                "name": "visitsPerYear",
+                "value": "1"
+              }
+            ],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "CatVetRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Cat"
+          },
+          {
+            "from": "DogVetRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": null
+      }
+    },
+    "dog-walks": {
+      "st": "APPROVED",
+      "level": 4,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the walk rule.",
+        "statement": "A dog goes for a walk at least three times a day.",
+        "terms": [
+          {
+            "id": "DogWalkRule",
+            "label": "Three walks a day",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "A dog goes for a walk at least three times a day.",
+            "facts": [
+              {
+                "name": "minimumWalksPerDay",
+                "value": "3"
+              }
+            ],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "DogWalkRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Dog"
+          }
+        ],
+        "manualTodo": null
+      },
+      "say": "A dog goes for a walk at least three times a day."
+    },
+    "no-chocolate": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "puppy-mother": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "by": "BB"
+    },
+    "one-leader": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "leash-public": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "dog-registration-deadline": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rules",
+        "effect": "Adds the registration deadline and the tag rule.",
+        "statement": "A dog is registered at the town hall within 14 days after it moves in. It wears its tag on its collar whenever it goes out.",
+        "terms": [
+          {
+            "id": "DogRegistrationDeadline",
+            "label": "Register dog within 14 days",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "A dog is registered at the town hall within 14 days after it moves in.",
+            "facts": [
+              {
+                "name": "maximumDaysAfterMoveIn",
+                "value": "14"
+              }
+            ],
+            "description": "",
+            "level": 3
+          },
+          {
+            "id": "DogTagRule",
+            "label": "Tag on collar outside",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "A dog wears its tag on its collar whenever it goes out.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "DogRegistrationDeadline",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "TownHallRegistration"
+          },
+          {
+            "from": "DogTagRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "DogTag"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "house-registration-undefined": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 1,
+      "off": [],
+      "except": {},
+      "by": "BB"
+    },
+    "max-pets": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "quiet-hours": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "courtyard-hours": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "laundry-hours": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "resident-with-pet": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the accompaniment rule.",
+        "statement": "In the shared areas, a resident is with the pet at all times.",
+        "terms": [
+          {
+            "id": "ResidentWithPetRule",
+            "label": "Resident always with pet",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "In the shared areas, a resident is with the pet at all times.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "ResidentWithPetRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Pet"
+          },
+          {
+            "from": "ResidentWithPetRule",
+            "kind": "relation",
+            "property": "appliesIn",
+            "label": "applies in",
+            "to": "SharedArea"
+          },
+          {
+            "from": "ResidentWithPetRule",
+            "kind": "relation",
+            "property": "requires",
+            "label": "requires",
+            "to": "Resident"
+          }
+        ],
+        "manualTodo": null
+      },
+      "say": "In the shared areas, a resident is with the pet at all times.",
+      "by": "BB"
+    },
+    "no-pets-laundry": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the laundry room ban.",
+        "statement": "Pets are not allowed in the laundry room.",
+        "terms": [
+          {
+            "id": "NoPetsInLaundryRule",
+            "label": "No pets in laundry room",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Pets are not allowed in the laundry room.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "NoPetsInLaundryRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Pet"
+          },
+          {
+            "from": "NoPetsInLaundryRule",
+            "kind": "relation",
+            "property": "appliesIn",
+            "label": "applies in",
+            "to": "LaundryRoom"
+          }
+        ],
+        "manualTodo": null
+      },
+      "say": "Pets are not allowed in the laundry room.",
+      "by": "BB"
+    },
+    "no-large-dogs-lift": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the lift ban.",
+        "statement": "Large dogs do not use the lift.",
+        "terms": [
+          {
+            "id": "NoLargeDogsInLiftRule",
+            "label": "No large dogs in lift",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Large dogs must not use the lift.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "NoLargeDogsInLiftRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "LargeDog"
+          },
+          {
+            "from": "NoLargeDogsInLiftRule",
+            "kind": "relation",
+            "property": "appliesIn",
+            "label": "applies in",
+            "to": "Lift"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "assistance-dog-access": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the access right.",
+        "statement": "Assistance dogs may enter all shared areas.",
+        "terms": [
+          {
+            "id": "AssistanceDogAccessRule",
+            "label": "Assistance dogs enter everywhere",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Assistance dogs may enter all shared areas.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "AssistanceDogAccessRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "WorkingDog"
+          },
+          {
+            "from": "AssistanceDogAccessRule",
+            "kind": "relation",
+            "property": "appliesIn",
+            "label": "applies in",
+            "to": "SharedArea"
+          }
+        ],
+        "manualTodo": null,
+        "words": []
+      },
+      "say": "Assistance dogs may enter all shared areas.",
+      "by": "BB",
+      "off": [],
+      "except": {}
+    },
+    "no-litter-box-shared": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the ban.",
+        "statement": "Litter boxes are not placed in the shared areas.",
+        "terms": [
+          {
+            "id": "NoLitterBoxInSharedAreaRule",
+            "label": "No litter boxes in shared areas",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Cat toilets must not be placed in the shared areas.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "NoLitterBoxInSharedAreaRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "LitterBox"
+          },
+          {
+            "from": "NoLitterBoxInSharedAreaRule",
+            "kind": "relation",
+            "property": "appliesIn",
+            "label": "applies in",
+            "to": "SharedArea"
+          }
+        ],
+        "manualTodo": null
+      },
+      "by": "BB"
+    },
+    "dog-waste-bin": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the grey bin rule for Maple Court.",
+        "statement": "At Maple Court, dog waste goes only into the grey bin next to the gate.",
+        "terms": [
+          {
+            "id": "DogWasteBinRule",
+            "label": "Dog waste into grey bin",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "At Maple Court, dog waste goes only into the grey bin next to the gate.",
+            "facts": [],
+            "description": "",
+            "level": 3
+          }
+        ],
+        "links": [
+          {
+            "from": "DogWasteBinRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "Dog"
+          },
+          {
+            "from": "DogWasteBinRule",
+            "kind": "relation",
+            "property": "requires",
+            "label": "requires",
+            "to": "GreyBin"
+          }
+        ],
+        "manualTodo": null
+      },
+      "say": "At Maple Court, dog waste goes only into the grey bin next to the gate.",
+      "by": "BB"
+    },
+    "pet-damage": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "guests-responsibility": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "edited": {
+        "label": "Add rule",
+        "effect": "Adds the guest responsibility rule.",
+        "statement": "Guests follow the house rules, and residents are responsible for their guests.",
+        "terms": [
+          {
+            "id": "GuestResponsibilityRule",
+            "label": "Residents answer for guests",
+            "type": "rule",
+            "altLabels": [],
+            "definition": "Guests follow the house rules; residents are responsible for them.",
+            "facts": []
+          }
+        ],
+        "links": [
+          {
+            "from": "GuestResponsibilityRule",
+            "kind": "relation",
+            "property": "appliesTo",
+            "label": "applies to",
+            "to": "HouseGuest"
+          },
+          {
+            "from": "Resident",
+            "to": "HouseGuest",
+            "kind": "relation",
+            "property": "isResponsibleFor",
+            "label": "is responsible for",
+            "level": 3
+          }
+        ],
+        "manualTodo": null
+      },
+      "say": "Guests follow the house rules, and residents are responsible for their guests.",
+      "by": "BB"
+    },
+    "dog-alone-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Both rules are valid in their areas."
+    },
+    "courtyard-leash-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Building rules have higher precedence."
+    },
+    "service-dog-pet-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Service dogs are not pets.",
+      "edited": {
+        "label": "Not pets",
+        "effect": "Service dogs are excluded from pet, so pet rules do not apply to them.",
+        "statement": "Service dogs are working dogs and are not pets.",
+        "terms": [],
+        "links": [
+          {
+            "from": "WorkingDog",
+            "kind": "not_a",
+            "property": "",
+            "label": "is not a",
+            "to": "Pet"
+          }
+        ],
+        "manualTodo": "House rules (3.49): add that service dogs are not pets.",
+        "words": []
+      }
+    },
+    "laundry-assistance-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Assistance dogs may enter to any location where the owner needs to go."
+    },
+    "lift-assistance-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Assitance dog rules have higher priority than local pet rules of the building."
+    },
+    "laundry-quiet-hours-contradiction": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 1,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "Laundry room is an exception."
+    },
+    "outdoor-cat-contradiction": {
+      "st": "APPROVED",
+      "level": 3,
+      "option": 0,
+      "off": [],
+      "except": {},
+      "by": "BB",
+      "reason": "No outdoor cats at Maple Court building."
+    },
+    "porter-outdated": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "own-1798037329813": {
+      "st": "GONE",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    },
+    "own-1798037745993": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "",
+        "effect": "",
+        "statement": "A pet is owned by an owner",
+        "manualTodo": null,
+        "terms": [],
+        "links": [
+          {
+            "from": "Pet",
+            "to": "Owner",
+            "kind": "relation",
+            "property": "ownedBy",
+            "label": "owned by"
+          }
+        ],
+        "relations": [
+          {
+            "of": "ownedBy",
+            "label": "owned by",
+            "inverse": "",
+            "altLabels": [],
+            "definition": "",
+            "description": "Dog Owners' User Manual: “The owner is the person who is responsible for the dog. The owner pays for its food and its vet, and pays for any damage the dog causes.”",
+            "level": 1
+          }
+        ]
+      }
+    },
+    "own-1798047810194": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "",
+        "effect": "",
+        "statement": "Maple Court (building) contains many flats.",
+        "manualTodo": null,
+        "terms": [],
+        "links": [
+          {
+            "from": "Flat",
+            "to": "MapleCourt",
+            "kind": "relation",
+            "property": "isPartOf",
+            "label": "is part of"
+          }
+        ]
+      },
+      "say": "Maple Court (building) contains many flats."
+    },
+    "own-1798048034863": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "",
+        "effect": "",
+        "statement": "Each flat is owned by an owner. If the owner lives in the flat, he is also a resident. Some of the residents living in a flat may not own the flat. e.g.: children, other family members, temporary guests, ...",
+        "manualTodo": null,
+        "terms": [],
+        "links": [
+          {
+            "from": "Flat",
+            "to": "Owner",
+            "kind": "relation",
+            "property": "ownedBy",
+            "label": "owned by"
+          }
+        ]
+      },
+      "say": "Each flat is owned by an owner. If the owner lives in the flat, he is also a resident. Some of the residents living in a flat may not own the flat. e.g.: children, other family members, temporary guests, ..."
+    },
+    "own-1798051683066": {
+      "st": "APPROVED",
+      "level": 1,
+      "option": 0,
+      "by": "BB",
+      "edited": {
+        "label": "",
+        "effect": "",
+        "statement": "Pets requires (various) registrations.",
+        "manualTodo": null,
+        "terms": [],
+        "links": [
+          {
+            "from": "Pet",
+            "to": "Registration",
+            "kind": "relation",
+            "property": "needs",
+            "label": "needs",
+            "level": 2
+          }
+        ]
+      },
+      "say": "Pets requires (various) registrations."
+    },
+    "own-1798054418595": {
+      "st": "APPROVED",
+      "level": 2,
+      "option": 0,
+      "by": "BB"
+    }
+  },
+  "added": [
+    {
+      "key": "own-1798037329813",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "concept",
+      "question": "A pets is owned by an Owner",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "A pets is owned by an Owner",
+          "manualTodo": null,
+          "terms": [
+            {
+              "id": "PetOwnedByOwner",
+              "label": "pet-ownedby-owner",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A pets is owned by an Owner",
+              "facts": []
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "key": "own-1798037745993",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "relation",
+      "question": "A pet is owned by an owner",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "A pet is owned by an owner",
+          "manualTodo": null,
+          "terms": [],
+          "links": [
+            {
+              "from": "Pet",
+              "to": "Owner",
+              "kind": "relation",
+              "property": "ownedBy",
+              "label": "owned by"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "own-1798047810194",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "relation",
+      "question": "Maple Court (building) contains many flats.",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "Maple Court (building) contains many flats.",
+          "manualTodo": null,
+          "terms": [],
+          "links": [
+            {
+              "from": "Flat",
+              "to": "MapleCourt",
+              "kind": "relation",
+              "property": "isPartOf",
+              "label": "is part of"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "own-1798048034863",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "relation",
+      "question": "Each flat is owned by an owner. If the owner lives in the flat, he is also a resident. Some of the residents living in a flat may not own the flat. e.g.: children, other family members, temporary guests, ...",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "Each flat is owned by an owner. If the owner lives in the flat, he is also a resident. Some of the residents living in a flat may not own the flat. e.g.: children, other family members, temporary guests, ...",
+          "manualTodo": null,
+          "terms": [],
+          "links": [
+            {
+              "from": "Flat",
+              "to": "Owner",
+              "kind": "relation",
+              "property": "ownedBy",
+              "label": "owned by"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "own-1798051683066",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "relation",
+      "question": "Pets requires (various) registrations.",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "Pets requires (various) registrations.",
+          "manualTodo": null,
+          "terms": [],
+          "links": [
+            {
+              "from": "Pet",
+              "to": "Registration",
+              "kind": "relation",
+              "property": "needs",
+              "label": "needs",
+              "level": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "own-1798054418595",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "relation",
+      "question": "The Maple Court building has a caretaker.",
+      "why": "Written by BB, so there is no passage in a manual.",
+      "quotes": [],
+      "byHand": true,
+      "options": [
+        {
+          "label": "",
+          "effect": "",
+          "statement": "The Maple Court building has a caretaker.",
+          "manualTodo": null,
+          "terms": [],
+          "links": [
+            {
+              "from": "MapleCourt",
+              "to": "BuildingCaretaker",
+              "kind": "relation",
+              "property": "hasA",
+              "label": "has a",
+              "level": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded": {
+    "3.3": "OUT",
+    "1.3": "OUT",
+    "1.5": "OUT"
+  }
+}

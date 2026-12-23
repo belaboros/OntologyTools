@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html data-colors="editor" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UserManual2Ontology prototype</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panes.css"><script src="/elk.js" defer></script><script type="module" src="/src/app.ts"></script></head>
+<body>
+<header class="app" id="top" hidden><strong>UserManual2Ontology</strong><div class="modes"><span id="mb">Build</span><span id="mr">Review changes</span></div>
+<button class="b sm" data-do="add" id="add">Add a statement</button><span class="kind" id="who" style="margin-left:auto"></span><button class="b sm" data-do="logout">Switch user</button><button class="b sm" data-do="undo" id="undo">Undo</button><button class="b sm" data-do="info">About this run</button></header>
+<div class="gate" id="bar" hidden><div class="counts" id="counts"></div></div>
+<main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+</body></html>

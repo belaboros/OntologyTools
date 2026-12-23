@@ -1,0 +1,909 @@
+@prefix : <http://example.org/usermanual2ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://example.org/usermanual2ontology> a owl:Ontology ;
+    rdfs:label "Ontology built from user manuals"@en .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "1 core: a newcomer needs it. 2 basic: needed for first use. 3 detailed: for experts. 4 technical: hidden elements."@en .
+
+:unit a owl:AnnotationProperty ;
+    rdfs:label "unit"@en ;
+    skos:definition "The unit of the values of a property."@en .
+
+:status a owl:AnnotationProperty ;
+    rdfs:label "status"@en ;
+    rdfs:range :Status .
+
+:Status a owl:Class ;
+    rdfs:label "Status"@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :EXTRACTED :DRAFT :PROPOSED :APPROVED :REJECTED :DEPRECATED :RETIRED ) ] ;
+    :level 4 .
+
+:EXTRACTED a owl:NamedIndividual , :Status ;
+    rdfs:label "extracted"@en ;
+    skos:definition "Extracted from a manual by the extraction engine, not decided by an ontology editor yet."@en ;
+    :level 4 .
+
+:DRAFT a owl:NamedIndividual , :Status ;
+    rdfs:label "draft"@en ;
+    skos:definition "Added by an ontology editor, not proposed yet."@en ;
+    :level 4 .
+
+:PROPOSED a owl:NamedIndividual , :Status ;
+    rdfs:label "proposed"@en ;
+    skos:definition "Proposed by an ontology editor, waiting for the review of an ontology reviewer."@en ;
+    :level 4 .
+
+:APPROVED a owl:NamedIndividual , :Status ;
+    rdfs:label "approved"@en ;
+    skos:definition "Reviewed by an ontology reviewer."@en ;
+    :level 4 .
+
+:REJECTED a owl:NamedIndividual , :Status ;
+    rdfs:label "rejected"@en ;
+    skos:definition "Turned down by an ontology reviewer."@en ;
+    :level 4 .
+
+:DEPRECATED a owl:NamedIndividual , :Status ;
+    rdfs:label "deprecated"@en ;
+    skos:definition "Will be removed soon. Its use in a manual gives a warning."@en ;
+    :level 4 .
+
+:RETIRED a owl:NamedIndividual , :Status ;
+    rdfs:label "retired"@en ;
+    skos:definition "Not allowed in manuals any more. Its use gives an error."@en ;
+    :level 4 .
+
+:Rule a owl:Class ;
+    rdfs:label "Rule"@en ;
+    skos:definition "A rule or limit that a manual states."@en ;
+    :level 4 .
+
+# Statement 0001
+:Pet a owl:Class ;
+    rdfs:label "pet"@en ;
+    skos:definition "An animal kept by people at home."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+:Cat a owl:Class ;
+    rdfs:subClassOf :Pet ;
+    rdfs:label "cat"@en ;
+    skos:definition "A cat kept as a pet."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+:Dog a owl:Class ;
+    rdfs:label "dog"@en ;
+    skos:definition "A dog kept by people."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+[ a owl:Class ; owl:intersectionOf ( :Dog [ a owl:Class ; owl:complementOf :WorkingDog ] ) ] rdfs:subClassOf :Pet .
+
+# Statement 0002
+:Owner a owl:Class ;
+    rdfs:label "owner"@en ;
+    skos:altLabel "keeper"@en , "resident"@en ;
+    skos:definition "A person who is responsible for a pet and cares for it."@en ;
+    rdfs:comment "A person who owns a flat and may own pet/pets as well."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0003
+:Resident a owl:Class ;
+    rdfs:label "resident"@en ;
+    skos:definition "A person who lives in one of the flats."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+:Flat a owl:Class ;
+    rdfs:label "flat"@en ;
+    skos:definition "A home in the building."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+:livesIn a owl:ObjectProperty ;
+    rdfs:label "lives in"@en ;
+    rdfs:domain :Resident ;
+    rdfs:range :Flat ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0004
+:SharedArea a owl:Class ;
+    rdfs:label "shared area"@en ;
+    skos:definition "A part of the building used by everyone, outside the flats."@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0005
+:Kitten a owl:Class ;
+    rdfs:subClassOf :Cat ;
+    rdfs:label "kitten"@en ;
+    skos:definition "A cat younger than 12 months."@en ;
+    :maximumAgeMonths 12 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:Puppy a owl:Class ;
+    rdfs:subClassOf :Dog ;
+    rdfs:label "puppy"@en ;
+    skos:definition "A dog younger than 12 months."@en ;
+    :maximumAgeMonths 12 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:maximumAgeMonths a owl:AnnotationProperty ;
+    rdfs:label "maximum age months"@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0006
+:IndoorCat a owl:Class ;
+    rdfs:subClassOf :Cat ;
+    rdfs:label "indoor cat"@en ;
+    skos:definition "A cat that stays inside the home all the time."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:OutdoorCat a owl:Class ;
+    rdfs:subClassOf :Cat ;
+    rdfs:label "outdoor cat"@en ;
+    skos:definition "A cat that comes and goes as it likes, without a person at its side."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0007
+:DogLeader a owl:Class ;
+    rdfs:subClassOf :Owner ;
+    rdfs:label "lead"@en ;
+    skos:definition "The owner the dog listens to and follows, who sets the rules and walks the dog."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:leads a owl:ObjectProperty ;
+    rdfs:label "leads"@en ;
+    rdfs:domain :DogLeader ;
+    rdfs:range :Dog ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0008
+:DogLeader skos:altLabel "alpha"@en , "leader"@en .
+
+# status APPROVED
+
+# Statement 0009
+:Leash a owl:Class ;
+    rdfs:label "leash"@en ;
+    skos:altLabel "lead (house rules)"@en ;
+    skos:definition "The strap a dog is held on."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:holds a owl:ObjectProperty ;
+    rdfs:label "holds"@en ;
+    rdfs:domain :DogLeader ;
+    rdfs:range :Leash ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0011
+:LitterBox a owl:Class ;
+    rdfs:label "litter box"@en ;
+    skos:altLabel "cat toilet"@en ;
+    skos:definition "The place where a cat goes to the toilet, filled with cat litter."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:isUsedBy a owl:ObjectProperty ;
+    rdfs:label "is used by"@en ;
+    rdfs:domain :LitterBox ;
+    rdfs:range :Cat ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0012
+:PetCaretaker a owl:Class ;
+    rdfs:label "pet caretaker"@en ;
+    skos:altLabel "caretaker"@en ;
+    skos:definition "A person who comes to the home every day while the owner is away, feeds the cat and cleans the litter box."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:BuildingCaretaker a owl:Class ;
+    rdfs:label "building caretaker"@en ;
+    skos:altLabel "caretaker"@en ;
+    skos:definition "A person who looks after the building, does small repairs and keeps the keys."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:caresFor a owl:ObjectProperty ;
+    rdfs:label "cares for"@en ;
+    rdfs:domain :PetCaretaker ;
+    rdfs:range :Pet ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0013
+:PetCaretaker skos:altLabel "caretaker"@en , "dog sitter"@en .
+
+# status APPROVED
+
+# Statement 0014
+:HouseGuest a owl:Class ;
+    rdfs:label "guest"@en ;
+    skos:definition "A person who stays in a flat for up to 14 nights in a row."@en ;
+    :maximumNightsInARow 14 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:GuestCat a owl:Class ;
+    rdfs:subClassOf :Cat ;
+    rdfs:label "guest cat"@en ;
+    skos:altLabel "guest"@en ;
+    skos:definition "A cat that lives for some time in a friend's home."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:staysIn a owl:ObjectProperty ;
+    rdfs:label "stays in"@en ;
+    rdfs:domain :HouseGuest ;
+    rdfs:range :Flat ;
+    :level 2 ;
+    :status :APPROVED .
+
+:maximumNightsInARow a owl:AnnotationProperty ;
+    rdfs:label "maximum nights in a row"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0015
+:WorkingDog a owl:Class ;
+    rdfs:subClassOf :Dog ;
+    rdfs:label "service dog"@en ;
+    skos:altLabel "guide dog"@en , "working dog"@en , "assistance dog"@en ;
+    skos:definition "A dog that does a job."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+# Statement 0016
+:WorkingDog skos:altLabel "assistance dog"@en .
+
+# status APPROVED
+
+# Statement 0017
+:Registration a owl:Class ;
+    rdfs:label "registration"@en ;
+    skos:definition "Recording a pet with a number so that it can be traced to its owner."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:ChipRegistration a owl:Class ;
+    rdfs:subClassOf :Registration ;
+    rdfs:label "chip registration"@en ;
+    skos:definition "A chip number and phone number entered in the national chip database."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:TownHallRegistration a owl:Class ;
+    rdfs:subClassOf :Registration ;
+    rdfs:label "town hall registration"@en ;
+    skos:definition "Registering a dog at the town hall, which gives a metal tag with a number."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:DogTag a owl:Class ;
+    rdfs:label "tag"@en ;
+    skos:altLabel "metal tag"@en ;
+    skos:definition "A metal tag with a number that a registered dog wears on its collar."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :ChipRegistration :TownHallRegistration ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( :Cat :Dog ) ] ;
+    :level 2 ;
+    :status :APPROVED .
+
+:gives a owl:ObjectProperty ;
+    rdfs:label "gives"@en ;
+    rdfs:domain :TownHallRegistration ;
+    rdfs:range :DogTag ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0018
+:Building a owl:Class ;
+    rdfs:label "building"@en ;
+    skos:definition "A house with flats."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:MapleCourt a owl:NamedIndividual , :Building ;
+    rdfs:label "Maple Court"@en ;
+    skos:definition "The building these house rules are for."@en ;
+    :numberOfFlats 24 ;
+    :level 1 ;
+    :status :APPROVED .
+
+:EntranceHall a owl:NamedIndividual , :SharedArea ;
+    rdfs:label "entrance hall"@en ;
+    skos:definition "The entrance hall of Maple Court."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:Staircase a owl:NamedIndividual , :SharedArea ;
+    rdfs:label "staircase"@en ;
+    skos:altLabel "landings"@en ;
+    skos:definition "The staircase of Maple Court with its landings."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:Lift a owl:NamedIndividual , :SharedArea ;
+    rdfs:label "lift"@en ;
+    skos:definition "The lift of Maple Court."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:Courtyard a owl:NamedIndividual , :SharedArea ;
+    rdfs:label "courtyard"@en ;
+    skos:definition "The courtyard in the middle of Maple Court, with a fence and a gate."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:LaundryRoom a owl:NamedIndividual , :SharedArea ;
+    rdfs:label "laundry room"@en ;
+    skos:definition "The laundry room of Maple Court."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:isPartOf a owl:ObjectProperty ;
+    rdfs:label "is part of"@en ;
+    :level 1 ;
+    :status :APPROVED .
+
+:numberOfFlats a owl:AnnotationProperty ;
+    rdfs:label "number of flats"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:SharedArea :isPartOf :MapleCourt .
+
+[] a owl:Axiom ;
+    owl:annotatedSource :MapleCourt ;
+    owl:annotatedProperty rdf:type ;
+    owl:annotatedTarget :Building ;
+    :level 2 .
+
+# Statement 0019
+:Lawn a owl:NamedIndividual ;
+    rdfs:label "lawn"@en ;
+    skos:definition "The lawn in the courtyard."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:GreyBin a owl:NamedIndividual ;
+    rdfs:label "grey bin"@en ;
+    skos:definition "The grey bin next to the courtyard gate."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:standsIn a owl:ObjectProperty ;
+    rdfs:label "stands in"@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:Lawn :isPartOf :Courtyard .
+:GreyBin :standsIn :Courtyard .
+
+# Statement 0020
+:SmallDog a owl:Class ;
+    rdfs:subClassOf :Dog ;
+    rdfs:label "small dog"@en ;
+    skos:definition "A dog that weighs up to 10 kg."@en ;
+    :maximumWeightKg 10 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:MediumDog a owl:Class ;
+    rdfs:subClassOf :Dog ;
+    rdfs:label "medium dog"@en ;
+    skos:definition "A dog that weighs more than 10 kg and up to 25 kg."@en ;
+    :minimumWeightKgExclusive 10 ;
+    :maximumWeightKg 25 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:LargeDog a owl:Class ;
+    rdfs:subClassOf :Dog ;
+    rdfs:label "large dog"@en ;
+    skos:definition "A dog that weighs more than 25 kg."@en ;
+    :minimumWeightKgExclusive 25 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:maximumWeightKg a owl:AnnotationProperty ;
+    rdfs:label "maximum weight kg"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:minimumWeightKgExclusive a owl:AnnotationProperty ;
+    rdfs:label "minimum weight kg exclusive"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+# Statement 0021
+:KittenGoingOutRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Kitten goes out from 6 months"@en ;
+    skos:definition "A kitten may go out only from 6 months of age and after neutering."@en ;
+    :minimumAgeMonths 6 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:minimumAgeMonths a owl:AnnotationProperty ;
+    rdfs:label "minimum age months"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:KittenGoingOutRule :appliesTo :Kitten .
+
+# Statement 0023
+:LitterDisposalRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Used litter into household waste"@en ;
+    skos:definition "Used cat litter goes in a closed bag into the household waste, never down the toilet."@en ;
+    rdfs:comment "Used litter into household waste applies to CatLitter.\nCat Owners' User Manual: “Put used litter in a closed bag and throw it in the household waste. Never flush it down the toilet.”"@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+# Statement 0025
+:CatAloneLimit a owl:NamedIndividual , :Rule ;
+    rdfs:label "Cat alone up to 24 hours"@en ;
+    skos:definition "An adult cat may stay alone for at most 24 hours."@en ;
+    :maximumHours 24 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:maximumHours a owl:AnnotationProperty ;
+    rdfs:label "maximum hours"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:CatAloneLimit :appliesTo :Cat .
+
+# Statement 0026
+:CatVetRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Cat vet visits per year"@en ;
+    skos:definition "A cat sees the vet once a year, and twice a year when it is 10 years or older."@en ;
+    :visitsPerYear 1 ;
+    :visitsPerYearFromAge10 2 ;
+    :olderCatAgeYears 10 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:DogVetRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Dog check-up once a year"@en ;
+    skos:definition "A dog sees the vet for a check-up once a year."@en ;
+    :visitsPerYear 1 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:visitsPerYear a owl:AnnotationProperty ;
+    rdfs:label "visits per year"@en ;
+    :level 4 ;
+    :status :APPROVED .
+
+:visitsPerYearFromAge10 a owl:AnnotationProperty ;
+    rdfs:label "visits per year from age10"@en ;
+    :level 4 ;
+    :status :APPROVED .
+
+:olderCatAgeYears a owl:AnnotationProperty ;
+    rdfs:label "older cat age years"@en ;
+    :level 4 ;
+    :status :APPROVED .
+
+:CatVetRule :appliesTo :Cat .
+:DogVetRule :appliesTo :Dog .
+
+# Statement 0027
+:DogWalkRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Three walks a day"@en ;
+    skos:definition "A dog goes for a walk at least three times a day."@en ;
+    :minimumWalksPerDay 3 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:minimumWalksPerDay a owl:AnnotationProperty ;
+    rdfs:label "minimum walks per day"@en ;
+    :level 4 ;
+    :status :APPROVED .
+
+:DogWalkRule :appliesTo :Dog .
+
+# Statement 0028
+:NoChocolateRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "No chocolate for dogs"@en ;
+    skos:definition "Dogs must never get chocolate because it is poisonous for them."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:NoChocolateRule :appliesTo :Dog .
+
+# Statement 0029
+:PuppyMotherRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Puppies stay 8 weeks"@en ;
+    skos:definition "Puppies stay with their mother until at least 8 weeks of age."@en ;
+    :minimumAgeWeeks 8 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:minimumAgeWeeks a owl:AnnotationProperty ;
+    rdfs:label "minimum age weeks"@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:PuppyMotherRule :appliesTo :Puppy .
+
+# Statement 0030
+:DogLeaderRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "One lead, at least 16"@en ;
+    skos:definition "A dog has only one lead, and the lead is at least 16 years old."@en ;
+    :maximumLeadsPerDog 1 ;
+    :minimumAgeYears 16 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:maximumLeadsPerDog a owl:AnnotationProperty ;
+    rdfs:label "maximum leads per dog"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:minimumAgeYears a owl:AnnotationProperty ;
+    rdfs:label "minimum age years"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:DogLeaderRule :appliesTo :DogLeader .
+
+# Statement 0031
+:LeashInPublicRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Leash in public places"@en ;
+    skos:definition "A dog is on a leash in the street, in parks and on public transport."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:requires a owl:ObjectProperty ;
+    rdfs:label "requires"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:LeashInPublicRule :appliesTo :Dog .
+:LeashInPublicRule :requires :Leash .
+
+# Statement 0032
+:DogRegistrationDeadline a owl:NamedIndividual , :Rule ;
+    rdfs:label "Register dog within 14 days"@en ;
+    skos:definition "A dog is registered at the town hall within 14 days after it moves in."@en ;
+    :maximumDaysAfterMoveIn 14 ;
+    :level 3 ;
+    :status :APPROVED .
+
+:DogTagRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Tag on collar outside"@en ;
+    skos:definition "A dog wears its tag on its collar whenever it goes out."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:maximumDaysAfterMoveIn a owl:AnnotationProperty ;
+    rdfs:label "maximum days after move in"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:DogRegistrationDeadline :appliesTo :TownHallRegistration .
+:DogTagRule :appliesTo :DogTag .
+
+# Statement 0033
+:PetRegistrationBeforeMoveInRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Register pet before move-in"@en ;
+    skos:definition "A pet is registered before it moves into a flat."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:PetRegistrationBeforeMoveInRule :appliesTo :Pet .
+:PetRegistrationBeforeMoveInRule :requires :Registration .
+
+# Statement 0034
+:MaxPetsPerFlat a owl:NamedIndividual , :Rule ;
+    rdfs:label "At most two pets"@en ;
+    skos:definition "No more than two pets in a flat at the same time."@en ;
+    :maximumPets 2 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:maximumPets a owl:AnnotationProperty ;
+    rdfs:label "maximum pets"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:MaxPetsPerFlat :appliesTo :Flat .
+
+# Statement 0035
+:QuietHours a owl:NamedIndividual , :Rule ;
+    rdfs:label "Quiet hours 22:00 to 07:00"@en ;
+    skos:definition "From 22:00 to 07:00 every day, no loud music, drill or washing machine."@en ;
+    :startTime "22:00" ;
+    :endTime "07:00" ;
+    :level 2 ;
+    :status :APPROVED .
+
+:startTime a owl:AnnotationProperty ;
+    rdfs:label "start time"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:endTime a owl:AnnotationProperty ;
+    rdfs:label "end time"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:QuietHours :appliesTo :MapleCourt .
+
+# Statement 0036
+:CourtyardOpeningHours a owl:NamedIndividual , :Rule ;
+    rdfs:label "Courtyard open 07:00 to 21:00"@en ;
+    skos:definition "The courtyard is open from 07:00 to 21:00."@en ;
+    :openingTime "07:00" ;
+    :closingTime "21:00" ;
+    :level 2 ;
+    :status :APPROVED .
+
+:openingTime a owl:AnnotationProperty ;
+    rdfs:label "opening time"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:closingTime a owl:AnnotationProperty ;
+    rdfs:label "closing time"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:CourtyardOpeningHours :appliesTo :Courtyard .
+
+# Statement 0037
+:LaundryOpeningHours a owl:NamedIndividual , :Rule ;
+    rdfs:label "Laundry open 06:00 to 22:00"@en ;
+    skos:definition "The laundry room is open from 06:00 to 22:00."@en ;
+    :openingTime "06:00" ;
+    :closingTime "22:00" ;
+    :level 2 ;
+    :status :APPROVED .
+
+:LaundryOpeningHours :appliesTo :LaundryRoom .
+
+# Statement 0038
+:ResidentWithPetRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Resident always with pet"@en ;
+    skos:definition "In the shared areas, a resident is with the pet at all times."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:appliesIn a owl:ObjectProperty ;
+    rdfs:label "applies in"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:ResidentWithPetRule :appliesTo :Pet .
+:ResidentWithPetRule :appliesIn :SharedArea .
+:ResidentWithPetRule :requires :Resident .
+
+# Statement 0039
+:NoPetsInLaundryRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "No pets in laundry room"@en ;
+    skos:definition "Pets are not allowed in the laundry room."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:NoPetsInLaundryRule :appliesTo :Pet .
+:NoPetsInLaundryRule :appliesIn :LaundryRoom .
+
+# Statement 0040
+:NoLargeDogsInLiftRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "No large dogs in lift"@en ;
+    skos:definition "Large dogs must not use the lift."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:NoLargeDogsInLiftRule :appliesTo :LargeDog .
+:NoLargeDogsInLiftRule :appliesIn :Lift .
+
+# Statement 0041
+:AssistanceDogAccessRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Assistance dogs enter everywhere"@en ;
+    skos:definition "Assistance dogs may enter all shared areas."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:AssistanceDogAccessRule :appliesTo :WorkingDog .
+:AssistanceDogAccessRule :appliesIn :SharedArea .
+
+# Statement 0042
+:NoLitterBoxInSharedAreaRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "No litter boxes in shared areas"@en ;
+    skos:definition "Cat toilets must not be placed in the shared areas."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:NoLitterBoxInSharedAreaRule :appliesTo :LitterBox .
+:NoLitterBoxInSharedAreaRule :appliesIn :SharedArea .
+
+# Statement 0043
+:DogWasteBinRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Dog waste into grey bin"@en ;
+    skos:definition "At Maple Court, dog waste goes only into the grey bin next to the gate."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:DogWasteBinRule :appliesTo :Dog .
+:DogWasteBinRule :requires :GreyBin .
+
+# Statement 0044
+:PetDamageRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Owner pays pet damage"@en ;
+    skos:definition "The owner, at Maple Court the resident, pays for damage the pet causes."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:PetDamageRule :appliesTo :Owner .
+:PetDamageRule :appliesTo :Resident .
+
+# Statement 0045
+:GuestResponsibilityRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Residents answer for guests"@en ;
+    skos:definition "Guests follow the house rules; residents are responsible for them."@en ;
+    :level 3 ;
+    :status :APPROVED .
+
+:isResponsibleFor a owl:ObjectProperty ;
+    rdfs:label "is responsible for"@en ;
+    rdfs:domain :Resident ;
+    rdfs:range :HouseGuest ;
+    :level 3 ;
+    :status :APPROVED .
+
+:GuestResponsibilityRule :appliesTo :HouseGuest .
+
+[] a rdf:Statement ;
+    rdf:subject :Resident ;
+    rdf:predicate :isResponsibleFor ;
+    rdf:object :HouseGuest ;
+    :level 3 .
+
+# Statement 0046
+:DogAloneLimit a owl:NamedIndividual , :Rule ;
+    rdfs:label "Dog alone up to 6 hours"@en ;
+    skos:definition "A dog may be left alone for at most 6 hours."@en ;
+    :maximumHours 6 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:MapleCourtDogAloneLimit a owl:NamedIndividual , :Rule ;
+    rdfs:label "Maple Court: dog alone 5 hours"@en ;
+    skos:definition "In a Maple Court flat, a dog may be left alone for at most 5 hours."@en ;
+    :maximumHours 5 ;
+    :level 2 ;
+    :status :APPROVED .
+
+:DogAloneLimit :appliesTo :Dog .
+:MapleCourtDogAloneLimit :appliesTo :Dog .
+:MapleCourtDogAloneLimit :appliesIn :MapleCourt .
+
+# Statement 0047
+:CourtyardLeashRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Leash in the courtyard"@en ;
+    skos:definition "In the Maple Court courtyard, dogs are on a leash."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:CourtyardLeashRule :appliesTo :Dog .
+:CourtyardLeashRule :appliesIn :Courtyard .
+:CourtyardLeashRule :requires :Leash .
+
+# Statement 0048
+:WorkingDog owl:disjointWith :Pet .
+
+# status APPROVED
+
+# Statement 0049
+# Pets are not allowed in the laundry room, except assistance dogs.
+
+# status APPROVED
+
+# Statement 0050
+# Large dogs do not use the lift, except assistance dogs.
+
+# status APPROVED
+
+# Statement 0051
+# During quiet hours, washing machines do not run, except in the laundry room from 06:00.
+
+# status APPROVED
+
+# Statement 0052
+:ResidentWithPetRule :appliesTo :OutdoorCat .
+
+# status APPROVED
+
+# Statement 0053
+:LaundryKeyRule a owl:NamedIndividual , :Rule ;
+    rdfs:label "Laundry key back same day"@en ;
+    skos:definition "The laundry room key is collected from the building caretaker and returned on the same day."@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:involves a owl:ObjectProperty ;
+    rdfs:label "key from"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:LaundryKeyRule :appliesTo :LaundryRoom .
+:LaundryKeyRule :involves :BuildingCaretaker .
+
+# Statement 0055
+:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:comment "Dog Owners' User Manual: “The owner is the person who is responsible for the dog. The owner pays for its food and its vet, and pays for any damage the dog causes.”"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Pet :Flat ) ] ;
+    rdfs:range :Owner ;
+    :level 1 ;
+    :status :APPROVED .
+
+# Statement 0056
+:Flat :isPartOf :MapleCourt .
+
+# status APPROVED
+
+# Statement 0057
+# Each flat is owned by an owner. If the owner lives in the flat, he is also a resident. Some of the residents living in a flat may not own the flat. e.g.: children, other family members, temporary guests, ...
+
+# status APPROVED
+
+# Statement 0058
+:needs a owl:ObjectProperty ;
+    rdfs:label "needs"@en ;
+    rdfs:domain :Pet ;
+    rdfs:range :Registration ;
+    :level 1 ;
+    :status :APPROVED .
+
+[] a rdf:Statement ;
+    rdf:subject :Pet ;
+    rdf:predicate :needs ;
+    rdf:object :Registration ;
+    :level 2 .
+
+# Statement 0059
+:hasA a owl:ObjectProperty ;
+    rdfs:label "has a"@en ;
+    :level 2 ;
+    :status :APPROVED .
+
+:MapleCourt :hasA :BuildingCaretaker .
+
+# status APPROVED
+
+[] a owl:Axiom ;
+    owl:annotatedSource :MapleCourt ;
+    owl:annotatedProperty :hasA ;
+    owl:annotatedTarget :BuildingCaretaker ;
+    :level 2 .

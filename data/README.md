@@ -51,4 +51,4 @@ Older ACME versions (v1–v3 in the former flat folder) are in git history only.
 
 ## Sample user manuals
 
-[user-manuals-maple-court/](user-manuals-maple-court/README.md) holds three short, invented user manuals with planted mis-alignments, an answer key and test questions. They are test material for applications that build an ontology from user manuals. They are edited by hand and committed, and, like the ontology directories, not a registered dataset.
+[user-manuals-maple-court/](user-manuals-maple-court/README.md) holds three short, invented user manuals with planted mis-alignments, an answer key and test questions. They are test material for applications that build an ontology from user manuals. The manuals are fictional and for educational purposes. The folder also holds the ontology built from them, with the decisions behind it, written by the [UserManual2Ontology prototype](../prototypes/usermanual2ontology-workbench/README.md). It is committed and, while the application is a prototype, not a registered dataset.

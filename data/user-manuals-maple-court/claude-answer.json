@@ -1,0 +1,3634 @@
+{
+  "excludable": [
+    {
+      "from": "1.3",
+      "to": "1.4",
+      "kind": "story",
+      "title": "A little history",
+      "reason": "A story about cats in ancient Egypt that entertains and sets no rules."
+    },
+    {
+      "from": "1.5",
+      "to": "1.6",
+      "kind": "other",
+      "title": "Welcome",
+      "reason": "A greeting with no definitions or rules."
+    },
+    {
+      "from": "1.31",
+      "to": "1.43",
+      "kind": "how_to",
+      "title": "How to teach your cat to use the litter box",
+      "reason": "Step-by-step training instructions."
+    },
+    {
+      "from": "2.3",
+      "to": "2.4",
+      "kind": "story",
+      "title": "Bruno and I",
+      "reason": "A personal memory that entertains and sets no rules."
+    },
+    {
+      "from": "2.5",
+      "to": "2.6",
+      "kind": "other",
+      "title": "About this manual",
+      "reason": "Describes the manual itself, not the subject."
+    },
+    {
+      "from": "2.34",
+      "to": "2.46",
+      "kind": "how_to",
+      "title": "How to trim your dog's nails",
+      "reason": "Step-by-step instructions for nail trimming."
+    },
+    {
+      "from": "3.3",
+      "to": "3.4",
+      "kind": "story",
+      "title": "Living together",
+      "reason": "A story about the house's first winter that sets no rules."
+    },
+    {
+      "from": "3.38",
+      "to": "3.47",
+      "kind": "how_to",
+      "title": "How to use the washing machine",
+      "reason": "Step-by-step instructions for the washing machine."
+    }
+  ],
+  "proposals": [
+    {
+      "key": "pet",
+      "stage": "fundamental",
+      "level": 1,
+      "kind": "concept",
+      "question": "Should 'pet' be the shared concept above cat and dog?",
+      "why": "All three manuals are about animals kept at home, and the house rules say dogs and cats are pets. Watch the service dog question, which is handled separately.",
+      "quotes": [
+        {
+          "block": "3.49",
+          "text": "Both dogs and cats count as pets."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds pet with cat and dog as kinds of it.",
+          "statement": "A pet is an animal kept by people at home. Cats and dogs count as pets.",
+          "terms": [
+            {
+              "id": "Pet",
+              "label": "pet",
+              "type": "class",
+              "altLabels": [],
+              "definition": "An animal kept by people at home.",
+              "facts": []
+            },
+            {
+              "id": "Cat",
+              "label": "cat",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A cat kept as a pet.",
+              "facts": []
+            },
+            {
+              "id": "Dog",
+              "label": "dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog kept by people.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Cat",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Pet"
+            },
+            {
+              "from": "Dog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "owner-keeper",
+      "stage": "fundamental",
+      "level": 1,
+      "kind": "synonym",
+      "question": "Do 'keeper' (cat manual) and 'owner' (dog manual) name the same person, and which word is the main one?",
+      "why": "Both name the person in charge of the pet, and both allow several per animal. But the keeper is defined by daily care, the owner by responsibility and paying, so check they really match.",
+      "quotes": [
+        {
+          "block": "1.8",
+          "text": "Nobody really owns a cat. That is why we say keeper. A keeper is a person who feeds the cat and cleans its litter box."
+        },
+        {
+          "block": "2.9",
+          "text": "The owner is the person who is responsible for the dog. The owner pays for its food and its vet, and pays for any damage the dog causes."
+        }
+      ],
+      "options": [
+        {
+          "label": "Same, 'owner' is main",
+          "effect": "One concept named owner, with keeper as another word.",
+          "statement": "An owner is a person who is responsible for a pet and cares for it. A pet can have several owners.",
+          "terms": [
+            {
+              "id": "Owner",
+              "label": "owner",
+              "type": "class",
+              "altLabels": [
+                "keeper"
+              ],
+              "definition": "A person who is responsible for a pet and cares for it.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Owner",
+              "kind": "relation",
+              "property": "isResponsibleFor",
+              "label": "is responsible for",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": "Cat manual (1.8): mention that a keeper is what other manuals call the owner."
+        },
+        {
+          "label": "Same, 'keeper' is main",
+          "effect": "One concept named keeper, with owner as another word.",
+          "statement": "A keeper is a person who is responsible for a pet and cares for it. A pet can have several keepers.",
+          "terms": [
+            {
+              "id": "Owner",
+              "label": "keeper",
+              "type": "class",
+              "altLabels": [
+                "owner"
+              ],
+              "definition": "A person who is responsible for a pet and cares for it.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Owner",
+              "kind": "relation",
+              "property": "isResponsibleFor",
+              "label": "is responsible for",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": "Dog manual (2.9): mention that the owner is what other manuals call the keeper."
+        },
+        {
+          "label": "Different",
+          "effect": "Keeps owner (responsible, pays) and keeper (does daily care) apart.",
+          "statement": "An owner is a person responsible for a dog who pays for it. A keeper is a person who feeds a cat and cleans its litter box.",
+          "terms": [
+            {
+              "id": "Owner",
+              "label": "owner",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who is responsible for a dog and pays for its food, vet and damage.",
+              "facts": []
+            },
+            {
+              "id": "Keeper",
+              "label": "keeper",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who feeds a cat and cleans its litter box.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Owner",
+              "kind": "relation",
+              "property": "isResponsibleFor",
+              "label": "is responsible for",
+              "to": "Dog"
+            },
+            {
+              "from": "Keeper",
+              "kind": "relation",
+              "property": "caresFor",
+              "label": "cares for",
+              "to": "Cat"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "resident",
+      "stage": "fundamental",
+      "level": 1,
+      "kind": "concept",
+      "question": "Should 'resident' and 'flat' be added?",
+      "why": "Most house rules of Maple Court are about residents and their flats.",
+      "quotes": [
+        {
+          "block": "3.8",
+          "text": "A resident is a person who lives in one of the flats."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds resident and flat.",
+          "statement": "A resident is a person who lives in one of the flats of the building.",
+          "terms": [
+            {
+              "id": "Resident",
+              "label": "resident",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who lives in one of the flats.",
+              "facts": []
+            },
+            {
+              "id": "Flat",
+              "label": "flat",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A home in the building.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Resident",
+              "kind": "relation",
+              "property": "livesIn",
+              "label": "lives in",
+              "to": "Flat"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "shared-area",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "concept",
+      "question": "Should 'shared area' be added as a concept?",
+      "why": "Several pet rules apply to shared areas. The named areas follow as instances.",
+      "quotes": [
+        {
+          "block": "3.11",
+          "text": "The shared areas are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds shared area.",
+          "statement": "A shared area is a part of the building that all people in the building use, outside the flats.",
+          "terms": [
+            {
+              "id": "SharedArea",
+              "label": "shared area",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A part of the building used by everyone, outside the flats.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "kitten-puppy",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "concept",
+      "question": "Should 'kitten' and 'puppy' be added as young cats and young dogs?",
+      "why": "Both manuals use an age limit of 12 months, and later rules depend on these words.",
+      "quotes": [
+        {
+          "block": "1.9",
+          "text": "A kitten is a cat younger than 12 months."
+        },
+        {
+          "block": "2.19",
+          "text": "A puppy is a dog younger than 12 months."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds kitten and puppy with their age limit.",
+          "statement": "A kitten is a cat younger than 12 months. A puppy is a dog younger than 12 months.",
+          "terms": [
+            {
+              "id": "Kitten",
+              "label": "kitten",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A cat younger than 12 months.",
+              "facts": [
+                {
+                  "name": "maximumAgeMonths",
+                  "value": "12"
+                }
+              ]
+            },
+            {
+              "id": "Puppy",
+              "label": "puppy",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog younger than 12 months.",
+              "facts": [
+                {
+                  "name": "maximumAgeMonths",
+                  "value": "12"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "Kitten",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Cat"
+            },
+            {
+              "from": "Puppy",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "indoor-outdoor-cat",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "concept",
+      "question": "Should 'indoor cat' and 'outdoor cat' be added as the two ways a cat lives?",
+      "why": "The cat manual splits cats by how they live, and the outdoor cat matters for the house rules.",
+      "quotes": [
+        {
+          "block": "1.11",
+          "text": "An indoor cat stays inside the home all the time."
+        },
+        {
+          "block": "1.12",
+          "text": "An outdoor cat comes and goes as it likes, without a person at its side."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds indoor cat and outdoor cat.",
+          "statement": "An indoor cat stays inside the home all the time. An outdoor cat comes and goes as it likes, without a person at its side.",
+          "terms": [
+            {
+              "id": "IndoorCat",
+              "label": "indoor cat",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A cat that stays inside the home all the time.",
+              "facts": []
+            },
+            {
+              "id": "OutdoorCat",
+              "label": "outdoor cat",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A cat that comes and goes as it likes, without a person at its side.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "IndoorCat",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Cat"
+            },
+            {
+              "from": "OutdoorCat",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Cat"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-leader",
+      "stage": "frequent",
+      "level": 1,
+      "kind": "concept",
+      "question": "Should the 'lead', the person a dog follows, be added?",
+      "why": "The dog manual uses 'lead' for a person, not for the leash. The word clash is handled in a separate proposal.",
+      "quotes": [
+        {
+          "block": "2.10",
+          "text": "The lead is the person the dog listens to and follows. The lead sets the rules at home and on the walk. The lead is the owner, or one of the owners in the family."
+        },
+        {
+          "block": "2.29",
+          "text": "The lead takes the dog for its walk and holds the leash."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds the lead as a kind of owner.",
+          "statement": "The lead is the owner the dog listens to and follows. The lead sets the rules and takes the dog for its walk.",
+          "terms": [
+            {
+              "id": "DogLeader",
+              "label": "lead",
+              "type": "class",
+              "altLabels": [],
+              "definition": "The owner the dog listens to and follows, who sets the rules and walks the dog.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "DogLeader",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Owner"
+            },
+            {
+              "from": "DogLeader",
+              "kind": "relation",
+              "property": "leads",
+              "label": "leads",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "alpha-lead",
+      "stage": "frequent",
+      "level": 3,
+      "kind": "synonym",
+      "question": "Is 'alpha' another word for the lead?",
+      "why": "The manual calls the pack leader an alpha and then says this shows the dog that you are the lead. Check whether alpha is only a picture from the dog's view.",
+      "quotes": [
+        {
+          "block": "2.11",
+          "text": "every pack needs an alpha, a leader"
+        },
+        {
+          "block": "2.11",
+          "text": "This is how your dog understands that you are the lead."
+        }
+      ],
+      "options": [
+        {
+          "label": "Same, 'lead' is main",
+          "effect": "Adds alpha as another word for the lead.",
+          "statement": "The alpha is another word for the lead of a dog.",
+          "terms": [
+            {
+              "id": "DogLeader",
+              "label": "lead",
+              "type": "class",
+              "altLabels": [
+                "alpha",
+                "leader"
+              ],
+              "definition": "The owner the dog listens to and follows, who sets the rules and walks the dog.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": null
+        },
+        {
+          "label": "Same, 'alpha' is main",
+          "effect": "Names the concept alpha, with lead as another word.",
+          "statement": "The alpha is the owner the dog listens to and follows.",
+          "terms": [
+            {
+              "id": "DogLeader",
+              "label": "alpha",
+              "type": "class",
+              "altLabels": [
+                "lead",
+                "leader"
+              ],
+              "definition": "The owner the dog listens to and follows, who sets the rules and walks the dog.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Dog manual (2.10, 2.29): use 'alpha' instead of 'lead' for the person."
+        },
+        {
+          "label": "Not the same",
+          "effect": "Leaves alpha out as only a way of speaking.",
+          "statement": "The word alpha is not used as a term.",
+          "terms": [],
+          "links": [],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "lead-two-meanings",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "two_meanings",
+      "question": "Does 'lead' mean a person (dog manual) or the strap a dog is held on (house rules)?",
+      "why": "In the dog manual the lead is a person who holds the leash. In the house rules 'on a lead' clearly means on a leash.",
+      "quotes": [
+        {
+          "block": "2.10",
+          "text": "The lead is the person the dog listens to and follows."
+        },
+        {
+          "block": "3.20",
+          "text": "In the courtyard, dogs must be on a lead."
+        },
+        {
+          "block": "2.30",
+          "text": "Use a leash in the street, in parks and on public transport."
+        }
+      ],
+      "options": [
+        {
+          "label": "Separate concepts",
+          "effect": "Keeps the lead person apart from the leash, and reads 'lead' in the house rules as leash.",
+          "statement": "A leash is the strap a dog is held on. In the house rules, 'on a lead' means on a leash.",
+          "terms": [
+            {
+              "id": "Leash",
+              "label": "leash",
+              "type": "class",
+              "altLabels": [
+                "lead (house rules)"
+              ],
+              "definition": "The strap a dog is held on.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "DogLeader",
+              "kind": "relation",
+              "property": "holds",
+              "label": "holds",
+              "to": "Leash"
+            }
+          ],
+          "manualTodo": "House rules (3.20): write 'on a leash' instead of 'on a lead'."
+        },
+        {
+          "label": "One meaning: the person",
+          "effect": "Uses 'lead' only for the person.",
+          "statement": "The word lead means only the person a dog follows.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "House rules (3.20): replace 'on a lead' with 'on a leash'."
+        },
+        {
+          "label": "One meaning: the leash",
+          "effect": "Uses 'lead' only for the strap and renames the person.",
+          "statement": "The word lead means only the strap a dog is held on.",
+          "terms": [
+            {
+              "id": "Leash",
+              "label": "leash",
+              "type": "class",
+              "altLabels": [
+                "lead"
+              ],
+              "definition": "The strap a dog is held on.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Dog manual (2.10, 2.11, 2.29): use another word, such as 'leader', for the person."
+        }
+      ]
+    },
+    {
+      "key": "litter-two-meanings",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "two_meanings",
+      "question": "'Litter' is used for cat sand, for puppies born together and for rubbish. Should these be separate concepts?",
+      "why": "Three manuals use the same word for three different things.",
+      "quotes": [
+        {
+          "block": "1.22",
+          "text": "It is filled with litter, a kind of sand that soaks up liquid."
+        },
+        {
+          "block": "2.19",
+          "text": "Puppies born together are called a litter."
+        },
+        {
+          "block": "3.30",
+          "text": "Do not drop litter. Use the bins next to the gate."
+        }
+      ],
+      "options": [
+        {
+          "label": "Separate concepts",
+          "effect": "Adds three concepts that share the word litter.",
+          "statement": "Cat litter is sand that soaks up liquid in a litter box. A litter of puppies is puppies born together. Litter in the courtyard is rubbish.",
+          "terms": [
+            {
+              "id": "CatLitter",
+              "label": "cat litter",
+              "type": "class",
+              "altLabels": [
+                "litter"
+              ],
+              "definition": "A kind of sand that soaks up liquid, used in a litter box.",
+              "facts": []
+            },
+            {
+              "id": "PuppyLitter",
+              "label": "litter of puppies",
+              "type": "class",
+              "altLabels": [
+                "litter"
+              ],
+              "definition": "Puppies born together.",
+              "facts": []
+            },
+            {
+              "id": "Rubbish",
+              "label": "rubbish",
+              "type": "class",
+              "altLabels": [
+                "litter"
+              ],
+              "definition": "Waste that must go into a bin.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "PuppyLitter",
+              "kind": "relation",
+              "property": "consistsOf",
+              "label": "consists of",
+              "to": "Puppy"
+            }
+          ],
+          "manualTodo": null
+        },
+        {
+          "label": "One meaning: cat litter",
+          "effect": "Keeps litter only for cat sand.",
+          "statement": "The word litter means only the sand in a litter box.",
+          "terms": [
+            {
+              "id": "CatLitter",
+              "label": "cat litter",
+              "type": "class",
+              "altLabels": [
+                "litter"
+              ],
+              "definition": "A kind of sand that soaks up liquid, used in a litter box.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Dog manual (2.19): say 'puppies born together' without 'litter'. House rules (3.30): say 'rubbish'."
+        }
+      ]
+    },
+    {
+      "key": "litter-box-cat-toilet",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "synonym",
+      "question": "Is 'cat toilet' (house rules) the same as 'litter box' (cat manual), and which word is main?",
+      "why": "Both name the place where a cat goes to the toilet. The house rules do not define cat toilet.",
+      "quotes": [
+        {
+          "block": "1.22",
+          "text": "The litter box is the place where your cat goes to the toilet."
+        },
+        {
+          "block": "3.24",
+          "text": "Cat toilets must not be placed in the shared areas."
+        }
+      ],
+      "options": [
+        {
+          "label": "Same, 'litter box' is main",
+          "effect": "Adds litter box with cat toilet as another word.",
+          "statement": "A litter box is the place where a cat goes to the toilet. It is filled with cat litter.",
+          "terms": [
+            {
+              "id": "LitterBox",
+              "label": "litter box",
+              "type": "class",
+              "altLabels": [
+                "cat toilet"
+              ],
+              "definition": "The place where a cat goes to the toilet, filled with cat litter.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "LitterBox",
+              "kind": "relation",
+              "property": "isUsedBy",
+              "label": "is used by",
+              "to": "Cat"
+            },
+            {
+              "from": "LitterBox",
+              "kind": "relation",
+              "property": "isFilledWith",
+              "label": "is filled with",
+              "to": "CatLitter"
+            }
+          ],
+          "manualTodo": "House rules (3.24): write 'litter boxes' instead of 'cat toilets'."
+        },
+        {
+          "label": "Same, 'cat toilet' is main",
+          "effect": "Names the concept cat toilet, with litter box as another word.",
+          "statement": "A cat toilet is the place where a cat goes to the toilet. It is filled with cat litter.",
+          "terms": [
+            {
+              "id": "LitterBox",
+              "label": "cat toilet",
+              "type": "class",
+              "altLabels": [
+                "litter box"
+              ],
+              "definition": "The place where a cat goes to the toilet, filled with cat litter.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "LitterBox",
+              "kind": "relation",
+              "property": "isUsedBy",
+              "label": "is used by",
+              "to": "Cat"
+            },
+            {
+              "from": "LitterBox",
+              "kind": "relation",
+              "property": "isFilledWith",
+              "label": "is filled with",
+              "to": "CatLitter"
+            }
+          ],
+          "manualTodo": "Cat manual (1.21 to 1.24): write 'cat toilet' instead of 'litter box'."
+        }
+      ]
+    },
+    {
+      "key": "caretaker-two-meanings",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "two_meanings",
+      "question": "Does 'caretaker' mean the person who cares for your cat while you are away, or the person who looks after the building?",
+      "why": "The cat manual and the house rules use caretaker for two different jobs. Both even deal with keys.",
+      "quotes": [
+        {
+          "block": "1.27",
+          "text": "A caretaker comes to your home every day, feeds your cat and cleans the litter box."
+        },
+        {
+          "block": "3.10",
+          "text": "The caretaker looks after the building, does small repairs and keeps the keys."
+        }
+      ],
+      "options": [
+        {
+          "label": "Separate concepts",
+          "effect": "Adds a pet caretaker and a building caretaker.",
+          "statement": "A pet caretaker comes to the home every day while the owner is away and feeds the pet. A building caretaker looks after the building, does small repairs and keeps the keys.",
+          "terms": [
+            {
+              "id": "PetCaretaker",
+              "label": "pet caretaker",
+              "type": "class",
+              "altLabels": [
+                "caretaker"
+              ],
+              "definition": "A person who comes to the home every day while the owner is away, feeds the cat and cleans the litter box.",
+              "facts": []
+            },
+            {
+              "id": "BuildingCaretaker",
+              "label": "building caretaker",
+              "type": "class",
+              "altLabels": [
+                "caretaker"
+              ],
+              "definition": "A person who looks after the building, does small repairs and keeps the keys.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "PetCaretaker",
+              "kind": "relation",
+              "property": "caresFor",
+              "label": "cares for",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": null
+        },
+        {
+          "label": "One meaning: building caretaker",
+          "effect": "Keeps caretaker only for the building job.",
+          "statement": "The word caretaker means only the person who looks after the building.",
+          "terms": [
+            {
+              "id": "BuildingCaretaker",
+              "label": "caretaker",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who looks after the building, does small repairs and keeps the keys.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Cat manual (1.27): use another word, such as 'pet sitter'."
+        }
+      ]
+    },
+    {
+      "key": "pet-sitter",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "synonym",
+      "question": "Is the 'dog sitter' (dog manual) the same as the pet caretaker (cat manual), and which word is main?",
+      "why": "Both look after the pet while the owner is away. But the cat caretaker comes to your home, while the dog manual does not say where the dog sitter looks after the dog.",
+      "quotes": [
+        {
+          "block": "2.12",
+          "text": "A dog sitter looks after your dog while you are away. You remain the owner during that time."
+        },
+        {
+          "block": "1.27",
+          "text": "A caretaker comes to your home every day, feeds your cat and cleans the litter box."
+        }
+      ],
+      "options": [
+        {
+          "label": "Same, 'pet caretaker' is main",
+          "effect": "Adds dog sitter as another word for pet caretaker.",
+          "statement": "A pet caretaker looks after a pet while the owner is away. The owner stays the owner during that time.",
+          "terms": [
+            {
+              "id": "PetCaretaker",
+              "label": "pet caretaker",
+              "type": "class",
+              "altLabels": [
+                "caretaker",
+                "dog sitter"
+              ],
+              "definition": "A person who looks after a pet while the owner is away.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": null
+        },
+        {
+          "label": "Same, 'pet sitter' is main",
+          "effect": "Names the shared concept pet sitter.",
+          "statement": "A pet sitter looks after a pet while the owner is away. The owner stays the owner during that time.",
+          "terms": [
+            {
+              "id": "PetCaretaker",
+              "label": "pet sitter",
+              "type": "class",
+              "altLabels": [
+                "caretaker",
+                "dog sitter"
+              ],
+              "definition": "A person who looks after a pet while the owner is away.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Cat manual (1.27) and dog manual (2.12): use 'pet sitter'."
+        },
+        {
+          "label": "Different",
+          "effect": "Adds dog sitter as its own concept.",
+          "statement": "A dog sitter looks after a dog while the owner is away.",
+          "terms": [
+            {
+              "id": "DogSitter",
+              "label": "dog sitter",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who looks after a dog while the owner is away.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "DogSitter",
+              "kind": "relation",
+              "property": "caresFor",
+              "label": "cares for",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "guest-two-meanings",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "two_meanings",
+      "question": "Does 'guest' mean a cat staying with a friend, or a person staying in a flat?",
+      "why": "The cat manual calls a cat in a friend's home a guest; the house rules use guest for a person. House rules for guests should not apply to cats.",
+      "quotes": [
+        {
+          "block": "1.28",
+          "text": "In your friend's home it is a guest."
+        },
+        {
+          "block": "3.9",
+          "text": "A guest is a person who stays in a flat for up to 14 nights in a row. Anyone who stays longer is a resident."
+        }
+      ],
+      "options": [
+        {
+          "label": "Separate concepts",
+          "effect": "Adds a guest person and a guest cat.",
+          "statement": "A house guest is a person who stays in a flat for up to 14 nights in a row. A guest cat is a cat that lives for some time in a friend's home.",
+          "terms": [
+            {
+              "id": "HouseGuest",
+              "label": "guest",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who stays in a flat for up to 14 nights in a row.",
+              "facts": [
+                {
+                  "name": "maximumNightsInARow",
+                  "value": "14"
+                }
+              ]
+            },
+            {
+              "id": "GuestCat",
+              "label": "guest cat",
+              "type": "class",
+              "altLabels": [
+                "guest"
+              ],
+              "definition": "A cat that lives for some time in a friend's home.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "HouseGuest",
+              "kind": "relation",
+              "property": "staysIn",
+              "label": "stays in",
+              "to": "Flat"
+            },
+            {
+              "from": "GuestCat",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Cat"
+            }
+          ],
+          "manualTodo": null
+        },
+        {
+          "label": "One meaning: the person",
+          "effect": "Keeps guest only for people.",
+          "statement": "A guest is a person who stays in a flat for up to 14 nights in a row.",
+          "terms": [
+            {
+              "id": "HouseGuest",
+              "label": "guest",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A person who stays in a flat for up to 14 nights in a row.",
+              "facts": [
+                {
+                  "name": "maximumNightsInARow",
+                  "value": "14"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "HouseGuest",
+              "kind": "relation",
+              "property": "staysIn",
+              "label": "stays in",
+              "to": "Flat"
+            }
+          ],
+          "manualTodo": "Cat manual (1.28): do not call the cat a guest."
+        }
+      ]
+    },
+    {
+      "key": "service-dog",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "concept",
+      "question": "Should 'service dog', 'guide dog' and 'working dog' be added?",
+      "why": "The dog manual defines them, and the house rules give special rights to such dogs. Whether they are pets is a separate contradiction.",
+      "quotes": [
+        {
+          "block": "2.20",
+          "text": "A service dog has finished a special training and helps a person with a disability. A guide dog for a blind person is a service dog."
+        },
+        {
+          "block": "2.20",
+          "text": "A dog that is still in training is not a service dog yet."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds service dog, guide dog and working dog.",
+          "statement": "A service dog has finished a special training and helps a person with a disability. A dog still in training is not a service dog yet. A guide dog for a blind person is a service dog.",
+          "terms": [
+            {
+              "id": "WorkingDog",
+              "label": "working dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog that does a job.",
+              "facts": []
+            },
+            {
+              "id": "ServiceDog",
+              "label": "service dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog that has finished a special training and helps a person with a disability.",
+              "facts": []
+            },
+            {
+              "id": "GuideDog",
+              "label": "guide dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A service dog for a blind person.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "WorkingDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            },
+            {
+              "from": "ServiceDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "WorkingDog"
+            },
+            {
+              "from": "GuideDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "ServiceDog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "assistance-service-dog",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "synonym",
+      "question": "Is 'assistance dog' (house rules) the same as 'service dog' (dog manual)?",
+      "why": "The house rules use assistance dog without defining it. It may mean service dog, or something wider, such as dogs still in training.",
+      "quotes": [
+        {
+          "block": "3.23",
+          "text": "Assistance dogs may enter all shared areas."
+        },
+        {
+          "block": "2.20",
+          "text": "A service dog has finished a special training and helps a person with a disability."
+        }
+      ],
+      "options": [
+        {
+          "label": "Same, 'service dog' is main",
+          "effect": "Adds assistance dog as another word for service dog.",
+          "statement": "An assistance dog is another word for a service dog.",
+          "terms": [
+            {
+              "id": "ServiceDog",
+              "label": "service dog",
+              "type": "class",
+              "altLabels": [
+                "assistance dog"
+              ],
+              "definition": "A dog that has finished a special training and helps a person with a disability.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.23): write 'service dogs' or define assistance dog."
+        },
+        {
+          "label": "Same, 'assistance dog' is main",
+          "effect": "Names the concept assistance dog.",
+          "statement": "An assistance dog has finished a special training and helps a person with a disability.",
+          "terms": [
+            {
+              "id": "ServiceDog",
+              "label": "assistance dog",
+              "type": "class",
+              "altLabels": [
+                "service dog"
+              ],
+              "definition": "A dog that has finished a special training and helps a person with a disability.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "Dog manual (2.20): write 'assistance dog'."
+        },
+        {
+          "label": "Different, ask authors",
+          "effect": "Adds assistance dog as its own, not yet defined concept.",
+          "statement": "An assistance dog is a dog with special rights in the house rules; its exact meaning is not defined yet.",
+          "terms": [
+            {
+              "id": "AssistanceDog",
+              "label": "assistance dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "Not defined in the house rules.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "AssistanceDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": "House rules (§ 7): define assistance dog."
+        }
+      ]
+    },
+    {
+      "key": "registration",
+      "stage": "frequent",
+      "level": 2,
+      "kind": "concept",
+      "question": "Should 'registration' be a shared concept, with the cat chip and the dog tag as two kinds?",
+      "why": "Cats are registered with a chip in a national database, dogs at the town hall with a tag. The house rules require registration without saying which.",
+      "quotes": [
+        {
+          "block": "1.30",
+          "text": "Then enter the number and your phone number in the national chip database. Now your cat is registered"
+        },
+        {
+          "block": "2.33",
+          "text": "A dog with a tag is a registered dog."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds registration and its two kinds.",
+          "statement": "A pet is registered when its number is recorded so that it can be traced to its owner. Cats are registered with a chip in the national chip database; dogs are registered at the town hall and get a metal tag.",
+          "terms": [
+            {
+              "id": "Registration",
+              "label": "registration",
+              "type": "class",
+              "altLabels": [],
+              "definition": "Recording a pet with a number so that it can be traced to its owner.",
+              "facts": []
+            },
+            {
+              "id": "ChipRegistration",
+              "label": "chip registration",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A chip number and phone number entered in the national chip database.",
+              "facts": []
+            },
+            {
+              "id": "TownHallRegistration",
+              "label": "town hall registration",
+              "type": "class",
+              "altLabels": [],
+              "definition": "Registering a dog at the town hall, which gives a metal tag with a number.",
+              "facts": []
+            },
+            {
+              "id": "DogTag",
+              "label": "tag",
+              "type": "class",
+              "altLabels": [
+                "metal tag"
+              ],
+              "definition": "A metal tag with a number that a registered dog wears on its collar.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "ChipRegistration",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Registration"
+            },
+            {
+              "from": "TownHallRegistration",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Registration"
+            },
+            {
+              "from": "ChipRegistration",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Cat"
+            },
+            {
+              "from": "TownHallRegistration",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "TownHallRegistration",
+              "kind": "relation",
+              "property": "gives",
+              "label": "gives",
+              "to": "DogTag"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "maple-court-areas",
+      "stage": "instance",
+      "level": 2,
+      "kind": "instances",
+      "question": "Should Maple Court and its named shared areas be added?",
+      "why": "Many house rules name these places.",
+      "quotes": [
+        {
+          "block": "3.6",
+          "text": "These rules help the people in our 24 flats to live together in peace."
+        },
+        {
+          "block": "3.11",
+          "text": "The shared areas are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds the building and its five shared areas.",
+          "statement": "Maple Court is a building with 24 flats. Its shared areas are the entrance hall, the staircase with its landings, the lift, the courtyard and the laundry room.",
+          "terms": [
+            {
+              "id": "Building",
+              "label": "building",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A house with flats.",
+              "facts": []
+            },
+            {
+              "id": "MapleCourt",
+              "label": "Maple Court",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The building these house rules are for.",
+              "facts": [
+                {
+                  "name": "numberOfFlats",
+                  "value": "24"
+                }
+              ]
+            },
+            {
+              "id": "EntranceHall",
+              "label": "entrance hall",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The entrance hall of Maple Court.",
+              "facts": []
+            },
+            {
+              "id": "Staircase",
+              "label": "staircase",
+              "type": "individual",
+              "altLabels": [
+                "landings"
+              ],
+              "definition": "The staircase of Maple Court with its landings.",
+              "facts": []
+            },
+            {
+              "id": "Lift",
+              "label": "lift",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The lift of Maple Court.",
+              "facts": []
+            },
+            {
+              "id": "Courtyard",
+              "label": "courtyard",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The courtyard in the middle of Maple Court, with a fence and a gate.",
+              "facts": []
+            },
+            {
+              "id": "LaundryRoom",
+              "label": "laundry room",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The laundry room of Maple Court.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "MapleCourt",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Building"
+            },
+            {
+              "from": "EntranceHall",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "SharedArea"
+            },
+            {
+              "from": "Staircase",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "SharedArea"
+            },
+            {
+              "from": "Lift",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "SharedArea"
+            },
+            {
+              "from": "Courtyard",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "SharedArea"
+            },
+            {
+              "from": "LaundryRoom",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "SharedArea"
+            },
+            {
+              "from": "SharedArea",
+              "kind": "relation",
+              "property": "isPartOf",
+              "label": "is part of",
+              "to": "MapleCourt"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "lawn-grey-bin",
+      "stage": "instance",
+      "level": 3,
+      "kind": "instances",
+      "question": "Should the lawn and the grey bin be added as parts of the courtyard?",
+      "why": "Rules about bicycles and dog waste refer to them.",
+      "quotes": [
+        {
+          "block": "3.50",
+          "text": "The lawn is part of the courtyard."
+        },
+        {
+          "block": "3.25",
+          "text": "the grey bin next to the gate"
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds the lawn and the grey bin.",
+          "statement": "The lawn is part of the courtyard. The grey bin stands next to the courtyard gate.",
+          "terms": [
+            {
+              "id": "Lawn",
+              "label": "lawn",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The lawn in the courtyard.",
+              "facts": []
+            },
+            {
+              "id": "GreyBin",
+              "label": "grey bin",
+              "type": "individual",
+              "altLabels": [],
+              "definition": "The grey bin next to the courtyard gate.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "Lawn",
+              "kind": "relation",
+              "property": "isPartOf",
+              "label": "is part of",
+              "to": "Courtyard"
+            },
+            {
+              "from": "GreyBin",
+              "kind": "relation",
+              "property": "standsIn",
+              "label": "stands in",
+              "to": "Courtyard"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-size-groups",
+      "stage": "detail",
+      "level": 2,
+      "kind": "concept",
+      "question": "Should the dog size groups by weight be added?",
+      "why": "The house rules use 'large dogs' without defining it; the dog manual gives the weight limits.",
+      "quotes": [
+        {
+          "block": "2.16",
+          "text": "Small dog | up to 10 kg"
+        },
+        {
+          "block": "2.17",
+          "text": "Medium dog | more than 10 kg, up to 25 kg"
+        },
+        {
+          "block": "2.18",
+          "text": "Large dog | more than 25 kg"
+        },
+        {
+          "block": "3.21",
+          "text": "Large dogs must not use the lift."
+        }
+      ],
+      "options": [
+        {
+          "label": "Yes",
+          "effect": "Adds small, medium and large dog with weight limits.",
+          "statement": "A small dog weighs up to 10 kg, a medium dog more than 10 kg and up to 25 kg, and a large dog more than 25 kg.",
+          "terms": [
+            {
+              "id": "SmallDog",
+              "label": "small dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog that weighs up to 10 kg.",
+              "facts": [
+                {
+                  "name": "maximumWeightKg",
+                  "value": "10"
+                }
+              ]
+            },
+            {
+              "id": "MediumDog",
+              "label": "medium dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog that weighs more than 10 kg and up to 25 kg.",
+              "facts": [
+                {
+                  "name": "minimumWeightKgExclusive",
+                  "value": "10"
+                },
+                {
+                  "name": "maximumWeightKg",
+                  "value": "25"
+                }
+              ]
+            },
+            {
+              "id": "LargeDog",
+              "label": "large dog",
+              "type": "class",
+              "altLabels": [],
+              "definition": "A dog that weighs more than 25 kg.",
+              "facts": [
+                {
+                  "name": "minimumWeightKgExclusive",
+                  "value": "25"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "SmallDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            },
+            {
+              "from": "MediumDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            },
+            {
+              "from": "LargeDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": "House rules (§ 7): say that a large dog weighs more than 25 kg."
+        }
+      ]
+    },
+    {
+      "key": "kitten-going-out",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "When may a kitten start going out?",
+      "why": "A clear age and condition limit in the cat manual.",
+      "quotes": [
+        {
+          "block": "1.12",
+          "text": "A kitten can start going out when it is 6 months old and has been neutered."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the going-out rule for kittens.",
+          "statement": "A kitten may start going out only when it is 6 months old and has been neutered.",
+          "terms": [
+            {
+              "id": "KittenGoingOutRule",
+              "label": "Kitten goes out from 6 months",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A kitten may go out only from 6 months of age and after neutering.",
+              "facts": [
+                {
+                  "name": "minimumAgeMonths",
+                  "value": "6"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "KittenGoingOutRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Kitten"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "litter-box-count",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How many litter boxes are needed?",
+      "why": "A counting rule in the cat manual.",
+      "quotes": [
+        {
+          "block": "1.23",
+          "text": "You need one litter box for each cat, plus one extra."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the litter box count rule.",
+          "statement": "A home needs one litter box for each cat, plus one extra.",
+          "terms": [
+            {
+              "id": "LitterBoxCountRule",
+              "label": "One box per cat plus one",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The number of litter boxes is the number of cats plus one.",
+              "facts": [
+                {
+                  "name": "extraBoxes",
+                  "value": "1"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "LitterBoxCountRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "LitterBox"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "litter-disposal",
+      "stage": "detail",
+      "level": 3,
+      "kind": "rule",
+      "question": "Where does used cat litter go?",
+      "why": "A disposal rule; it differs from where dog waste goes.",
+      "quotes": [
+        {
+          "block": "1.24",
+          "text": "Put used litter in a closed bag and throw it in the household waste. Never flush it down the toilet."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the cat litter disposal rule.",
+          "statement": "Used cat litter goes in a closed bag into the household waste and is never flushed down the toilet.",
+          "terms": [
+            {
+              "id": "LitterDisposalRule",
+              "label": "Used litter into household waste",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Used cat litter goes in a closed bag into the household waste, never down the toilet.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "LitterDisposalRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "CatLitter"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "pet-feeding",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How often are cats, adult dogs and puppies fed?",
+      "why": "Feeding numbers from both pet manuals.",
+      "quotes": [
+        {
+          "block": "1.14",
+          "text": "Give your cat three small meals a day."
+        },
+        {
+          "block": "2.22",
+          "text": "Feed an adult dog twice a day. Feed a puppy three or four times a day."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rules",
+          "effect": "Adds three feeding rules.",
+          "statement": "A cat gets three small meals a day. An adult dog is fed twice a day, and a puppy three or four times a day.",
+          "terms": [
+            {
+              "id": "CatFeedingRule",
+              "label": "Cat: three meals a day",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A cat gets three small meals a day.",
+              "facts": [
+                {
+                  "name": "mealsPerDay",
+                  "value": "3"
+                }
+              ]
+            },
+            {
+              "id": "AdultDogFeedingRule",
+              "label": "Adult dog: two meals a day",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "An adult dog is fed twice a day.",
+              "facts": [
+                {
+                  "name": "mealsPerDay",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "id": "PuppyFeedingRule",
+              "label": "Puppy: three or four meals",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A puppy is fed three or four times a day.",
+              "facts": [
+                {
+                  "name": "minimumMealsPerDay",
+                  "value": "3"
+                },
+                {
+                  "name": "maximumMealsPerDay",
+                  "value": "4"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "CatFeedingRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Cat"
+            },
+            {
+              "from": "AdultDogFeedingRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "PuppyFeedingRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Puppy"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "cat-alone",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How long may an adult cat stay alone?",
+      "why": "A time limit in the cat manual.",
+      "quotes": [
+        {
+          "block": "1.19",
+          "text": "An adult cat can stay alone for up to 24 hours."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the alone-time limit for cats.",
+          "statement": "An adult cat may stay alone for up to 24 hours.",
+          "terms": [
+            {
+              "id": "CatAloneLimit",
+              "label": "Cat alone up to 24 hours",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "An adult cat may stay alone for at most 24 hours.",
+              "facts": [
+                {
+                  "name": "maximumHours",
+                  "value": "24"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "CatAloneLimit",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Cat"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "vet-visits",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How often do cats and dogs see the vet?",
+      "why": "Vet visit rules from both pet manuals; older cats go more often.",
+      "quotes": [
+        {
+          "block": "1.20",
+          "text": "See the vet once a year. When your cat is 10 or older, go twice a year."
+        },
+        {
+          "block": "2.26",
+          "text": "See the vet for a check-up once a year."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rules",
+          "effect": "Adds vet visit rules for cats and dogs.",
+          "statement": "A cat sees the vet once a year, and twice a year from the age of 10. A dog sees the vet for a check-up once a year.",
+          "terms": [
+            {
+              "id": "CatVetRule",
+              "label": "Cat vet visits per year",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A cat sees the vet once a year, and twice a year when it is 10 years or older.",
+              "facts": [
+                {
+                  "name": "visitsPerYear",
+                  "value": "1"
+                },
+                {
+                  "name": "visitsPerYearFromAge10",
+                  "value": "2"
+                },
+                {
+                  "name": "olderCatAgeYears",
+                  "value": "10"
+                }
+              ]
+            },
+            {
+              "id": "DogVetRule",
+              "label": "Dog check-up once a year",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog sees the vet for a check-up once a year.",
+              "facts": [
+                {
+                  "name": "visitsPerYear",
+                  "value": "1"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "CatVetRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Cat"
+            },
+            {
+              "from": "DogVetRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-walks",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How often must a dog be walked?",
+      "why": "A minimum in the dog manual.",
+      "quotes": [
+        {
+          "block": "2.24",
+          "text": "Go for a walk at least three times a day."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the walk rule.",
+          "statement": "A dog goes for a walk at least three times a day.",
+          "terms": [
+            {
+              "id": "DogWalkRule",
+              "label": "Three walks a day",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog goes for a walk at least three times a day.",
+              "facts": [
+                {
+                  "name": "minimumWalksPerDay",
+                  "value": "3"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "DogWalkRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "no-chocolate",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the ban on chocolate for dogs be added?",
+      "why": "A safety rule with a reason.",
+      "quotes": [
+        {
+          "block": "2.27",
+          "text": "Never give your dog chocolate. It is poisonous for dogs."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the chocolate ban.",
+          "statement": "Never give a dog chocolate, because it is poisonous for dogs.",
+          "terms": [
+            {
+              "id": "NoChocolateRule",
+              "label": "No chocolate for dogs",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Dogs must never get chocolate because it is poisonous for them.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "NoChocolateRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "puppy-mother",
+      "stage": "detail",
+      "level": 3,
+      "kind": "rule",
+      "question": "How long must puppies stay with their mother?",
+      "why": "A minimum age in the dog manual.",
+      "quotes": [
+        {
+          "block": "2.19",
+          "text": "Puppies must stay with their mother until they are at least 8 weeks old."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the minimum age for leaving the mother.",
+          "statement": "Puppies stay with their mother until they are at least 8 weeks old.",
+          "terms": [
+            {
+              "id": "PuppyMotherRule",
+              "label": "Puppies stay 8 weeks",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Puppies stay with their mother until at least 8 weeks of age.",
+              "facts": [
+                {
+                  "name": "minimumAgeWeeks",
+                  "value": "8"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "PuppyMotherRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Puppy"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "one-leader",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How many leads can a dog have, and how old must the lead be?",
+      "why": "Unlike owners, there can be only one lead, with a minimum age.",
+      "quotes": [
+        {
+          "block": "2.10",
+          "text": "Only one person can be the lead, and the lead must be at least 16 years old."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the one-lead and minimum age rule.",
+          "statement": "A dog has exactly one lead, who is at least 16 years old.",
+          "terms": [
+            {
+              "id": "DogLeaderRule",
+              "label": "One lead, at least 16",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog has only one lead, and the lead is at least 16 years old.",
+              "facts": [
+                {
+                  "name": "maximumLeadsPerDog",
+                  "value": "1"
+                },
+                {
+                  "name": "minimumAgeYears",
+                  "value": "16"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "DogLeaderRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "DogLeader"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "leash-public",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Where must a dog be on a leash?",
+      "why": "The leash rule in the dog manual. The exception for fenced yards is part of a contradiction below.",
+      "quotes": [
+        {
+          "block": "2.30",
+          "text": "Use a leash in the street, in parks and on public transport."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the leash rule for public places.",
+          "statement": "A dog is on a leash in the street, in parks and on public transport.",
+          "terms": [
+            {
+              "id": "LeashInPublicRule",
+              "label": "Leash in public places",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog is on a leash in the street, in parks and on public transport.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "LeashInPublicRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "LeashInPublicRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "Leash"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-registration-deadline",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "When must a dog be registered, and when must it wear its tag?",
+      "why": "A deadline and a wearing rule in the dog manual.",
+      "quotes": [
+        {
+          "block": "2.33",
+          "text": "Register your dog at the town hall within 14 days after it moves in with you."
+        },
+        {
+          "block": "2.33",
+          "text": "Your dog wears the tag on its collar whenever it goes out."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rules",
+          "effect": "Adds the registration deadline and the tag rule.",
+          "statement": "A dog is registered at the town hall within 14 days after it moves in. It wears its tag on its collar whenever it goes out.",
+          "terms": [
+            {
+              "id": "DogRegistrationDeadline",
+              "label": "Register dog within 14 days",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog is registered at the town hall within 14 days after it moves in.",
+              "facts": [
+                {
+                  "name": "maximumDaysAfterMoveIn",
+                  "value": "14"
+                }
+              ]
+            },
+            {
+              "id": "DogTagRule",
+              "label": "Tag on collar outside",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog wears its tag on its collar whenever it goes out.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "DogRegistrationDeadline",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "TownHallRegistration"
+            },
+            {
+              "from": "DogTagRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "DogTag"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "house-registration-undefined",
+      "stage": "detail",
+      "level": 2,
+      "kind": "concept",
+      "question": "What does 'registered' mean in the house rules: town hall or chip registration, or a registration with the house management?",
+      "why": "The house rules require registration but never say with whom. If it means the town hall registration, 'before they move in' clashes with the dog manual's 'within 14 days after'.",
+      "quotes": [
+        {
+          "block": "3.18",
+          "text": "Pets must be registered before they move in."
+        },
+        {
+          "block": "2.33",
+          "text": "Register your dog at the town hall within 14 days after it moves in with you."
+        }
+      ],
+      "options": [
+        {
+          "label": "Registration with house management",
+          "effect": "Adds a separate house registration with its rule.",
+          "statement": "Before a pet moves into Maple Court, it is registered with the house management.",
+          "terms": [
+            {
+              "id": "HouseRegistration",
+              "label": "house registration",
+              "type": "class",
+              "altLabels": [],
+              "definition": "Registering a pet with the house management of Maple Court.",
+              "facts": []
+            },
+            {
+              "id": "PetRegistrationBeforeMoveInRule",
+              "label": "Register pet before move-in",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A pet is registered before it moves into a flat.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "HouseRegistration",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Registration"
+            },
+            {
+              "from": "PetRegistrationBeforeMoveInRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Pet"
+            },
+            {
+              "from": "PetRegistrationBeforeMoveInRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "HouseRegistration"
+            }
+          ],
+          "manualTodo": "House rules (3.18): say with whom pets are registered."
+        },
+        {
+          "label": "Town hall or chip registration",
+          "effect": "Links the house rule to the existing registrations.",
+          "statement": "Before a pet moves into Maple Court, it has its normal registration: a chip for cats, a town hall tag for dogs.",
+          "terms": [
+            {
+              "id": "PetRegistrationBeforeMoveInRule",
+              "label": "Register pet before move-in",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A pet is registered before it moves into a flat.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "PetRegistrationBeforeMoveInRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Pet"
+            },
+            {
+              "from": "PetRegistrationBeforeMoveInRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "Registration"
+            }
+          ],
+          "manualTodo": "House rules (3.18): name the registration, and note the dog manual's 14-day period."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Adds nothing yet.",
+          "statement": "The meaning of 'registered' in the house rules is not yet clear.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "House management: explain what registration 3.18 means."
+        }
+      ]
+    },
+    {
+      "key": "max-pets",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "How many pets may be in one flat?",
+      "why": "A limit in the house rules.",
+      "quotes": [
+        {
+          "block": "3.13",
+          "text": "No more than two pets are allowed in a flat at the same time."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the pet limit per flat.",
+          "statement": "At most two pets may be in a flat at the same time.",
+          "terms": [
+            {
+              "id": "MaxPetsPerFlat",
+              "label": "At most two pets",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "No more than two pets in a flat at the same time.",
+              "facts": [
+                {
+                  "name": "maximumPets",
+                  "value": "2"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "MaxPetsPerFlat",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Flat"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "quiet-hours",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the quiet hours be added?",
+      "why": "Times and banned activities in the house rules.",
+      "quotes": [
+        {
+          "block": "3.15",
+          "text": "Quiet hours are from 22:00 to 07:00 every day."
+        },
+        {
+          "block": "3.16",
+          "text": "During quiet hours, do not play loud music, use a drill or run a washing machine."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds quiet hours with their times.",
+          "statement": "Quiet hours are from 22:00 to 07:00 every day. During quiet hours, no loud music, drills or washing machines.",
+          "terms": [
+            {
+              "id": "QuietHours",
+              "label": "Quiet hours 22:00 to 07:00",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "From 22:00 to 07:00 every day, no loud music, drill or washing machine.",
+              "facts": [
+                {
+                  "name": "startTime",
+                  "value": "22:00"
+                },
+                {
+                  "name": "endTime",
+                  "value": "07:00"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "QuietHours",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "MapleCourt"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "courtyard-hours",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "When is the courtyard open?",
+      "why": "Opening hours in the house rules.",
+      "quotes": [
+        {
+          "block": "3.29",
+          "text": "The courtyard is open to everyone in the building from 07:00 to 21:00."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds courtyard opening hours.",
+          "statement": "The courtyard is open to everyone in the building from 07:00 to 21:00.",
+          "terms": [
+            {
+              "id": "CourtyardOpeningHours",
+              "label": "Courtyard open 07:00 to 21:00",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The courtyard is open from 07:00 to 21:00.",
+              "facts": [
+                {
+                  "name": "openingTime",
+                  "value": "07:00"
+                },
+                {
+                  "name": "closingTime",
+                  "value": "21:00"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "CourtyardOpeningHours",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Courtyard"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "laundry-hours",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "When is the laundry room open?",
+      "why": "Opening hours in the house rules; see the contradiction with quiet hours.",
+      "quotes": [
+        {
+          "block": "3.36",
+          "text": "The laundry room is open from 06:00 to 22:00."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds laundry room opening hours.",
+          "statement": "The laundry room is open from 06:00 to 22:00.",
+          "terms": [
+            {
+              "id": "LaundryOpeningHours",
+              "label": "Laundry open 06:00 to 22:00",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The laundry room is open from 06:00 to 22:00.",
+              "facts": [
+                {
+                  "name": "openingTime",
+                  "value": "06:00"
+                },
+                {
+                  "name": "closingTime",
+                  "value": "22:00"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "LaundryOpeningHours",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "LaundryRoom"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "resident-with-pet",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Must a resident always be with a pet in the shared areas?",
+      "why": "A key pet rule in the house rules. Note it says resident, so guests and pet sitters are not covered.",
+      "quotes": [
+        {
+          "block": "3.19",
+          "text": "In the shared areas, a resident must be with the pet at all times."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the accompaniment rule.",
+          "statement": "In the shared areas, a resident is with the pet at all times.",
+          "terms": [
+            {
+              "id": "ResidentWithPetRule",
+              "label": "Resident always with pet",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "In the shared areas, a resident is with the pet at all times.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "ResidentWithPetRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Pet"
+            },
+            {
+              "from": "ResidentWithPetRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "SharedArea"
+            },
+            {
+              "from": "ResidentWithPetRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "Resident"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "no-pets-laundry",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the ban on pets in the laundry room be added?",
+      "why": "A ban in the house rules; see the contradiction with assistance dogs.",
+      "quotes": [
+        {
+          "block": "3.22",
+          "text": "Pets are not allowed in the laundry room."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the laundry room ban.",
+          "statement": "Pets are not allowed in the laundry room.",
+          "terms": [
+            {
+              "id": "NoPetsInLaundryRule",
+              "label": "No pets in laundry room",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Pets are not allowed in the laundry room.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "NoPetsInLaundryRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Pet"
+            },
+            {
+              "from": "NoPetsInLaundryRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "LaundryRoom"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "no-large-dogs-lift",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the ban on large dogs in the lift be added?",
+      "why": "A ban in the house rules that depends on the size groups of the dog manual.",
+      "quotes": [
+        {
+          "block": "3.21",
+          "text": "Large dogs must not use the lift."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the lift ban.",
+          "statement": "Large dogs do not use the lift.",
+          "terms": [
+            {
+              "id": "NoLargeDogsInLiftRule",
+              "label": "No large dogs in lift",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Large dogs must not use the lift.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "NoLargeDogsInLiftRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "LargeDog"
+            },
+            {
+              "from": "NoLargeDogsInLiftRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "Lift"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "assistance-dog-access",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the right of assistance dogs to enter all shared areas be added?",
+      "why": "A special right in the house rules; it meets other rules in the contradictions below.",
+      "quotes": [
+        {
+          "block": "3.23",
+          "text": "Assistance dogs may enter all shared areas."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the access right.",
+          "statement": "Assistance dogs may enter all shared areas.",
+          "terms": [
+            {
+              "id": "AssistanceDogAccessRule",
+              "label": "Assistance dogs enter everywhere",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Assistance dogs may enter all shared areas.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "AssistanceDogAccessRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "ServiceDog"
+            },
+            {
+              "from": "AssistanceDogAccessRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "SharedArea"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "no-litter-box-shared",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Should the ban on litter boxes in shared areas be added?",
+      "why": "A house rule about cat toilets, which likely means litter boxes.",
+      "quotes": [
+        {
+          "block": "3.24",
+          "text": "Cat toilets must not be placed in the shared areas."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the ban.",
+          "statement": "Litter boxes are not placed in the shared areas.",
+          "terms": [
+            {
+              "id": "NoLitterBoxInSharedAreaRule",
+              "label": "No litter boxes in shared areas",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Cat toilets must not be placed in the shared areas.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "NoLitterBoxInSharedAreaRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "LitterBox"
+            },
+            {
+              "from": "NoLitterBoxInSharedAreaRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "SharedArea"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-waste-bin",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Where does dog waste go at Maple Court?",
+      "why": "The house rules name one bin; the dog manual allows any public bin outside.",
+      "quotes": [
+        {
+          "block": "3.25",
+          "text": "Dog waste goes only into the grey bin next to the gate."
+        },
+        {
+          "block": "2.31",
+          "text": "Pick up what your dog leaves behind and put the bag in any public bin."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the grey bin rule for Maple Court.",
+          "statement": "At Maple Court, dog waste goes only into the grey bin next to the gate.",
+          "terms": [
+            {
+              "id": "DogWasteBinRule",
+              "label": "Dog waste into grey bin",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "At Maple Court, dog waste goes only into the grey bin next to the gate.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "DogWasteBinRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "DogWasteBinRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "GreyBin"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "pet-damage",
+      "stage": "detail",
+      "level": 2,
+      "kind": "rule",
+      "question": "Who pays for damage a pet causes?",
+      "why": "The house rules say residents pay; the dog manual says the owner pays. These fit when the owner is a resident.",
+      "quotes": [
+        {
+          "block": "3.26",
+          "text": "Residents pay for any damage their pets cause."
+        },
+        {
+          "block": "2.9",
+          "text": "pays for any damage the dog causes"
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the damage rule.",
+          "statement": "The owner pays for any damage the pet causes; at Maple Court this is the resident whose pet it is.",
+          "terms": [
+            {
+              "id": "PetDamageRule",
+              "label": "Owner pays pet damage",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The owner, at Maple Court the resident, pays for damage the pet causes.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "PetDamageRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Owner"
+            },
+            {
+              "from": "PetDamageRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Resident"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "guests-responsibility",
+      "stage": "detail",
+      "level": 3,
+      "kind": "rule",
+      "question": "Who is responsible for guests at Maple Court?",
+      "why": "A responsibility rule for house guests.",
+      "quotes": [
+        {
+          "block": "3.33",
+          "text": "They must follow the house rules."
+        },
+        {
+          "block": "3.34",
+          "text": "Residents are responsible for their guests."
+        }
+      ],
+      "options": [
+        {
+          "label": "Add rule",
+          "effect": "Adds the guest responsibility rule.",
+          "statement": "Guests follow the house rules, and residents are responsible for their guests.",
+          "terms": [
+            {
+              "id": "GuestResponsibilityRule",
+              "label": "Residents answer for guests",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Guests follow the house rules; residents are responsible for them.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "GuestResponsibilityRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "HouseGuest"
+            },
+            {
+              "from": "Resident",
+              "kind": "relation",
+              "property": "isResponsibleFor",
+              "label": "is responsible for",
+              "to": "HouseGuest"
+            }
+          ],
+          "manualTodo": null
+        }
+      ]
+    },
+    {
+      "key": "dog-alone-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "How long may a dog be left alone in a Maple Court flat: up to 6 hours or at most 5 hours?",
+      "why": "The dog manual allows 6 hours, the house rules allow at most 5. A dog owner at Maple Court gets two different limits.",
+      "quotes": [
+        {
+          "block": "2.25",
+          "text": "You can leave your dog alone for up to 6 hours."
+        },
+        {
+          "block": "3.27",
+          "text": "Do not leave a dog alone in the flat for more than 5 hours."
+        }
+      ],
+      "options": [
+        {
+          "label": "Both, by place",
+          "effect": "Keeps 6 hours in general and 5 hours inside Maple Court.",
+          "statement": "A dog may be left alone for up to 6 hours. In a Maple Court flat, the limit is 5 hours.",
+          "terms": [
+            {
+              "id": "DogAloneLimit",
+              "label": "Dog alone up to 6 hours",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog may be left alone for at most 6 hours.",
+              "facts": [
+                {
+                  "name": "maximumHours",
+                  "value": "6"
+                }
+              ]
+            },
+            {
+              "id": "MapleCourtDogAloneLimit",
+              "label": "Maple Court: dog alone 5 hours",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "In a Maple Court flat, a dog may be left alone for at most 5 hours.",
+              "facts": [
+                {
+                  "name": "maximumHours",
+                  "value": "5"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "DogAloneLimit",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "MapleCourtDogAloneLimit",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "MapleCourtDogAloneLimit",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "MapleCourt"
+            }
+          ],
+          "manualTodo": "Dog manual (2.25): mention that house rules may set a shorter limit."
+        },
+        {
+          "label": "6 hours",
+          "effect": "Uses 6 hours everywhere.",
+          "statement": "A dog may be left alone for up to 6 hours.",
+          "terms": [
+            {
+              "id": "DogAloneLimit",
+              "label": "Dog alone up to 6 hours",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog may be left alone for at most 6 hours.",
+              "facts": [
+                {
+                  "name": "maximumHours",
+                  "value": "6"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "DogAloneLimit",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": "House rules (3.27): change 5 hours to 6 hours."
+        },
+        {
+          "label": "5 hours",
+          "effect": "Uses 5 hours everywhere.",
+          "statement": "A dog may be left alone for at most 5 hours.",
+          "terms": [
+            {
+              "id": "DogAloneLimit",
+              "label": "Dog alone up to 5 hours",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "A dog may be left alone for at most 5 hours.",
+              "facts": [
+                {
+                  "name": "maximumHours",
+                  "value": "5"
+                }
+              ]
+            }
+          ],
+          "links": [
+            {
+              "from": "DogAloneLimit",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            }
+          ],
+          "manualTodo": "Dog manual (2.25): change 6 hours to 5 hours."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Adds no limit yet.",
+          "statement": "The time a dog may be left alone is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the Town Dog Club and the house management to agree on one limit."
+        }
+      ]
+    },
+    {
+      "key": "courtyard-leash-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "May a dog run without a leash in the Maple Court courtyard?",
+      "why": "The courtyard has a fence, and the dog manual lets dogs run free in a fenced yard; the house rules require a lead (leash) there. This only shows once 'lead' is read as leash.",
+      "quotes": [
+        {
+          "block": "2.30",
+          "text": "In a fenced yard your dog may run without a leash."
+        },
+        {
+          "block": "3.12",
+          "text": "It has a fence and a gate."
+        },
+        {
+          "block": "3.20",
+          "text": "In the courtyard, dogs must be on a lead."
+        }
+      ],
+      "options": [
+        {
+          "label": "Leash in the courtyard",
+          "effect": "Makes the courtyard an exception to the fenced-yard freedom.",
+          "statement": "Dogs may run without a leash in a fenced yard, but in the Maple Court courtyard they are always on a leash.",
+          "terms": [
+            {
+              "id": "CourtyardLeashRule",
+              "label": "Leash in the courtyard",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "In the Maple Court courtyard, dogs are on a leash.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "CourtyardLeashRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "CourtyardLeashRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "Courtyard"
+            },
+            {
+              "from": "CourtyardLeashRule",
+              "kind": "relation",
+              "property": "requires",
+              "label": "requires",
+              "to": "Leash"
+            }
+          ],
+          "manualTodo": "Dog manual (2.30): add that house rules can still require a leash in a fenced yard."
+        },
+        {
+          "label": "No leash in the courtyard",
+          "effect": "Treats the courtyard as a fenced yard where dogs may run free.",
+          "statement": "In a fenced yard, including the Maple Court courtyard, a dog may run without a leash.",
+          "terms": [
+            {
+              "id": "FencedYardRule",
+              "label": "No leash in fenced yard",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "In a fenced yard a dog may run without a leash.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "FencedYardRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "Dog"
+            },
+            {
+              "from": "FencedYardRule",
+              "kind": "relation",
+              "property": "appliesIn",
+              "label": "applies in",
+              "to": "Courtyard"
+            }
+          ],
+          "manualTodo": "House rules (3.20): remove the leash rule for the courtyard."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Adds no rule yet.",
+          "statement": "Whether dogs need a leash in the courtyard is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the house management and the Town Dog Club how the two rules fit."
+        }
+      ]
+    },
+    {
+      "key": "service-dog-pet-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "Are service dogs pets?",
+      "why": "The dog manual says service dogs are not pets; the house rules say dogs count as pets, without an exception. This decides whether pet rules apply to them.",
+      "quotes": [
+        {
+          "block": "2.20",
+          "text": "Service dogs are not pets, they are working dogs."
+        },
+        {
+          "block": "3.49",
+          "text": "Both dogs and cats count as pets."
+        }
+      ],
+      "options": [
+        {
+          "label": "Not pets",
+          "effect": "Service dogs are excluded from pet, so pet rules do not apply to them.",
+          "statement": "Service dogs are working dogs and are not pets.",
+          "terms": [],
+          "links": [
+            {
+              "from": "ServiceDog",
+              "kind": "not_a",
+              "property": "",
+              "label": "is not a",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": "House rules (3.49): add that service dogs are not pets."
+        },
+        {
+          "label": "Pets too",
+          "effect": "Service dogs count as pets, so all pet rules apply to them.",
+          "statement": "Service dogs are dogs and count as pets in the house rules.",
+          "terms": [],
+          "links": [
+            {
+              "from": "ServiceDog",
+              "kind": "is_a",
+              "property": "",
+              "label": "is a",
+              "to": "Pet"
+            }
+          ],
+          "manualTodo": "Dog manual (2.20): remove 'Service dogs are not pets' or limit it."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Adds no link yet.",
+          "statement": "Whether service dogs are pets is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask both authors whether service dogs count as pets."
+        }
+      ]
+    },
+    {
+      "key": "laundry-assistance-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "May an assistance dog enter the laundry room?",
+      "why": "The laundry room is a shared area, assistance dogs may enter all shared areas, but pets are banned from the laundry room and dogs count as pets.",
+      "quotes": [
+        {
+          "block": "3.22",
+          "text": "Pets are not allowed in the laundry room."
+        },
+        {
+          "block": "3.23",
+          "text": "Assistance dogs may enter all shared areas."
+        },
+        {
+          "block": "3.11",
+          "text": "the lift, the courtyard and the laundry room"
+        },
+        {
+          "block": "3.49",
+          "text": "Both dogs and cats count as pets."
+        }
+      ],
+      "options": [
+        {
+          "label": "Assistance dogs may enter",
+          "effect": "Makes assistance dogs an exception to the laundry ban.",
+          "statement": "Pets are not allowed in the laundry room, except assistance dogs.",
+          "terms": [
+            {
+              "id": "NoPetsInLaundryRule",
+              "label": "No pets in laundry room",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Pets are not allowed in the laundry room, except assistance dogs.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.22): add 'except assistance dogs'."
+        },
+        {
+          "label": "Assistance dogs may not enter",
+          "effect": "Makes the laundry room an exception to the access right.",
+          "statement": "Assistance dogs may enter all shared areas except the laundry room.",
+          "terms": [
+            {
+              "id": "AssistanceDogAccessRule",
+              "label": "Assistance dogs enter everywhere",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Assistance dogs may enter all shared areas except the laundry room.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.23): add 'except the laundry room'."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Changes nothing yet.",
+          "statement": "Whether assistance dogs may enter the laundry room is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the house management which rule wins."
+        }
+      ]
+    },
+    {
+      "key": "lift-assistance-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "May a large assistance dog use the lift?",
+      "why": "The lift is a shared area and assistance dogs may enter all of them, but large dogs must not use the lift.",
+      "quotes": [
+        {
+          "block": "3.21",
+          "text": "Large dogs must not use the lift."
+        },
+        {
+          "block": "3.23",
+          "text": "Assistance dogs may enter all shared areas."
+        },
+        {
+          "block": "3.11",
+          "text": "the lift"
+        }
+      ],
+      "options": [
+        {
+          "label": "May use the lift",
+          "effect": "Makes large assistance dogs an exception to the lift ban.",
+          "statement": "Large dogs do not use the lift, except assistance dogs.",
+          "terms": [
+            {
+              "id": "NoLargeDogsInLiftRule",
+              "label": "No large dogs in lift",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Large dogs must not use the lift, except assistance dogs.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.21): add 'except assistance dogs'."
+        },
+        {
+          "label": "May not use the lift",
+          "effect": "Makes the lift an exception for large assistance dogs.",
+          "statement": "Assistance dogs may enter all shared areas, but large assistance dogs do not use the lift.",
+          "terms": [
+            {
+              "id": "AssistanceDogAccessRule",
+              "label": "Assistance dogs enter everywhere",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "Assistance dogs may enter all shared areas; large ones do not use the lift.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.23): add the lift exception for large dogs."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Changes nothing yet.",
+          "statement": "Whether large assistance dogs may use the lift is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the house management which rule wins."
+        }
+      ]
+    },
+    {
+      "key": "laundry-quiet-hours-contradiction",
+      "stage": "detail",
+      "level": 2,
+      "kind": "contradiction",
+      "question": "May washing machines run in the laundry room between 06:00 and 07:00?",
+      "why": "The laundry room opens at 06:00, but quiet hours last until 07:00 and ban running a washing machine.",
+      "quotes": [
+        {
+          "block": "3.36",
+          "text": "The laundry room is open from 06:00 to 22:00."
+        },
+        {
+          "block": "3.15",
+          "text": "Quiet hours are from 22:00 to 07:00 every day."
+        },
+        {
+          "block": "3.16",
+          "text": "During quiet hours, do not play loud music, use a drill or run a washing machine."
+        }
+      ],
+      "options": [
+        {
+          "label": "Laundry opens at 07:00",
+          "effect": "Moves the laundry opening time to the end of quiet hours.",
+          "statement": "The laundry room is open from 07:00 to 22:00.",
+          "terms": [
+            {
+              "id": "LaundryOpeningHours",
+              "label": "Laundry open 07:00 to 22:00",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The laundry room is open from 07:00 to 22:00.",
+              "facts": [
+                {
+                  "name": "openingTime",
+                  "value": "07:00"
+                },
+                {
+                  "name": "closingTime",
+                  "value": "22:00"
+                }
+              ]
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.36): change 06:00 to 07:00."
+        },
+        {
+          "label": "Laundry room is an exception",
+          "effect": "Allows washing machines in the laundry room from 06:00.",
+          "statement": "During quiet hours, washing machines do not run, except in the laundry room from 06:00.",
+          "terms": [
+            {
+              "id": "QuietHours",
+              "label": "Quiet hours 22:00 to 07:00",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "From 22:00 to 07:00, no loud music, drill or washing machine; the laundry room may be used from 06:00.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.16): add the laundry room exception."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Changes nothing yet.",
+          "statement": "Whether washing is allowed from 06:00 to 07:00 is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the house management which time is right."
+        }
+      ]
+    },
+    {
+      "key": "outdoor-cat-contradiction",
+      "stage": "detail",
+      "level": 3,
+      "kind": "contradiction",
+      "question": "Can a cat at Maple Court be an outdoor cat that goes out alone?",
+      "why": "An outdoor cat goes out without a person, but at Maple Court a resident must be with a pet in the shared areas, such as the entrance hall and courtyard, at all times.",
+      "quotes": [
+        {
+          "block": "1.12",
+          "text": "An outdoor cat comes and goes as it likes, without a person at its side."
+        },
+        {
+          "block": "3.19",
+          "text": "In the shared areas, a resident must be with the pet at all times."
+        }
+      ],
+      "options": [
+        {
+          "label": "No outdoor cats alone",
+          "effect": "Keeps the house rule; cats at Maple Court pass shared areas only with a resident.",
+          "statement": "At Maple Court, a cat passes through the shared areas only with a resident, so it cannot come and go alone.",
+          "terms": [],
+          "links": [
+            {
+              "from": "ResidentWithPetRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "OutdoorCat"
+            }
+          ],
+          "manualTodo": "Cat manual (1.12): note that house rules may not allow cats to go out alone."
+        },
+        {
+          "label": "Cats are an exception",
+          "effect": "Lets outdoor cats cross shared areas alone.",
+          "statement": "In the shared areas, a resident is with the pet at all times, except outdoor cats on their way in or out.",
+          "terms": [
+            {
+              "id": "ResidentWithPetRule",
+              "label": "Resident always with pet",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "In the shared areas, a resident is with the pet at all times, except outdoor cats on their way in or out.",
+              "facts": []
+            }
+          ],
+          "links": [],
+          "manualTodo": "House rules (3.19): add an exception for outdoor cats."
+        },
+        {
+          "label": "Leave open, ask authors",
+          "effect": "Changes nothing yet.",
+          "statement": "Whether outdoor cats are possible at Maple Court is not settled yet.",
+          "terms": [],
+          "links": [],
+          "manualTodo": "Ask the house management about outdoor cats."
+        }
+      ]
+    },
+    {
+      "key": "porter-outdated",
+      "stage": "detail",
+      "level": 2,
+      "kind": "outdated",
+      "question": "The laundry rule still sends people to the porter, but the porter's desk is closed. Who gives out the laundry key?",
+      "why": "Since 1 June 2024 the caretaker does all the porter's tasks and keeps the keys, but § 6 was not updated.",
+      "quotes": [
+        {
+          "block": "3.37",
+          "text": "Get the key from the porter and bring it back on the same day."
+        },
+        {
+          "block": "3.10",
+          "text": "The porter's desk closed on 1 June 2024. The caretaker has taken over all the porter's tasks."
+        }
+      ],
+      "options": [
+        {
+          "label": "The building caretaker",
+          "effect": "Adds the laundry key rule with the caretaker in place of the porter.",
+          "statement": "The laundry room key is collected from the building caretaker and brought back on the same day.",
+          "terms": [
+            {
+              "id": "LaundryKeyRule",
+              "label": "Laundry key back same day",
+              "type": "rule",
+              "altLabels": [],
+              "definition": "The laundry room key is collected from the building caretaker and returned on the same day.",
+              "facts": []
+            }
+          ],
+          "links": [
+            {
+              "from": "LaundryKeyRule",
+              "kind": "relation",
+              "property": "appliesTo",
+              "label": "applies to",
+              "to": "LaundryRoom"
+            },
+            {
+              "from": "LaundryKeyRule",
+              "kind": "relation",
+              "property": "involves",
+              "label": "key from",
+              "to": "BuildingCaretaker"
+            }
+          ],
+          "manualTodo": "House rules (3.37): replace 'porter' with 'caretaker'."
+        }
+      ]
+    }
+  ]
+}
