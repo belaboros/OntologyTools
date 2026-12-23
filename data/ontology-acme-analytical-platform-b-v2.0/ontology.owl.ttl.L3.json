@@ -80,7 +80,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[-356, -502], [-229, -356]]
+      "points": [[-368, -502], [-322, -390]]
     },
     "only http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#nextStep http://analytical.platform.acme.org#DEV_to_ACC": {
       "label": {
@@ -138,14 +138,14 @@
           "side": "left"
         }
       },
-      "points": [[-163, -306], [187, -106]]
+      "points": [[-264, -340], [187, -106]]
     },
     "property http://analytical.platform.acme.org#Engineer http://analytical.platform.acme.org#worksIn http://analytical.platform.acme.org#Department": {
       "label": {
         "dx": 0,
         "dy": -10
       },
-      "points": [[-132, -335], [189, -352]]
+      "points": [[-237, -365], [189, -365]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#promotedBy http://analytical.platform.acme.org#Productionization": {
       "label": {
@@ -165,7 +165,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[-259, -194], [-217, -306]]
+      "points": [[-309, -194], [-311, -340]]
     },
     "property http://analytical.platform.acme.org#PlatformResource http://analytical.platform.acme.org#resourceOwnedBy http://analytical.platform.acme.org#ProductTeam": {
       "label": {
@@ -220,7 +220,7 @@
         "dx": 0,
         "dy": -10
       },
-      "points": [[-185, -306], [160, 90]]
+      "points": [[-280, -340], [169, 90]]
     },
     "value http://analytical.platform.acme.org#LAB_to_DEV http://analytical.platform.acme.org#fromEnvironment http://analytical.platform.acme.org#LAB": {
       "label": {
@@ -419,8 +419,8 @@
     "http://analytical.platform.acme.org#Engineer": {
       "h": 50,
       "w": 150,
-      "x": -282,
-      "y": -356
+      "x": -387,
+      "y": -390
     },
     "http://analytical.platform.acme.org#EngineerLabBudget": {
       "h": 50,
@@ -471,5 +471,5 @@
       "y": -552
     }
   },
-  "version": 6
+  "version": 7
 }
