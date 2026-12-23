@@ -1,6 +1,7 @@
-// Toolbar (plan "UI behaviour"): Open…, the visibility level selector (spec 0002 FR-2), Auto-layout,
-// Layout Nodes (spec 0030), Layout Edges (spec 0028), Undo, Redo, Save, Fit, Zoom −/+, Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the
-// current level and the other levels (FR-17; spec 0002 FR-10).
+// Toolbar (plan "UI behaviour"): Open…, Save, the visibility level selector (spec 0002 FR-2), Layout Nodes 0
+// (the auto-layout; spec 0031), Layout Nodes (spec 0030), Layout Edges (spec 0028), Undo, Redo, Fit, Zoom −/+,
+// Export SVG, Copy for draw.io (spec 0003 FR-6), and the file name with the unsaved marker for the current level and
+// the other levels (FR-17; spec 0002 FR-10).
 import { LEVELS, type Level } from "../../session/index.ts";
 import { routingAlgorithms, type NodeLayoutOptions } from "../diagram/index.ts";
 import { LayoutEdgesButton } from "./LayoutEdgesButton.tsx";
@@ -58,6 +59,9 @@ export function Toolbar(p: ToolbarProps) {
       <button type="button" onClick={p.onOpen}>
         Open…
       </button>
+      <button type="button" onClick={p.onSave} disabled={noDiagram} title="Save layout (Cmd/Ctrl-S)">
+        Save
+      </button>
       <label class="level-picker">
         Level{" "}
         <select class="level" value={String(p.level)} disabled={noDiagram} onChange={(e) => p.onLevel(Number(e.currentTarget.value) as Level)}>
@@ -69,7 +73,7 @@ export function Toolbar(p: ToolbarProps) {
         </select>
       </label>
       <button type="button" onClick={p.onAutoLayout} disabled={noDiagram}>
-        Auto-layout
+        Layout Nodes 0
       </button>
       <LayoutNodesButton options={p.nodeLayout} disabled={noDiagram} onOptions={p.onNodeLayout} onLayout={p.onLayoutNodes} />
       <LayoutEdgesButton algorithms={routingAlgorithms()} algorithm={p.algorithm} disabled={noDiagram} onLayout={p.onLayoutEdges} />
@@ -78,9 +82,6 @@ export function Toolbar(p: ToolbarProps) {
       </button>
       <button type="button" onClick={p.onRedo} disabled={!p.canRedo} title="Redo (Cmd/Ctrl-Shift-Z)">
         Redo
-      </button>
-      <button type="button" onClick={p.onSave} disabled={noDiagram} title="Save layout (Cmd/Ctrl-S)">
-        Save
       </button>
       <span class="sep" />
       <button type="button" onClick={p.onFit} disabled={noDiagram}>

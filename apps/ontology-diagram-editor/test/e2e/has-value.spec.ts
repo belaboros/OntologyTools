@@ -126,7 +126,7 @@ test("AC-15: .ttl sha256 unchanged; layout file format and its current version (
   const hash = sha256(ttl);
   await openWithCli(page, app, FILE);
   await expect(edgeLocator(page, VALUE_KEY)).toBeVisible();
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".unsaved")).toHaveCount(0);
   expect(sha256(ttl)).toBe(hash);

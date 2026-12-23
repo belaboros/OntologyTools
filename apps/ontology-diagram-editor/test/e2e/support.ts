@@ -117,7 +117,7 @@ export async function openV5AtLevel2(page: Page, app: (args?: string[]) => Promi
   await openWithCli(page, app, "acme-v5.owl.ttl");
   await page.locator("select.level").selectOption("2");
   await expect(page.locator(FRAME)).toHaveCount(2);
-  await page.getByRole("button", { name: "Auto-layout" }).click();
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
   // The report of the placed shapes would take room from the diagram.
   await page.locator(".banner-merge").getByRole("button", { name: "Dismiss" }).click();

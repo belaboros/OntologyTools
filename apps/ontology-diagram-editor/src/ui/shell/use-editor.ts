@@ -295,7 +295,9 @@ export function useEditor(options: EditorOptions) {
     autoLayout: () =>
       attempt(async (before) => {
         const result = await autoLayoutSession(before, opts.current.load);
-        if (current.current) setSession(rebaseAutoLayout(current.current, before, result));
+        if (!current.current) return;
+        setSession(rebaseAutoLayout(current.current, before, result));
+        fit();
       }),
     showLevel: (level: Level) =>
       attempt(async (before) => {

@@ -64,8 +64,11 @@ export function dragNode(container: Element, key: string) {
   drag(shapeOf(container, key)!, 50, 30);
 }
 
-export const button = (container: Element, name: string) =>
-  [...container.querySelectorAll("button")].find((b) => b.textContent?.includes(name) || b.title === name)!;
+/** The button with exactly this text ("Layout Nodes", not "Layout Nodes 0"), else the first one that contains it. */
+export const button = (container: Element, name: string) => {
+  const all = [...container.querySelectorAll("button")];
+  return (all.find((b) => b.textContent.trim() === name) ?? all.find((b) => b.textContent.includes(name) || b.title === name))!;
+};
 
 /** The level selector of the toolbar. */
 export const levelSelect = (container: Element) => container.querySelector<HTMLSelectElement>("select.level")!;

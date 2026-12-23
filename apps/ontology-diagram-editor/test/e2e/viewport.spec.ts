@@ -85,6 +85,17 @@ test("spec 0030: Layout Nodes runs in the Web Worker, fits the diagram, gives ri
   expect({ nodes, edges }).toEqual({ nodes: before.nodes, edges: before.edges });
 });
 
+test("spec 0031: Layout Nodes 0 fits the diagram", async ({ page, app }) => {
+  await openWithCli(page, app);
+  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+  const zoomed = await transformOf(page);
+  await page.getByRole("button", { name: "Layout Nodes 0" }).click();
+  await expect.poll(() => transformOf(page)).not.toBe(zoomed);
+  const shown = await transformOf(page);
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  expect(await transformOf(page)).toBe(shown);
+});
+
 test("zoom buttons change the scale", async ({ page, app }) => {
   await openWithCli(page, app);
   const start = await scaleOf(page);
