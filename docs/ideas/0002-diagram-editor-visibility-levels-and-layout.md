@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-11-30
-- **Spec:** [0002](../../apps/ontology-diagram-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/spec.md)
+- **Spec:** [0002](../../apps/ontology-editor/docs/specs/0002-diagram-editor-visibility-levels-and-layout/spec.md)
 
 ## Original idea
 

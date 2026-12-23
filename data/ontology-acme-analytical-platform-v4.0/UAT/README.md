@@ -18,10 +18,10 @@ Reasoner-only checks that are not acceptance tests (inferences, and mutations th
 From the repo root:
 
 ```sh
-./20_run_all_UAT.sh --offline data/ontology-acme-analytical-platform-v4.0   # free: reasoner-only check, no API key
-./20_run_all_UAT.sh data/ontology-acme-analytical-platform-v4.0             # live against Claude, every item must pass (costs money)
-./20_run_all_UAT.sh --offline                                               # every ONTOLOGY_DIRECTORY
-./20_run_all_UAT.sh --pick                                                  # choose directories from a numbered list
+./scripts/20_run_all_UAT.sh --offline data/ontology-acme-analytical-platform-v4.0   # free: reasoner-only check, no API key
+./scripts/20_run_all_UAT.sh data/ontology-acme-analytical-platform-v4.0             # live against Claude, every item must pass (costs money)
+./scripts/20_run_all_UAT.sh --offline                                               # every ONTOLOGY_DIRECTORY
+./scripts/20_run_all_UAT.sh --pick                                                  # choose directories from a numbered list
 ```
 
 The script prints, per UAT file, `PASSED`, `FAILED` or `ERROR` with the questions passed, failed and total.

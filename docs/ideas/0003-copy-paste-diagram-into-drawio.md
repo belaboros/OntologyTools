@@ -3,7 +3,7 @@
 - **Status:** in-progress
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-11-30
-- **Spec:** [0003](../../apps/ontology-diagram-editor/docs/specs/0003-copy-paste-diagram-into-drawio/spec.md) (approved) · [plan](../../apps/ontology-diagram-editor/docs/specs/0003-copy-paste-diagram-into-drawio/plan.md) (approved)
+- **Spec:** [0003](../../apps/ontology-editor/docs/specs/0003-copy-paste-diagram-into-drawio/spec.md) (approved) · [plan](../../apps/ontology-editor/docs/specs/0003-copy-paste-diagram-into-drawio/plan.md) (approved)
 
 ## Original idea
 

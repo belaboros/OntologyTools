@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-22
-- **Spec:** [spec 0025](../../apps/ontology-diagram-editor/docs/specs/0025-npm-diagram-components/spec.md)
+- **Spec:** [spec 0025](../../apps/ontology-editor/docs/specs/0025-npm-diagram-components/spec.md)
 
 ## Original idea
 

@@ -28,14 +28,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - app: ontology-diagram-editor
+          - app: ontology-editor
             browser: chromium
             script: e2e
-          - app: ontology-diagram-editor
+          - app: ontology-editor
             browser: webkit
             script: e2e:webkit
             part: 1/2             # the slowest tests, split over two machines
-          - app: ontology-diagram-editor
+          - app: ontology-editor
             browser: webkit
             script: e2e:webkit
             part: 2/2

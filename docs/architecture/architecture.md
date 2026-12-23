@@ -1,14 +1,14 @@
 # OntologyTools · System architecture
 
 - **Last updated:** 2026-11-27
-- **Reflects:** one planned app (`ontology-diagram-editor`, plan 0001); no code yet
+- **Reflects:** one planned app (`ontology-editor`, plan 0001); no code yet
 - **Decisions:** [root ADR index](adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
 > **How to maintain this document.** This is the **system level** of a two-level architecture (ADR-0011): which applications exist, what they share (code and data), and the rules that hold across all of them. Each app's insides are described in `apps/<app>/docs/architecture/architecture.md`; don't repeat them here, link to them. It shows the *current* state; the ADRs explain how it got here. The system map in section 3 is generated from [components.json](components.json) by `tools/monorepo/system-map.sh`, and the coupling diagram in section 5 by `/arch-metrics`. Don't edit either by hand.
 
 ## 1. Purpose and scope
 
-OntologyTools is a set of small local utilities for people who write OWL ontologies by hand. The first app, [ontology-diagram-editor](../../apps/ontology-diagram-editor/docs/architecture/architecture.md), shows a Turtle ontology as an editable diagram next to its source and saves the layout beside it (ADR-1022). Apps run on the user's own machine. They share neither code nor data yet: no libraries and no shared datasets. The monorepo deliberately contains no hosted services and no ontology editing in the apps so far.
+OntologyTools is a set of small local utilities for people who write OWL ontologies by hand. The first app, [ontology-editor](../../apps/ontology-editor/docs/architecture/architecture.md), shows a Turtle ontology as an editable diagram next to its source and saves the layout beside it (ADR-1022). Apps run on the user's own machine. They share neither code nor data yet: no libraries and no shared datasets. The monorepo deliberately contains no hosted services and no ontology editing in the apps so far.
 
 ## 2. System context
 
@@ -31,8 +31,8 @@ flowchart LR
 
 | Actor / external system | Kind | Which apps it touches | Protocol / interface |
 |-------------------------|------|-----------------------|----------------------|
-| Ontology author | person | ontology-diagram-editor | Browser UI on `http://127.0.0.1:<port>/` |
-| Local file system | external | ontology-diagram-editor | Reads `*.ttl`, writes `*.layout.json` under a start folder |
+| Ontology author | person | ontology-editor | Browser UI on `http://127.0.0.1:<port>/` |
+| Local file system | external | ontology-editor | Reads `*.ttl`, writes `*.layout.json` under a start folder |
 
 ## 3. System map: applications, shared datasets, libraries
 
@@ -42,18 +42,18 @@ Arrows: an app **writes** a dataset it owns, a dataset is **read by** other apps
 ```mermaid
 flowchart LR
     subgraph apps [Applications]
-        app_ontology_diagram_editor["<b>ontology-diagram-editor</b><br/><i>Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it.</i>"]
+        app_ontology_editor["<b>ontology-editor</b><br/><i>Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it.</i>"]
         app_domain_ai_expert["<b>domain-ai-expert</b><br/><i>Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains.</i>"]
     end
     classDef app fill:#1f6feb,color:#fff,stroke:#1f6feb
     classDef lib fill:#eef,color:#333,stroke:#669
     classDef data fill:#fff4e5,color:#333,stroke:#c80
-    class app_ontology_diagram_editor,app_domain_ai_expert app
+    class app_ontology_editor,app_domain_ai_expert app
 ```
 
 | App | Responsibility | Writes | Reads | Uses libraries | Docs |
 |-----|----------------|--------|-------|----------------|------|
-| **ontology-diagram-editor** | Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it. | — | — | — | [architecture](../../apps/ontology-diagram-editor/docs/architecture/architecture.md) · [specs](../../apps/ontology-diagram-editor/docs/specs/README.md) · [ADRs](../../apps/ontology-diagram-editor/docs/architecture/adr/README.md) |
+| **ontology-editor** | Shows a local OWL Turtle ontology as an editable diagram next to its source and saves the layout beside it. | — | — | — | [architecture](../../apps/ontology-editor/docs/architecture/architecture.md) · [specs](../../apps/ontology-editor/docs/specs/README.md) · [ADRs](../../apps/ontology-editor/docs/architecture/adr/README.md) |
 | **domain-ai-expert** | Answers questions about one local OWL Turtle ontology in a browser chat, citing stated and inferred triples with their reasoning chains. | — | — | — | [architecture](../../apps/domain-ai-expert/docs/architecture/architecture.md) · [specs](../../apps/domain-ai-expert/docs/specs/README.md) · [ADRs](../../apps/domain-ai-expert/docs/architecture/adr/README.md) |
 <!-- system-map:end -->
 
@@ -73,7 +73,7 @@ Measured from the code by `/arch-metrics` at system level: edges between apps an
 <!-- coupling:begin (generated, do not edit) -->
 ```mermaid
 flowchart LR
-    ontology_diagram_editor["ontology-diagram-editor<br/>0·0·0"]
+    ontology_diagram_editor["ontology-editor<br/>0·0·0"]
     domain_ai_expert["domain-ai-expert<br/>0·0·0"]
 ```
 

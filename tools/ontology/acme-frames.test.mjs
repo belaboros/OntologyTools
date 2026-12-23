@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ONTOLOGY_DEFAULT, ROOT } from "./acme-check.mjs";
 
-const PRINT_FRAMES = path.join(ROOT, "apps/ontology-diagram-editor/test/support/print-frames.ts");
+const PRINT_FRAMES = path.join(ROOT, "apps/ontology-editor/test/support/print-frames.ts");
 const NS = "http://analytical.platform.acme.org#";
 
 /** The table of spec 0019 FR-16: [owner, level, members, members added at level 3]. */

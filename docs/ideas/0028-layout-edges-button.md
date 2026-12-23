@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-22
-- **Spec:** [spec 0028](../../apps/ontology-diagram-editor/docs/specs/0028-layout-edges-button/spec.md)
+- **Spec:** [spec 0028](../../apps/ontology-editor/docs/specs/0028-layout-edges-button/spec.md)
 
 ## Original idea
 

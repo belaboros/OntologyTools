@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-11-30
-- **Spec:** [spec 0004](../../apps/ontology-diagram-editor/docs/specs/0004-draw-hasvalue-restrictions/spec.md)
+- **Spec:** [spec 0004](../../apps/ontology-editor/docs/specs/0004-draw-hasvalue-restrictions/spec.md)
 
 ## Original idea
 
@@ -26,7 +26,7 @@
 > - hide the hasValue relations by default
 > - the user can make some of the hasValue relations visible
 
-Context: the restriction `:PlatformResource rdfs:subClassOf [ owl:onProperty :createdIn ; owl:hasValue :LAB ]` in [data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl](../../data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl). Today [spec 0001](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) FR-6 leaves `hasValue` undrawn; it shows only in the class's details panel.
+Context: the restriction `:PlatformResource rdfs:subClassOf [ owl:onProperty :createdIn ; owl:hasValue :LAB ]` in [data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl](../../data/ontology-acme-analytical-platform/acme-analytical-platform-v3.owl.ttl). Today [spec 0001](../../apps/ontology-editor/docs/specs/0001-ontology-drawing-app/spec.md) FR-6 leaves `hasValue` undrawn; it shows only in the class's details panel.
 
 ## Q&A log
 

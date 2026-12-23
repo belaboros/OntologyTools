@@ -75,7 +75,7 @@ Never recommend removing only because the user asked for it: if the impact is la
 3. Make exactly the approved change in `ontology.owl.ttl`. Remove a `# Statement NNNN` comment only if nothing is left below it.
 4. Delete the impacted items from their UAT files, and a file only when it has no item left. Correct header comments that mention a deleted item. Delete or update impacted entries in `reasoner/`.
 5. Leave the layout files (`ontology.owl.ttl.L<n>.json`) alone: the diagram editor drops the arrows that are gone.
-6. Run `./20_run_all_UAT.sh --offline <dir>`, and `npm run test:tools` if the directory has a `reasoner/` folder. If an item fails that was not on the approved list, restore the copies, add it to the list and ask again. Never delete it silently.
+6. Run `./scripts/20_run_all_UAT.sh --offline <dir>`, and `npm run test:tools` if the directory has a `reasoner/` folder. If an item fails that was not on the approved list, restore the copies, add it to the list and ask again. Never delete it silently.
 
 **Update the statements**, so that `/add-statement` does not count the removed relation as still valid. The user's words stay as they are.
 - Nothing of the old statement is left in the ontology: set it to `REPLACED by NNNN`.

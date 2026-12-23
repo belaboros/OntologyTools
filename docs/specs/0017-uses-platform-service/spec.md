@@ -63,7 +63,7 @@ The live run of the UAT sets against Claude, where every item must pass, is the 
 - **A PlatformTeam stated to use a service** is a contradiction: the domain makes it a ProductTeam or an Engineer, and it is disjoint from both.
 - **Something of unknown kind stated to use a service** is a ProductTeam or an Engineer, but nothing says which.
 - **A ProductTeam that uses a service without creating a resource with it** can be stated directly. It does not follow that the team created anything.
-- **A saved layout without the new arrows** still opens: the editor adds them and keeps the saved positions (spec [0016](../../../apps/ontology-diagram-editor/docs/specs/0016-draw-union-domains-and-ranges/spec.md) FR-7).
+- **A saved layout without the new arrows** still opens: the editor adds them and keeps the saved positions (spec [0016](../../../apps/ontology-editor/docs/specs/0016-draw-union-domains-and-ranges/spec.md) FR-7).
 
 ## Open questions
 None.

@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-23
-- **Spec:** [spec 0030](../../apps/ontology-diagram-editor/docs/specs/0030-orthogonal-edges-and-layout-nodes/spec.md)
+- **Spec:** [spec 0030](../../apps/ontology-editor/docs/specs/0030-orthogonal-edges-and-layout-nodes/spec.md)
 
 ## Original idea
 

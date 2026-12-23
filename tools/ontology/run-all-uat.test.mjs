@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
-const SCRIPT = "20_run_all_UAT.sh";
+const SCRIPT = "scripts/20_run_all_UAT.sh";
 const MINI = path.join(HERE, "fixtures/ontology-dirs/ontology-mini-v1.0");
 const V4 = "data/ontology-acme-analytical-platform-v4.0";
 
@@ -23,6 +23,7 @@ after(() => temps.forEach((t) => fs.rmSync(t, { recursive: true, force: true }))
 function tempRoot(names) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "run-all-uat-"));
   temps.push(root);
+  fs.mkdirSync(path.join(root, "scripts"));
   fs.copyFileSync(path.join(ROOT, SCRIPT), path.join(root, SCRIPT));
   fs.chmodSync(path.join(root, SCRIPT), 0o755);
   for (const link of ["apps", "tools", "node_modules"]) fs.symlinkSync(path.join(ROOT, link), path.join(root, link));

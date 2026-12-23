@@ -42,7 +42,7 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 
 | ADR | Decision | Status | Date |
 |-----|----------|--------|------|
-| [1018](1018-add-ontology-diagram-editor-app.md) | Add the ontology-diagram-editor app | accepted | 2026-11-29 |
+| [1018](1018-add-ontology-diagram-editor-app.md) | Add the ontology-diagram-editor app | accepted; renamed to `ontology-editor` by [1028](1028-rename-ontology-diagram-editor-to-ontology-editor.md) | 2026-11-29 |
 | [1019](1019-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted; CI job superseded by [0019](0019-one-ci-gate-for-every-language.md) | 2026-11-29 |
 | [1020](1020-ontology-checks-as-node-scripts-in-tools.md) | Ontology checks are Node scripts in `tools/ontology/`, tested with `node:test` | accepted | 2026-11-30 |
 | [1021](1021-add-domain-ai-expert-app.md) | Add the domain-ai-expert app | accepted | 2026-12-03 |
@@ -52,3 +52,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1025](1025-build-ontologies-from-statements.md) | Build ontologies from statements, with the statement file in place of a spec | accepted | 2026-12-07 |
 | [1026](1026-run-browser-tests-on-linux-and-mac-screenshots-nightly.md) | Run the browser tests on Linux for every pull request, and the Mac screenshot tests nightly | accepted | 2026-12-22 |
 | [1027](1027-run-webkit-tests-in-playwrights-image.md) | Run the WebKit tests in Playwright's image, in two parts (changes the setup of 1026) | accepted | 2026-12-22 |
+| [1028](1028-rename-ontology-diagram-editor-to-ontology-editor.md) | Rename the app ontology-diagram-editor to ontology-editor | accepted | 2026-12-23 |

@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-22
-- **Spec:** [spec 0027](../../apps/ontology-diagram-editor/docs/specs/0027-live-reload-and-affected-tests/spec.md)
+- **Spec:** [spec 0027](../../apps/ontology-editor/docs/specs/0027-live-reload-and-affected-tests/spec.md)
 
 ## Original idea
 
