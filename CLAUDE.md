@@ -12,6 +12,7 @@ Two levels (ADR-0011): the root describes the **system**, `apps/<app>/` describe
 |------|---------------|
 | `libs/` | Libraries (`libs/<lib>/`) and dataset contracts (`libs/contracts/`) |
 | `data/` | Shared datasets at runtime; read [data/README.md](data/README.md) before adding one |
+| `prototypes/` | Prototypes to try out an idea before its spec. Not apps: they are not in `components.json`, and no app or library uses them |
 | `docs/ideas/` | Every idea, verbatim, with a Q&A log; one number sequence for the whole repo |
 | `docs/specs/` | Specs that span apps or touch libraries or data, and the index of **all** specs |
 | `docs/architecture/` | System `architecture.md`, root ADRs (`adr/`; app ADRs are cited as `<app>/ADR-NNNN`), metric definitions and thresholds for both levels (`metrics/`) |
