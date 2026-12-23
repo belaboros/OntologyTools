@@ -110,7 +110,7 @@ describe("levels", () => {
     const own = JSON.parse(await gridFile(text, 2)) as { grids: Record<string, Record<string, unknown>>; version: number };
     const { columns: _c, rows: _r, ...inherited } = own.grids[W]!;
     const level3 = JSON.stringify({ ...own, grids: { [W]: inherited } });
-    for (const level2 of ["{ nope", JSON.stringify({ ...own, version: 7 }), undefined]) {
+    for (const level2 of ["{ nope", JSON.stringify({ ...own, version: 8 }), undefined]) {
       const files: LevelFiles = level2 === undefined ? { 3: level3 } : { 2: level2, 3: level3 };
       expect(readFrames(graphOf(text), files).choices).toEqual({});
       expect((await open(text, files, 3)).layout.grids).toBeUndefined();

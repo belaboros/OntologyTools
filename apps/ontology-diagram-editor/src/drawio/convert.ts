@@ -7,6 +7,7 @@
 // A copied grid (spec 0021 FR-17) is a container too, directly followed by its class names or class shapes
 // (spec 0022 FR-14), bars and dots.
 // Every style comes from the design guide (spec 0007 FR-9), and shapes carry their text lines.
+import { BEND_RADIUS } from "@diagram-layout/diagram-editor";
 import { edgeLook, frameLook, shapeKind, type DesignGuide, type FontSpec, type TextMeasurer } from "../guide/index.ts";
 import { EMPTY_FRAME_TREE, frameTypeLine, headingsOf, nodeLines, type Box, type DiagramEdge, type DiagramNode, type EdgeRoute, type FrameTree, type GridDirection, type Layout, type Level, type Point } from "../model/index.ts";
 import { fitEdges, frameContext, gridAreas, labelPosition, layoutRules, middleOf, outlinesOf } from "../layout/index.ts";
@@ -110,7 +111,7 @@ function connectorCells({ id, edge, route, source, target }: EdgeInput, [ox, oy]
   const geometry: XmlElement = { tag: "mxGeometry", attrs: attrs({ relative: "1", as: "geometry" }), children: inner.length ? [{ tag: "Array", attrs: [["as", "points"]], children: inner }] : [] };
   // The edge takes its source shape's line colour (FR-3): a copied frame's or bar's if the source is one.
   const look = edgeLook(guide, edge.kind, source.bar?.kind ?? shapeKind(source.node.kind, !!source.frame));
-  const style = edgeStyle(look, exitEntry(route.points, source.box, target.box));
+  const style = edgeStyle(look, exitEntry(route.points, source.box, target.box), route.bends === "rounded" ? BEND_RADIUS : 0);
   const cell: XmlElement = { tag: "mxCell", attrs: attrs({ style, edge: "1", parent: "1", source: source.id, target: target.id }), children: [geometry] };
   const data = { id, label: "", iri: edge.predicate, kind: edge.kind, level: str(edgeLevel(edge, source, target)), "source-iri": edge.source, "target-iri": edge.target };
   const object: XmlElement = { tag: "object", attrs: attrs(data), children: [cell] };

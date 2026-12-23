@@ -62,6 +62,29 @@ test("spec 0029: choosing a level fits its diagram; an edit keeps the view", asy
   expect(await transformOf(page)).toBe(view);
 });
 
+test("spec 0030: Layout Nodes runs in the Web Worker, fits the diagram, gives right-angled arrows, and one Undo reverts it", async ({ page, app }) => {
+  await openWithCli(page, app);
+  const before = await geometry(page);
+  await page.getByRole("button", { name: "Layout Nodes: options" }).click();
+  await page.getByRole("menuitemradio", { name: "Right-angled, sharp bends" }).click();
+  await page.getByRole("menuitemradio", { name: "Right", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Layout Nodes", exact: true }).click();
+  await expect.poll(() => geometry(page)).not.toEqual(before);
+  const shown = await transformOf(page);
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  expect(await transformOf(page)).toBe(shown);
+  const paths = await page.locator("g.edge path.route").evaluateAll((all) => all.map((path) => path.getAttribute("d")!));
+  expect(paths.length).toBeGreaterThan(0);
+  for (const path of paths) {
+    const points = path.replace("M", "").split(" L").map((point) => point.split(" ").map(Number));
+    for (const [i, [x, y]] of points.entries()) if (i) expect(x === points[i - 1]![0] || y === points[i - 1]![1], path).toBe(true);
+  }
+  await page.getByRole("button", { name: "Undo" }).click();
+  const { nodes, edges } = await geometry(page);
+  expect({ nodes, edges }).toEqual({ nodes: before.nodes, edges: before.edges });
+});
+
 test("zoom buttons change the scale", async ({ page, app }) => {
   await openWithCli(page, app);
   const start = await scaleOf(page);

@@ -9,7 +9,7 @@ import { levelState, type HistoryStep, type LevelState, type SessionState } from
 export const canUndo = (state: SessionState): boolean => (levelState(state)?.history.past.length ?? 0) > 0;
 export const canRedo = (state: SessionState): boolean => (levelState(state)?.history.future.length ?? 0) > 0;
 
-function withLevel(state: SessionState, change: (ls: LevelState) => LevelState): SessionState {
+export function withLevel(state: SessionState, change: (ls: LevelState) => LevelState): SessionState {
   const ls = levelState(state);
   if (!ls) return state;
   const next = change(ls);

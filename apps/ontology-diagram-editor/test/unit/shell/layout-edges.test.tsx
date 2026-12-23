@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Spec 0028: the split button Layout Edges with its two algorithms, wired to the diagram and the undo history.
+// Spec 0028: the split button Layout Edges with its algorithms (spec 0030: also Orthogonal), wired to the diagram and the undo history.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { layOutAll } from "@diagram-layout/diagram-editor";
@@ -45,13 +45,14 @@ async function serverWithRow(): Promise<FakeServer> {
   return server;
 }
 
-it("AC-1: the list has both algorithms, center-to-center chosen; Escape closes it", async () => {
+it("AC-1: the list has the algorithms, center-to-center chosen; Escape closes it", async () => {
   await startApp(new FakeServer(), () => true);
   expect(screen.queryByRole("menu")).toBeNull();
   openList();
   expect(choices()).toEqual([
     ["Center-to-center", "true"],
     ["Center-to-center improved", "false"],
+    ["Orthogonal", "false"],
   ]);
   expect(document.activeElement?.textContent).toBe("Center-to-center");
   fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
@@ -76,7 +77,7 @@ it("AC-2, AC-3: each choice routes the arrows at once, in one undo step, and the
   fireEvent.click(button(container, "Layout Edges"));
   await waitFor(() => expect(routes(container)).toEqual(improved));
   openList();
-  expect(choices().map(([, checked]) => checked)).toEqual(["false", "true"]);
+  expect(choices().map(([, checked]) => checked)).toEqual(["false", "true", "false"]);
 });
 
 it("AC-4: a drag routes the arrows of the moved shape with the chosen algorithm", async () => {
@@ -104,7 +105,7 @@ it("AC-2, AC-5: the result is the package's Layout Edges in whole units, and it 
   const graph = graphOf();
   const laidOut = layOutAll(editorOf(graph, VARIANT_B, measure).diagramOf(saved), { algorithm: IMPROVED, parallelGap: layoutRules(VARIANT_B).laneStep });
   for (const { id, points } of laidOut.edges) expect(saved.edges[id]!.points).toEqual(points.map((p) => p.map(Math.round)));
-  expect(layOutEdges(graph, saved, { guide: VARIANT_B, measure }, IMPROVED)).toBe(saved);
+  expect(layOutEdges(graph, saved, { guide: VARIANT_B, measure }, { algorithm: IMPROVED })).toBe(saved);
   cleanup();
   const again = await startApp(server, () => true);
   expect(routes(again.container)).toEqual(improved);

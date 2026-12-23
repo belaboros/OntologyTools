@@ -109,6 +109,20 @@ export function withAxisClass(choice: GridChoice, direction: GridDirection, cls:
   return { ...choice, [direction]: { class: cls } };
 }
 
+/** A new order of the shown columns and rows of a grid. */
+export interface GridOrder {
+  owner: string;
+  columns: string[];
+  rows: string[];
+}
+
+/** The order to store when the `shown` entries get the order `next`. What is stored but not shown now, such as a part in a frame, keeps its place. */
+export function mergedOrder(stored: readonly string[] = [], shown: readonly string[], next: readonly string[]): string[] {
+  const isShown = new Set(next);
+  const queue = [...next];
+  return [...new Set([...stored, ...shown])].map((key) => (isShown.has(key) ? queue.shift()! : key));
+}
+
 export const withAxisOrder = (choice: GridChoice, direction: GridDirection, order: string[]): GridChoice => ({ ...choice, [direction]: { class: choice[direction].class, order } });
 
 /** Position in the ontology (FR-9): the closed list of the class, then where a part first is a subject in the file. */

@@ -2,7 +2,7 @@
 // another class for one direction, switch between class shapes and grey text (spec 0022), and move a column or row
 // earlier or later. Each changes what the shown level
 // defines, as one undo step; a command that the panel would not offer changes nothing.
-import { classInUse, frameOf, gridClasses, linksAt, settleFrames, takenAt, withAxisClass, withAxisOrder, withClassShapes, type DiagramGraph, type DroppedFrame, type FrameChoices, type GridChoice, type GridDirection, type LevelFrames } from "../model/index.ts";
+import { classInUse, frameOf, gridClasses, linksAt, mergedOrder, settleFrames, takenAt, withAxisClass, withAxisOrder, withClassShapes, type DiagramGraph, type DroppedFrame, type FrameChoices, type GridChoice, type GridDirection, type LevelFrames } from "../model/index.ts";
 import type { LoadOptions } from "../codec/index.ts";
 import { withLevelFrames } from "./apply-frames.ts";
 import { belongsToGrid, choose, ownFrames, takenHere } from "./choose.ts";
@@ -121,9 +121,5 @@ export function moveBar(state: SessionState, { owner, bar, by }: BarMove, option
   const axis: GridDirection = grid.columns.includes(bar) ? "columns" : "rows";
   const next = moved(grid[axis], bar, by);
   if (!next) return state;
-  const isShown = new Set(next);
-  const all = [...new Set([...(choice[axis].order ?? []), ...grid[axis]])];
-  const queue = [...next];
-  const order = all.map((key) => (isShown.has(key) ? queue.shift()! : key));
-  return choose(state, withGrid(own, owner, withAxisOrder(choice, axis, order)), options);
+  return choose(state, withGrid(own, owner, withAxisOrder(choice, axis, mergedOrder(choice[axis].order, grid[axis], next))), options);
 }

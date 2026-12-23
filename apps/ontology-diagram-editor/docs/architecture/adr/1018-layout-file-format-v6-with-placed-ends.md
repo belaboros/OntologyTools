@@ -1,6 +1,6 @@
 # ADR-1018: Store the placed ends of an arrow as `placed` in layout file format v6, and still read v1 to v5
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-1022](1022-layout-file-format-v7-with-right-angled-routes.md)
 - **Scope:** app `ontology-diagram-editor`
 - **Date:** 2026-12-08
 - **Related:** spec 0023 (FR-8, FR-12, FR-13), plan 0023; [ADR-1019](1019-placed-ends-fixed-to-the-outline.md); restates and supersedes [ADR-1016](1016-layout-file-format-v5-with-class-shapes.md)
