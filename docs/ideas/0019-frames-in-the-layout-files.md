@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-07
-- **Spec:** [0019-frames-in-the-layout-files](../../apps/ontology-diagram-editor/docs/specs/0019-frames-in-the-layout-files/spec.md)
+- **Spec:** [0019-frames-in-the-layout-files](../../apps/ontology-editor/docs/specs/0019-frames-in-the-layout-files/spec.md)
 
 ## Original idea
 
@@ -30,9 +30,9 @@
 
 Context (not part of the idea; written by Claude):
 
-- **The feature to reopen:** idea [0006](0006-draw-containers-from-annotation.md), [spec 0006](../../apps/ontology-diagram-editor/docs/specs/0006-draw-containers-from-annotation/spec.md) (implemented). Today the annotation `:drawAs` in the ontology decides what is a frame and what is inside it. The layout files hold only each frame's position and size. Moving and resizing frames already works (FR-9, FR-10).
+- **The feature to reopen:** idea [0006](0006-draw-containers-from-annotation.md), [spec 0006](../../apps/ontology-editor/docs/specs/0006-draw-containers-from-annotation/spec.md) (implemented). Today the annotation `:drawAs` in the ontology decides what is a frame and what is inside it. The layout files hold only each frame's position and size. Moving and resizing frames already works (FR-9, FR-10).
 - **What the idea reverses in spec 0006:** two non-goals, "Changing membership on the diagram" and frames from `rdfs:subClassOf`. All planned new frames are class → subclass relations in the ACME ontology v4.0.
-- **Related decisions:** app ADRs [1004](../../apps/ontology-diagram-editor/docs/architecture/adr/1004-layout-file-per-visibility-level.md) (one layout file per level), [1007](../../apps/ontology-diagram-editor/docs/architecture/adr/1007-layout-file-format-v2-with-frames.md) (layout file format with frames) and [1008](../../apps/ontology-diagram-editor/docs/architecture/adr/1008-frames-in-the-visible-graph-and-the-layout.md) (frames in the visible graph and the layout).
+- **Related decisions:** app ADRs [1004](../../apps/ontology-editor/docs/architecture/adr/1004-layout-file-per-visibility-level.md) (one layout file per level), [1007](../../apps/ontology-editor/docs/architecture/adr/1007-layout-file-format-v2-with-frames.md) (layout file format with frames) and [1008](../../apps/ontology-editor/docs/architecture/adr/1008-frames-in-the-visible-graph-and-the-layout.md) (frames in the visible graph and the layout).
 
 Open points for `/spec` (all answered in Q2 – Q11):
 

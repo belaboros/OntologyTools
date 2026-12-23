@@ -1,0 +1,193 @@
+{
+  "$comment": "Logical components inside the ontology-editor app. Paths are relative to the repository root and must stay under apps/ontology-editor/. Dependencies on libraries are declared at system level (root docs/architecture/components.json) and may be listed here as external.",
+  "components": [
+    {
+      "name": "diagram-model",
+      "responsibility": "Defines the types of a diagram: graph elements with their visibility levels, their keys and source ranges, element details, the layout, and the visible part of a graph at a level with the frames and grids the user chose.",
+      "paths": [
+        "apps/ontology-editor/src/model/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/ontology-editor/src/model/index.ts"
+      ]
+    },
+    {
+      "name": "design-guide",
+      "responsibility": "Defines the design guide's types and turns guide YAML text into a checked guide, or into errors that name the file, the key and the reason; gives the size of a node's box in the guide's look.",
+      "paths": [
+        "apps/ontology-editor/src/guide/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-editor/src/guide/index.ts",
+        "apps/ontology-editor/src/guide/load.ts"
+      ]
+    },
+    {
+      "name": "ontology-reader",
+      "responsibility": "Reads Turtle text into the drawable graph with each element's level and display hints (types of individuals, superclasses and closed lists of classes), its element details and source line ranges, or a parse error with its line.",
+      "paths": [
+        "apps/ontology-editor/src/reader/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-editor/src/reader/index.ts"
+      ]
+    },
+    {
+      "name": "layout-editing",
+      "responsibility": "Keeps a layout valid while it changes: the sizes of frames and grids, the arrangement of a grid's bars and headings, and every arrow route, which it gets from the npm package edge-layouter; keeps bend points and placed ends where they still fit, and right-angled routes right-angled.",
+      "paths": [
+        "apps/ontology-editor/src/layout/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/layout/index.ts"
+      ]
+    },
+    {
+      "name": "auto-layout",
+      "responsibility": "Computes positions with ELK, and routes and label positions with layout-editing, for a whole graph with nested frames and grids as blocks, or new elements and changed frames and grids around a kept layout.",
+      "paths": [
+        "apps/ontology-editor/src/autolayout/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/autolayout/index.ts"
+      ]
+    },
+    {
+      "name": "document-codec",
+      "responsibility": "Turns ontology text into a graph and builds the layout of a visibility level from its layout file, another level's file or an auto-layout, with a merge report; and turns a layout with the level's frame and grid choices back into layout-file text.",
+      "paths": [
+        "apps/ontology-editor/src/codec/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "ontology-reader",
+        "auto-layout",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/codec/index.ts"
+      ]
+    },
+    {
+      "name": "session",
+      "responsibility": "Holds the open document's state (source, graph, shown level, the frame and grid choices of all levels, a layout with unsaved flag and undo/redo history per level, selection) and applies commands and queries to it, including the reset of an arrow's connection points, the result of Layout Nodes and which shapes and edges a copy takes.",
+      "paths": [
+        "apps/ontology-editor/src/session/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "document-codec",
+        "layout-editing",
+        "auto-layout",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/session/index.ts"
+      ]
+    },
+    {
+      "name": "diagram-view",
+      "responsibility": "Turns a level's layout and the design guide into the neutral diagram of the npm package diagram-editor, shows it with that package's canvas, and turns its edits, selection and viewport back into layout edits, copy requests and an SVG export; lays out nodes and edges with that package's functions.",
+      "paths": [
+        "apps/ontology-editor/src/ui/diagram/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/ui/diagram/index.ts"
+      ]
+    },
+    {
+      "name": "drawio-export",
+      "responsibility": "Turns a set of visible shapes and edges with their layout into draw.io graph-model XML in the design guide's look, frames and grids as containers.",
+      "paths": [
+        "apps/ontology-editor/src/drawio/**"
+      ],
+      "mayDependOn": [
+        "diagram-model",
+        "layout-editing",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/drawio/index.ts"
+      ]
+    },
+    {
+      "name": "source-view",
+      "responsibility": "Shows the ontology text read-only with line numbers and highlighting, and maps line clicks to elements.",
+      "paths": [
+        "apps/ontology-editor/src/ui/source/**"
+      ],
+      "mayDependOn": [
+        "diagram-model"
+      ],
+      "public": [
+        "apps/ontology-editor/src/ui/source/index.ts"
+      ]
+    },
+    {
+      "name": "app-shell",
+      "responsibility": "Waits for the session's design guide, then wires resizable panes, toolbar with level selector and Copy for draw.io, file browser, details panel with the frame, grid and connection point controls, banners and notices, and keyboard shortcuts to the session, the clipboard and the server API.",
+      "paths": [
+        "apps/ontology-editor/src/ui/shell/**"
+      ],
+      "mayDependOn": [
+        "session",
+        "diagram-view",
+        "drawio-export",
+        "source-view",
+        "api-contract",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/ui/shell/index.ts"
+      ]
+    },
+    {
+      "name": "api-contract",
+      "responsibility": "Defines the HTTP routes and message types shared by the server and the browser.",
+      "paths": [
+        "apps/ontology-editor/src/api/**"
+      ],
+      "mayDependOn": [
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/api/index.ts"
+      ]
+    },
+    {
+      "name": "server",
+      "responsibility": "Loads and checks the design guide at start-up and serves it with the session; serves the UI and gives the browser sandboxed access to files under the start folder: listing, reading, atomic writes of the per-level layout files and change events.",
+      "paths": [
+        "apps/ontology-editor/src/server/**"
+      ],
+      "mayDependOn": [
+        "api-contract",
+        "design-guide"
+      ],
+      "public": [
+        "apps/ontology-editor/src/server/index.ts"
+      ]
+    }
+  ]
+}

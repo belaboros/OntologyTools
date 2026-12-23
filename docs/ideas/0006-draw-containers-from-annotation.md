@@ -3,8 +3,8 @@
 - **Status:** done
 - **Scope:** app `ontology-diagram-editor`
 - **Captured:** 2026-11-30
-- **Spec:** [0006-draw-containers-from-annotation](../../apps/ontology-diagram-editor/docs/specs/0006-draw-containers-from-annotation/spec.md) (approved)
-- **Plan:** [plan](../../apps/ontology-diagram-editor/docs/specs/0006-draw-containers-from-annotation/plan.md) (approved)
+- **Spec:** [0006-draw-containers-from-annotation](../../apps/ontology-editor/docs/specs/0006-draw-containers-from-annotation/spec.md) (approved)
+- **Plan:** [plan](../../apps/ontology-editor/docs/specs/0006-draw-containers-from-annotation/plan.md) (approved)
 
 ## Original idea
 
@@ -27,7 +27,7 @@
 Context:
 - "Option 2" is the promotion-step model of idea [0005](0005-environment-promotion-steps.md). "Variant B" has the same ontology as Variant A: a `:Productionization` individual of a new `:Process` class, `:hasStep` (a sub-property of the existing `:hasPart`) to the three steps, and `:nextStep` between them. B draws the `:hasStep` links as a frame named after the process around the steps, instead of as arrows.
 - In chat Claude wrote the annotation as `:drawAs "container"`; the idea above says `:drawsAs`. The spec settles the name.
-- Today the editor has no frames or groups: the graph is flat ([graph.ts](../../apps/ontology-diagram-editor/src/model/graph.ts)) and ELK lays it out flat. The precedent for an annotation the editor reads is `level`, matched by local name in any namespace ([levels.ts](../../apps/ontology-diagram-editor/src/reader/levels.ts)).
+- Today the editor has no frames or groups: the graph is flat ([graph.ts](../../apps/ontology-editor/src/model/graph.ts)) and ELK lays it out flat. The precedent for an annotation the editor reads is `level`, matched by local name in any namespace ([levels.ts](../../apps/ontology-editor/src/reader/levels.ts)).
 - An annotation is better than the convention "every sub-property of `:hasPart` is a frame", because `:AcmeAnalyticalPlatform :hasPart :LAB , :DEV , :ACC , :PRD` would then also become a frame.
 - Components Claude listed as affected: diagram-model, ontology-reader, `visibleGraph`, layout model and document-codec (format version bump and app ADR, ADR-1003/1004), layout-editing, auto-layout (ELK compound nodes), diagram-view, drawio-export (draw.io containers).
 - Open point raised: what belongs inside the frame. Only the `hasStep` targets are members; in the picture the approvals sit inside too.

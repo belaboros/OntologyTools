@@ -151,7 +151,7 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
     assert.ok(Number(browser.env.PERF_BUDGET_FACTOR) > 1, "speed limits scale on shared machines (ADR-1023)");
     const rows = browser.strategy.matrix.include;
     assert.deepEqual([...new Set(rows.map((r) => r.app))].sort(), appsWithBrowserTests().sort());
-    const editor = rows.filter((r) => r.app === "ontology-diagram-editor").map((r) => r.browser);
+    const editor = rows.filter((r) => r.app === "ontology-editor").map((r) => r.browser);
     assert.deepEqual([...new Set(editor)].sort(), ["chromium", "webkit"]);
     for (const { app, browser: name, script } of rows) {
       const command = JSON.parse(read(`apps/${app}/package.json`)).scripts[script];
@@ -173,7 +173,7 @@ describe("browser tests in CI (spec 0026, ADR-1026)", () => {
     assert.deepEqual(Object.keys(on).sort(), ["schedule", "workflow_dispatch"]);
     assert.match(jobs.screenshots["runs-on"], /^macos-\d+(-intel)?$/);
     assert.ok(jobs.screenshots.steps.some((s) => s.run?.endsWith("--project=chromium --grep @mac-screenshot")));
-    const dir = "apps/ontology-diagram-editor/test/e2e";
+    const dir = "apps/ontology-editor/test/e2e";
     const count = (text, pattern) => (text.match(pattern) ?? []).length;
     for (const file of fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith(".spec.ts"))) {
       const text = read(`${dir}/${file}`);

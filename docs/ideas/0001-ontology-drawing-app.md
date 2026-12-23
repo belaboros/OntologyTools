@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor (new app)
 - **Captured:** 2026-11-29
-- **Spec:** [0001-ontology-drawing-app](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/spec.md) (approved) · [plan](../../apps/ontology-diagram-editor/docs/specs/0001-ontology-drawing-app/plan.md) (approved)
+- **Spec:** [0001-ontology-drawing-app](../../apps/ontology-editor/docs/specs/0001-ontology-drawing-app/spec.md) (approved) · [plan](../../apps/ontology-editor/docs/specs/0001-ontology-drawing-app/plan.md) (approved)
 
 ## Original idea
 

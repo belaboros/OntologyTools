@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./acme-check.mjs";
 
-const SUPPORT = path.join(ROOT, "apps/ontology-diagram-editor/test/support");
+const SUPPORT = path.join(ROOT, "apps/ontology-editor/test/support");
 const NS = "http://analytical.platform.acme.org#";
 const COLUMNS = ["LAB", "DEV", "ACC", "PRD"].map((k) => NS + k);
 const ROWS = ["AWS", "Databricks", "PowerBI"].map((k) => NS + k);

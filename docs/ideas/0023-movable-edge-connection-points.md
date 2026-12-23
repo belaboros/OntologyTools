@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-08
-- **Spec:** [spec 0023](../../apps/ontology-diagram-editor/docs/specs/0023-movable-edge-connection-points/spec.md), [plan](../../apps/ontology-diagram-editor/docs/specs/0023-movable-edge-connection-points/plan.md)
+- **Spec:** [spec 0023](../../apps/ontology-editor/docs/specs/0023-movable-edge-connection-points/spec.md), [plan](../../apps/ontology-editor/docs/specs/0023-movable-edge-connection-points/plan.md)
 
 ## Original idea
 

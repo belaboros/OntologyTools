@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-07
-- **Spec:** [spec 0021](../../apps/ontology-diagram-editor/docs/specs/0021-crossing-grid-dual-view/spec.md)
+- **Spec:** [spec 0021](../../apps/ontology-editor/docs/specs/0021-crossing-grid-dual-view/spec.md)
 
 ## Original idea
 

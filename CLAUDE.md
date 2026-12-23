@@ -18,6 +18,7 @@ Two levels (ADR-0011): the root describes the **system**, `apps/<app>/` describe
 | `docs/architecture/components.json` | Single source of truth for apps, libraries and datasets, with `mayDependOn`, `reads`, `writes` |
 | `docs/research/`, `docs/templates/` | Research that informs ideas and specs; templates for ideas, specs, plans, tasks and ADRs |
 | `docs/sessions/` | Saved sessions (history only, never the source of truth) |
+| `scripts/` | Scripts that run all UATs and all end-to-end tests; the scripts that start an app are at the root (`1*_run_*.sh`: live reload, or the built app with `no-live-reload`) |
 | `tools/` | Repo tooling: environment, scaffolding and system map, quality gate, git, sessions |
 
 ## How we work: specification-driven development
@@ -53,4 +54,4 @@ No code gets written until there is an approved spec for it: `/idea` → `/spec`
 - Setup after cloning, GitHub protection, template updates: [docs/setup.md](docs/setup.md).
 - Commands: one line per language here (install, lint, test), added by `/add-language`; details in `.claude/rules/<language>.md`, per-app commands in `apps/<app>/CLAUDE.md`.
 - **js-ts** (npm workspaces, from the repo root): install `npm ci`, lint `npm run lint`, type check `npm run typecheck`, test `npm test`. Details: `.claude/rules/js-ts.md`.
-- **Ontologies and UATs**: `./20_run_all_UAT.sh --offline` is free; without `--offline` it calls Claude and costs money. Details: `.claude/rules/ontology.md`.
+- **Ontologies and UATs**: `./scripts/20_run_all_UAT.sh --offline` is free; without `--offline` it calls Claude and costs money. Details: `.claude/rules/ontology.md`.

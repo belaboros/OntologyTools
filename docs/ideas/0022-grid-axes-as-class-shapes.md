@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-08
-- **Spec:** [spec 0022](../../apps/ontology-diagram-editor/docs/specs/0022-grid-axes-as-class-shapes/spec.md)
+- **Spec:** [spec 0022](../../apps/ontology-editor/docs/specs/0022-grid-axes-as-class-shapes/spec.md)
 
 ## Original idea
 
@@ -50,7 +50,7 @@ Context: the grid of the ontology `data/ontology-acme-analytical-platform-b-v1.0
 - Option 4, hide the classes (alternative C of draft statement 0021 of the ontology): cleanest, but loses the "owned by" arrow of PlatformService at levels 1 to 3.
 - Option 5, only move the boxes next to their axes: no code, but the names still appear twice and the link is only suggested. At level 1 the boxes stand next to the wrong axes today.
 
-**Effect:** The user chose option 3 (second message). It reverses the answer to Q4 of idea 0021 and FR-7 of [spec 0021](../../apps/ontology-diagram-editor/docs/specs/0021-crossing-grid-dual-view/spec.md): the class shapes stay outside the grid.
+**Effect:** The user chose option 3 (second message). It reverses the answer to Q4 of idea 0021 and FR-7 of [spec 0021](../../apps/ontology-editor/docs/specs/0021-crossing-grid-dual-view/spec.md): the class shapes stay outside the grid.
 
 ### 2026-12-08 · idea · Q2
 **Asked by:** Claude

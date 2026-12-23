@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-11-30
-- **Spec:** [spec 0007](../../apps/ontology-diagram-editor/docs/specs/0007-diagram-design-guides/spec.md)
+- **Spec:** [spec 0007](../../apps/ontology-editor/docs/specs/0007-diagram-design-guides/spec.md)
 
 ## Original idea
 

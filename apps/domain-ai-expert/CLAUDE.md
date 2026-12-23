@@ -13,6 +13,7 @@ Tech stack (plan 0008, root ADR-1021, ADR-1001–1004): TypeScript; Node.js serv
 | Install | `npm install` |
 | Build | `npm run build -w apps/domain-ai-expert` |
 | Run | `tools/env/with-env.sh domain-ai-expert -- npm start -w apps/domain-ai-expert -- [<file.ttl>] [--root <dir>]` |
+| Run with live reload | `./11_run_DomainAiExpert.sh [<file.ttl>] [--root <dir>]` (`npm run dev`, spec 0032; with `no-live-reload` it runs the built app): shows a saved change at once, on port 5174 or the next free one; a change of the server code ends the open chats |
 | Unit tests | `npm test -w apps/domain-ai-expert` (never calls the live API; uses `test/fixtures/recordings/`) |
 | End-to-end tests | `npm run e2e -w apps/domain-ai-expert` (replay client) |
 | Golden evaluation (live API, costs money) | `tools/env/with-env.sh domain-ai-expert -- npm run eval -w apps/domain-ai-expert -- [--golden <file>] [--ontology <file>] [--pass-rate <percent>] [--only <ids>] [--record <dir>]`; defaults: `eval/golden.yaml`, `test/fixtures/acme-v2.owl.ttl`, 90 %; exit 0 at or above the pass rate, 1 below, 2 without `ANTHROPIC_API_KEY` (spec 0010) |

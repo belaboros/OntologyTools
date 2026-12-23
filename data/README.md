@@ -34,13 +34,13 @@ A directory without `ontology.owl.ttl`, with one that does not parse, or without
 **Running the UATs by hand.** From the repo root:
 
 ```sh
-./20_run_all_UAT.sh --offline                                       # every ONTOLOGY_DIRECTORY, offline (free)
-./20_run_all_UAT.sh --offline data/ontology-acme-analytical-platform-v4.0   # one or more directories
-./20_run_all_UAT.sh --pick --offline                                # choose from a numbered list (numbers, or "all")
-./20_run_all_UAT.sh data/ontology-acme-analytical-platform-v4.0     # live against Claude (costs money, needs ANTHROPIC_API_KEY)
+./scripts/20_run_all_UAT.sh --offline                                       # every ONTOLOGY_DIRECTORY, offline (free)
+./scripts/20_run_all_UAT.sh --offline data/ontology-acme-analytical-platform-v4.0   # one or more directories
+./scripts/20_run_all_UAT.sh --pick --offline                                # choose from a numbered list (numbers, or "all")
+./scripts/20_run_all_UAT.sh data/ontology-acme-analytical-platform-v4.0     # live against Claude (costs money, needs ANTHROPIC_API_KEY)
 ```
 
-The live run is the acceptance step; it is never run by the hook or CI. Exit codes: `0` all passed, `1` a UAT failed or a directory is invalid, `2` no `ANTHROPIC_API_KEY` (live), `64` bad usage or a bad pick. `./20_run_all_UAT.sh --help` lists the options.
+The live run is the acceptance step; it is never run by the hook or CI. Exit codes: `0` all passed, `1` a UAT failed or a directory is invalid, `2` no `ANTHROPIC_API_KEY` (live), `64` bad usage or a bad pick. `./scripts/20_run_all_UAT.sh --help` lists the options.
 
 **Version rules (guidance, not enforced by tooling).**
 

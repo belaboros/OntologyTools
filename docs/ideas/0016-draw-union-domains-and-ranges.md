@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-07
-- **Spec:** [0016-draw-union-domains-and-ranges](../../apps/ontology-diagram-editor/docs/specs/0016-draw-union-domains-and-ranges/spec.md)
+- **Spec:** [0016-draw-union-domains-and-ranges](../../apps/ontology-editor/docs/specs/0016-draw-union-domains-and-ranges/spec.md)
 
 ## Original idea
 

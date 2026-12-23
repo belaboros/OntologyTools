@@ -59,10 +59,10 @@ export default tseslint.config(
     rules: { "security/detect-non-literal-fs-filename": "off", "security/detect-non-literal-regexp": "off" },
   },
   {
-    // ontology-diagram-editor server: every request path goes through the realpath Sandbox
+    // ontology-editor server: every request path goes through the realpath Sandbox
     // (src/server/sandbox.ts, tested in test/unit/server/sandbox.test.ts), which is the control
     // this rule asks for; flagging each fs call after it would only hide new findings.
-    files: ["apps/ontology-diagram-editor/src/server/**"],
+    files: ["apps/ontology-editor/src/server/**"],
     rules: { "security/detect-non-literal-fs-filename": "off" },
   },
   {
@@ -79,10 +79,10 @@ export default tseslint.config(
     rules: { "security/detect-non-literal-fs-filename": "off" },
   },
   {
-    // ontology-diagram-editor design-guide loader (plan 0007, ADR-0010): reads the one guide file
-    // the operator names at start-up (DIAGRAM_EDITOR_GUIDE_FILE or the shipped default), never a
+    // ontology-editor design-guide loader (plan 0007, ADR-0010): reads the one guide file
+    // the operator names at start-up (ONTOLOGY_EDITOR_GUIDE_FILE or the shipped default), never a
     // path from a request.
-    files: ["apps/ontology-diagram-editor/src/guide/load.ts"],
+    files: ["apps/ontology-editor/src/guide/load.ts"],
     rules: { "security/detect-non-literal-fs-filename": "off" },
   },
   {

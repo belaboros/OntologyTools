@@ -57,7 +57,7 @@ describe("layout of spec 0015", () => {
   });
 
   it("specs 0005 and 0006 note the retirement by spec 0015 (AC-14)", () => {
-    const specs = ["docs/specs/0005-environment-promotion-steps/spec.md", "apps/ontology-diagram-editor/docs/specs/0006-draw-containers-from-annotation/spec.md"];
+    const specs = ["docs/specs/0005-environment-promotion-steps/spec.md", "apps/ontology-editor/docs/specs/0006-draw-containers-from-annotation/spec.md"];
     for (const spec of specs) assert.match(read(spec), /Retired check \(2026-12-05\):.*spec 0015/, spec);
   });
 });

@@ -82,7 +82,7 @@ Anything the user types instead is a change request: record it under `## Refinem
 2. Keep a copy of every file you will change in a temporary folder, to be able to go back. Do not use git for that: the directory may hold uncommitted work. If a file changed since step 2, apply the change to the current file instead of overwriting it.
 3. Make exactly the approved change. **The status stays as it is**, unless the change is about the status. Keep the `# Statement NNNN` comments; add this number where it helps ("Statement 0003, names from statement 0014").
 4. Adapt the UAT items in their own files; the file names stay. New items go into `UAT/uat-statement-NNNN-slug.yaml`.
-5. Run `./20_run_all_UAT.sh --offline <dir>`, and `npm run test:tools` if an ID changed or the directory has a `reasoner/` folder. If something fails that was not in the approved impact, restore the copies, add it to the impact and go back to step 4.
+5. Run `./scripts/20_run_all_UAT.sh --offline <dir>`, and `npm run test:tools` if an ID changed or the directory has a `reasoner/` folder. If something fails that was not in the approved impact, restore the copies, add it to the impact and go back to step 4.
 6. Keep a second copy of the changed files as they are now, for step 6.
 
 ## 6. Let the user validate

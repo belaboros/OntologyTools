@@ -8,7 +8,7 @@ import path from "node:path";
 import { exactObjects, iri, listIsExactly, ONTOLOGY_DEFAULT, ROOT } from "./acme-check.mjs";
 import { loadTurtle } from "./turtle.mjs";
 
-const PRINT_ARROWS = path.join(ROOT, "apps/ontology-diagram-editor/test/support/print-arrows.ts");
+const PRINT_ARROWS = path.join(ROOT, "apps/ontology-editor/test/support/print-arrows.ts");
 const USES = ":usesPlatformService";
 const store = loadTurtle(ONTOLOGY_DEFAULT);
 const objects = (s, p) => store.getObjects(iri(s), iri(p), null);

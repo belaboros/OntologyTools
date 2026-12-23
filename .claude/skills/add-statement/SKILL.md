@@ -80,7 +80,7 @@ Only offer UATs the picked alternative can pass. If a picked UAT does not fit th
 1. Copy `<dir>/ontology.owl.ttl` and `<dir>/UAT/` to a temporary folder, to be able to go back. Do not use git for that: the directory may hold uncommitted work.
 2. Edit `ontology.owl.ttl`: follow its naming, order and comments. New terms get `rdfs:label` and `skos:definition`, and `:level` and `:status :DRAFT` if the ontology has those annotations. Put `# Statement NNNN` above each new block. Leave everything else as it is.
 3. Write the picked UATs to `<dir>/UAT/uat-statement-NNNN-slug.yaml`.
-4. Run `./20_run_all_UAT.sh --offline <dir>`. Fix your own mistakes. If a UAT that existed before now fails, the change is breaking: do not edit that UAT; go to step 4 with it. If the user still wants the change, follow the version rules in `data/README.md` (a new MAJOR directory) and make that directory active.
+4. Run `./scripts/20_run_all_UAT.sh --offline <dir>`. Fix your own mistakes. If a UAT that existed before now fails, the change is breaking: do not edit that UAT; go to step 4 with it. If the user still wants the change, follow the version rules in `data/README.md` (a new MAJOR directory) and make that directory active.
 
 ## 8. Show the change and get approval
 Show what changed, from a comparison with the copy of step 7, leaving out empty rows:

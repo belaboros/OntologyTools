@@ -3,7 +3,7 @@
 - **Status:** done
 - **Scope:** ontology-diagram-editor
 - **Captured:** 2026-12-23
-- **Spec:** [spec 0031](../../apps/ontology-diagram-editor/docs/specs/0031-toolbar-improvements/spec.md)
+- **Spec:** [spec 0031](../../apps/ontology-editor/docs/specs/0031-toolbar-improvements/spec.md)
 
 ## Original idea
 
