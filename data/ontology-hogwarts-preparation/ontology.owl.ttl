@@ -1,0 +1,362 @@
+# Hogwarts shopping ontology: a small e-commerce ontology for educational purposes.
+#
+# How to read this file:
+#   1. Classes              the concepts: Product, Shop, Offer, Customer, Order
+#   2. Properties           how the concepts are connected, and their values
+#   3. Derived knowledge    facts a reasoner works out by itself
+#   4. Products, 5. Shops, 6. Customers, 7. Offers, 8. Orders   the instances
+#
+# The main idea: a price is not a fact about a product alone. It depends on the product, the shop and
+# the year. The Offer connects all of them, so each price stays with the right shop and year.
+#
+#   Customer <--placed by-- Order --includes--> Offer --includes----> Product
+#                                               Offer --belongs to--> Shop
+#
+# It models a small part of the shopping rules in user-manual/Hogwarts_preparation_manual.md.
+# The behavioral rules of that manual are left out on purpose.
+# The characters and places come from the Harry Potter stories. Prices and orders are invented.
+
+@prefix : <http://example.org/hpotter-ecom#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/hpotter-ecom> a owl:Ontology ;
+    rdfs:label "Hogwarts shopping ontology"@en ;
+    rdfs:comment "Models what new Hogwarts students buy, where and at what price. Fictional, for educational purposes."@en .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "1 core: a newcomer needs it. 2 basic: needed for first use. 3 detailed: for experts. 4 technical: hidden elements."@en .
+
+#################################################################
+# 1. Classes
+#################################################################
+
+:Product a owl:Class ;
+    rdfs:label "product"@en ;
+    skos:definition "A kind of thing that shops sell, for example a wand. It is not one single wand in a box."@en ;
+    :level 1 .
+
+:Shop a owl:Class ;
+    rdfs:label "shop"@en ;
+    skos:definition "A place where customers buy products."@en ;
+    :level 1 .
+
+# Each restriction reads: "every offer has exactly one ..."
+:Offer a owl:Class ;
+    rdfs:label "offer"@en ;
+    skos:definition "One product sold by one shop at one price during one calendar year."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty :includesProduct ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Product ] ,
+        [ a owl:Restriction ; owl:onProperty :belongsTo ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Shop ] ,
+        [ a owl:Restriction ; owl:onProperty :amount ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty :currency ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty :validInYear ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:integer ] ;
+    :level 1 .
+
+:Customer a owl:Class ;
+    rdfs:label "customer"@en ;
+    skos:definition "A person who buys products."@en ;
+    :level 1 .
+
+# Two rules of the manual cannot be written as OWL axioms here. Check them with a query instead:
+#   - all offers of an order come from the same shop
+#   - the year of the order date is the year of its offers
+:Order a owl:Class ;
+    rdfs:label "order"@en ;
+    skos:definition "A purchase by one customer in one shop on one day. It includes one or more offers, one piece of each."@en ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty :placedBy ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Customer ] ,
+        [ a owl:Restriction ; owl:onProperty :includesOffer ;
+          owl:someValuesFrom :Offer ] ,
+        [ a owl:Restriction ; owl:onProperty :orderDate ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:dateTime ] ;
+    :level 1 .
+
+# Nothing can be two of these at once.
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Product :Shop :Offer :Customer :Order ) .
+
+#################################################################
+# 2. Properties
+#################################################################
+
+# "includes" is the label of two properties. They need two names, because one starts at an offer
+# and the other at an order, and nothing can be both.
+
+# Offer -> Product, Shop
+
+:includesProduct a owl:ObjectProperty ;
+    rdfs:label "includes"@en ;
+    skos:definition "An offer includes the product it sells."@en ;
+    rdfs:domain :Offer ;
+    rdfs:range :Product ;
+    :level 1 .
+
+:belongsTo a owl:ObjectProperty ;
+    rdfs:label "belongs to"@en ;
+    skos:definition "An offer belongs to the shop that makes it."@en ;
+    rdfs:domain :Offer ;
+    rdfs:range :Shop ;
+    :level 1 .
+
+# Order -> Customer, Offer
+
+:placedBy a owl:ObjectProperty ;
+    rdfs:label "placed by"@en ;
+    skos:definition "An order is placed by one customer."@en ;
+    rdfs:domain :Order ;
+    rdfs:range :Customer ;
+    owl:inverseOf :places ;
+    :level 1 .
+
+:places a owl:ObjectProperty ;
+    rdfs:label "places"@en ;
+    skos:definition "The same connection as placed by, read from the customer to the order."@en ;
+    :level 2 .
+
+:includesOffer a owl:ObjectProperty ;
+    rdfs:label "includes"@en ;
+    skos:definition "An order includes the offers the customer chose. Each offer says what was bought, where and at what price."@en ;
+    rdfs:domain :Order ;
+    rdfs:range :Offer ;
+    :level 1 .
+
+# Values of an Offer
+
+:amount a owl:DatatypeProperty ;
+    rdfs:label "amount"@en ;
+    skos:definition "The price of one piece, in the currency of the offer."@en ;
+    rdfs:domain :Offer ;
+    rdfs:range xsd:decimal ;
+    :level 1 .
+
+:currency a owl:DatatypeProperty ;
+    rdfs:label "currency"@en ;
+    skos:definition "The money the price is in. All offers here use Galleon."@en ;
+    rdfs:domain :Offer ;
+    rdfs:range xsd:string ;
+    :level 2 .
+
+:validInYear a owl:DatatypeProperty ;
+    rdfs:label "valid in year"@en ;
+    skos:definition "The calendar year in which the price applies, from 1 January to 31 December."@en ;
+    rdfs:domain :Offer ;
+    rdfs:range xsd:integer ;
+    :level 1 .
+
+# Value of an Order
+
+:orderDate a owl:DatatypeProperty ;
+    rdfs:label "order date"@en ;
+    skos:definition "When the order was placed."@en ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:dateTime ;
+    :level 2 .
+
+#################################################################
+# 3. Derived knowledge
+#
+# Nobody writes these facts down. Start a reasoner (in Protege: Reasoner > HermiT) to see them.
+#################################################################
+
+# A customer places an order, the order includes an offer, the offer includes a product
+# => the customer buys the product.
+:buys a owl:ObjectProperty ;
+    rdfs:label "buys"@en ;
+    skos:definition "A customer has an order for this product. Derived by a reasoner."@en ;
+    rdfs:domain :Customer ;
+    rdfs:range :Product ;
+    owl:propertyChainAxiom ( :places :includesOffer :includesProduct ) ;
+    :level 2 .
+
+# An order includes an offer, the offer belongs to a shop => the order is from the shop.
+:orderedFrom a owl:ObjectProperty ;
+    rdfs:label "ordered from"@en ;
+    skos:definition "The shop an order was placed in. Derived by a reasoner."@en ;
+    rdfs:domain :Order ;
+    rdfs:range :Shop ;
+    owl:propertyChainAxiom ( :includesOffer :belongsTo ) ;
+    :level 2 .
+
+# Whoever buys all three products belongs to this class.
+:EquippedCustomer a owl:Class ;
+    rdfs:label "equipped customer"@en ;
+    skos:definition "A customer who has bought a robe, a wand and a broom."@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf (
+            :Customer
+            [ a owl:Restriction ; owl:onProperty :buys ; owl:hasValue :Robe ]
+            [ a owl:Restriction ; owl:onProperty :buys ; owl:hasValue :Wand ]
+            [ a owl:Restriction ; owl:onProperty :buys ; owl:hasValue :Broom ]
+        ) ] ;
+    :level 2 .
+
+#################################################################
+# 4. Products
+#################################################################
+
+:Robe a owl:NamedIndividual , :Product ;
+    rdfs:label "robe"@en ;
+    skos:definition "A plain black robe for wearing in class."@en ;
+    :level 2 .
+
+:Wand a owl:NamedIndividual , :Product ;
+    rdfs:label "wand"@en ;
+    skos:definition "The tool a witch or wizard casts spells with."@en ;
+    :level 2 .
+
+:Broom a owl:NamedIndividual , :Product ;
+    rdfs:label "broom"@en ;
+    skos:definition "A flying broom for the flying lessons."@en ;
+    :level 2 .
+
+#################################################################
+# 5. Shops
+#
+# Each shopping place counts as one shop.
+#################################################################
+
+:DiagonAlley a owl:NamedIndividual , :Shop ;
+    rdfs:label "Diagon Alley"@en ;
+    skos:definition "The shopping street in London. Sells wands and brooms."@en ;
+    :level 2 .
+
+:Hogsmeade a owl:NamedIndividual , :Shop ;
+    rdfs:label "Hogsmeade"@en ;
+    skos:definition "The village near the school. Sells robes and brooms."@en ;
+    :level 2 .
+
+#################################################################
+# 6. Customers
+#################################################################
+
+:HarryPotter a owl:NamedIndividual , :Customer ;
+    rdfs:label "Harry Potter"@en ;
+    skos:definition "A new student at Hogwarts."@en ;
+    :level 2 .
+
+:HermioneGranger a owl:NamedIndividual , :Customer ;
+    rdfs:label "Hermione Granger"@en ;
+    skos:definition "A new student at Hogwarts."@en ;
+    rdfs:seeAlso <https://www.imdb.com/title/tt0241527/characters/nm0914612/> ;
+    :level 2 .
+
+:RonWeasley a owl:NamedIndividual , :Customer ;
+    rdfs:label "Ron Weasley"@en ;
+    skos:definition "A new student at Hogwarts."@en ;
+    rdfs:seeAlso <https://www.imdb.com/title/tt0241527/characters/nm0342488/> ;
+    :level 2 .
+
+# OWL does not assume that two names mean two different things, so it has to be said.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :Robe :Wand :Broom
+                          :DiagonAlley :Hogsmeade
+                          :HarryPotter :HermioneGranger :RonWeasley ) .
+
+#################################################################
+# 7. Offers
+#
+# Name of an offer: Offer_<product>_<shop>_<year>
+#################################################################
+
+# robe
+
+:Offer_Robe_Hogsmeade_2027 a owl:NamedIndividual , :Offer ;
+    rdfs:label "robe, Hogsmeade, 2027"@en ;
+    :includesProduct :Robe ;
+    :belongsTo :Hogsmeade ;
+    :validInYear 2027 ;
+    :amount 11.0 ;
+    :currency "Galleon" ;
+    :level 3 .
+
+# wand
+
+:Offer_Wand_DiagonAlley_2027 a owl:NamedIndividual , :Offer ;
+    rdfs:label "wand, Diagon Alley, 2027"@en ;
+    :includesProduct :Wand ;
+    :belongsTo :DiagonAlley ;
+    :validInYear 2027 ;
+    :amount 8.0 ;
+    :currency "Galleon" ;
+    :level 3 .
+
+# broom
+
+:Offer_Broom_DiagonAlley_2027 a owl:NamedIndividual , :Offer ;
+    rdfs:label "broom, Diagon Alley, 2027"@en ;
+    :includesProduct :Broom ;
+    :belongsTo :DiagonAlley ;
+    :validInYear 2027 ;
+    :amount 34.0 ;
+    :currency "Galleon" ;
+    :level 3 .
+
+:Offer_Broom_Hogsmeade_2027 a owl:NamedIndividual , :Offer ;
+    rdfs:label "broom, Hogsmeade, 2027"@en ;
+    :includesProduct :Broom ;
+    :belongsTo :Hogsmeade ;
+    :validInYear 2027 ;
+    :amount 32.0 ;
+    :currency "Galleon" ;
+    :level 3 .
+
+#################################################################
+# 8. Orders
+#
+# Harry and Hermione each buy a robe, a wand and a broom, using both shops. Ron buys only a wand.
+# One order covers one shop, so buying in two shops takes two orders.
+#################################################################
+
+# Harry Potter
+
+:Order_HarryPotter_1 a owl:NamedIndividual , :Order ;
+    rdfs:label "Order 1 of Harry Potter"@en ;
+    :placedBy :HarryPotter ;
+    :orderDate "2027-08-03T10:00:00Z"^^xsd:dateTime ;
+    :includesOffer :Offer_Wand_DiagonAlley_2027 ;
+    :level 3 .
+
+:Order_HarryPotter_2 a owl:NamedIndividual , :Order ;
+    rdfs:label "Order 2 of Harry Potter"@en ;
+    :placedBy :HarryPotter ;
+    :orderDate "2027-08-10T10:00:00Z"^^xsd:dateTime ;
+    :includesOffer :Offer_Robe_Hogsmeade_2027 ,
+                   :Offer_Broom_Hogsmeade_2027 ;
+    :level 3 .
+
+# Hermione Granger
+
+:Order_HermioneGranger_1 a owl:NamedIndividual , :Order ;
+    rdfs:label "Order 1 of Hermione Granger"@en ;
+    :placedBy :HermioneGranger ;
+    :orderDate "2027-07-20T10:00:00Z"^^xsd:dateTime ;
+    :includesOffer :Offer_Wand_DiagonAlley_2027 ,
+                   :Offer_Broom_DiagonAlley_2027 ;
+    :level 3 .
+
+:Order_HermioneGranger_2 a owl:NamedIndividual , :Order ;
+    rdfs:label "Order 2 of Hermione Granger"@en ;
+    :placedBy :HermioneGranger ;
+    :orderDate "2027-07-21T10:00:00Z"^^xsd:dateTime ;
+    :includesOffer :Offer_Robe_Hogsmeade_2027 ;
+    :level 3 .
+
+# Ron Weasley
+
+:Order_RonWeasley_1 a owl:NamedIndividual , :Order ;
+    rdfs:label "Order 1 of Ron Weasley"@en ;
+    :placedBy :RonWeasley ;
+    :orderDate "2027-08-28T10:00:00Z"^^xsd:dateTime ;
+    :includesOffer :Offer_Wand_DiagonAlley_2027 ;
+    :level 3 .

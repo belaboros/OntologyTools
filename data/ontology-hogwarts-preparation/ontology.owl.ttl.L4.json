@@ -1,0 +1,456 @@
+{
+  "edges": {
+    "assertion http://example.org/hpotter-ecom#Offer_Broom_DiagonAlley_2027 http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Broom": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3092, 315], [2112, 315]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Broom_DiagonAlley_2027 http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#DiagonAlley": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3312, 315], [3804, 315]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Broom_Hogsmeade_2027 http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Broom": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[1980, 1000], [2035, 340]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Broom_Hogsmeade_2027 http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#Hogsmeade": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[2059, 1001], [4383, 334]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027 http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Robe": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6466, 1001], [4324, 335]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027 http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#Hogsmeade": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6470, 1000], [4512, 336]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027 http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Wand": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6223, 1000], [4133, 335]]
+    },
+    "assertion http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027 http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#DiagonAlley": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6218, 1000], [3945, 334]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HarryPotter_1 http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#HarryPotter": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4653, 980], [4620, 1000]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HarryPotter_1 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4796, 959], [6196, 1020]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HarryPotter_2 http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#HarryPotter": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3951, 1025], [4504, 1025]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HarryPotter_2 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Broom_Hogsmeade_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3746, 1025], [2076, 1025]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HarryPotter_2 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3951, 1025], [6448, 1025]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HermioneGranger_1 http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#HermioneGranger": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5252, 868], [6010, 1012]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HermioneGranger_1 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Broom_DiagonAlley_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5053, 823], [3292, 340]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HermioneGranger_1 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5255, 865], [6201, 1010]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HermioneGranger_2 http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#HermioneGranger": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5936, 980], [6016, 1005]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_HermioneGranger_2 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5971, 967], [6450, 1016]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_RonWeasley_1 http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#RonWeasley": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5677, 1087], [5668, 1050]]
+    },
+    "assertion http://example.org/hpotter-ecom#Order_RonWeasley_1 http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5778, 1099], [6200, 1039]]
+    },
+    "property http://example.org/hpotter-ecom#Customer http://example.org/hpotter-ecom#buys http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4568, 290], [4140, 140]]
+    },
+    "property http://example.org/hpotter-ecom#Offer http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3737, 290], [4022, 140]]
+    },
+    "property http://example.org/hpotter-ecom#Offer http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#Shop": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3713, 290], [3855, 140]]
+    },
+    "property http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#Customer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4978, 1000], [4651, 340]]
+    },
+    "property http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4957, 1000], [3747, 340]]
+    },
+    "property http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#orderedFrom http://example.org/hpotter-ecom#Shop": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4959, 1000], [3910, 140]]
+    },
+    "some http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4932, 1000], [3722, 340]]
+    },
+    "type http://example.org/hpotter-ecom#Broom http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[2111, 308], [3994, 122]]
+    },
+    "type http://example.org/hpotter-ecom#DiagonAlley http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Shop": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3879, 290], [3879, 140]]
+    },
+    "type http://example.org/hpotter-ecom#HarryPotter http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Customer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4581, 1000], [4637, 340]]
+    },
+    "type http://example.org/hpotter-ecom#HermioneGranger http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Customer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6030, 1000], [4690, 340]]
+    },
+    "type http://example.org/hpotter-ecom#Hogsmeade http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Shop": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4387, 293], [3950, 140]]
+    },
+    "type http://example.org/hpotter-ecom#Offer_Broom_DiagonAlley_2027 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3312, 315], [3614, 315]]
+    },
+    "type http://example.org/hpotter-ecom#Offer_Broom_Hogsmeade_2027 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[2038, 1000], [3629, 340]]
+    },
+    "type http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6459, 1004], [3764, 334]]
+    },
+    "type http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[6214, 1001], [3764, 335]]
+    },
+    "type http://example.org/hpotter-ecom#Order_HarryPotter_1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Order": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4784, 976], [4915, 1007]]
+    },
+    "type http://example.org/hpotter-ecom#Order_HarryPotter_2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Order": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[3951, 1025], [4915, 1025]]
+    },
+    "type http://example.org/hpotter-ecom#Order_HermioneGranger_1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Order": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5122, 873], [5012, 1000]]
+    },
+    "type http://example.org/hpotter-ecom#Order_HermioneGranger_2 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Order": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5740, 964], [5065, 1019]]
+    },
+    "type http://example.org/hpotter-ecom#Order_RonWeasley_1 http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Order": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5588, 1100], [5065, 1034]]
+    },
+    "type http://example.org/hpotter-ecom#Robe http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4235, 290], [4093, 140]]
+    },
+    "type http://example.org/hpotter-ecom#RonWeasley http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Customer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[5626, 1000], [4675, 340]]
+    },
+    "type http://example.org/hpotter-ecom#Wand http://www.w3.org/1999/02/22-rdf-syntax-ns#type http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[4069, 290], [4069, 140]]
+    }
+  },
+  "format": "ontology-diagram-editor/layout",
+  "frames": {},
+  "grids": {},
+  "nodes": {
+    "http://example.org/hpotter-ecom#Broom": {
+      "h": 50,
+      "w": 150,
+      "x": 1962,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#Customer": {
+      "h": 50,
+      "w": 150,
+      "x": 4564,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#DiagonAlley": {
+      "h": 50,
+      "w": 150,
+      "x": 3804,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#EquippedCustomer": {
+      "h": 50,
+      "w": 158,
+      "x": 2690,
+      "y": 100
+    },
+    "http://example.org/hpotter-ecom#HarryPotter": {
+      "h": 50,
+      "w": 150,
+      "x": 4504,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#HermioneGranger": {
+      "h": 50,
+      "w": 150,
+      "x": 6006,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Hogsmeade": {
+      "h": 50,
+      "w": 150,
+      "x": 4374,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#Offer": {
+      "h": 50,
+      "w": 150,
+      "x": 3614,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#Offer_Broom_DiagonAlley_2027": {
+      "h": 50,
+      "w": 220,
+      "x": 3092,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#Offer_Broom_Hogsmeade_2027": {
+      "h": 50,
+      "w": 197,
+      "x": 1879,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Offer_Robe_Hogsmeade_2027": {
+      "h": 50,
+      "w": 189,
+      "x": 6448,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Offer_Wand_DiagonAlley_2027": {
+      "h": 50,
+      "w": 212,
+      "x": 6196,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Order": {
+      "h": 50,
+      "w": 150,
+      "x": 4915,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Order_HarryPotter_1": {
+      "h": 50,
+      "w": 205,
+      "x": 4591,
+      "y": 930
+    },
+    "http://example.org/hpotter-ecom#Order_HarryPotter_2": {
+      "h": 50,
+      "w": 205,
+      "x": 3746,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Order_HermioneGranger_1": {
+      "h": 50,
+      "w": 236,
+      "x": 5026,
+      "y": 823
+    },
+    "http://example.org/hpotter-ecom#Order_HermioneGranger_2": {
+      "h": 50,
+      "w": 236,
+      "x": 5738,
+      "y": 930
+    },
+    "http://example.org/hpotter-ecom#Order_RonWeasley_1": {
+      "h": 50,
+      "w": 197,
+      "x": 5585,
+      "y": 1087
+    },
+    "http://example.org/hpotter-ecom#Product": {
+      "h": 50,
+      "w": 150,
+      "x": 3994,
+      "y": 90
+    },
+    "http://example.org/hpotter-ecom#Robe": {
+      "h": 50,
+      "w": 150,
+      "x": 4184,
+      "y": 290
+    },
+    "http://example.org/hpotter-ecom#RonWeasley": {
+      "h": 50,
+      "w": 150,
+      "x": 5587,
+      "y": 1000
+    },
+    "http://example.org/hpotter-ecom#Shop": {
+      "h": 50,
+      "w": 150,
+      "x": 3804,
+      "y": 90
+    },
+    "http://example.org/hpotter-ecom#Wand": {
+      "h": 50,
+      "w": 150,
+      "x": 3994,
+      "y": 290
+    }
+  },
+  "version": 7
+}
