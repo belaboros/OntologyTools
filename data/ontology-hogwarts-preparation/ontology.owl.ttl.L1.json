@@ -1,0 +1,95 @@
+{
+  "edges": {
+    "property http://example.org/hpotter-ecom#Offer http://example.org/hpotter-ecom#belongsTo http://example.org/hpotter-ecom#Shop": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[113, 330], [48, 200]]
+    },
+    "property http://example.org/hpotter-ecom#Offer http://example.org/hpotter-ecom#includesProduct http://example.org/hpotter-ecom#Product": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[136, 330], [249, 70]]
+    },
+    "property http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "placed": {
+        "source": {
+          "at": 0.25,
+          "side": "left"
+        },
+        "target": {
+          "at": 0.25,
+          "side": "right"
+        }
+      },
+      "points": [[335, 343], [200, 343]]
+    },
+    "property http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#placedBy http://example.org/hpotter-ecom#Customer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "points": [[418, 330], [457, 200]]
+    },
+    "some http://example.org/hpotter-ecom#Order http://example.org/hpotter-ecom#includesOffer http://example.org/hpotter-ecom#Offer": {
+      "label": {
+        "dx": 0,
+        "dy": -10
+      },
+      "placed": {
+        "source": {
+          "at": 0.75,
+          "side": "left"
+        },
+        "target": {
+          "at": 0.75,
+          "side": "right"
+        }
+      },
+      "points": [[335, 368], [200, 368]]
+    }
+  },
+  "format": "ontology-diagram-editor/layout",
+  "frames": {},
+  "grids": {},
+  "nodes": {
+    "http://example.org/hpotter-ecom#Customer": {
+      "h": 50,
+      "w": 150,
+      "x": 390,
+      "y": 150
+    },
+    "http://example.org/hpotter-ecom#Offer": {
+      "h": 50,
+      "w": 150,
+      "x": 50,
+      "y": 330
+    },
+    "http://example.org/hpotter-ecom#Order": {
+      "h": 50,
+      "w": 150,
+      "x": 335,
+      "y": 330
+    },
+    "http://example.org/hpotter-ecom#Product": {
+      "h": 50,
+      "w": 150,
+      "x": 185,
+      "y": 20
+    },
+    "http://example.org/hpotter-ecom#Shop": {
+      "h": 50,
+      "w": 150,
+      "x": -40,
+      "y": 150
+    }
+  },
+  "version": 7
+}
